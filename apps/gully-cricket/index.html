@@ -250,6 +250,9 @@ function setField(){
 let S={state:'menu',id:0,li:2,shots:[],fielders:[],runs:0,wk:0,legal:0,target:0};
 let banner=null,particles=[],lastCfg=null;
 const later=(ms,fn)=>{const id=S.id;setTimeout(()=>{if(S.id===id)fn()},ms)};
+// wait for the commentary to finish (up to 7 s), then a short pause, before the next ball
+const talking=()=>voiceOn&&!R.muted&&(ne()?(clipBusy||clipQ.length>0):('speechSynthesis' in window&&speechSynthesis.speaking));
+function afterTalk(pause,fn){const id=S.id,t0=performance.now();const chk=()=>{if(S.id!==id)return;if(talking()&&performance.now()-t0<7000)return setTimeout(chk,150);setTimeout(()=>{if(S.id===id)fn()},pause)};setTimeout(chk,400)}
 const VIDX={gully:0,club:1,stadium:2};
 const cdist=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))};
 function awayKit(you,opp){if(cdist(you.c1,opp.c1)>120)return opp;if(cdist(you.c1,opp.c2)>120&&opp.c2!=='#ffffff')return{...opp,c1:opp.c2,c2:opp.c1};return{...opp,c1:'#eeeeee',c2:opp.c1}}
@@ -271,16 +274,18 @@ function simInnings(t,overs,diff){
 function startMatch(cfg){
   audio();lastCfg=cfg;
   const you=TEAM[cfg.team],opp=TEAM[cfg.opp],oppK=awayKit(you,opp),L=mkL(cfg.venue,cfg.diff,cfg.overs,oppK);
-  const os=cfg.oppScore||simInnings(opp,cfg.overs,cfg.diff);
+  const first=cfg.both&&cfg.inn===1;
+  const os=first?{r:0,w:0,b:0}:cfg.oppScore||simInnings(opp,cfg.overs,cfg.diff);
   const bs=squad(opp);
-  S={id:S.id+1,cfg,you,opp,oppK,L,li:VIDX[cfg.venue],target:os.r+1,oppScore:os,runs:0,wk:0,legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:0,
+  S={id:S.id+1,cfg,you,opp,oppK,L,li:VIDX[cfg.venue],target:first?Infinity:os.r+1,oppScore:os,runs:0,wk:0,legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:0,
     bat:squad(you).map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
     bowlers:bs.filter(p=>p.bowl).map(p=>({...p,balls:0,r:0,w:0})),bw:null,lastBw:null,fieldNames:bs,milestones:{}};
   S.bat[0].in=S.bat[1].in=true;
   newOver(true);buildBG();
   $('menu').hidden=true;$('play').hidden=false;$('log').innerHTML='';
-  comm(tx(`${opp.name} made ${os.r}/${os.w} in ${cfg.overs} over${cfg.overs>1?'s':''}. ${you.name} need ${S.target} to win. ${S.bw.short} (${bowlName(S.bw)}) to bowl.`,`${opp.name} ले ${cfg.overs} ओभरमा ${os.r}/${os.w} रन बनायो। ${you.name} लाई जित्न ${S.target} रन चाहिन्छ। ${S.bw.short} (${bowlName(S.bw)}) ले बलिङ सुरु गर्दै।`));
-  hud();say(tx(`${you.code} need ${S.target}`,`लक्ष्य ${S.target}`),'#fff');
+  if(first){comm(tx(`1st innings: bat for ${you.name} and set a target in ${cfg.overs} over${cfg.overs>1?'s':''}. Then you bat for ${opp.name} to chase it.`,`पहिलो इनिङ्स: ${you.name} का लागि ब्याटिङ गरेर ${cfg.overs} ओभरमा लक्ष्य बनाउनुहोस्। त्यसपछि ${opp.name} का लागि पछ्याउनुहोस्।`))}
+  else comm(tx((cfg.both?'2nd innings! ':'')+`${opp.name} made ${os.r}/${os.w} in ${cfg.overs} over${cfg.overs>1?'s':''}. ${you.name} need ${S.target} to win. ${S.bw.short} (${bowlName(S.bw)}) to bowl.`,`${opp.name} ले ${cfg.overs} ओभरमा ${os.r}/${os.w} रन बनायो। ${you.name} लाई जित्न ${S.target} रन चाहिन्छ। ${S.bw.short} (${bowlName(S.bw)}) ले बलिङ सुरु गर्दै।`));
+  hud();say(first?tx(`${you.code} bat first`,`${you.code} पहिले ब्याटिङ`):tx(`${you.code} need ${S.target}`,`लक्ष्य ${S.target}`),'#fff');
   try{document.querySelector('.hud').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}catch(e){}
   preloadClips();call('welcome');crowdOn(true);
   later(reduce?700:1600,runup);
@@ -322,10 +327,11 @@ function newOver(first){
 function hud(){
   if(!S.cfg){['need','score','balls','target'].forEach(i=>$(i).textContent='–');$('ovr').textContent='Ready';$('rrr').textContent='';$('bats').textContent='';$('bowl').textContent='';$('scoreL').textContent='score';$('targetL').textContent='target';return}
   const tb=S.L.overs*6,left=tb-S.legal,need=Math.max(0,S.target-S.runs);
-  $('need').textContent=need;$('score').textContent=`${S.runs}/${S.wk}`;$('balls').textContent=left;$('target').textContent=S.target;
-  $('scoreL').textContent=`${S.you.code} score`;$('targetL').textContent=`${S.opp.code} made ${S.oppScore.r}/${S.oppScore.w}`;
+  const inf=S.target===Infinity;
+  $('need').textContent=inf?'–':need;$('score').textContent=`${S.runs}/${S.wk}`;$('balls').textContent=left;$('target').textContent=inf?'–':S.target;
+  $('scoreL').textContent=`${S.you.code} score`;$('targetL').textContent=inf?'1st innings: set it':`${S.opp.code} made ${S.oppScore.r}/${S.oppScore.w}`;
   $('ovr').textContent=`Over ${oversTxt(S.legal)} of ${S.L.overs} · ${S.L.wk-S.wk} wicket${S.L.wk-S.wk===1?'':'s'} left`;
-  $('rrr').textContent=left>0&&need>0?`Need ${need} from ${left} · RRR ${(need/left*6).toFixed(1)}`:'';
+  $('rrr').textContent=inf?(S.legal?`Run rate ${(S.runs/S.legal*6).toFixed(1)}`:''):left>0&&need>0?`Need ${need} from ${left} · RRR ${(need/left*6).toFixed(1)}`:'';
   const b=S.bat[S.str],n=S.bat[S.non];
   $('bats').textContent=b?`🏏 ${b.short} ${b.r} (${b.b})`+(n&&n.in&&!n.out?` · ${n.short} ${n.r} (${n.b})`:''):'';
   $('bowl').textContent=S.bw?`${tx('Bowling','बलर')}: ${S.bw.short}, ${bowlName(S.bw)} ${Math.floor(S.bw.balls/6)}.${S.bw.balls%6}-${S.bw.r}-${S.bw.w}`:'';
@@ -505,11 +511,12 @@ function nextBall(){
   if(S.legal>0&&S.legal%6===0&&S.lastOverNote!==S.legal){
     S.lastOverNote=S.legal;call('over',true);[S.str,S.non]=[S.non,S.str];newOver();S.over=[];renderLog();hud();
     say(tx(`End of over ${S.legal/6}`,`ओभर ${S.legal/6} सकियो`),'#fff');comm(tx(`${S.bw.short} (${bowlName(S.bw)}) comes on. ${S.deepCount||'Nobody'} on the rope, check the map for gaps.`,`अब ${S.bw.short} (${bowlName(S.bw)}) बलिङमा। सिमानामा ${S.deepCount} फिल्डर, नक्सामा खाली ठाउँ हेर्नुहोस्।`));sfx.tick();
-    later(reduce?900:1800,runup);
-  }else later(reduce?300:600,runup);
+    afterTalk(reduce?500:1000,runup);
+  }else afterTalk(reduce?300:900,runup);
 }
 function finish(won){
   S.state='end';
+  if(S.cfg.both&&S.cfg.inn===1)return inningsBreak();
   const tied=!won&&S.runs===S.target-1;
   const allOut=S.wk>=S.L.wk,balls=won?S.legal:S.L.overs*6;
   R.played++;if(won)R.won++;R.bestTotal=Math.max(R.bestTotal,S.runs);
@@ -526,6 +533,17 @@ function finish(won){
   call(won?'won':tied?'tied':'lost');crowdOn(false);
   say(won?tx('WON!','जित्यो!'):tied?tx('TIED','बराबरी'):tx('LOST','हार्यो'),won?'#f5b700':'#ff6b81',true);
   $('rrr').textContent='';$('ovr').textContent='Match over · wagon wheel of your shots';
+}
+function inningsBreak(){
+  const c=S.cfg,S1={team:S.you.code,runs:S.runs,wk:S.wk,legal:S.legal};
+  crowdOn(false);call('over');
+  say(tx('Innings break','इनिङ्स ब्रेक'),'#f5b700',true);
+  R.bestTotal=Math.max(R.bestTotal,S.runs);save();
+  renderResult(tx(`${S.you.name} made ${S.runs}/${S.wk}`,`${S.you.name}: ${S.runs}/${S.wk}`),tx(`${S.opp.name} need ${S.runs+1} from ${c.overs*6} balls. Now you bat for ${S.opp.name}.`,`${S.opp.name} लाई ${c.overs*6} बलमा ${S.runs+1} रन चाहिन्छ। अब ${S.opp.name} का लागि ब्याटिङ गर्नुहोस्।`),'');
+  $('menu').querySelector('.again').innerHTML=`<button class="btn red" type="button" data-act="inn2">Bat for ${esc(S.opp.name)} →</button><button class="btn ghost" type="button" data-act="setup">Quit match</button>`;
+  S.next2={...c,team:c.opp,opp:c.team,inn:2,oppScore:{r:S.runs,w:S.wk,b:S.legal}};
+  $('play').hidden=true;$('menu').hidden=false;
+  $('rrr').textContent='';$('ovr').textContent='Innings break · wagon wheel of the 1st innings';
 }
 function renderResult(head,sub,note){
   const bat=S.bat.filter(b=>b.in),bowl=S.bowlers.filter(b=>b.balls);
@@ -614,10 +632,11 @@ function renderSetup(){
   <div class="row"><label>Your team<select id="selTeam">${teamOpts(st.team)}</select></label>
   ${m==='tour'?'':`<label>Opponent<select id="selOpp"><option value="rand">Random</option>${TEAMS.filter(t=>t.code!==st.team).map(t=>`<option value="${t.code}" ${t.code===st.opp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}</div>
   ${m==='super'?'':`<span class="lbl">Format</span>${seg('fmt',m==='tour'?[[5,'5 overs'],[10,'T10 (10 overs)']]:[[2,'2 overs'],[5,'5 overs'],[10,'T10 (10 overs)']],st.fmt)}`}
+  ${m==='tour'?'':`<span class="lbl">Innings</span>${seg('inn',[['chase','Chase a target'],['both','Bat both innings']],st.inn||'chase')}`}
   <span class="lbl">Commentary</span>${seg('lang',[['en','English'],['ne','नेपाली']],R.lang||'en')}
   <span class="lbl">Difficulty</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']],st.diff)}
   ${m==='tour'?'':`<span class="lbl">Ground</span>${seg('venue',[['gully','Gully lane'],['club','Club ground'],['stadium','Stadium lights']],st.venue)}`}
-  <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':'The other team bats first; you chase their score.'} Wickets: 2 overs 3, 5 overs 5, T10 all 10.</p>
+  <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':(st.inn==='both'?'You bat first for your team to set a target, then bat for the other team to chase it.':'The other team bats first; you chase their score.')} Wickets: 2 overs 3, 5 overs 5, T10 all 10.</p>
   <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start a new tournament':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
   <p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`+(R.bestInn?` · best innings ${esc(R.bestInn.name)} ${R.bestInn.r} (${R.bestInn.b})`:'')+(R.titles[5]||R.titles[10]?` · 🏆 titles: ${R.titles[5]||0} five-over, ${R.titles[10]||0} T10`:''):'Records are saved on this device.'} Player names are made up.</p>`;
   $('menu').hidden=false;$('play').hidden=true;
@@ -627,7 +646,7 @@ function startFromSetup(){
   const st=R.set;
   if(st.mode==='tour')return newTour();
   const opp=st.opp==='rand'||st.opp===st.team?pick(TEAMS.filter(t=>t.code!==st.team)).code:st.opp;
-  startMatch({mode:st.mode,team:st.team,opp,overs:st.mode==='super'?1:st.fmt,diff:st.diff,venue:st.venue});
+  startMatch({mode:st.mode,team:st.team,opp,overs:st.mode==='super'?1:st.fmt,diff:st.diff,venue:st.venue,both:st.inn==='both',inn:1});
 }
 function quit(){S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
 /* ---------- 3D bowl view ---------- */
@@ -838,7 +857,7 @@ function bowlView(now){
   if(L.sky==='night'){ctx.fillStyle='#ffffff08';ctx.fillRect(0,0,W,H)}
   // score bug
   if(S.cfg){ctx.fillStyle='#061a4ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(16,H-58,330,40,8):ctx.rect(16,H-58,330,40);ctx.fill();ctx.fillStyle=you.c1;ctx.fillRect(16,H-58,8,40);
-    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='800 20px Mukta,sans-serif';ctx.fillText(`${you.code} ${S.runs}/${S.wk}`,32,H-31);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(`${oversTxt(S.legal)} ov · need ${Math.max(0,S.target-S.runs)} · v ${opp.code}`,150,H-32)}
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='800 20px Mukta,sans-serif';ctx.fillText(`${you.code} ${S.runs}/${S.wk}`,32,H-31);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(`${oversTxt(S.legal)} ov · ${S.target===Infinity?'1st inns':'need '+Math.max(0,S.target-S.runs)} · v ${opp.code}`,150,H-32)}
   if(b&&b.tStart&&now-b.tStart<2200){ctx.globalAlpha=clamp(1-(now-b.tStart-1600)/600,0,1);ctx.fillStyle='#061a4acc';ctx.beginPath();ctx.roundRect?ctx.roundRect(16,14,230,52,10):ctx.rect(16,14,230,52);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 26px Mukta,sans-serif';ctx.textAlign='left';ctx.fillText(`${b.kmh} km/h`,30,42);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(`${S.bw?S.bw.short+' · ':''}${lbl(st==='ball'&&b.type==='slow'?'Fast':b.label)}`,30,60);ctx.globalAlpha=1}
   miniMap();
   ctx.font='700 14px Mukta,sans-serif';ctx.fillStyle='#ffffffb0';ctx.textAlign='right';ctx.fillText('◀ LEG   ·   OFF ▶',W-14,H-14);
@@ -954,7 +973,7 @@ $('menu').addEventListener('click',e=>{
   if(sb){const k=sb.parentElement.dataset.k,v=sb.dataset.v;if(k==='lang'){R.lang=v;setLang()}else R.set[k]=k==='fmt'?+v:v;save();renderSetup();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
-  ({start:startFromSetup,again:()=>startMatch({...lastCfg,oppScore:null}),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.id==='selTeam'){R.set.team=e.target.value;if(R.set.opp===R.set.team)R.set.opp='rand'}
