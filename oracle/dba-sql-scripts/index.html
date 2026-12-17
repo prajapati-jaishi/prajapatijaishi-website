@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 Oracle DBA SQL scripts for everyday checks | Oracle DBA guide</title>
+<meta name="description" content="Copy-ready Oracle DBA SQL scripts: tablespace and ASM usage, top SQL, wait events, blocking sessions, TEMP and FRA usage, archive volume, Data Guard lag, invalid objects and stale stats.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/dba-sql-scripts/">
+<meta property="og:title" content="14 Oracle DBA SQL scripts for everyday checks | Oracle DBA guide">
+<meta property="og:description" content="Copy-ready Oracle DBA SQL scripts: tablespace and ASM usage, top SQL, wait events, blocking sessions, TEMP and FRA usage, archive volume, Data Guard lag, invalid objects and stale stats.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/dba-sql-scripts/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "14 Oracle DBA SQL scripts for everyday checks", "description": "Copy-ready Oracle DBA SQL scripts: tablespace and ASM usage, top SQL, wait events, blocking sessions, TEMP and FRA usage, archive volume, Data Guard lag, invalid objects and stale stats.", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/dba-sql-scripts/"}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../index.html">Oracle guides</a></p>
+  <h1>14 Oracle DBA SQL scripts for everyday checks</h1>
+  <p>Copy-ready queries for the checks every Oracle DBA runs, with a Copy button on each.</p>
+  <p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-17</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#s1">Tablespace usage against max size</a></li><li><a href="#s2">ASM disk group space</a></li><li><a href="#s3">Top 10 SQL by elapsed time</a></li><li><a href="#s4">What active sessions are waiting on</a></li><li><a href="#s5">Sessions by user and machine</a></li><li><a href="#s6">Blocking sessions</a></li><li><a href="#s7">Long-running operations and progress</a></li><li><a href="#s8">Who is using TEMP</a></li><li><a href="#s9">Fast recovery area usage</a></li><li><a href="#s10">Archive log volume per day</a></li><li><a href="#s11">Data Guard lag (run on the standby)</a></li><li><a href="#s12">Invalid objects, then recompile</a></li><li><a href="#s13">Tables with stale optimizer statistics</a></li><li><a href="#s14">Errors in the alert log, last 24 hours (12.2+)</a></li></ol></nav>
+<p>These are the queries I reach for most days. They run on Oracle 12c, 19c and 23ai unless noted, need a user with <code>SELECT ANY DICTIONARY</code> or DBA role, and only read data.</p><h2 id="s1">1. Tablespace usage against max size</h2><pre><code>SELECT m.tablespace_name,
+       ROUND(m.used_space      * t.block_size / POWER(1024,3), 2) AS used_gb,
+       ROUND(m.tablespace_size * t.block_size / POWER(1024,3), 2) AS max_gb,
+       ROUND(m.used_percent, 1) AS used_pct
+FROM   dba_tablespace_usage_metrics m
+JOIN   dba_tablespaces t ON t.tablespace_name = m.tablespace_name
+ORDER  BY m.used_percent DESC;</code></pre><h2 id="s2">2. ASM disk group space</h2><pre><code>SELECT name, type, state,
+       ROUND(total_mb / 1024) AS total_gb,
+       ROUND(free_mb / 1024)  AS free_gb,
+       ROUND(usable_file_mb / 1024) AS usable_gb
+FROM   v$asm_diskgroup;</code></pre><h2 id="s3">3. Top 10 SQL by elapsed time</h2><pre><code>SELECT sql_id, executions,
+       ROUND(elapsed_time / 1e6) AS elapsed_s,
+       ROUND(elapsed_time / NULLIF(executions, 0) / 1e3, 1) AS ms_per_exec,
+       buffer_gets, disk_reads,
+       SUBSTR(sql_text, 1, 80) AS sql_text
+FROM   v$sqlstats
+ORDER  BY elapsed_time DESC
+FETCH FIRST 10 ROWS ONLY;</code></pre><h2 id="s4">4. What active sessions are waiting on</h2><pre><code>SELECT event, wait_class, COUNT(*) AS sessions
+FROM   v$session
+WHERE  status = &#x27;ACTIVE&#x27; AND wait_class &lt;&gt; &#x27;Idle&#x27;
+GROUP  BY event, wait_class
+ORDER  BY sessions DESC;</code></pre><h2 id="s5">5. Sessions by user and machine</h2><pre><code>SELECT username, machine, status, COUNT(*) AS sessions
+FROM   v$session
+WHERE  type = &#x27;USER&#x27;
+GROUP  BY username, machine, status
+ORDER  BY sessions DESC;</code></pre><h2 id="s6">6. Blocking sessions</h2><pre><code>SELECT inst_id, sid, serial#, username, event,
+       blocking_instance, blocking_session, sql_id,
+       ROUND(wait_time_micro / 1e6) AS wait_secs
+FROM   gv$session
+WHERE  blocking_session IS NOT NULL;</code></pre><h2 id="s7">7. Long-running operations and progress</h2><pre><code>SELECT sid, serial#, opname, target,
+       ROUND(sofar / totalwork * 100, 1) AS pct_done,
+       time_remaining AS secs_left
+FROM   v$session_longops
+WHERE  totalwork &gt; 0 AND sofar &lt;&gt; totalwork;</code></pre><h2 id="s8">8. Who is using TEMP</h2><pre><code>SELECT s.sid, s.serial#, s.username, s.sql_id, u.segtype,
+       ROUND(u.blocks * t.block_size / POWER(1024,2)) AS temp_mb
+FROM   v$tempseg_usage u
+JOIN   v$session s       ON s.saddr = u.session_addr
+JOIN   dba_tablespaces t ON t.tablespace_name = u.tablespace
+ORDER  BY temp_mb DESC;</code></pre><h2 id="s9">9. Fast recovery area usage</h2><pre><code>SELECT name,
+       ROUND(space_limit       / POWER(1024,3), 1) AS limit_gb,
+       ROUND(space_used        / POWER(1024,3), 1) AS used_gb,
+       ROUND(space_reclaimable / POWER(1024,3), 1) AS reclaimable_gb,
+       number_of_files
+FROM   v$recovery_file_dest;
+
+SELECT file_type, percent_space_used, percent_space_reclaimable, number_of_files
+FROM   v$recovery_area_usage;</code></pre><h2 id="s10">10. Archive log volume per day</h2><pre><code>SELECT TRUNC(first_time) AS day,
+       COUNT(*) AS logs,
+       ROUND(SUM(blocks * block_size) / POWER(1024,3), 2) AS gb
+FROM   v$archived_log
+WHERE  dest_id = 1 AND first_time &gt; SYSDATE - 14
+GROUP  BY TRUNC(first_time)
+ORDER  BY day;</code></pre><h2 id="s11">11. Data Guard lag (run on the standby)</h2><pre><code>SELECT name, value, time_computed
+FROM   v$dataguard_stats
+WHERE  name IN (&#x27;transport lag&#x27;, &#x27;apply lag&#x27;);
+
+SELECT * FROM v$archive_gap;</code></pre><h2 id="s12">12. Invalid objects, then recompile</h2><pre><code>SELECT owner, object_type, object_name
+FROM   dba_objects
+WHERE  status = &#x27;INVALID&#x27;
+ORDER  BY owner, object_type, object_name;
+
+-- Recompile everything invalid (as SYSDBA)
+@?/rdbms/admin/utlrp.sql</code></pre><h2 id="s13">13. Tables with stale optimizer statistics</h2><pre><code>SELECT owner, table_name, last_analyzed
+FROM   dba_tab_statistics
+WHERE  stale_stats = &#x27;YES&#x27;
+AND    owner NOT IN (SELECT username FROM dba_users WHERE oracle_maintained = &#x27;Y&#x27;)
+ORDER  BY owner, table_name;</code></pre><h2 id="s14">14. Errors in the alert log, last 24 hours (12.2+)</h2><pre><code>SELECT originating_timestamp, message_text
+FROM   v$diag_alert_ext
+WHERE  originating_timestamp &gt; SYSTIMESTAMP - INTERVAL &#x27;1&#x27; DAY
+AND    message_text LIKE &#x27;%ORA-%&#x27;
+ORDER  BY originating_timestamp;</code></pre><div class="note">Running these against production? They are read-only, but <code>V$SQLSTATS</code> and <code>V$DIAG_ALERT_EXT</code> can be slow on very busy systems. Run them off-peak the first time.</div>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>More Oracle guides</h2>
+<div class="next"><a href="../tablespace-full/index.html">Fix ORA-01653: tablespace full</a><a href="../blocking-sessions/index.html">Find and clear blocking sessions</a><a href="../rman-backup-scripts/index.html">RMAN backup scripts that work</a><a href="../dba-interview-questions/index.html">Oracle DBA interview questions</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../../js/copy-code.js" defer></script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>

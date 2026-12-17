@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEPSE share calculator</title>
+<title>NEPSE share calculator: buy and sell fees, tax and break-even</title>
+<meta name="description" content="Free NEPSE share calculator: broker commission, SEBON fee, DP charge, capital gains tax, profit and break-even price for buying and selling shares in Nepal.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/nepse-calculator/">
 <meta name="claude:search" content="A calculator for buying and selling shares on the Nepal Stock Exchange. Enter units and price to see broker commission, SEBON fee, DP charge, capital gains tax, profit and break-even price. It looks like a clean finance app in crimson and deep blue. Also called a share buy sell calculator or brokerage fee calculator.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
+<style>.more{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.more a{background:var(--panel);color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600}.ad-slot{max-width:1040px;margin:0 auto 24px;padding:0 max(5vw,16px)}.ad-slot:empty{display:none}.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft)}</style>
 <style>
 .head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:110px}
 .head p{color:#d6def5}
@@ -112,10 +115,13 @@ tr.tot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
     <div><b>Capital gains tax, individuals</b>3.75% held over 365 days, 5% otherwise (from 22 Sep 2026)</div>
   </div>
   <p>Commission and SEBON fee apply on both buying and selling. Tax applies only to profit. These rates follow published broker and SEBON schedules as of December 2026; your broker's contract note is the final word.</p>
+  <h2>More share-market tools</h2>
+  <div class="more"><a href="../ipo-calculator/index.html">IPO calculator</a><a href="../broker-commission/index.html">Broker commission</a><a href="../capital-gains/index.html">Capital gains tax</a><a href="../sip-calculator/index.html">SIP calculator</a></div>
 </section>
+<aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+  <span>Built by Prajapati Jaishi</span><span><a href="../../index.html#apps">More apps</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
 </div></footer>
 
 <script>
@@ -178,5 +184,6 @@ tr.tot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="../../js/ads.js" defer></script>
 </body>
 </html>

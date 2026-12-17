@@ -1,0 +1,37 @@
+/* Long-form guides */
+.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff}
+.head p{color:#d6def5}
+.head h1{font-size:clamp(32px,5vw,48px);max-width:24ch}
+.crumbs{font-size:15px;color:#c9d2ec;margin-bottom:8px}
+.crumbs a{color:#fff}
+.meta{font-size:15px;color:#c9d2ec}
+article.post{max-width:780px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+article.post h2{font-size:clamp(26px,3.4vw,34px);margin-top:1.6em}
+article.post h3{margin-top:1.4em}
+article.post p,article.post li{max-width:none}
+article.post ul,article.post ol{padding-left:1.3em}
+article.post li{margin-bottom:.4em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:5px}
+pre{position:relative;background:#0b1430;color:#e6ebfa;border-radius:12px;padding:40px 18px 16px;overflow-x:auto;font-size:14.5px;line-height:1.5;margin:0 0 1.2em}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:13px;font-weight:600;background:#ffffff1f;color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.note{border-left:4px solid var(--gold);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:0 0 1.2em}
+.warn{border-left-color:var(--red)}
+.toc{background:var(--panel);border-radius:12px;padding:14px 20px;margin-bottom:1.5em}
+.toc b{display:block}.toc ol{margin:6px 0 0}
+details.qa{border-bottom:1px solid var(--line);padding:12px 0}
+details.qa summary{font-weight:700;cursor:pointer;font-size:18px}
+details.qa[open] summary{color:var(--red)}
+details.qa>div{padding-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 8px}
+.cards a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cards a:hover{border-color:var(--red)}
+.cards h3{margin-bottom:6px}
+.cards p{color:var(--soft);font-size:15.5px;margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-bottom:6px}
+.ad-slot{margin:24px 0}
+.ad-slot:empty{display:none}
+.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.next{display:flex;flex-wrap:wrap;gap:8px}
+.next a{background:var(--panel);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600}
