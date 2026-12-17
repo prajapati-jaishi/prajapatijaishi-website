@@ -108,3 +108,16 @@ test('image and voice', async () => {
   const m = await (await worker.fetch(req('/models', null, ORIGIN, 'GET'), env())).json();
   assert.equal(m.images.length, 2);
 });
+
+test('serves the page from the repo with same-origin API', async () => {
+  globalThis.fetch = async url => new Response(url.endsWith('.css') ? 'body{}' : '<link href="../../css/site.css"><script src="config.js"></script><a href="../../index.html#apps">x</a>');
+  let res = await worker.fetch(req('/', null, '', 'GET'), env());
+  const html = await res.text();
+  assert.match(html, /window.PRAZBOT_API = location.origin/);
+  assert.match(html, /href="\/site.css"/);
+  assert.match(html, /prajapatijaishi.com.np\/index.html#apps/);
+  res = await worker.fetch(req('/site.css', null, '', 'GET'), env());
+  assert.equal(res.headers.get('Content-Type'), 'text/css; charset=utf-8');
+  res = await worker.fetch(req('/chat', { messages: [{ role: 'user', content: 'hi' }], models: ['granite-4'] }, 'https://prazbot.prajapatijaishi.workers.dev'), env());
+  assert.equal(res.status, 200);
+});

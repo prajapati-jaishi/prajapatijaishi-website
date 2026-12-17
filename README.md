@@ -42,7 +42,7 @@ that holds every key, so nothing secret is in this public repo. No database.
   browser speech recognition for the mic.
 - Rate limits: 30 model calls a minute per visitor, 200 site-wide (Workers rate limiting).
 
-Live at https://prazbot.prajapatijaishi.workers.dev (first deployed via the Cloudflare
+Live at https://prazbot.prajapatijaishi.workers.dev (the Worker also serves the page itself there; first deployed via the Cloudflare
 connector). For deploys from GitHub: add repo secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers")
 and `CLOUDFLARE_ACCOUNT_ID`, then run the "Deploy PrazBot API" action. It deploys the
 Worker and writes its URL into `apps/prazbot/config.js`. Tests: `cd workers/prazbot && npm test`.
