@@ -18,3 +18,10 @@ GitHub Pages serves the `main` branch from the repo root; `CNAME` holds the
 custom domain. DNS is on Cloudflare (DNS only): four A records
 185.199.108-111.153 for `@` and a CNAME `www` -> prajapati-jaishi.github.io.
 Every push goes live in about a minute.
+
+## Apps
+- `apps/nepse-calculator` – NEPSE buy/sell fees, tax and break-even
+- `apps/live-scores` – live cricket and football scores (ESPN public feed)
+- `apps/gully-cricket` – original batting timing game
+- `apps/loan-emi` – loan EMI planner with prepayment savings
+- `apps/nepali-date` – BS ↔ AD converter; uses nepali-date-converter (MIT, bundled with its licence)

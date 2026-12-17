@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan EMI planner</title>
+<meta name="claude:search" content="A loan EMI calculator for home, car and personal loans in rupees or dollars. Enter the amount, interest rate and term to see the monthly instalment, total interest, payoff date, how much an extra monthly payment saves, and a year-by-year schedule. Clean finance app look in crimson and deep blue. Also called a mortgage or EMI calculator.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<style>
+.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:110px}
+.head p{color:#d6def5}
+.head h1{font-size:clamp(34px,5vw,50px)}
+.app{max-width:1100px;margin:-90px auto 0;padding:0 max(5vw,16px) 30px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #061a4a33;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+@media(max-width:780px){.card{grid-template-columns:minmax(0,1fr)}}
+form{padding:24px;display:grid;gap:16px;align-content:start;border-right:1px solid var(--line)}
+@media(max-width:780px){form{border-right:0;border-bottom:1px solid var(--line)}}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select{font:inherit;font-size:17px;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+input:focus,select:focus{border-color:var(--blue);outline:3px solid #f5b70066}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--red);background:none;border:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:14px;color:var(--soft);font-weight:400}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--red)}
+.out{padding:24px}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.big b{font-size:clamp(36px,5.5vw,52px);line-height:1}
+.big span{color:var(--soft)}
+.sub{color:var(--soft);font-size:15px;margin:6px 0 18px}
+.split{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--panel)}
+.split i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:8px 0 18px}
+.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.kv b{display:block;font-size:20px}
+.kv span{font-size:14px;color:var(--soft)}
+.save{margin-top:14px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--up) 14%,transparent);font-size:16px}
+.save b{color:var(--up)}
+.sched{max-width:1100px;margin:0 auto;padding:10px max(5vw,16px) 56px}
+.sched h2{font-size:28px}
+.yr{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,120px);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.yr .bb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel)}
+.yr .bb i{display:block;height:100%}
+.yr .r{text-align:right;font-variant-numeric:tabular-nums}
+.yr.h{font-weight:700;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
+</div></header>
+
+<section class="band head"><div class="wrap" style="max-width:1100px">
+  <h1>Loan EMI planner</h1>
+  <p>Know your monthly instalment, the real cost of interest, and how much paying a little extra each month saves you.</p>
+</div></section>
+
+<div class="app"><div class="card">
+  <form id="f" autocomplete="off">
+    <div class="presets" aria-label="Quick presets">
+      <button type="button" data-p="home">Home loan</button>
+      <button type="button" data-p="car">Car loan</button>
+      <button type="button" data-p="personal">Personal loan</button>
+    </div>
+    <div class="row">
+      <label>Currency
+        <select id="cur"><option value="NPR">Rs (NPR)</option><option value="USD">$ (USD)</option><option value="INR">₹ (INR)</option></select>
+      </label>
+      <label>Start month<input id="start" type="month"></label>
+    </div>
+    <label>Loan amount<input id="amt" type="number" inputmode="decimal" min="0" step="1000" value="5000000"></label>
+    <div class="row">
+      <label>Interest rate (% a year)<input id="rate" type="number" inputmode="decimal" min="0" max="50" step="0.05" value="9.5"></label>
+      <label>Term (years)<input id="yrs" type="number" inputmode="numeric" min="1" max="40" step="1" value="20"></label>
+    </div>
+    <label>Extra payment each month<input id="extra" type="number" inputmode="decimal" min="0" step="500" value="5000"><span class="hint">Optional. Goes straight to the principal.</span></label>
+  </form>
+  <div class="out" aria-live="polite">
+    <div class="big"><b id="emi">0</b><span>every month</span></div>
+    <div class="sub" id="sub"></div>
+    <div class="split" id="split"></div>
+    <div class="leg" id="leg"></div>
+    <div class="kv">
+      <div><b id="tint">0</b><span>total interest</span></div>
+      <div><b id="tpay">0</b><span>total you pay</span></div>
+      <div><b id="months">0</b><span>months to pay off</span></div>
+      <div><b id="end">–</b><span>debt-free by</span></div>
+    </div>
+    <div class="save" id="save" hidden></div>
+  </div>
+</div>
+<p class="hint" style="margin:10px 4px 0">Opens with an example home loan. Results update as you type and are remembered on this device.</p>
+</div>
+
+<section class="sched">
+  <h2>Year by year</h2>
+  <p class="hint">How each year's payments split between principal and interest, and what you still owe at year end.</p>
+  <div id="years"></div>
+</section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+</div></footer>
+
+<script>
+{
+  const $=i=>document.getElementById(i),KEY='pj-emi',ids=['cur','start','amt','rate','yrs','extra'];
+  const presets={home:{amt:5000000,rate:9.5,yrs:20,extra:5000},car:{amt:2500000,rate:11,yrs:7,extra:0},personal:{amt:500000,rate:14,yrs:3,extra:0}};
+  const now=new Date();$('start').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)ids.forEach(k=>{if(s[k]!=null&&s[k]!=='')$(k).value=s[k]})}catch(e){}
+  const num=i=>Math.max(0,parseFloat($(i).value)||0);
+  function money(x){
+    const c=$('cur').value,loc=c==='USD'?'en-US':'en-IN',sym={NPR:'Rs ',USD:'$',INR:'₹'}[c];
+    return sym+Math.round(x).toLocaleString(loc);
+  }
+  function plan(P,r,n,extra){
+    const m=r/1200,emi=m?P*m*(1+m)**n/((1+m)**n-1):P/n;
+    let bal=P,mo=0,ti=0;const yrs=[];
+    while(bal>0.005&&mo<n){
+      const i=bal*m;let p=Math.min(bal,emi-i+extra);
+      bal-=p;ti+=i;
+      const y=Math.floor(mo/12);(yrs[y]??={p:0,i:0,bal:0});yrs[y].p+=p;yrs[y].i+=i;yrs[y].bal=Math.max(0,bal);
+      mo++;
+    }
+    return{emi,months:mo,ti,yrs};
+  }
+  function addMonths(n){const [y,m]=($('start').value||'').split('-').map(Number);if(!y)return'–';const d=new Date(y,m-1+n-1,1);return d.toLocaleDateString([], {month:'long',year:'numeric'})}
+  function render(){
+    const P=num('amt'),r=num('rate'),n=Math.round(num('yrs')*12),x=num('extra');
+    if(!P||!n){$('emi').textContent=money(0);return}
+    const base=plan(P,r,n,0),pl=plan(P,r,n,x);
+    $('emi').textContent=money(base.emi);
+    $('sub').textContent=x?`Plus ${money(x)} extra, you pay ${money(base.emi+x)} a month.`:`For ${n} months at ${r}% a year.`;
+    const tot=P+pl.ti;
+    $('split').innerHTML=`<i style="width:${P/tot*100}%;background:var(--blue)"></i><i style="width:${pl.ti/tot*100}%;background:var(--red)"></i>`;
+    $('leg').innerHTML=`<span style="--c:var(--blue)">Principal ${(P/tot*100).toFixed(0)}%</span><span style="--c:var(--red)">Interest ${(pl.ti/tot*100).toFixed(0)}%</span>`;
+    $('tint').textContent=money(pl.ti);$('tpay').textContent=money(tot);$('months').textContent=pl.months;$('end').textContent=addMonths(pl.months);
+    if(x&&pl.months<base.months){const sv=base.ti-pl.ti,mm=base.months-pl.months;$('save').hidden=false;$('save').innerHTML=`Paying ${money(x)} extra each month saves <b>${money(sv)}</b> in interest and clears the loan <b>${Math.floor(mm/12)?Math.floor(mm/12)+' yr ':''}${mm%12?mm%12+' mo ':''}</b>sooner.`}else $('save').hidden=true;
+    const mx=Math.max(...pl.yrs.map(y=>y.p+y.i));
+    $('years').innerHTML=`<div class="yr h"><span>Year</span><span>Principal / interest paid</span><span class="r">Balance</span></div>`+pl.yrs.map((y,k)=>`<div class="yr"><span>${k+1}</span><div class="bb" style="width:${(y.p+y.i)/mx*100}%" title="Principal ${money(y.p)}, interest ${money(y.i)}"><i style="width:${y.p/(y.p+y.i)*100}%;background:var(--blue)"></i><i style="width:${y.i/(y.p+y.i)*100}%;background:var(--red)"></i></div><span class="r">${money(y.bal)}</span></div>`).join('');
+    try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(ids.map(k=>[k,$(k).value]))))}catch(e){}
+  }
+  document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=presets[b.dataset.p];for(const k in p)$(k).value=p[k];render()}));
+  $('f').addEventListener('input',render);$('f').addEventListener('change',render);$('f').addEventListener('submit',e=>e.preventDefault());
+  render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
