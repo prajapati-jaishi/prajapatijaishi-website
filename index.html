@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>document.documentElement.classList.add("js")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prajapati Jaishi</title>
@@ -15,14 +16,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <style>
-.hero{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:0}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:end}
-.hero .txt{padding-bottom:clamp(40px,6vw,88px)}
-.hero p{color:#d6def5}
-.hero .role{font-size:clamp(19px,2.2vw,24px);font-weight:600;color:#fff;margin-bottom:.6em}
-.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.hero svg{display:block;width:100%;height:auto}
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .txt{padding-bottom:0}}
 
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border-radius:14px;overflow:hidden;margin-top:32px}
 .figs div{background:var(--bg);padding:20px}
@@ -86,69 +79,65 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .contact .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
 .contact .acts{display:flex;flex-wrap:wrap;gap:12px}
 .contact .btn.ghost{color:var(--ink)}
+
+/* Home: a mostly empty 3D stage. Sections open on a sheet that unfolds over it. */
+html,body{background:#040c26}
+.stage{position:fixed;inset:0;overflow:hidden;color:#fff;background:radial-gradient(120% 70% at 50% 62%,#1b3f9e 0,#0a1f5c 38%,#040c26 75%)}
+#sky3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage-ui{position:absolute;left:0;right:0;top:max(12vh,64px);text-align:center;padding:0 20px;pointer-events:none}
+.stage-ui>*{pointer-events:auto}
+.mono{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--red);font-weight:800;font-size:21px;box-shadow:0 0 0 6px #dc143c33,0 0 40px #dc143c88}
+.stage h1{font-size:clamp(44px,9vw,96px);margin:18px 0 6px;letter-spacing:-.02em;text-shadow:0 4px 30px #000a;animation:rise 1.2s .1s cubic-bezier(.2,.8,.2,1) both}
+.stage .role{margin:0 auto;color:#c9d6ff;font-size:clamp(17px,2.4vw,22px);font-weight:600;max-width:none;animation:rise 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+.stage .intro{margin:14px auto 0;max-width:620px;color:#b4c3ee;font-size:clamp(15px,1.9vw,18px);line-height:1.5;text-shadow:0 2px 12px #000c;animation:rise 1.2s .4s cubic-bezier(.2,.8,.2,1) both}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px auto 0;max-width:560px;animation:rise 1.2s .5s cubic-bezier(.2,.8,.2,1) both}
+.pills a{text-decoration:none;font-weight:800;padding:10px 20px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff38;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .2s}
+.pills a:hover,.pills a:focus-visible{background:#ffffff2e;transform:translateY(-2px)}
+.pills a.hot{background:var(--red);border-color:var(--red);box-shadow:0 6px 24px #dc143c66}
+.hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0 auto;text-align:center;font-size:14px;color:#9fb2e8;max-width:none;animation:rise 1s 1.4s both;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.sheet{position:relative;z-index:1;background:var(--bg)}
+.js .sheet{display:none;position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain}
+.js .sheet.on{display:block;transform-origin:50% 0;animation:sheet-in .75s cubic-bezier(.2,.85,.25,1) both}
+@keyframes sheet-in{from{opacity:0;transform:perspective(1400px) rotateX(-55deg) translateY(-40px)}to{opacity:1;transform:none}}
+.js .sheet main>section{display:none}
+.js .sheet main>section.on{display:block;animation:rise .6s .15s both}
+.js .sheet main>section.contact.on{display:block}
+.sheet nav a.cur{background:#ffffff26;opacity:1}
+nav a.x{font-size:18px;padding-inline:14px;position:sticky;right:0;background:var(--deep);opacity:1}
+.sheet nav a{flex:none}
+@media(max-width:700px){.sheet .brand{font-size:0;gap:0}.sheet nav a{padding:10px 9px}.stage-ui{top:max(7vh,40px)}.stage h1{margin-top:12px}}
+html:not(.js) .stage{position:relative;height:100vh}
 </style>
 </head>
 <body>
+<div class="stage" id="home">
+  <canvas id="sky3d" aria-hidden="true"></canvas>
+  <div class="stage-ui">
+    <span class="mono">PJ</span>
+    <h1>Prajapati Jaishi</h1>
+    <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
+    <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
+    <nav class="pills" aria-label="Open a section">
+      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
+    </nav>
+  </div>
+  <p class="hint">Move your finger or tilt your phone to fly through the Himalaya</p>
+</div>
+<div class="sheet" id="sheet">
 <header class="top"><div class="wrap">
-  <a class="brand" href="#top"><b>PJ</b>Prajapati Jaishi</a>
+  <a class="brand" href="#home" aria-label="Back to the home screen"><b>PJ</b>Prajapati Jaishi</a>
   <nav aria-label="Main">
-    <a href="#about" class="hide-sm">About</a>
-    <a href="#career" class="hide-sm">Career</a>
+    <a href="#about">About</a>
+    <a href="#career">Career</a>
     <a href="#apps">Apps</a>
-    <a href="#hobbies" class="hide-sm">Hobbies</a>
+    <a href="#hobbies">Hobbies</a>
     <a href="#contact">Contact</a>
+    <a href="#home" class="x" aria-label="Close and go home">✕</a>
   </nav>
 </div></header>
 
 <main id="top">
-<section class="band hero"><div class="wrap">
-  <div class="txt">
-    <h1>Prajapati Jaishi</h1>
-    <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
-    <p>Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
-    <div class="acts">
-      <a class="btn red" href="#apps">Try the apps</a>
-      <a class="btn ghost" href="#career">See my career</a>
-    </div>
-  </div>
-  <svg viewBox="0 0 640 430" role="img" aria-label="Himalayan peaks whose ridge line traces a rising share price chart">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a78" stop-opacity="0"/><stop offset="1" stop-color="#3d6fd6" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa6e8"/><stop offset="1" stop-color="#3b5fb8"/></linearGradient>
-      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4fa6"/><stop offset="1" stop-color="#173582"/></linearGradient>
-      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#132d70"/><stop offset="1" stop-color="#061a4a"/></linearGradient>
-    </defs>
-    <circle cx="520" cy="92" r="46" fill="#f5b700"/>
-    <circle cx="520" cy="92" r="64" fill="#f5b700" opacity=".15"/>
-    <!-- far range -->
-    <path d="M0 300 L70 220 L120 250 L190 150 L240 200 L300 120 L350 170 L420 90 L470 140 L540 110 L600 170 L640 150 L640 430 L0 430Z" fill="url(#far)" opacity=".55"/>
-    <!-- mid range with snow -->
-    <path d="M0 330 L90 250 L150 290 L230 190 L290 250 L370 150 L430 220 L500 170 L560 230 L640 200 L640 430 L0 430Z" fill="url(#mid)"/>
-    <path d="M230 190 L252 214 L240 212 L230 222 L220 212 L210 214Z M370 150 L396 180 L382 176 L370 190 L358 178 L344 182Z M500 170 L520 190 L508 188 L500 198 L490 188 L482 190Z" fill="#ffffff"/>
-    <path d="M370 150 L396 180 L382 176 L370 190Z M230 190 L252 214 L240 212 L230 222Z" fill="#c7d6ff"/>
-    <!-- price line on the ridge -->
-    <polyline points="0,330 90,250 150,290 230,190 290,250 370,150 430,220 500,170 560,230 640,200" fill="none" stroke="#dc143c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <g fill="#fff" stroke="#dc143c" stroke-width="3">
-      <circle cx="230" cy="190" r="6"/><circle cx="370" cy="150" r="7"/><circle cx="500" cy="170" r="6"/>
-    </g>
-    <g font-family="Mukta,sans-serif" font-weight="800" font-size="15" fill="#fff">
-      <rect x="318" y="104" width="104" height="28" rx="6" fill="#dc143c"/>
-      <text x="370" y="123" text-anchor="middle">NEPSE ▲</text>
-    </g>
-    <!-- near hills with candlesticks like prayer flags -->
-    <path d="M0 380 Q120 320 250 360 T520 350 T640 340 L640 430 L0 430Z" fill="url(#near)"/>
-    <g stroke-width="2">
-      <line x1="60" y1="330" x2="60" y2="372" stroke="#3ad08a"/><rect x="54" y="340" width="12" height="22" fill="#3ad08a"/>
-      <line x1="84" y1="322" x2="84" y2="366" stroke="#ff6b81"/><rect x="78" y="330" width="12" height="18" fill="#ff6b81"/>
-      <line x1="108" y1="310" x2="108" y2="362" stroke="#3ad08a"/><rect x="102" y="318" width="12" height="30" fill="#3ad08a"/>
-      <line x1="132" y1="300" x2="132" y2="356" stroke="#3ad08a"/><rect x="126" y="306" width="12" height="34" fill="#3ad08a"/>
-    </g>
-    <path d="M440 352 q30 -14 60 -6 q30 8 60 -6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
-    <g>
-      <rect x="452" y="346" width="10" height="12" fill="#dc143c"/><rect x="472" y="344" width="10" height="12" fill="#f5b700"/><rect x="492" y="346" width="10" height="12" fill="#fff"/><rect x="512" y="350" width="10" height="12" fill="#3ad08a"/><rect x="532" y="349" width="10" height="12" fill="#3d6fd6"/>
-    </g>
-  </svg>
-</div></section>
 
 <section class="band" id="about"><div class="wrap">
   <div class="about">
@@ -274,6 +263,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
   <span>© <span id="yr">2026</span> Prajapati Jaishi · Fort Worth, Texas</span>
   <span><a href="#apps">Apps</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
 </div></footer>
+</div>
 
 <script>
 {
@@ -305,16 +295,86 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 </script>
 <script>
 (function(){
-  document.documentElement.classList.add('js');
   document.querySelectorAll('#career .job').forEach(function(job){
     var btn=job.querySelector('.open-btn'),label=btn.textContent;
     job.querySelectorAll('li').forEach(function(li,n){li.style.setProperty('--n',n)});
     btn.addEventListener('click',function(){
       var on=job.classList.toggle('shown');
+      if(on)document.querySelectorAll('#career .job.shown').forEach(function(o){if(o!==job){o.classList.remove('shown');var b=o.querySelector('.open-btn');b.setAttribute('aria-expanded','false');b.textContent='View →'}});
       btn.setAttribute('aria-expanded',on);
       btn.textContent=on?'Hide ↑':label;
     });
   });
+})();
+</script>
+<script>
+// Home background: a 3D wireframe flight through Himalayan peaks. No libraries.
+var sky=(function(){
+  var c=document.getElementById('sky3d'),g=c.getContext('2d'),W=0,H=0,dpr=1,raf=0,last=0,travel=0,running=false;
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tx=0,ty=0,cx=0,cy=0;
+  var COLS=64,ROWS=44,SPAN=17,STEP=SPAN*2/COLS;
+  function hash(i,j){var n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)}
+  function noise(x,y){var i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+    var a=hash(i,j),b=hash(i+1,j),d=hash(i,j+1),e=hash(i+1,j+1);return a+(b-a)*fx+(d-a)*fy+(a-b-d+e)*fx*fy}
+  function ridge(x,z){var h=0,amp=1,f=1;for(var k=0;k<4;k++){var n=1-Math.abs(noise(x*f,z*f)*2-1);h+=n*n*amp;amp*=.5;f*=2.07}return h}
+  function height(x,z){var v=Math.min(1,Math.abs(x)/8);v=v*v*(3-2*v);return ridge(x*.2+50,z*.2)*(.35+5.5*v)}
+  var stars=[];for(var i=0;i<140;i++)stars.push([Math.random(),Math.random()*.55,Math.random()*1.3+.3,Math.random()*6.28]);
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);if(!running)draw(0)}
+  var rows=[];for(var r=0;r<=ROWS;r++){rows.push(new Float32Array((COLS+1)*2))}
+  function draw(now){
+    cx+=(tx-cx)*.05;cy+=(ty-cy)*.05;
+    var hz=H*(.6+cy*.08),F=H*.95,camX=cx*3.5,camH=2.6,fr=travel-Math.floor(travel),base=Math.floor(travel);
+    g.clearRect(0,0,W,H);
+    // stars
+    for(var s=0;s<stars.length;s++){var st=stars[s],a=.35+.35*Math.sin(now*.0015+st[3]);g.fillStyle='rgba(220,230,255,'+a.toFixed(2)+')';g.fillRect(st[0]*W-cx*14,st[1]*hz,st[2],st[2])}
+    // moon with glow
+    var mx=W*.88-cx*20,my=Math.max(46,H*.09),mr=Math.max(18,Math.min(W,H)*.035),gl=g.createRadialGradient(mx,my,mr*.6,mx,my,mr*4);
+    gl.addColorStop(0,'rgba(245,183,0,.35)');gl.addColorStop(1,'rgba(245,183,0,0)');g.fillStyle=gl;g.fillRect(mx-mr*4,my-mr*4,mr*8,mr*8);
+    g.fillStyle='#f5b700';g.beginPath();g.arc(mx,my,mr,0,6.283);g.fill();
+    // horizon glow
+    var hg=g.createLinearGradient(0,hz-H*.25,0,hz+10);hg.addColorStop(0,'rgba(220,20,60,0)');hg.addColorStop(1,'rgba(220,20,60,.28)');g.fillStyle=hg;g.fillRect(0,hz-H*.25,W,H*.25+10);
+    // project terrain rows
+    for(var r=0;r<=ROWS;r++){var z=r+1-fr,wz=base+r,P=rows[r];
+      for(var k=0;k<=COLS;k++){var x=-SPAN+k*STEP,h=height(x,wz);P[k*2]=W/2+(x-camX)*F/z;P[k*2+1]=hz+(camH-h)*F/z}}
+    g.lineJoin='round';
+    for(var r=ROWS;r>=0;r--){var P=rows[r],t=r/ROWS,z=r+1-fr;
+      var fade=Math.min(1,(1-t)*1.6)*Math.min(1,z/1.6);
+      g.beginPath();g.moveTo(P[0],H+50);for(var k=0;k<=COLS;k++)g.lineTo(P[k*2],P[k*2+1]);g.lineTo(P[COLS*2],H+50);g.closePath();
+      g.fillStyle='rgb(4,12,38)';g.fill();
+      var R=Math.round(220-150*t),G=Math.round(20+110*t),B=Math.round(60+195*t);
+      g.strokeStyle='rgba('+R+','+G+','+B+','+(fade*.95).toFixed(3)+')';g.lineWidth=Math.max(.6,1.8-t*1.4);g.stroke();
+      if(r<ROWS){var Q=rows[r+1];g.beginPath();for(var k=0;k<=COLS;k+=2){g.moveTo(P[k*2],P[k*2+1]);g.lineTo(Q[k*2],Q[k*2+1])}
+        g.strokeStyle='rgba('+R+','+G+','+B+','+(fade*.45).toFixed(3)+')';g.lineWidth=.8;g.stroke()}
+    }
+  }
+  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;travel+=dt*1.5;draw(now);if(running)raf=requestAnimationFrame(loop)}
+  function play(){if(running||calm){draw(0);return}running=true;last=0;raf=requestAnimationFrame(loop)}
+  function pause(){running=false;cancelAnimationFrame(raf)}
+  addEventListener('resize',size);
+  addEventListener('pointermove',function(e){tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5)});
+  addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60))});
+  c.addEventListener('click',function(){if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){})});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)pause();else if(!document.getElementById('sheet').classList.contains('on'))play()});
+  size();
+  return {play:play,pause:pause};
+})();
+</script>
+<script>
+(function(){
+  var sheet=document.getElementById('sheet'),ids=['about','career','apps','hobbies','contact'];
+  function route(){
+    var id=location.hash.slice(1);
+    if(ids.indexOf(id)<0){sheet.classList.remove('on');sky.play();return}
+    var was=sheet.classList.contains('on');
+    ids.forEach(function(k){document.getElementById(k).classList.toggle('on',k===id)});
+    sheet.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+id)});
+    if(!was){void sheet.offsetWidth;sheet.classList.add('on')}
+    sheet.scrollTop=0;sky.pause();
+  }
+  addEventListener('hashchange',route);
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))location.hash='home'});
+  route();
 })();
 </script>
 </body>
