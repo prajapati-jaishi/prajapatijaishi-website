@@ -13,7 +13,8 @@ Plain static site: no build step. Upload this folder as-is to any static host
    `{name:'My app',desc:'What it solves',href:'apps/my-app/index.html',icon:'chart'}`
    Remove `soon:true` from a planned app once it is live.
 
-## Hosting (Cloudflare Pages, free)
-Cloudflare Pages builds from the `main` branch of this repo (no build command,
-output folder `/`), so every push goes live in about a minute.
-`netlify.toml` is kept only as a fallback if the site ever moves to Netlify.
+## Hosting (GitHub Pages, free)
+GitHub Pages serves the `main` branch from the repo root; `CNAME` holds the
+custom domain. DNS is on Cloudflare (DNS only): four A records
+185.199.108-111.153 for `@` and a CNAME `www` -> prajapati-jaishi.github.io.
+Every push goes live in about a minute.
