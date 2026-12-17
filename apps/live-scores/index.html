@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live cricket and football scores</title>
+<meta name="claude:search" content="A live scoreboard for cricket and football matches that refreshes every minute. Switch between sports and between live, upcoming and finished matches, with Nepal matches pinned first and links to legal places to watch. Looks like a sports score ticker in crimson and deep blue. Also called a live score app or match centre.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<style>
+.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:28px}
+.head p{color:#d6def5;margin:0}
+.head h1{font-size:clamp(34px,5vw,50px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.seg{display:inline-flex;background:#ffffff1a;border-radius:12px;padding:4px}
+.seg button{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border:0;border-radius:9px;background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.upd{margin-left:auto;font-size:14px;color:#c9d2ec}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+.lg{margin:26px 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+.lg:first-child{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.m.np{border:2px solid var(--red)}
+.top{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
+.st{font-weight:800;border-radius:6px;padding:1px 8px;font-size:13px;white-space:nowrap}
+.st.in{background:var(--red);color:#fff}
+.st.pre{background:color-mix(in srgb,var(--blue) 15%,transparent);color:light-dark(var(--blue),#8fb0ff)}
+.st.post{background:var(--line);color:var(--soft)}
+.t{display:grid;grid-template-columns:28px minmax(40%,1fr) minmax(0,auto);gap:10px;align-items:center}
+.t img{width:28px;height:28px;object-fit:contain}
+.t .n{font-weight:600;overflow-wrap:anywhere}
+.t .s{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.t.w .n{font-weight:800}
+.sum{font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.links a{color:light-dark(var(--blue),#8fb0ff);font-weight:600}
+.empty{padding:40px 20px;text-align:center;color:var(--soft);background:var(--panel);border-radius:14px}
+.watch{background:var(--deep);color:#fff}
+.watch .wrap{max-width:1240px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.wgrid a{display:block;background:#0e2a6b;border:1px solid #2a4590;border-radius:14px;padding:16px;text-decoration:none;color:#fff}
+.wgrid b{display:block;font-size:18px}
+.wgrid span{color:#c9d2ec;font-size:15px}
+.watch p{color:#c9d2ec}
+.dot{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
+</div></header>
+
+<section class="band head"><div class="wrap" style="max-width:1240px">
+  <h1>Live cricket and football</h1>
+  <p>Scores from around the world, refreshed every minute. Nepal matches always come first.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Sport">
+      <button type="button" id="s-cricket" aria-pressed="true">Cricket</button>
+      <button type="button" id="s-soccer" aria-pressed="false">Football</button>
+    </div>
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" id="f-all" aria-pressed="true">All</button>
+      <button type="button" id="f-in" aria-pressed="false">Live</button>
+      <button type="button" id="f-pre" aria-pressed="false">Upcoming</button>
+      <button type="button" id="f-post" aria-pressed="false">Results</button>
+    </div>
+    <span class="upd" id="upd" aria-live="polite">Loading…</span>
+  </div>
+</div></section>
+
+<main id="list"><div class="empty">Loading matches…</div></main>
+
+<section class="band watch"><div class="wrap">
+  <h2>Where to watch live, legally</h2>
+  <p>This page shows scores, not video. Match streams belong to the official broadcasters, so these are the places to watch them. Football cards above also list the US channel when the feed has one.</p>
+  <div class="wgrid">
+    <a href="https://www.willow.tv/" rel="noopener"><b>Willow</b><span>Most international cricket in the US</span></a>
+    <a href="https://www.icc.tv/" rel="noopener"><b>ICC.tv</b><span>ICC events and Associate nations, Nepal included</span></a>
+    <a href="https://www.peacocktv.com/sports/premier-league" rel="noopener"><b>Peacock</b><span>Premier League in the US</span></a>
+    <a href="https://www.paramountplus.com/" rel="noopener"><b>Paramount+</b><span>Champions League in the US</span></a>
+  </div>
+  <p style="margin-top:18px;font-size:14px">Broadcast rights change by country and season; check the broadcaster's site for your region. Scores come from ESPN's public feed.</p>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+</div></footer>
+
+<script>
+{
+  const $=i=>document.getElementById(i);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const url=s=>`https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=${s}&lang=en&region=us`;
+  let sport='cricket',filter='all',data=[],timer;
+  try{const s=JSON.parse(localStorage.getItem('pj-scores')||'{}');if(s.sport)sport=s.sport;if(s.filter)filter=s.filter}catch(e){}
+  const save=()=>{try{localStorage.setItem('pj-scores',JSON.stringify({sport,filter}))}catch(e){}};
+  const isNP=e=>(e.competitors||[]).some(c=>/nepal/i.test(c.displayName+' '+(c.location||'')));
+  const when=d=>new Date(d).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const order={in:0,pre:1,post:2};
+
+  function card(e){
+    const st=e.status||e.fullStatus?.type?.state||'pre';
+    const label=st==='in'?'Live':st==='pre'?when(e.date):'Result';
+    const sum=e.fullStatus?.longSummary||e.fullStatus?.type?.detail||e.summary||'';
+    const teams=(e.competitors||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(c=>`<div class="t${c.winner?' w':''}">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span></span>'}<span class="n">${esc(c.displayName)}</span><span class="s">${esc(c.score)}</span></div>`).join('');
+    const tv=(e.broadcasts||[]).map(b=>b.name||b.shortName).filter(Boolean);
+    const link=e.link||e.links?.[0]?.href;
+    return `<article class="m${isNP(e)?' np':''}">
+      <div class="top"><span>${esc(e.description||e.name)}</span><span class="st ${st}">${st==='in'?'<span class="dot"></span> ':''}${esc(label)}</span></div>
+      ${teams}
+      ${st!=='pre'&&sum?`<div class="sum">${esc(sum)}</div>`:''}
+      <div class="links">${tv.length?`<span>Watch: ${esc(tv.join(', '))}</span>`:''}${link?`<a href="${esc(link)}" rel="noopener">Full scorecard</a>`:''}</div>
+    </article>`;
+  }
+
+  function render(){
+    for(const s of['cricket','soccer'])$('s-'+s).setAttribute('aria-pressed',sport===s);
+    for(const f of['all','in','pre','post'])$('f-'+f).setAttribute('aria-pressed',filter===f);
+    const leagues=data.map(l=>({...l,events:(l.events||[]).filter(e=>filter==='all'||(e.status||e.fullStatus?.type?.state)===filter)})).filter(l=>l.events.length);
+    if(!leagues.length){$('list').innerHTML=`<div class="empty">No ${filter==='in'?'live ':filter==='pre'?'upcoming ':filter==='post'?'finished ':''}${sport==='soccer'?'football':'cricket'} matches right now.</div>`;return}
+    leagues.forEach(l=>{l.np=l.events.some(isNP);l.live=l.events.some(e=>(e.status||e.fullStatus?.type?.state)==='in');l.events.sort((a,b)=>(isNP(b)-isNP(a))||((order[a.status]??1)-(order[b.status]??1))||(new Date(a.date)-new Date(b.date)))});
+    leagues.sort((a,b)=>(b.np-a.np)||(b.live-a.live));
+    $('list').innerHTML=leagues.map(l=>`<h2 class="lg">${esc(l.name)}</h2><div class="cards">${l.events.map(card).join('')}</div>`).join('');
+  }
+
+  async function load(){
+    clearTimeout(timer);
+    $('upd').textContent='Updating…';
+    try{
+      const r=await fetch(url(sport));
+      if(!r.ok)throw 0;
+      const j=await r.json();
+      data=j.sports?.[0]?.leagues||[];
+      $('upd').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+      render();
+    }catch(e){
+      $('upd').textContent='Could not load scores';
+      $('list').innerHTML=`<div class="empty">Scores could not load right now. Try again in a minute, or see <a href="https://www.espn.com/${sport==='soccer'?'soccer':'cricket'}/scores">ESPN scores</a>.</div>`;
+    }
+    timer=setTimeout(load,60000);
+  }
+  for(const s of['cricket','soccer'])$('s-'+s).addEventListener('click',()=>{sport=s;save();$('list').innerHTML='<div class="empty">Loading matches…</div>';load()});
+  for(const f of['all','in','pre','post'])$('f-'+f).addEventListener('click',()=>{filter=f;save();render()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+  load();
+}
+</script>
+</body>
+</html>
