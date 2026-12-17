@@ -1,5 +1,4 @@
--- D1 (SQLite) schema. Run once: wrangler d1 execute pj-site --remote --file=db/schema.sql
--- or paste into the D1 console in the Cloudflare dashboard.
+-- D1 (SQLite) schema. Paste into the D1 console in the Cloudflare dashboard once.
 
 -- App ideas that visitors suggest from the home page.
 CREATE TABLE IF NOT EXISTS app_ideas (
