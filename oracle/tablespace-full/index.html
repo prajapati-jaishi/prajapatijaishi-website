@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to fix ORA-01653: unable to extend table in tablespace | Oracle DBA guide</title>
+<meta name="description" content="Fix ORA-01653, ORA-01654 and ORA-01652 in Oracle: check real tablespace usage, resize or add datafiles, check ASM space, find temp hogs and set alerts.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/tablespace-full/">
+<meta property="og:title" content="How to fix ORA-01653: unable to extend table in tablespace | Oracle DBA guide">
+<meta property="og:description" content="Fix ORA-01653, ORA-01654 and ORA-01652 in Oracle: check real tablespace usage, resize or add datafiles, check ASM space, find temp hogs and set alerts.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/tablespace-full/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to fix ORA-01653: unable to extend table in tablespace", "description": "Fix ORA-01653, ORA-01654 and ORA-01652 in Oracle: check real tablespace usage, resize or add datafiles, check ASM space, find temp hogs and set alerts.", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/tablespace-full/"}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../index.html">Oracle guides</a></p>
+  <h1>How to fix ORA-01653: unable to extend table in tablespace</h1>
+  <p>A step-by-step fix for full tablespaces, with the queries I use on production databases.</p>
+  <p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-17</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#check">See how full each tablespace really is</a></li><li><a href="#files">Look at the datafiles</a></li><li><a href="#fix">Fix it</a></li><li><a href="#prevent">Stop it happening again</a></li></ol></nav>
+
+<p>An insert or batch job fails with one of these errors, and the application team is on the phone:</p>
+<pre><code>ORA-01653: unable to extend table APP.ORDERS by 1024 in tablespace APP_DATA
+ORA-01654: unable to extend index APP.ORDERS_PK by 1024 in tablespace APP_IDX
+ORA-01688: unable to extend table APP.SALES partition P2026 by 1024 in tablespace APP_DATA
+ORA-01652: unable to extend temp segment by 128 in tablespace TEMP</code></pre>
+<p>They all mean the same thing: Oracle needed a new extent and the tablespace had no free space big enough, and could not grow. Here is how I work through it.</p>
+<h2 id="check">1. See how full each tablespace really is</h2>
+<p><code>DBA_TABLESPACE_USAGE_METRICS</code> measures usage against the maximum size each tablespace can reach, including autoextend, so it is the number that matters:</p>
+<pre><code>SELECT m.tablespace_name,
+       ROUND(m.used_space      * t.block_size / POWER(1024,3), 2) AS used_gb,
+       ROUND(m.tablespace_size * t.block_size / POWER(1024,3), 2) AS max_gb,
+       ROUND(m.used_percent, 1)                                    AS used_pct
+FROM   dba_tablespace_usage_metrics m
+JOIN   dba_tablespaces t ON t.tablespace_name = m.tablespace_name
+ORDER  BY m.used_percent DESC;</code></pre>
+<p>In a multitenant database, connect to the PDB that raised the error first (<code>ALTER SESSION SET CONTAINER = pdb_name;</code>), or use the <code>CDB_</code> views with <code>con_id</code> from the root.</p>
+<h2 id="files">2. Look at the datafiles</h2>
+<pre><code>SELECT file_id, file_name,
+       ROUND(bytes    / POWER(1024,3), 2) AS size_gb,
+       autoextensible,
+       ROUND(maxbytes / POWER(1024,3), 2) AS max_gb,
+       increment_by
+FROM   dba_data_files
+WHERE  tablespace_name = &#x27;APP_DATA&#x27;
+ORDER  BY file_id;</code></pre>
+<p>Three common findings:</p>
+<ul>
+<li><b>Autoextend is off</b> and the file is full.</li>
+<li><b>Autoextend is on but the file reached MAXSIZE.</b> A smallfile datafile cannot exceed 4,194,303 blocks, which is about 32 GB with an 8 KB block size.</li>
+<li><b>Autoextend is on, but the disk or ASM disk group is full</b>, so the file could not grow. The alert log usually shows this.</li>
+</ul>
+<p>For ASM, check the disk group before you add anything. Use <code>usable_file_mb</code>, which accounts for mirroring:</p>
+<pre><code>SELECT name, type, total_mb, free_mb, usable_file_mb
+FROM   v$asm_diskgroup;</code></pre>
+<h2 id="fix">3. Fix it</h2>
+<p>Pick the option that fits what you found:</p>
+<h3>Resize a datafile that has room to grow</h3>
+<pre><code>ALTER DATABASE DATAFILE &#x27;+DATA/ORCL/DATAFILE/app_data.284.1145678901&#x27; RESIZE 30G;</code></pre>
+<h3>Turn on autoextend with a sensible cap</h3>
+<pre><code>ALTER DATABASE DATAFILE &#x27;+DATA/ORCL/DATAFILE/app_data.284.1145678901&#x27;
+  AUTOEXTEND ON NEXT 1G MAXSIZE 32767M;</code></pre>
+<h3>Add a datafile when the existing ones are at their limit</h3>
+<pre><code>-- ASM or Oracle Managed Files
+ALTER TABLESPACE app_data ADD DATAFILE &#x27;+DATA&#x27; SIZE 10G AUTOEXTEND ON NEXT 1G MAXSIZE 32767M;
+
+-- File system
+ALTER TABLESPACE app_data ADD DATAFILE &#x27;/u02/oradata/ORCL/app_data02.dbf&#x27;
+  SIZE 10G AUTOEXTEND ON NEXT 1G MAXSIZE 32767M;</code></pre>
+<div class="note">If the database has a physical standby with <code>STANDBY_FILE_MANAGEMENT=AUTO</code>, the new file is created there automatically. Make sure the standby has the same free space, or redo apply will stop.</div>
+<h3>ORA-01652 on TEMP</h3>
+<p>Running out of temp space is usually one bad query, not a capacity problem. Find who is using it before adding space:</p>
+<pre><code>SELECT s.sid, s.serial#, s.username, s.sql_id, u.segtype,
+       ROUND(u.blocks * t.block_size / POWER(1024,2)) AS temp_mb
+FROM   v$tempseg_usage u
+JOIN   v$session s       ON s.saddr = u.session_addr
+JOIN   dba_tablespaces t ON t.tablespace_name = u.tablespace
+ORDER  BY temp_mb DESC;</code></pre>
+<p>If the space is genuinely needed, add a tempfile: <code>ALTER TABLESPACE temp ADD TEMPFILE '+DATA' SIZE 10G AUTOEXTEND ON NEXT 1G MAXSIZE 32767M;</code></p>
+<h2 id="prevent">4. Stop it happening again</h2>
+<ul>
+<li>Alert at 85% of maximum size, not of current size. The first query above is a good monitoring check.</li>
+<li>Set server-generated alert thresholds so Enterprise Manager or your monitoring picks them up:
+<pre><code>BEGIN
+  DBMS_SERVER_ALERT.SET_THRESHOLD(
+    metrics_id              =&gt; DBMS_SERVER_ALERT.TABLESPACE_PCT_FULL,
+    warning_operator        =&gt; DBMS_SERVER_ALERT.OPERATOR_GE,
+    warning_value           =&gt; &#x27;85&#x27;,
+    critical_operator       =&gt; DBMS_SERVER_ALERT.OPERATOR_GE,
+    critical_value          =&gt; &#x27;95&#x27;,
+    observation_period      =&gt; 1,
+    consecutive_occurrences =&gt; 1,
+    instance_name           =&gt; NULL,
+    object_type             =&gt; DBMS_SERVER_ALERT.OBJECT_TYPE_TABLESPACE,
+    object_name             =&gt; &#x27;APP_DATA&#x27;);
+END;
+/</code></pre></li>
+<li>Track growth per month (from AWR <code>DBA_HIST_TBSPC_SPACE_USAGE</code>) so you can ask for storage before you need it.</li>
+<li>Consider a bigfile tablespace for very large, fast-growing data, so one file can grow far beyond 32 GB.</li>
+</ul>
+
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>More Oracle guides</h2>
+<div class="next"><a href="../blocking-sessions/index.html">Find and clear blocking sessions</a><a href="../rman-backup-scripts/index.html">RMAN backup scripts that work</a><a href="../dba-sql-scripts/index.html">14 everyday DBA SQL scripts</a><a href="../dba-interview-questions/index.html">Oracle DBA interview questions</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../../js/copy-code.js" defer></script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>

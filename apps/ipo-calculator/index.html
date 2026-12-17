@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepal IPO calculator: allotment chance and listing profit</title>
+<meta name="description" content="Free Nepal IPO calculator: amount blocked through ASBA, your chance in the 10-unit lottery, and profit after broker commission, SEBON fee and capital gains tax when you sell after listing.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/ipo-calculator/">
+<meta property="og:title" content="Nepal IPO calculator: allotment chance and listing profit">
+<meta property="og:description" content="Free Nepal IPO calculator: amount blocked through ASBA, your chance in the 10-unit lottery, and profit after broker commission, SEBON fee and capital gains tax when you sell after listing.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/apps/ipo-calculator/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/tool.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Nepal IPO calculator", "description": "Free Nepal IPO calculator: amount blocked through ASBA, your chance in the 10-unit lottery, and profit after broker commission, SEBON fee and capital gains tax when you sell after listing.", "url": "https://prajapatijaishi.com.np/apps/ipo-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NPR"}, "author": {"@type": "Person", "name": "Prajapati Jaishi"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:1040px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../../index.html#apps">Apps</a> › IPO calculator</p>
+  <h1>Nepal IPO calculator</h1>
+  <p>How much gets blocked, your odds in the allotment lottery, and what you keep if you sell after listing.</p>
+</div></section>
+<div class="app"><div class="card"><div class="body">
+<form id="f" autocomplete="off">
+  <div class="row">
+    <label>Units you apply for<input id="units" type="number" inputmode="numeric" min="10" step="10" value="10"></label>
+    <label>Issue price per unit (Rs)<input id="price" type="number" inputmode="decimal" min="0" step="1" value="100"></label>
+  </div>
+  <label>Application charge (Rs)<input id="asba" type="number" inputmode="decimal" min="0" step="1" value="5"><span class="hint">C-ASBA bank charge per application. Check your bank's rate.</span></label>
+  <h3 style="margin:8px 0 0">Allotment odds</h3>
+  <div class="row">
+    <label>Units for the general public<input id="offered" type="number" inputmode="numeric" min="0" step="10" value="1500000"></label>
+    <label>Valid applicants<input id="apps" type="number" inputmode="numeric" min="0" step="1" value="1200000"></label>
+  </div>
+  <span class="hint">When the issue is oversubscribed, winners are drawn by lottery and each gets 10 units. Use the figures from the issue manager's result notice.</span>
+  <h3 style="margin:8px 0 0">If you sell after listing</h3>
+  <div class="row">
+    <label>Expected sell price (Rs)<input id="sell" type="number" inputmode="decimal" min="0" step="1" value="350"></label>
+    <label>DP charge (Rs)<input id="dp" type="number" inputmode="decimal" min="0" step="1" value="25"></label>
+  </div>
+  <label class="check"><input id="long" type="checkbox">Held for more than 365 days</label>
+</form>
+<div class="out" aria-live="polite">
+  <div class="big"><b id="headline">Rs 0</b><span>blocked in your bank account</span></div>
+  <div class="sub" id="subline"></div>
+  <table><tbody id="tb"></tbody></table>
+  <div class="be" id="be"></div>
+</div>
+</div></div>
+<p class="hint" style="margin:10px 4px 0">Opens with example numbers. Change any field and the results update as you type.</p>
+</div>
+<aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
+<section class="notes">
+  <h2>How Nepal IPO allotment works</h2>
+  <p>You apply through MeroShare or your bank's C-ASBA service, and the full amount is blocked (not taken) in your bank account. When applications exceed the units on offer, a lottery picks winners, usually 10 units each. Everyone else has the block released after the allotment result.</p>
+  <h3>What you pay when you sell</h3>
+  <p>Your cost (WACC) for IPO shares is the issue price. When you sell, broker commission, the 0.015% SEBON fee and the DP charge come out, then capital gains tax of 5% (held 365 days or less) or 3.75% (held longer) on the profit, for individual investors from 22 Sep 2026.</p>
+  <p>Estimates only. Your bank and broker statements are the final word.</p>
+  <h2>More share-market tools</h2>
+  <div class="more"><a href="../nepse-calculator/index.html">NEPSE buy/sell calculator</a><a href="../broker-commission/index.html">Broker commission</a><a href="../capital-gains/index.html">Capital gains tax</a><a href="../sip-calculator/index.html">SIP calculator</a></div>
+</section>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../shared/nepse-fees.js"></script>
+<script>
+{
+const N=NEPSE,$=i=>document.getElementById(i),num=i=>Math.max(0,parseFloat($(i).value)||0),KEY='pj-ipo-calc';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k in s)if($(k)&&k!=='long')$(k).value=s[k];$('long').checked=!!s.long}}catch(e){}
+function render(){
+  const u=Math.floor(num('units')),p=num('price'),asba=num('asba'),off=num('offered'),ap=Math.floor(num('apps')),sp=num('sell'),dp=num('dp');
+  const blocked=u*p;
+  const winners=Math.floor(off/10);
+  const chance=ap?Math.min(1,winners/ap):1;
+  const allot=ap&&winners<ap?Math.min(u,10):u;
+  $('headline').textContent=N.fmt(blocked);
+  $('subline').textContent=ap?`About ${(chance*100).toFixed(chance<.1?2:1)}% chance of getting ${allot} units (${winners.toLocaleString('en-IN')} winners for ${ap.toLocaleString('en-IN')} applicants).`:'';
+  const s=N.sell(allot,sp,dp),cost=allot*p,gain=s.receivable-cost,rate=$('long').checked?N.CGT_LONG:N.CGT_SHORT,tax=gain>0?N.r2(gain*rate):0,net=gain-tax-asba;
+  const rows=[['Amount blocked',blocked],['Application charge',-asba],[`Units if allotted`,allot,'u'],[`Sale value at ${N.fmt(sp)}`,s.value],['Broker commission',-s.commission],['SEBON fee',-s.sebon],['DP charge',-s.dp],['Your cost (issue price × units)',-cost],[`Capital gains tax (${(rate*100).toFixed(2)}%)`,-tax],['Net profit if allotted',net,'t']];
+  $('tb').innerHTML=rows.map(([k,x,t])=>`<tr${t==='t'?' class="tot"':''}><td>${k}</td><td>${t==='u'?x:N.fmt(x)}</td></tr>`).join('');
+  const ev=chance*(gain-tax)-asba;
+  $('be').innerHTML=`Expected value of applying: <b>${N.fmt(ev)}</b> (profit if allotted × chance, minus the application charge). Listing price needed just to break even: <b>${N.fmt(breakeven(allot,p,dp,asba))}</b>.`;
+  try{localStorage.setItem(KEY,JSON.stringify({units:$('units').value,price:$('price').value,asba:$('asba').value,offered:$('offered').value,apps:$('apps').value,sell:$('sell').value,dp:$('dp').value,long:$('long').checked}))}catch(e){}
+}
+function breakeven(q,p,dp,asba){if(!q)return 0;let lo=0,hi=Math.max(1,p*3);for(let i=0;i<60;i++){const m=(lo+hi)/2;N.sell(q,m,dp).receivable-asba>=q*p?hi=m:lo=m}return hi}
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);$('f').addEventListener('submit',e=>e.preventDefault());render();
+}
+</script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>

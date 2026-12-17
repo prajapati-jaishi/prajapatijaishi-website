@@ -26,6 +26,20 @@ Every push goes live in about a minute.
 - `apps/loan-emi` – loan EMI planner with prepayment savings
 - `apps/nepali-date` – BS ↔ AD converter; uses nepali-date-converter (MIT, bundled with its licence)
 - `apps/prazbot` – PrazBot AI chat (see below)
+- `apps/ipo-calculator`, `apps/broker-commission`, `apps/capital-gains`, `apps/sip-calculator` –
+  share-market tools; fee and tax rates live in `apps/shared/nepse-fees.js` (update there, and in
+  `apps/nepse-calculator`, when rates change)
+
+## Oracle guides
+`oracle/<slug>/index.html`, styled by `css/article.css`. Add a new guide's link to `oracle/index.html`
+and `sitemap.xml`.
+
+## Ads, SEO and legal pages
+- `js/ads.js`: AdSense switch, off until you paste your `ca-pub-...` ID. Pages have hidden
+  `<aside class="ad-slot" data-ad="tool|article">` spots that fill once it is on. Also add an
+  `ads.txt` at the root with the line Google gives you.
+- `privacy/`, `disclosure/`: privacy policy and ads/affiliate disclosure.
+- `robots.txt`, `sitemap.xml`: submit the sitemap in Google Search Console.
 
 ## PrazBot (AI chat)
 The page `apps/prazbot/` talks to a small Cloudflare Worker in `workers/prazbot/`

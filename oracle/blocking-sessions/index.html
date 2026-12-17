@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to find and clear blocking sessions in Oracle | Oracle DBA guide</title>
+<meta name="description" content="Find blocking sessions and the root blocker in Oracle with GV$SESSION, see the locked object and row, check open transactions, and kill sessions safely, including RAC.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/blocking-sessions/">
+<meta property="og:title" content="How to find and clear blocking sessions in Oracle | Oracle DBA guide">
+<meta property="og:description" content="Find blocking sessions and the root blocker in Oracle with GV$SESSION, see the locked object and row, check open transactions, and kill sessions safely, including RAC.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/blocking-sessions/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to find and clear blocking sessions in Oracle", "description": "Find blocking sessions and the root blocker in Oracle with GV$SESSION, see the locked object and row, check open transactions, and kill sessions safely, including RAC.", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/blocking-sessions/"}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../index.html">Oracle guides</a></p>
+  <h1>How to find and clear blocking sessions in Oracle</h1>
+  <p>Trace "row lock contention" back to the session that caused it, then clear it without making things worse.</p>
+  <p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-17</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#who">Who is blocked, and by whom</a></li><li><a href="#tree">Find the root blocker</a></li><li><a href="#what">What is locked</a></li><li><a href="#kill">Clear it safely</a></li><li><a href="#deadlock">Deadlocks are different</a></li></ol></nav>
+
+<p>Users say the application is "hanging". The database is up, CPU is low, and sessions are waiting on <code>enq: TX - row lock contention</code>. Somebody is holding a lock that others need. Here is how to find them.</p>
+<h2 id="who">1. Who is blocked, and by whom</h2>
+<pre><code>SELECT s.inst_id, s.sid, s.serial#, s.username, s.event,
+       s.blocking_instance, s.blocking_session,
+       ROUND(s.wait_time_micro / 1e6) AS wait_secs,
+       s.sql_id, s.machine, s.program
+FROM   gv$session s
+WHERE  s.blocking_session IS NOT NULL
+ORDER  BY wait_secs DESC;</code></pre>
+<p><code>GV$SESSION</code> covers every RAC instance. On a single instance you can use <code>V$SESSION</code>.</p>
+<h2 id="tree">2. Find the root blocker</h2>
+<p>Often A blocks B, which blocks C and D. Killing B does nothing useful; you need A. This query draws the tree:</p>
+<pre><code>SELECT LPAD(&#x27; &#x27;, 2 * (LEVEL - 1)) || s.sid AS sid_tree,
+       s.serial#, s.username, s.status, s.event, s.sql_id, s.prev_sql_id,
+       s.last_call_et AS secs_in_state
+FROM   v$session s
+WHERE  s.sid IN (SELECT blocking_session FROM v$session WHERE blocking_session IS NOT NULL)
+   OR  s.blocking_session IS NOT NULL
+START  WITH s.blocking_session IS NULL
+CONNECT BY PRIOR s.sid = s.blocking_session;</code></pre>
+<p>The rows with no indent are root blockers. A very common pattern: the root blocker is <b>INACTIVE</b>, waiting on <code>SQL*Net message from client</code>. It ran an update and never committed, for example a developer's SQL Developer session or an application thread that lost its connection pool handle. Its <code>sql_id</code> is empty, so look at <code>prev_sql_id</code>.</p>
+<h2 id="what">3. What is locked</h2>
+<pre><code>SELECT lo.session_id AS sid, o.owner, o.object_name, o.object_type,
+       DECODE(lo.locked_mode, 2, &#x27;Row share&#x27;, 3, &#x27;Row exclusive&#x27;, 4, &#x27;Share&#x27;,
+                              5, &#x27;Share row exclusive&#x27;, 6, &#x27;Exclusive&#x27;, lo.locked_mode) AS lock_mode
+FROM   v$locked_object lo
+JOIN   dba_objects o ON o.object_id = lo.object_id
+ORDER  BY lo.session_id;</code></pre>
+<p>And the exact row a waiter wants (run it for a blocked SID):</p>
+<pre><code>SELECT o.owner, o.object_name,
+       DBMS_ROWID.ROWID_CREATE(1, o.data_object_id, s.row_wait_file#,
+                               s.row_wait_block#, s.row_wait_row#) AS locked_rowid
+FROM   v$session s
+JOIN   dba_objects o ON o.object_id = s.row_wait_obj#
+WHERE  s.sid = :blocked_sid;</code></pre>
+<p>Then <code>SELECT * FROM owner.table WHERE ROWID = 'AAAx...';</code> shows the row, which helps the application team see which business record is stuck.</p>
+<p>How long the blocker's transaction has been open:</p>
+<pre><code>SELECT s.sid, s.serial#, s.username, t.start_time, t.used_ublk, t.used_urec
+FROM   v$transaction t
+JOIN   v$session s ON s.taddr = t.addr
+WHERE  s.sid = :blocker_sid;</code></pre>
+<h2 id="kill">4. Clear it safely</h2>
+<p>First, ask the owner of the blocking session to commit or roll back. If that is not possible and the business agrees, end the session:</p>
+<pre><code>-- Single instance
+ALTER SYSTEM KILL SESSION &#x27;123,45678&#x27; IMMEDIATE;
+
+-- RAC: add the instance number
+ALTER SYSTEM KILL SESSION &#x27;123,45678,@2&#x27; IMMEDIATE;</code></pre>
+<div class="note warn">Killing a session rolls back its uncommitted work, and the lock is held until rollback finishes. A session that changed millions of rows can take a long time to roll back. Watch <code>used_ublk</code> in <code>V$TRANSACTION</code> go down. Never kill background processes, and double-check the SID and serial# so you do not end the wrong session.</div>
+<h2 id="deadlock">Deadlocks (ORA-00060) are different</h2>
+<p>With a deadlock, Oracle detects the cycle itself and rolls back one statement, writing a trace file named in the alert log. You do not need to kill anything. The trace's "Deadlock graph" shows the two sessions and the SQL. The fix is in the application: update rows in a consistent order, and index foreign key columns so that deleting or updating a parent row does not lock the child table.</p>
+
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>More Oracle guides</h2>
+<div class="next"><a href="../tablespace-full/index.html">Fix ORA-01653: tablespace full</a><a href="../rman-backup-scripts/index.html">RMAN backup scripts that work</a><a href="../dba-sql-scripts/index.html">14 everyday DBA SQL scripts</a><a href="../dba-interview-questions/index.html">Oracle DBA interview questions</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../../js/copy-code.js" defer></script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>

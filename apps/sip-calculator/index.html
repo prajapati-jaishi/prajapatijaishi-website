@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIP calculator Nepal: mutual fund monthly investment</title>
+<meta name="description" content="SIP calculator for Nepal mutual funds: monthly investment, expected return and yearly step-up, with a year-by-year table. Compare with a one-time lump sum.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/sip-calculator/">
+<meta property="og:title" content="SIP calculator Nepal: mutual fund monthly investment">
+<meta property="og:description" content="SIP calculator for Nepal mutual funds: monthly investment, expected return and yearly step-up, with a year-by-year table. Compare with a one-time lump sum.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/apps/sip-calculator/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/tool.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SIP calculator Nepal", "description": "SIP calculator for Nepal mutual funds: monthly investment, expected return and yearly step-up, with a year-by-year table. Compare with a one-time lump sum.", "url": "https://prajapatijaishi.com.np/apps/sip-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NPR"}, "author": {"@type": "Person", "name": "Prajapati Jaishi"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:1040px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../../index.html#apps">Apps</a> › SIP calculator</p>
+  <h1>SIP calculator</h1>
+  <p>See what a monthly investment in a mutual fund SIP could grow to, with an optional yearly increase.</p>
+</div></section>
+<div class="app"><div class="card">
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tsip" aria-selected="true">Monthly SIP</button><button type="button" role="tab" id="tlump" aria-selected="false">Lump sum</button></div>
+<div class="body">
+<form id="f" autocomplete="off">
+  <label><span id="alab">Monthly investment (Rs)</span><input id="amt" type="number" inputmode="decimal" min="0" step="500" value="5000"></label>
+  <div class="row">
+    <label>Years<input id="yrs" type="number" inputmode="numeric" min="1" max="50" step="1" value="10"></label>
+    <label>Expected return per year (%)<input id="ret" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="10"></label>
+  </div>
+  <label id="stepw">Increase the SIP each year by (%)<input id="step" type="number" inputmode="decimal" min="0" max="100" step="1" value="0"><span class="hint">A step-up SIP: raise your monthly amount as your income grows.</span></label>
+</form>
+<div class="out" aria-live="polite">
+  <div class="big"><b id="headline">Rs 0</b><span>estimated value</span></div>
+  <div class="sub" id="subline"></div>
+  <svg id="chart" viewBox="0 0 400 160" role="img" aria-label="Invested amount and estimated value by year" style="width:100%;height:auto;margin-bottom:8px"></svg>
+  <div class="legend"><span style="--c:var(--blue)">Invested</span><span style="--c:var(--red)">Growth</span></div>
+  <div style="max-height:260px;overflow:auto;margin-top:12px"><table><thead><tr><th>Year</th><th>Invested</th><th>Value</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</div></div></div>
+<aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
+<section class="notes">
+  <h2>About SIP in Nepal</h2>
+  <p>A systematic investment plan (SIP) puts a fixed amount into an open-ended mutual fund every month. Several Nepali fund managers offer SIPs, usually from a few hundred rupees a month. Buying every month means you buy more units when prices are low and fewer when they are high.</p>
+  <p>Returns are not guaranteed: the return you enter is an assumption, and NAVs can fall. The calculator compounds monthly at the rate equivalent to your yearly return and ignores fund fees and tax on dividends.</p>
+  <h2>More share-market tools</h2>
+  <div class="more"><a href="../nepse-calculator/index.html">NEPSE buy/sell calculator</a><a href="../ipo-calculator/index.html">IPO calculator</a><a href="../broker-commission/index.html">Broker commission</a><a href="../capital-gains/index.html">Capital gains tax</a></div>
+</section>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../shared/nepse-fees.js"></script>
+<script>
+{
+const N=NEPSE,$=i=>document.getElementById(i),num=i=>Math.max(0,parseFloat($(i).value)||0),KEY='pj-sip-calc';let mode='sip';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of['amt','yrs','ret','step'])if(s[k]!=null)$(k).value=s[k];mode=s.mode==='lump'?'lump':'sip'}}catch(e){}
+const short=x=>x>=1e7?(x/1e7).toFixed(2)+' cr':x>=1e5?(x/1e5).toFixed(2)+' lakh':Math.round(x).toLocaleString('en-IN');
+function render(){
+  $('tsip').setAttribute('aria-selected',mode==='sip');$('tlump').setAttribute('aria-selected',mode==='lump');
+  $('alab').textContent=mode==='sip'?'Monthly investment (Rs)':'One-time investment (Rs)';$('stepw').hidden=mode!=='sip';
+  const a=num('amt'),y=Math.min(50,Math.floor(num('yrs'))||1),r=num('ret')/100,st=num('step')/100,m=Math.pow(1+r,1/12)-1;
+  let val=mode==='lump'?a:0,inv=mode==='lump'?a:0,mon=a;const rows=[];
+  for(let yr=1;yr<=y;yr++){for(let k=0;k<12;k++){if(mode==='sip'){val+=mon;inv+=mon}val*=1+m}rows.push([yr,inv,val]);if(mode==='sip')mon*=1+st}
+  $('headline').textContent=N.fmt(N.r2(val));
+  $('subline').innerHTML=`You invest ${N.fmt(N.r2(inv))}; estimated growth <span class="pl up">${N.fmt(N.r2(val-inv))}</span> (${inv?((val/inv-1)*100).toFixed(1):0}% on what you put in).`;
+  $('tb').innerHTML=rows.map(([yr,i,v])=>`<tr><td>${yr}</td><td>Rs ${short(i)}</td><td>Rs ${short(v)}</td></tr>`).join('');
+  const W=400,H=160,mx=Math.max(1,...rows.map(x=>x[2])),bw=(W-10)/rows.length;
+  $('chart').innerHTML=rows.map(([yr,i,v],n)=>{const x=5+n*bw,hv=v/mx*(H-10),hi=i/mx*(H-10);return `<rect x="${x+bw*.12}" y="${H-hv}" width="${bw*.76}" height="${hv-hi}" fill="var(--red)" rx="2"/><rect x="${x+bw*.12}" y="${H-hi}" width="${bw*.76}" height="${hi}" fill="var(--blue)"/>`}).join('');
+  try{localStorage.setItem(KEY,JSON.stringify({mode,amt:$('amt').value,yrs:$('yrs').value,ret:$('ret').value,step:$('step').value}))}catch(e){}
+}
+$('tsip').addEventListener('click',()=>{mode='sip';if($('amt').value==='100000')$('amt').value='5000';render()});
+$('tlump').addEventListener('click',()=>{mode='lump';if($('amt').value==='5000')$('amt').value='100000';render()});
+$('f').addEventListener('input',render);$('f').addEventListener('submit',e=>e.preventDefault());render();
+}
+</script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>

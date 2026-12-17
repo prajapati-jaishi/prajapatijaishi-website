@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RMAN backup scripts: setup, cron and restore checks | Oracle DBA guide</title>
+<meta name="description" content="A practical Oracle RMAN backup setup: retention policy, block change tracking, weekly level 0 and daily level 1 scripts with cron and email alerts, and validation queries.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rman-backup-scripts/">
+<meta property="og:title" content="RMAN backup scripts: setup, cron and restore checks | Oracle DBA guide">
+<meta property="og:description" content="A practical Oracle RMAN backup setup: retention policy, block change tracking, weekly level 0 and daily level 1 scripts with cron and email alerts, and validation queries.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rman-backup-scripts/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/article.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RMAN backup scripts: setup, cron and restore checks", "description": "A practical Oracle RMAN backup setup: retention policy, block change tracking, weekly level 0 and daily level 1 scripts with cron and email alerts, and validation queries.", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rman-backup-scripts/"}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../index.html">Oracle guides</a></p>
+  <h1>RMAN backup scripts: setup, cron and restore checks</h1>
+  <p>A backup routine I would trust in production, and the checks that prove it can restore.</p>
+  <p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-17</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#config">Configure RMAN once</a></li><li><a href="#scripts">The backup scripts</a></li><li><a href="#cron">Run it from cron</a></li><li><a href="#verify">Prove the backups work</a></li></ol></nav>
+
+<p>A backup you have never restored is a hope, not a backup. This guide sets up a simple, reliable RMAN routine for a single database writing to disk or the fast recovery area, then shows how to check it.</p>
+<h2 id="config">1. Configure RMAN once</h2>
+<pre><code>rman target /
+
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE BACKUP OPTIMIZATION ON;
+CONFIGURE DEVICE TYPE DISK PARALLELISM 4 BACKUP TYPE TO COMPRESSED BACKUPSET;
+CONFIGURE ARCHIVELOG DELETION POLICY TO BACKED UP 1 TIMES TO DISK;
+SHOW ALL;</code></pre>
+<ul>
+<li><b>Recovery window of 7 days</b> keeps what you need to restore to any point in the last week.</li>
+<li><b>Controlfile autobackup</b> saves the controlfile and spfile after every backup, which you need to restore from nothing.</li>
+<li><b>Compressed backup sets</b> use the BASIC algorithm, which needs no extra licence. MEDIUM and HIGH need Advanced Compression.</li>
+<li>With a Data Guard standby, use <code>CONFIGURE ARCHIVELOG DELETION POLICY TO APPLIED ON ALL STANDBY BACKED UP 1 TIMES TO DISK;</code> so logs are not deleted before the standby applies them.</li>
+</ul>
+<p>Turn on block change tracking so level 1 backups read only changed blocks (an Enterprise Edition feature):</p>
+<pre><code>-- With DB_CREATE_FILE_DEST set (ASM or OMF)
+ALTER DATABASE ENABLE BLOCK CHANGE TRACKING;
+
+-- Or name the file
+ALTER DATABASE ENABLE BLOCK CHANGE TRACKING USING FILE &#x27;/u02/oradata/ORCL/bct.chg&#x27;;
+
+SELECT status, filename FROM v$block_change_tracking;</code></pre>
+<h2 id="scripts">2. The backup scripts</h2>
+<p>Weekly full (level 0), for example on Sunday night:</p>
+<pre><code>RUN {
+  BACKUP INCREMENTAL LEVEL 0 DATABASE TAG &#x27;WEEKLY_L0&#x27;
+    PLUS ARCHIVELOG;
+  DELETE NOPROMPT OBSOLETE;
+}</code></pre>
+<p>Daily incremental (level 1) on the other nights:</p>
+<pre><code>RUN {
+  BACKUP INCREMENTAL LEVEL 1 DATABASE TAG &#x27;DAILY_L1&#x27;
+    PLUS ARCHIVELOG;
+  DELETE NOPROMPT OBSOLETE;
+}</code></pre>
+<p>Archived logs every few hours on busy systems, so you never lose more than that window if the server dies:</p>
+<pre><code>BACKUP ARCHIVELOG ALL NOT BACKED UP 1 TIMES TAG &#x27;ARCH&#x27;;
+DELETE NOPROMPT ARCHIVELOG ALL BACKED UP 1 TIMES TO DEVICE TYPE DISK COMPLETED BEFORE &#x27;SYSDATE-1&#x27;;</code></pre>
+<h2 id="cron">3. Run it from cron with a log and an alert</h2>
+<pre><code>#!/bin/bash
+# /home/oracle/scripts/rman_backup.sh  LEVEL  (0 or 1)
+LEVEL=${1:-1}
+export ORACLE_SID=ORCL
+export ORAENV_ASK=NO
+. /usr/local/bin/oraenv &gt; /dev/null
+
+LOG=/home/oracle/logs/rman_L${LEVEL}_$(date +%Y%m%d_%H%M).log
+
+rman target / log=$LOG &lt;&lt;EOF
+RUN {
+  BACKUP INCREMENTAL LEVEL ${LEVEL} DATABASE TAG &#x27;L${LEVEL}_$(date +%Y%m%d)&#x27;
+    PLUS ARCHIVELOG;
+  DELETE NOPROMPT OBSOLETE;
+}
+EXIT;
+EOF
+
+if grep -qE &#x27;RMAN-[0-9]+|ORA-[0-9]+&#x27; &quot;$LOG&quot;; then
+  mailx -s &quot;RMAN L${LEVEL} backup FAILED on $(hostname) $ORACLE_SID&quot; dba-team@example.com &lt; &quot;$LOG&quot;
+fi
+
+# Keep 30 days of logs
+find /home/oracle/logs -name &#x27;rman_L*.log&#x27; -mtime +30 -delete</code></pre>
+<pre><code># crontab -e  (as oracle)
+0 1 * * 0    /home/oracle/scripts/rman_backup.sh 0
+0 1 * * 1-6  /home/oracle/scripts/rman_backup.sh 1</code></pre>
+<h2 id="verify">4. Prove the backups work</h2>
+<p>Check last week's jobs from SQL*Plus:</p>
+<pre><code>SELECT session_key, input_type, status,
+       TO_CHAR(start_time, &#x27;YYYY-MM-DD HH24:MI&#x27;) AS started,
+       time_taken_display, output_bytes_display
+FROM   v$rman_backup_job_details
+WHERE  start_time &gt; SYSDATE - 7
+ORDER  BY start_time DESC;</code></pre>
+<p>Ask RMAN what it would need, without restoring anything:</p>
+<pre><code>LIST BACKUP SUMMARY;
+REPORT NEED BACKUP;
+CROSSCHECK BACKUP;
+DELETE NOPROMPT EXPIRED BACKUP;
+
+-- Reads the backup pieces and checks them, writes nothing to the database
+RESTORE DATABASE VALIDATE;
+RESTORE ARCHIVELOG FROM TIME &#x27;SYSDATE-1&#x27; VALIDATE;
+
+-- Checks the live datafiles for physical and logical corruption
+BACKUP VALIDATE CHECK LOGICAL DATABASE;
+SELECT * FROM v$database_block_corruption;</code></pre>
+<p>Watch a running backup:</p>
+<pre><code>SELECT sid, opname, ROUND(sofar / totalwork * 100, 1) AS pct_done, time_remaining
+FROM   v$session_longops
+WHERE  opname LIKE &#x27;RMAN%&#x27; AND totalwork &gt; 0 AND sofar &lt;&gt; totalwork;</code></pre>
+<div class="note">Validation is not a full test. At least once a quarter, restore to a separate server (or use <code>DUPLICATE</code>) and open the database. Time it: that number is your real recovery time.</div>
+
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>More Oracle guides</h2>
+<div class="next"><a href="../tablespace-full/index.html">Fix ORA-01653: tablespace full</a><a href="../blocking-sessions/index.html">Find and clear blocking sessions</a><a href="../dba-sql-scripts/index.html">14 everyday DBA SQL scripts</a><a href="../dba-interview-questions/index.html">Oracle DBA interview questions</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../../js/copy-code.js" defer></script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>
