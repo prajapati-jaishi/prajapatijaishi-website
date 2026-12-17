@@ -83,7 +83,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 
 /* Home: a mostly empty 3D stage. Sections open on a sheet that unfolds over it. */
 html,body{background:#040c26}
-.stage{position:fixed;inset:0;overflow:hidden;color:#fff;background:radial-gradient(120% 70% at 50% 62%,#1b3f9e 0,#0a1f5c 38%,#040c26 75%)}
+.stage{position:fixed;inset:0;overflow:hidden;overflow:clip;color:#fff;background:radial-gradient(120% 70% at 50% 62%,#1b3f9e 0,#0a1f5c 38%,#040c26 75%)}
 #sky3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage-ui{position:absolute;left:0;right:0;top:max(12vh,64px);text-align:center;padding:0 20px;pointer-events:none}
 .stage-ui>*{pointer-events:auto}
@@ -106,9 +106,11 @@ html,body{background:#040c26}
 .pills a:hover,.pills a:focus-visible{background:#ffffff2e;transform:translateY(-2px)}
 .pills a.hot{background:var(--red);border-color:var(--red);box-shadow:0 6px 24px #dc143c66}
 .hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0 auto;text-align:center;font-size:14px;color:#9fb2e8;max-width:none;animation:rise 1s 1.4s both;pointer-events:none}
-@media(max-width:700px){.hint .wide{display:none}}
+.me{cursor:pointer;-webkit-tap-highlight-color:transparent}.me:focus-visible{outline:3px solid var(--gold);outline-offset:10px;border-radius:50%}
+.hint .jh{display:none}.stage:has(.flying) .hint .jh{display:inline}.stage:has(.flying) .hint .nh{display:none}
+.stage:not(:has(.flying)) .me .ring{animation-duration:2.5s}
 .hint b{display:inline-block;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.stage-ui::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(900px,120vw);height:calc(100% + 80px);translate:-50% 0;background:radial-gradient(closest-side,#040c26b3,#040c2600);pointer-events:none}
+.stage-ui::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(900px,100vw);height:calc(100% + 80px);translate:-50% 0;background:radial-gradient(closest-side,#040c26b3,#040c2600);pointer-events:none}
 .me::after{content:"";position:absolute;z-index:0;left:50%;top:88%;width:30%;height:0;translate:-50% 0;border-radius:40% 40% 50% 50%/20% 20% 80% 80%;background:linear-gradient(#fff,#f5b700 25%,#dc143c 65%,#dc143c00);filter:blur(2px);opacity:0;transition:height .8s,opacity .8s}
 .me.boost::after{height:48%;opacity:1;animation:flame .11s infinite alternate}
 .me.boost{rotate:-4deg;transition:translate .4s ease-out,rotate .8s}
@@ -132,7 +134,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
   <div class="stage-ui">
-    <div class="me" id="me">
+    <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start a journey to the galaxies">
       <span class="ring" aria-hidden="true"></span>
       <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.jpg" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high"></picture>
       <span class="wave" aria-hidden="true">👋</span>
@@ -144,7 +146,7 @@ html:not(.js) .stage{position:relative;height:100vh}
       <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="oracle/index.html">Oracle guides</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
     </nav>
   </div>
-  <p class="hint"><b id="trip">Flying over the Himalaya</b><br>Tap the sky to jump ahead<span class="wide"> · move your finger or tilt your phone to steer</span></p>
+  <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to come home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
 </div>
 <div class="sheet" id="sheet">
 <header class="top"><div class="wrap">
@@ -344,7 +346,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 var sky=(function(){
   var c=document.getElementById('sky3d'),g=c.getContext('2d'),W=0,H=0,F=1,dpr=1,raf=0,last=0,clock=0,travel=0,running=false;
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(screen.width,screen.height)<700;
-  var tx=0,ty=0,cx=0,cy=0,me=document.getElementById('me'),cap=document.getElementById('trip'),phase=-1;
+  var journey=false,tx=0,ty=0,cx=0,cy=0,me=document.getElementById('me'),cap=document.getElementById('trip'),phase=-1;
   var L=48,PH=[[0,'Flying over the Himalaya'],[9,'Climbing above the clouds'],[14,'Leaving Earth at warp speed'],[17,'Arriving at the Milky Way'],[29,'Jumping to other galaxies'],[44,'Heading home to Nepal']];
   function cl(v){return v<0?0:v>1?1:v}
   function seg(t,a,b){var x=cl((t-a)/(b-a));return x*x*(3-2*x)}
@@ -455,22 +457,28 @@ var sky=(function(){
     if(warp>.05){var wf=g.createRadialGradient(ox,oy,0,ox,oy,Math.max(W,H)*.7);wf.addColorStop(0,'rgba(190,215,255,'+(warp*.22).toFixed(3)+')');wf.addColorStop(1,'rgba(190,215,255,0)');g.fillStyle=wf;g.fillRect(0,0,W,H)}
     // caption and the traveller's rocket flame
     var p=0;for(var j=0;j<PH.length;j++)if(t>=PH[j][0])p=j;
-    if(p!==phase){phase=p;if(cap)cap.textContent=PH[p][1]}
+    if(!journey)p=-2;
+    if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to fly to the galaxies':PH[p][1]}
     if(me)me.classList.toggle('boost',climb>.3&&t<44.5);
   }
-  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
+  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
   function play(){if(running||calm){draw(0,0);return}running=true;last=0;raf=requestAnimationFrame(loop)}
   function pause(){running=false;cancelAnimationFrame(raf)}
   function par(){if(me){me.style.setProperty('--px',(-tx*14).toFixed(1)+'px');me.style.setProperty('--py',(-ty*14).toFixed(1)+'px')}}
   addEventListener('resize',size);
   addEventListener('pointermove',function(e){tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5);par()});
   addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60));par()});
+  function ask(){if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){})}
+  function start(){ask();journey=true;clock=9;if(me){me.classList.add('flying');me.setAttribute('aria-pressed','true')}play()}
+  function home(){if(clock<44)clock=44}
+  function stop(){journey=false;clock=0;if(me){me.classList.remove('flying');me.setAttribute('aria-pressed','false')}}
+  if(me){me.addEventListener('click',function(){journey?home():start()});me.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();journey?home():start()}})}
   c.addEventListener('click',function(){
-    if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){});
+    ask();if(!journey)return;
     var t=clock%L,n=PH[(phase+1)%PH.length][0];clock=clock-t+(n>t?n:L+n);if(!running)draw(0,0)});
   document.addEventListener('visibilitychange',function(){if(document.hidden)pause();else if(!document.getElementById('sheet').classList.contains('on'))play()});
   size();
-  return {play:play,pause:pause,seek:function(s){clock=s}};
+  return {play:play,pause:pause,start:start,stop:stop,seek:function(s){journey=s>=9;clock=s}};
 })();
 </script>
 <script>
