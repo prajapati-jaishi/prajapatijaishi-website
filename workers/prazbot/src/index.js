@@ -36,8 +36,9 @@ const PROVIDERS = {
 
 // Auto mode tries the chosen model first, then these, spreading across providers
 // so that one provider's empty quota doesn't stop the chat.
-export const FALLBACK = ['groq-llama-70b', 'gemini-flash', 'llama-3.3-70b', 'openrouter-free', 'groq-gpt-oss',
-  'gpt-oss-120b', 'gemini-flash-lite', 'mistral-small', 'llama-4-scout', 'groq-llama-8b', 'qwen3.8', 'llama-3.2-3b'];
+// Fastest first (timed live 2026-12-17), alternating providers where keys exist.
+export const FALLBACK = ['llama-3.3-70b', 'groq-llama-70b', 'gpt-oss-20b', 'gemini-flash', 'sea-lion', 'openrouter-free',
+  'mistral-small', 'groq-gpt-oss', 'qwen3.8', 'gemini-flash-lite', 'llama-3.2-3b', 'groq-llama-8b', 'llama-4-scout'];
 
 export function available(env) {
   return MODELS.filter(m => m.provider === 'cf' ? !!env.AI : !!env[PROVIDERS[m.provider].secret]);

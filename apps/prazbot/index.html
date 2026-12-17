@@ -119,7 +119,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <button type="button" class="iconbtn" id="newChat" title="Start a new chat">＋ New</button>
   </div>
   <div class="picks" id="picks" hidden>
-    <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Top 5</button><button type="button" data-pick="none">Clear</button></div>
+    <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Fastest 5</button><button type="button" data-pick="none">Clear</button></div>
   </div>
   <p class="notice" id="notice" hidden></p>
   <div id="log" aria-live="polite"></div>
@@ -161,6 +161,10 @@ let MODELS = [
 ].map(([id,name,maker]) => ({id,name,maker}));
 let IMAGES = [{id:'flux-schnell',name:'FLUX.1 schnell'},{id:'sdxl-lightning',name:'SDXL Lightning'}];
 let VOICES = ['luna'];
+// Typical answer time, measured live on 2026-12-17.
+const SPEED = { 'llama-3.3-70b': 1, 'llama-3.2-3b': 1, 'gpt-oss-20b': 1, 'sea-lion': 1, 'mistral-small': 2, 'qwen3.8': 2, 'qwen-coder': 2, 'granite-4': 2, 'llama-4-scout': 2, 'gpt-oss-120b': 3, 'gemma-4': 3, 'glm-4.7-flash': 3 };
+const speedTag = id => ({ 1: ' · ⚡ fast', 3: ' · slow' })[SPEED[id]] || '';
+const bySpeed = list => list.slice().sort((a, b) => (SPEED[a.id] || 2) - (SPEED[b.id] || 2));
 const nameOf = id => (MODELS.find(m => m.id === id) || {}).name || id;
 
 const store = {
@@ -169,7 +173,7 @@ const store = {
 };
 let mode = 'chat';
 let history = store.get('history', []);     // [{role, content}] sent to the models
-let view = store.get('view', []);           // what is drawn in the log
+let view = store.get('view', []).map(v => v.type === 'compare' ? { ...v, results: v.results.filter(r => !r.pending) } : v);  // what is drawn in the log
 let speakOn = store.get('speak', false);
 let busy = false;
 
@@ -233,14 +237,16 @@ function renderItem(v) {
     if (v.r.ok) d.querySelector('[data-text]').dataset.raw = v.r.text;
   } else if (v.type === 'compare') {
     d.className = 'msg bot';
-    d.innerHTML = `<div class="grid">${v.results.map(r => `
+    const waiting = v.results.some(r => r.pending);
+    d.innerHTML = `<div class="grid">${v.results.map(r => r.pending ? `
+      <div class="ans"><div class="who"><span><b>${esc(nameOf(r.id))}</b></span></div><div class="bubble"><span class="dots">Thinking</span></div></div>` : `
       <div class="ans${r.ok ? '' : ' err'}${v.best === r.id ? ' best' : ''}">
         <div class="who"><span>${whoLine({id: r.id, ms: r.ms})}</span>${v.best === r.id ? '<span class="badge">Best answer</span>' : ''}</div>
         <div class="bubble" ${r.ok ? 'data-text' : ''}>${r.ok ? md(r.text) : esc(r.error)}</div>
         ${r.ok ? acts() : ''}
       </div>`).join('')}</div>` +
       (v.merged ? `<div class="merge"><div class="who"><b>Merged best answer</b><span>by ${esc(nameOf(v.mergedBy))} from ${v.results.filter(r => r.ok).length} answers</span></div><div class="bubble" data-text style="background:none;padding:0">${md(v.merged)}</div>${acts()}</div>`
-        : (v.results.filter(r => r.ok).length >= 2 ? `<button type="button" class="btn ghost mergebtn" data-act="merge">Merge into one best answer</button>` : ''));
+        : (!waiting && v.results.filter(r => r.ok).length >= 2 ? `<button type="button" class="btn ghost mergebtn" data-act="merge">Merge into one best answer</button>` : ''));
     const texts = [...d.querySelectorAll('[data-text]')];
     const raws = v.results.filter(r => r.ok).map(r => r.text).concat(v.merged ? [v.merged] : []);
     texts.forEach((el, i) => el.dataset.raw = raws[i]);
@@ -309,18 +315,23 @@ async function ask(text) {
       p.replaceWith(renderItem(view[view.length - 1]));
     }
   } else {
+    // One request per model, so each answer shows up as soon as it is ready.
     const ids = chosen();
-    const p = pending(`Asking ${ids.length} models`);
-    try {
-      const { results } = await post('/chat', { messages: history, models: ids });
-      const first = results.find(r => r.ok);
-      if (first) history.push({ role: 'assistant', content: first.text }); else history.pop();
-      view.push({ type: 'compare', q: text, results });
-    } catch (e) {
-      history.pop();
-      view.push({ type: 'compare', q: text, results: [{ id: ids[0], ok: false, error: e.message }] });
-    }
-    p.replaceWith(renderItem(view[view.length - 1]));
+    const v = { type: 'compare', q: text, results: ids.map(id => ({ id, pending: true })) };
+    view.push(v);
+    let el = renderItem(v);
+    log.appendChild(el); scroll();
+    const redrawCompare = () => { const n = renderItem(v); el.replaceWith(n); el = n; };
+    await Promise.all(ids.map(async (id, i) => {
+      try {
+        const { results: [r] } = await post('/chat', { messages: history, models: [id] });
+        v.results[i] = r;
+      } catch (e) { v.results[i] = { id, ok: false, error: e.message }; }
+      redrawCompare();
+    }));
+    const first = v.results.find(r => r.ok);
+    if (first) history.push({ role: 'assistant', content: first.text }); else history.pop();
+    redrawCompare();
   }
   save(); scroll();
 }
@@ -401,23 +412,23 @@ function updateCount() {
 }
 function buildPickers() {
   const cur = modelSel.value || store.get('model', 'llama-3.3-70b');
-  modelSel.innerHTML = MODELS.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}</option>`).join('');
+  modelSel.innerHTML = bySpeed(MODELS).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}${speedTag(m.id)}</option>`).join('');
   modelSel.value = MODELS.some(m => m.id === cur) ? cur : MODELS[0].id;
   imodelSel.innerHTML = IMAGES.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
-  const saved = store.get('picks', MODELS.slice(0, 5).map(m => m.id));
+  const saved = store.get('picks2', bySpeed(MODELS).slice(0, 5).map(m => m.id));
   picks.querySelectorAll('label').forEach(l => l.remove());
-  MODELS.forEach(m => {
+  bySpeed(MODELS).forEach(m => {
     const l = document.createElement('label'); l.className = 'chip';
-    l.innerHTML = `<input type="checkbox" value="${m.id}" ${saved.includes(m.id) ? 'checked' : ''}>${esc(m.name)} <small>${esc(m.maker)}</small>`;
+    l.innerHTML = `<input type="checkbox" value="${m.id}" ${saved.includes(m.id) ? 'checked' : ''}>${esc(m.name)} <small>${esc(m.maker)}${SPEED[m.id] === 1 ? ' ⚡' : SPEED[m.id] === 3 ? ' · slow' : ''}</small>`;
     picks.appendChild(l);
   });
   updateCount();
 }
-picks.addEventListener('change', () => { store.set('picks', chosen()); updateCount(); });
+picks.addEventListener('change', () => { store.set('picks2', chosen()); updateCount(); });
 picks.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
   const k = b.dataset.pick;
   picks.querySelectorAll('input').forEach((i, n) => i.checked = k === 'all' || (k === '5' && n < 5));
-  store.set('picks', chosen()); updateCount();
+  store.set('picks2', chosen()); updateCount();
 });
 modelSel.onchange = () => store.set('model', modelSel.value);
 
