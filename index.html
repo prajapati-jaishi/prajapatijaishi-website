@@ -109,6 +109,8 @@ html,body{background:#040c26}
 .me{cursor:pointer;-webkit-tap-highlight-color:transparent}.me:focus-visible{outline:3px solid var(--gold);outline-offset:10px;border-radius:50%}
 .stage h1,.stage .role,.stage .intro,.pills,.stage-ui::before{transition:opacity .8s,visibility .8s}
 .stage.trip h1,.stage.trip .role,.stage.trip .intro,.stage.trip .pills,.stage.trip .stage-ui::before{opacity:0;visibility:hidden;animation:none}
+.snd{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.stage.trip .snd{opacity:1;visibility:visible}
 .hint .jh{display:none}.stage:has(.flying) .hint .jh{display:inline}.stage:has(.flying) .hint .nh{display:none}
 .stage:not(:has(.flying)) .me .ring{animation-duration:2.5s}
 .hint b{display:inline-block;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
@@ -148,6 +150,7 @@ html:not(.js) .stage{position:relative;height:100vh}
       <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="oracle/index.html">Oracle guides</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
     </nav>
   </div>
+  <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
   <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
 </div>
 <div class="sheet" id="sheet">
@@ -343,12 +346,54 @@ html:not(.js) .stage{position:relative;height:100vh}
 })();
 </script>
 <script>
+// Original space soundtrack, made live with the Web Audio API (no audio files).
+var spaceSound=(function(){
+  var ac=null,master=null,pad=null,timers=[],on=false,muted=localStorage.getItem('pj-sound')==='off';
+  var CH=[[45,52,57,60,64],[41,48,53,57,64],[48,55,60,64,67],[43,50,55,59,62]]; // Am  F  C  G, spread wide
+  var PENTA=[69,72,74,76,79,81,84,86,88];
+  function hz(m){return 440*Math.pow(2,(m-69)/12)}
+  function ctx(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=0;
+      var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+      // simple echo for space
+      var d=ac.createDelay(1.5),fb=ac.createGain(),wet=ac.createGain();d.delayTime.value=.48;fb.gain.value=.42;wet.gain.value=.35;
+      master.echo=ac.createGain();master.echo.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(master)}
+    return ac}
+  function noiseBuf(){var n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(var i=0;i<n;i++)x[i]=Math.random()*2-1;return b}
+  function padChord(ci,t){var g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.7;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+3);g.gain.setValueAtTime(.09,t+6);g.gain.linearRampToValueAtTime(0,t+9.5);
+    CH[ci].forEach(function(m,k){[-6,6].forEach(function(det){var o=ac.createOscillator();o.type=k<2?'triangle':'sawtooth';o.frequency.value=hz(m);o.detune.value=det;o.connect(lp);o.start(t);o.stop(t+10)})});
+    var lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.11;lg.gain.value=500;lfo.connect(lg);lg.connect(lp.frequency);lfo.start(t);lfo.stop(t+10);
+    lp.connect(g);g.connect(master);g.connect(master.echo)}
+  function bell(t){var m=PENTA[Math.floor(Math.random()*PENTA.length)],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=hz(m);o2.type='sine';o2.frequency.value=hz(m)*2.01;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+    o.connect(g);o2.connect(g);g.connect(master);g.connect(master.echo);o.start(t);o2.start(t);o.stop(t+3.6);o2.stop(t+3.6)}
+  function launch(){var t=ac.currentTime,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf();src.loop=true;
+    bp.type='lowpass';bp.frequency.setValueAtTime(120,t);bp.frequency.exponentialRampToValueAtTime(1800,t+5);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+1.5);g.gain.linearRampToValueAtTime(0,t+6.5);
+    src.connect(bp);bp.connect(g);g.connect(master);src.start(t);src.stop(t+7);
+    var o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(38,t);o.frequency.exponentialRampToValueAtTime(110,t+6);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.25,t+1);og.gain.linearRampToValueAtTime(0,t+6.5);o.connect(og);og.connect(master);o.start(t);o.stop(t+7)}
+  function whoosh(){if(!on||!ac)return;var t=ac.currentTime,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf();
+    bp.type='bandpass';bp.Q.value=3;bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(5000,t+1.6);bp.frequency.exponentialRampToValueAtTime(300,t+3);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+1.2);g.gain.linearRampToValueAtTime(0,t+3);
+    src.connect(bp);bp.connect(g);g.connect(master);g.connect(master.echo);src.start(t);src.stop(t+3.1)}
+  function schedule(){var ci=0,next=ac.currentTime+.1;
+    function tick(){if(!on)return;var now=ac.currentTime;
+      while(next<now+1){padChord(ci%4,next);for(var b=0;b<5;b++)if(Math.random()<.75)bell(next+1.5+b*1.6+Math.random()*.3);ci++;next+=8}
+      timers.push(setTimeout(tick,500))}
+    tick()}
+  function start(){if(!ctx())return;ac.resume();if(on)return;on=true;var t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(muted?0:.9,t+1.5);launch();schedule()}
+  function stop(fade){if(!on)return;on=false;timers.forEach(clearTimeout);timers=[];var t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+(fade||1.5))}
+  function setMuted(m){muted=m;localStorage.setItem('pj-sound',m?'off':'on');if(ac&&on){var t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(m?0:.9,t+.4)}}
+  return {start:start,stop:stop,whoosh:whoosh,setMuted:setMuted,get muted(){return muted}};
+})();
 // Home background: a looping journey from the Himalaya, up through the sky,
 // to the Milky Way and on to other galaxies, then home again. Canvas 2D, no libraries.
 var sky=(function(){
   var c=document.getElementById('sky3d'),g=c.getContext('2d'),W=0,H=0,F=1,dpr=1,raf=0,last=0,clock=0,travel=0,running=false;
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(screen.width,screen.height)<700;
-  var journey=false,homing=false,cruise=0,stage=document.getElementById('home'),tx=0,ty=0,cx=0,cy=0,me=document.getElementById('me'),cap=document.getElementById('trip'),phase=-1;
+  var wasWarp=false,journey=false,homing=false,cruise=0,stage=document.getElementById('home'),tx=0,ty=0,cx=0,cy=0,me=document.getElementById('me'),cap=document.getElementById('trip'),phase=-1;
   var L=48,PH=[[0,'Flying over the Himalaya'],[9,'Climbing above the clouds'],[14,'Leaving Earth at warp speed'],[17,'Arriving at the Milky Way'],[29,'Jumping to other galaxies'],[44,'Heading home to Nepal']];
   function cl(v){return v<0?0:v>1?1:v}
   function seg(t,a,b){var x=cl((t-a)/(b-a));return x*x*(3-2*x)}
@@ -465,6 +510,7 @@ var sky=(function(){
     // warp flash
     if(warp>.05){var wf=g.createRadialGradient(ox,oy,0,ox,oy,Math.max(W,H)*.7);wf.addColorStop(0,'rgba(190,215,255,'+(warp*.22).toFixed(3)+')');wf.addColorStop(1,'rgba(190,215,255,0)');g.fillStyle=wf;g.fillRect(0,0,W,H)}
     // caption and the traveller's rocket flame
+    if(warp>.3&&!wasWarp)spaceSound.whoosh();wasWarp=warp>.3;
     var p=0;for(var j=0;j<PH.length;j++)if(t>=PH[j][0])p=j;
     if(!journey)p=-2;
     if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to fly to the galaxies':PH[p][1]}
@@ -478,9 +524,9 @@ var sky=(function(){
   addEventListener('pointermove',function(e){tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5);par()});
   addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60));par()});
   function ask(){if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){})}
-  function start(){ask();journey=true;homing=false;cruise=0;clock=9;stage.classList.add('trip');if(me){me.classList.add('flying');me.setAttribute('aria-pressed','true')}play()}
-  function home(){homing=true;if(clock<44)clock=44}
-  function stop(){journey=false;homing=false;clock=0;stage.classList.remove('trip');if(me){me.classList.remove('flying');me.setAttribute('aria-pressed','false')}}
+  function start(){ask();spaceSound.start();journey=true;homing=false;cruise=0;clock=9;stage.classList.add('trip');if(me){me.classList.add('flying');me.setAttribute('aria-pressed','true')}play()}
+  function home(){homing=true;if(clock<44)clock=44;spaceSound.stop(4.5)}
+  function stop(){spaceSound.stop(1);journey=false;homing=false;clock=0;stage.classList.remove('trip');if(me){me.classList.remove('flying');me.setAttribute('aria-pressed','false')}}
   if(me){me.addEventListener('click',function(){journey?home():start()});me.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();journey?home():start()}})}
   c.addEventListener('click',function(){
     ask();if(!journey||phase>=4)return;
@@ -506,6 +552,10 @@ var sky=(function(){
   addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))location.hash='home'});
   route();
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('snd');function show(){b.textContent=spaceSound.muted?'🔇':'🔊';b.setAttribute('aria-label',spaceSound.muted?'Turn sound on':'Turn sound off')}
+b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);show()});show()})();
 </script>
 </body>
 </html>
