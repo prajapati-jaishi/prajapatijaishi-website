@@ -1,0 +1,79 @@
+name: Deploy PrazBot API
+
+# Deploys the Cloudflare Worker in workers/prazbot and points the PrazBot page at it.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Optional secrets add more free models: GROQ_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY.
+on:
+  push:
+    branches: [main]
+    paths: ['workers/prazbot/**', '.github/workflows/deploy-prazbot.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: deploy-prazbot
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/prazbot
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Test
+        run: npm test
+
+      - name: Deploy
+        run: npx --yes wrangler@4 deploy
+
+      - name: Set optional provider keys
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          for name in GROQ_API_KEY GEMINI_API_KEY OPENROUTER_API_KEY; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              printf '%s' "$value" | npx --yes wrangler@4 secret put "$name"
+            else
+              npx --yes wrangler@4 secret delete "$name" --force >/dev/null 2>&1 || true
+            fi
+          done
+
+      - name: Point the PrazBot page at the Worker
+        working-directory: .
+        run: |
+          sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            echo "::warning::No workers.dev subdomain found. Open Workers & Pages in the Cloudflare dashboard once to create it, then re-run."
+            exit 0
+          fi
+          url="https://prazbot.$sub.workers.dev"
+          echo "PrazBot API: $url" >> "$GITHUB_STEP_SUMMARY"
+          printf "// Written by the Deploy PrazBot API workflow.\nwindow.PRAZBOT_API = '%s';\n" "$url" > apps/prazbot/config.js
+          if ! git diff --quiet -- apps/prazbot/config.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/prazbot/config.js
+            git commit -m "PrazBot: point the page at $url"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
