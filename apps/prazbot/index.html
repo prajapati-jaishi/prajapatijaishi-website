@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrazBot: free AI chat with many models</title>
+<meta name="description" content="PrazBot: chat with 14 or more free AI models, compare their answers side by side, merge them into one best answer, make pictures and listen to replies.">
+<meta name="claude:search" content="PrazBot, a free AI chatbot that combines many open AI models such as Llama, GPT-OSS, Gemma, Mistral, Qwen and DeepSeek. Chat with one model that switches automatically when its free quota runs out, compare several answers side by side and merge them into one best answer, generate images from a description, dictate by voice and hear replies read aloud. Chat app look in crimson and deep blue. Similar to a multi-model AI chat or chatbot arena.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<style>
+.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:100px}
+.head p{color:#d6def5;margin:0}
+.head h1{font-size:clamp(34px,5vw,50px);display:flex;align-items:center;gap:14px}
+.head h1 .bot{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--red);flex:none}
+.shell{max-width:1180px;margin:-80px auto 0;padding:0 max(4vw,12px) 40px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #061a4a33;overflow:hidden;display:flex;flex-direction:column;min-height:min(76vh,820px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.seg{display:inline-flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:4px 14px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+select,textarea,input[type=text]{font:inherit;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+select{min-height:44px;padding:6px 10px;max-width:100%}
+select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066}
+.bar .grow{flex:1}
+.iconbtn{font:inherit;display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px;font-size:15px;font-weight:600;gap:6px;grid-auto-flow:column}
+.iconbtn:hover{border-color:var(--red)}
+.iconbtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.picks{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.picks[hidden]{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;padding:2px 12px 2px 8px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;user-select:none}
+.chip input{accent-color:var(--red);width:18px;height:18px;margin:0}
+.chip:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.chip small{color:var(--soft)}
+.picks .tools{display:flex;gap:8px;width:100%;font-size:14px;color:var(--soft);align-items:center}
+.picks .tools button{font:inherit;font-size:14px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:4px}
+:root[data-theme=dark] .picks .tools button{color:#9db8ff}
+@media(prefers-color-scheme:dark){.picks .tools button{color:#9db8ff}}
+#log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px;max-height:62vh;min-height:320px}
+.msg{max-width:min(860px,100%)}
+.msg.user{align-self:flex-end;background:var(--deep);color:#fff;padding:10px 16px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;width:100%}
+.who{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:4px}
+.who b{color:var(--ink)}
+.who .sw{color:var(--down)}
+.bubble{background:var(--panel);border-radius:4px 16px 16px 16px;padding:12px 16px;overflow-wrap:anywhere}
+.bubble p{margin:0 0 .6em}.bubble p:last-child{margin:0}
+.bubble pre{background:#061a4a;color:#e7ecfb;padding:12px;border-radius:10px;overflow-x:auto;font-size:14px}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.bubble :not(pre)>code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:1px 5px;border-radius:5px}
+.bubble ul,.bubble ol{margin:0 0 .6em;padding-left:1.3em}
+.bubble h3,.bubble h4{font-size:18px;margin:.6em 0 .3em}
+.bubble table{border-collapse:collapse;font-size:15px;margin:.4em 0;display:block;overflow-x:auto}
+.bubble td,.bubble th{border:1px solid var(--line);padding:4px 8px}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{font:inherit;font-size:13px;min-height:34px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer}
+.acts button:hover{color:var(--ink);border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ans{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}
+.ans.best{border-color:var(--gold);box-shadow:0 0 0 2px #f5b70055}
+.ans .who{justify-content:space-between}
+.ans .bubble{background:none;padding:0;border-radius:0;flex:1}
+.ans.err .bubble{color:var(--down)}
+.badge{font-size:12px;font-weight:700;background:var(--gold);color:#061a4a;border-radius:999px;padding:1px 8px}
+.merge{margin-top:10px;border:2px solid var(--red);border-radius:14px;padding:12px 14px}
+.merge .who b{color:var(--red)}
+.mergebtn{margin-top:10px}
+.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:d 1.2s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.imgout img{max-width:min(100%,560px);border-radius:12px;display:block}
+.composer{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;min-height:52px;max-height:200px;resize:none;padding:12px 14px;line-height:1.4}
+.send{min-height:52px;padding:0 22px}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.empty{margin:auto;text-align:center;color:var(--soft);max-width:560px}
+.empty h2{font-size:26px;color:var(--ink)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.sugg button{font:inherit;font-size:15px;min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sugg button:hover{border-color:var(--red)}
+.notice{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 20%,transparent);font-size:15px}
+.notice[hidden]{display:none}
+.info{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.info div{background:var(--panel);border-radius:14px;padding:16px 18px;font-size:15px}
+.info h3{font-size:18px}
+.info p{margin:0;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#model,#imodel{flex:1 1 120px}
+@media(max-width:640px){.bar .grow{display:none}.bar{padding:10px 12px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
+</div></header>
+
+<section class="band head"><div class="wrap" style="max-width:1180px">
+  <h1><span class="bot" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="#fff"/><circle cx="14.5" cy="13" r="1.6" fill="#fff"/><path d="M12 7V4M10 4h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>PrazBot</h1>
+  <p>One chatbot, many free AI models. Chat with one, compare them side by side, merge their answers, make pictures and listen to replies.</p>
+</div></section>
+
+<main class="shell">
+<div class="card">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" data-mode="chat" aria-pressed="true">Chat</button>
+      <button type="button" data-mode="compare" aria-pressed="false">Compare</button>
+      <button type="button" data-mode="image" aria-pressed="false">Image</button>
+    </div>
+    <label class="sr" for="model">Model</label>
+    <select id="model" aria-label="Model"></select>
+    <label class="sr" for="imodel">Image model</label>
+    <select id="imodel" aria-label="Image model" hidden></select>
+    <span class="grow"></span>
+    <button type="button" class="iconbtn" id="speakToggle" aria-pressed="false" title="Read replies aloud">🔊<span class="sr">Read replies aloud</span></button>
+    <button type="button" class="iconbtn" id="newChat" title="Start a new chat">＋ New</button>
+  </div>
+  <div class="picks" id="picks" hidden>
+    <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Top 5</button><button type="button" data-pick="none">Clear</button></div>
+  </div>
+  <p class="notice" id="notice" hidden></p>
+  <div id="log" aria-live="polite"></div>
+  <form class="composer" id="form">
+    <button type="button" class="iconbtn" id="mic" aria-pressed="false" title="Speak your question" hidden>🎤<span class="sr">Speak your question</span></button>
+    <label class="sr" for="q">Message</label>
+    <textarea id="q" rows="1" placeholder="Ask PrazBot anything…" maxlength="4000"></textarea>
+    <button class="btn red send" id="send" type="submit">Send</button>
+  </form>
+</div>
+</main>
+
+<section class="info" aria-label="About PrazBot">
+  <div><h3>Never stuck</h3><p>In Chat mode, if a model's free allowance runs out, PrazBot quietly moves to the next model and keeps your whole conversation.</p></div>
+  <div><h3>Wisdom of many</h3><p>Compare asks several models at once. Merge reads every answer, keeps what they agree on and marks the single best one.</p></div>
+  <div><h3>Pictures and voice</h3><p>Make an image from a description, speak your question with the mic, and turn on 🔊 to hear replies.</p></div>
+  <div><h3>Private and free</h3><p>No sign-up. Your chat stays in this browser and is not stored on any server. Don't share passwords or personal details.</p></div>
+  <div><h3>Music and video</h3><p>No AI provider offers free song or video generation that a website can use today. PrazBot will add them when a genuinely free option appears.</p></div>
+</section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© <span id="yr"></span> Prajapati Jaishi · PrazBot answers come from open AI models and can be wrong.</span>
+  <a href="../../index.html#apps">More apps</a>
+</div></footer>
+
+<script>
+(() => {
+const API = (window.PRAZBOT_API || '').replace(/\/$/, '');
+const $ = s => document.querySelector(s);
+const log = $('#log'), q = $('#q'), form = $('#form'), sendBtn = $('#send');
+const modelSel = $('#model'), imodelSel = $('#imodel'), picks = $('#picks'), notice = $('#notice');
+
+// Shown before the API answers (or if it's not set up yet).
+let MODELS = [
+  ['llama-3.3-70b','Llama 3.3 70B','Meta'],['llama-4-scout','Llama 4 Scout','Meta'],['llama-3.1-8b','Llama 3.1 8B','Meta'],
+  ['gpt-oss-120b','GPT-OSS 120B','OpenAI'],['gpt-oss-20b','GPT-OSS 20B','OpenAI'],['mistral-small','Mistral Small 3.1','Mistral AI'],
+  ['gemma-4','Gemma 4 26B','Google'],['qwen3-30b','Qwen3 30B','Alibaba'],['qwq-32b','QwQ 32B','Alibaba'],['qwen-coder','Qwen2.5 Coder','Alibaba'],
+  ['deepseek-r1','DeepSeek R1 32B','DeepSeek'],['glm-4.7-flash','GLM 4.7 Flash','Zhipu'],['nemotron-3','Nemotron 3 120B','NVIDIA'],['granite-4','Granite 4.0 Micro','IBM']
+].map(([id,name,maker]) => ({id,name,maker}));
+let IMAGES = [{id:'flux-schnell',name:'FLUX.1 schnell'},{id:'sdxl-lightning',name:'SDXL Lightning'}];
+let VOICES = ['luna'];
+const nameOf = id => (MODELS.find(m => m.id === id) || {}).name || id;
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('prazbot.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('prazbot.' + k, JSON.stringify(v)); } catch {} }
+};
+let mode = 'chat';
+let history = store.get('history', []);     // [{role, content}] sent to the models
+let view = store.get('view', []);           // what is drawn in the log
+let speakOn = store.get('speak', false);
+let busy = false;
+
+// ---------- tiny safe Markdown ----------
+function esc(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function inline(s) {
+  return s.replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
+}
+function md(src) {
+  const parts = String(src).split(/```[^\n]*\n?/);
+  let out = '';
+  parts.forEach((part, i) => {
+    if (i % 2) { out += '<pre><code>' + esc(part.replace(/\n$/, '')) + '</code></pre>'; return; }
+    const lines = esc(part).split('\n');
+    let list = null, para = [], table = [];
+    const flushP = () => { if (para.length) { out += '<p>' + inline(para.join('<br>')) + '</p>'; para = []; } };
+    const flushL = () => { if (list) { out += `<${list.t}>` + list.items.map(x => '<li>' + inline(x) + '</li>').join('') + `</${list.t}>`; list = null; } };
+    const flushT = () => {
+      if (!table.length) return;
+      const rows = table.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, '').split('|'));
+      out += '<table>' + rows.map((r, j) => '<tr>' + r.map(c => `<${j ? 'td' : 'th'}>${inline(c.trim())}</${j ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>';
+      table = [];
+    };
+    for (const line of lines) {
+      let m;
+      if (/^\s*\|.*\|\s*$/.test(line)) { flushP(); flushL(); table.push(line); continue; } else flushT();
+      if ((m = line.match(/^\s*#{1,6}\s+(.*)/))) { flushP(); flushL(); out += '<h4>' + inline(m[1]) + '</h4>'; }
+      else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ul') { flushL(); list = {t:'ul', items:[]}; } list.items.push(m[1]); }
+      else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ol') { flushL(); list = {t:'ol', items:[]}; } list.items.push(m[1]); }
+      else if (!line.trim()) { flushP(); flushL(); }
+      else { flushL(); para.push(line); }
+    }
+    flushP(); flushL(); flushT();
+  });
+  return out;
+}
+
+// ---------- drawing ----------
+function save() { store.set('history', history.slice(-24)); store.set('view', view.slice(-40)); }
+function scroll() { log.scrollTop = log.scrollHeight; }
+function acts(text) {
+  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">Listen</button></div>`;
+}
+function whoLine(r) {
+  let s = `<b>${esc(nameOf(r.id))}</b>`;
+  if (r.tried && r.tried.length) s += `<span class="sw">switched from ${r.tried.map(t => esc(nameOf(t.id))).join(', ')} (free limit reached or busy)</span>`;
+  if (r.ms) s += `<span>${(r.ms / 1000).toFixed(1)}s</span>`;
+  return s;
+}
+function renderItem(v) {
+  const d = document.createElement('div');
+  if (v.type === 'user') { d.className = 'msg user'; d.textContent = v.text; }
+  else if (v.type === 'bot') {
+    d.className = 'msg bot';
+    d.innerHTML = `<div class="who">${whoLine(v.r)}</div>` + (v.r.ok
+      ? `<div class="bubble" data-text>${md(v.r.text)}</div>${acts()}`
+      : `<div class="bubble" style="color:var(--down)">${esc(v.r.error || 'Something went wrong.')}</div>`);
+    if (v.r.ok) d.querySelector('[data-text]').dataset.raw = v.r.text;
+  } else if (v.type === 'compare') {
+    d.className = 'msg bot';
+    d.innerHTML = `<div class="grid">${v.results.map(r => `
+      <div class="ans${r.ok ? '' : ' err'}${v.best === r.id ? ' best' : ''}">
+        <div class="who"><span>${whoLine({id: r.id, ms: r.ms})}</span>${v.best === r.id ? '<span class="badge">Best answer</span>' : ''}</div>
+        <div class="bubble" ${r.ok ? 'data-text' : ''}>${r.ok ? md(r.text) : esc(r.error)}</div>
+        ${r.ok ? acts() : ''}
+      </div>`).join('')}</div>` +
+      (v.merged ? `<div class="merge"><div class="who"><b>Merged best answer</b><span>by ${esc(nameOf(v.mergedBy))} from ${v.results.filter(r => r.ok).length} answers</span></div><div class="bubble" data-text style="background:none;padding:0">${md(v.merged)}</div>${acts()}</div>`
+        : (v.results.filter(r => r.ok).length >= 2 ? `<button type="button" class="btn ghost mergebtn" data-act="merge">Merge into one best answer</button>` : ''));
+    const texts = [...d.querySelectorAll('[data-text]')];
+    const raws = v.results.filter(r => r.ok).map(r => r.text).concat(v.merged ? [v.merged] : []);
+    texts.forEach((el, i) => el.dataset.raw = raws[i]);
+    d._v = v;
+  } else if (v.type === 'image') {
+    d.className = 'msg bot';
+    d.innerHTML = `<div class="who"><b>${esc(v.model)}</b><span>picture</span></div><div class="bubble imgout">${v.src
+      ? `<img alt="${esc(v.prompt)}" src="${v.src}"><div class="acts"><a class="iconbtn" style="min-height:34px;font-size:13px" download="prazbot-image.jpg" href="${v.src}">Download</a></div>`
+      : `<span style="color:var(--down)">${esc(v.error)}</span>`}</div>`;
+  }
+  return d;
+}
+function emptyState() {
+  const sugg = mode === 'image'
+    ? ['Mount Everest at sunrise, watercolour', 'A cosy Kathmandu tea shop in the rain', 'A cricket match in a Himalayan village, illustration']
+    : ['Explain NEPSE to a beginner', 'Plan a 5-day Nepal trip', 'Write a SQL query to find duplicate rows', 'नेपालको राजधानी कुन हो?'];
+  log.innerHTML = `<div class="empty"><h2>${mode === 'image' ? 'Describe a picture' : mode === 'compare' ? 'Ask many models at once' : 'Namaste! I\'m PrazBot'}</h2>
+    <p>${mode === 'image' ? 'Type what you want to see and PrazBot will draw it.' : mode === 'compare' ? 'Pick models above, ask a question, then merge their answers into one.' : 'Ask anything. If one free model is busy, I switch to another and keep our conversation.'}</p>
+    <div class="sugg">${sugg.map(s => `<button type="button">${esc(s)}</button>`).join('')}</div></div>`;
+  log.querySelectorAll('.sugg button').forEach(b => b.onclick = () => { q.value = b.textContent; form.requestSubmit(); });
+}
+function redraw() {
+  log.innerHTML = '';
+  const items = view.filter(v => mode === 'image' ? v.type === 'image' || (v.type === 'user' && v.img) : v.type !== 'image' && !(v.type === 'user' && v.img));
+  if (!items.length) return emptyState();
+  items.forEach(v => log.appendChild(renderItem(v)));
+  scroll();
+}
+function pending(label) {
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = `<div class="who"><b>${esc(label)}</b></div><div class="bubble"><span class="dots">Thinking</span></div>`;
+  log.appendChild(d); scroll();
+  return d;
+}
+
+// ---------- API ----------
+async function post(path, body, raw) {
+  if (!API) throw new Error('PrazBot is still being set up. Please check back soon.');
+  const res = await fetch(API + path, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+  if (raw && res.ok) return res;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'PrazBot could not answer. Please try again.');
+  return data;
+}
+
+async function ask(text) {
+  history.push({ role: 'user', content: text });
+  view.push({ type: 'user', text });
+  if (log.querySelector('.empty')) log.innerHTML = '';
+  log.appendChild(renderItem(view[view.length - 1]));
+  save();
+  if (mode === 'chat') {
+    const id = modelSel.value;
+    const p = pending(nameOf(id));
+    try {
+      const { results: [r] } = await post('/chat', { messages: history, models: [id], auto: true });
+      if (r.ok) history.push({ role: 'assistant', content: r.text });
+      else history.pop();
+      view.push({ type: 'bot', r });
+      p.replaceWith(renderItem(view[view.length - 1]));
+      if (r.ok) speakAuto(r.text);
+    } catch (e) {
+      history.pop();
+      view.push({ type: 'bot', r: { id, ok: false, error: e.message } });
+      p.replaceWith(renderItem(view[view.length - 1]));
+    }
+  } else {
+    const ids = chosen();
+    const p = pending(`Asking ${ids.length} models`);
+    try {
+      const { results } = await post('/chat', { messages: history, models: ids });
+      const first = results.find(r => r.ok);
+      if (first) history.push({ role: 'assistant', content: first.text }); else history.pop();
+      view.push({ type: 'compare', q: text, results });
+    } catch (e) {
+      history.pop();
+      view.push({ type: 'compare', q: text, results: [{ id: ids[0], ok: false, error: e.message }] });
+    }
+    p.replaceWith(renderItem(view[view.length - 1]));
+  }
+  save(); scroll();
+}
+
+async function merge(btn, v) {
+  btn.disabled = true; btn.innerHTML = '<span class="dots">Merging</span>';
+  try {
+    const r = await post('/merge', { question: v.q, answers: v.results.filter(x => x.ok).map(({id, text}) => ({id, text})) });
+    v.merged = r.text; v.best = r.best; v.mergedBy = r.judge;
+    // The merged answer becomes the bot's reply in the shared conversation.
+    const i = history.map(h => h.role).lastIndexOf('assistant');
+    if (i >= 0 && view[view.length - 1] === v) history[i] = { role: 'assistant', content: r.text };
+    save();
+    btn.closest('.msg').replaceWith(renderItem(v));
+    speakAuto(r.text);
+  } catch (e) { btn.disabled = false; btn.textContent = e.message + ' Try again?'; }
+}
+
+async function makeImage(prompt) {
+  view.push({ type: 'user', text: prompt, img: true });
+  if (log.querySelector('.empty')) log.innerHTML = '';
+  log.appendChild(renderItem(view[view.length - 1]));
+  const p = pending(imodelSel.selectedOptions[0]?.textContent || 'Image');
+  p.querySelector('.dots').textContent = 'Drawing';
+  let item;
+  try {
+    const res = await post('/image', { prompt, model: imodelSel.value }, true);
+    const blob = await res.blob();
+    const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+    const used = IMAGES.find(m => m.id === res.headers.get('X-Model'));
+    item = { type: 'image', prompt, src, model: used ? used.name : 'PrazBot' };
+  } catch (e) { item = { type: 'image', prompt, error: e.message, model: 'PrazBot' }; }
+  view.push(item);
+  p.replaceWith(renderItem(item));
+  // Keep only the 4 newest pictures in storage so the browser doesn't fill up.
+  const imgs = view.filter(v => v.type === 'image' && v.src);
+  imgs.slice(0, -4).forEach(v => { v.src = ''; v.error = 'Older picture removed to save space.'; });
+  save(); scroll();
+}
+
+// ---------- voice ----------
+let audio;
+async function speak(text, btn) {
+  try { speechSynthesis.cancel(); } catch {}
+  if (audio) { audio.pause(); audio = null; }
+  const plain = text.replace(/```[\s\S]*?```/g, ' (code) ').replace(/[#*_`>|]/g, '').slice(0, 1500);
+  if (btn) btn.textContent = 'Loading…';
+  try {
+    const res = await post('/speak', { text: plain, voice: VOICES[0] }, true);
+    audio = new Audio(URL.createObjectURL(await res.blob()));
+    await audio.play();
+  } catch {
+    // Fall back to the phone or computer's own voice.
+    if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(plain));
+  } finally { if (btn) btn.textContent = 'Listen'; }
+}
+function speakAuto(text) { if (speakOn) speak(text); }
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Rec) {
+  const mic = $('#mic'); mic.hidden = false;
+  let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new Rec(); rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+    const base = q.value ? q.value + ' ' : '';
+    rec.onresult = e => { q.value = base + [...e.results].map(r => r[0].transcript).join(''); grow(); };
+    rec.onend = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); };
+    rec.onerror = () => {};
+    mic.setAttribute('aria-pressed', 'true'); rec.start();
+  };
+}
+
+// ---------- controls ----------
+function chosen() { return [...picks.querySelectorAll('input:checked')].map(i => i.value); }
+function updateCount() {
+  const n = chosen().length;
+  $('#pickCount').textContent = `${n} of ${MODELS.length} models picked`;
+}
+function buildPickers() {
+  const cur = modelSel.value || store.get('model', 'llama-3.3-70b');
+  modelSel.innerHTML = MODELS.map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}</option>`).join('');
+  modelSel.value = MODELS.some(m => m.id === cur) ? cur : MODELS[0].id;
+  imodelSel.innerHTML = IMAGES.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const saved = store.get('picks', MODELS.slice(0, 5).map(m => m.id));
+  picks.querySelectorAll('label').forEach(l => l.remove());
+  MODELS.forEach(m => {
+    const l = document.createElement('label'); l.className = 'chip';
+    l.innerHTML = `<input type="checkbox" value="${m.id}" ${saved.includes(m.id) ? 'checked' : ''}>${esc(m.name)} <small>${esc(m.maker)}</small>`;
+    picks.appendChild(l);
+  });
+  updateCount();
+}
+picks.addEventListener('change', () => { store.set('picks', chosen()); updateCount(); });
+picks.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+  const k = b.dataset.pick;
+  picks.querySelectorAll('input').forEach((i, n) => i.checked = k === 'all' || (k === '5' && n < 5));
+  store.set('picks', chosen()); updateCount();
+});
+modelSel.onchange = () => store.set('model', modelSel.value);
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  modelSel.hidden = m !== 'chat';
+  imodelSel.hidden = m !== 'image';
+  picks.hidden = m !== 'compare';
+  q.placeholder = m === 'image' ? 'Describe the picture you want…' : m === 'compare' ? 'Ask all picked models…' : 'Ask PrazBot anything…';
+  redraw();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+$('#newChat').onclick = () => {
+  if (mode === 'image') view = view.filter(v => !(v.type === 'image' || (v.type === 'user' && v.img)));
+  else { history = []; view = view.filter(v => v.type === 'image' || (v.type === 'user' && v.img)); }
+  save(); redraw(); q.focus();
+};
+const st = $('#speakToggle');
+st.setAttribute('aria-pressed', String(speakOn));
+st.onclick = () => { speakOn = !speakOn; store.set('speak', speakOn); st.setAttribute('aria-pressed', String(speakOn)); if (!speakOn) { try { speechSynthesis.cancel(); } catch {} audio && audio.pause(); } };
+
+log.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const raw = b.closest('.ans, .merge, .msg')?.querySelector('[data-text]')?.dataset.raw || '';
+  if (b.dataset.act === 'copy') { navigator.clipboard?.writeText(raw); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }
+  if (b.dataset.act === 'listen') speak(raw, b);
+  if (b.dataset.act === 'merge') merge(b, b.closest('.msg')._v);
+});
+
+function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 200) + 'px'; }
+q.addEventListener('input', grow);
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = q.value.trim();
+  if (!text || busy) return;
+  if (mode === 'compare' && chosen().length < 1) { picks.querySelector('input')?.focus(); return; }
+  busy = true; sendBtn.disabled = true; q.value = ''; grow();
+  try { mode === 'image' ? await makeImage(text) : await ask(text); }
+  finally { busy = false; sendBtn.disabled = false; q.focus(); }
+});
+
+// ---------- start ----------
+$('#yr').textContent = new Date().getFullYear();
+buildPickers();
+setMode('chat');
+if (!API) { notice.hidden = false; notice.textContent = 'PrazBot is being set up and will start answering soon.'; }
+else fetch(API + '/models').then(r => r.json()).then(d => {
+  if (d.models?.length) MODELS = d.models;
+  if (d.images?.length) IMAGES = d.images;
+  if (d.voices?.length) VOICES = d.voices;
+  buildPickers(); redraw();
+}).catch(() => { notice.hidden = false; notice.textContent = 'PrazBot can\'t be reached right now. Please try again in a minute.'; });
+})();
+</script>
+</body>
+</html>

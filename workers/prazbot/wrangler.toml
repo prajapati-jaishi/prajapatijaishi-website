@@ -1,0 +1,27 @@
+name = "prazbot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Workers AI: free daily allowance on the Cloudflare free plan, no API key needed.
+[ai]
+binding = "AI"
+
+# Stateless rate limits (no database). Periods can only be 10 or 60 seconds.
+# Each model asked counts as one request.
+[[ratelimits]]
+name = "PER_VISITOR"
+namespace_id = "7301"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "SITE_WIDE"
+namespace_id = "7302"
+  [ratelimits.simple]
+  limit = 200
+  period = 60
+
+[observability]
+enabled = true
