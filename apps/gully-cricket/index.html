@@ -53,6 +53,32 @@ canvas{display:block;width:100%;height:auto}
 .again{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .recs{font-size:14px;color:#c9d2ec;margin-top:10px}
 [hidden]{display:none!important}
+.runbar{grid-template-columns:repeat(4,1fr)}
+.runbar button{background:#1b3478;font-size:26px}
+.runbar button.safe{background:#0a8f4e}
+.runbar::before{content:"Run? Tap how many";grid-column:1/-1;font-weight:700;color:var(--gold);margin-bottom:-4px}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-5px;margin-right:4px;border:1px solid #fff8}
+.edit .prow{display:grid;grid-template-columns:28px 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.edit input[type=text]{min-height:42px;border-radius:10px;border:2px solid #3a5bb0;background:#061a4a;color:#fff;font:600 16px Mukta,sans-serif;padding:4px 10px;width:100%}
+.edit .ph{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#1b3478;border:2px solid #3a5bb0}
+.edit label.up{border:2px solid #3a5bb0;border-radius:10px;padding:6px 10px;font-size:14px;cursor:pointer;white-space:nowrap}
+.edit label.up input{display:none}
+.edit .x{background:none;border:0;color:#ff6b81;font-size:20px;cursor:pointer}
+body.big{overflow:hidden}
+body.big .stage{position:fixed;inset:0;z-index:50;overflow:auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 8px max(6px,env(safe-area-inset-left))}
+body.big header.top,body.big .stage h1,body.big .lead2{display:none}
+body.big .hud{gap:4px;margin-bottom:4px}body.big .hud div{padding:2px 8px}body.big .hud b{font-size:20px}body.big .hud span{font-size:11px}
+body.big .cv{width:min(100%,calc((100dvh - 250px)*16/9));margin:0 auto;border-radius:8px}
+body.big .box{max-width:none}
+@media (orientation:landscape) and (max-height:520px){
+  body.big .hud,body.big .sub,body.big .log,body.big .comm{display:none}
+  body.big .cv{width:min(100%,calc((100dvh - 16px)*16/9))}
+  body.big .shots{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:8px;z-index:60;margin:0}
+  body.big .shots button{min-height:52px;opacity:.82}
+  body.big .opts{position:fixed;top:6px;right:max(8px,env(safe-area-inset-right));z-index:60;margin:0}
+  body.big .opts .chip:not(#big){display:none}
+}
+@media (max-width:600px){.stage{padding-left:4px;padding-right:4px}.cv{border-radius:10px}}
 .sub2{color:#fff;font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .seg button{flex:1 1 auto;min-height:44px;border:2px solid #3a5bb0;background:#061a4a;color:#fff;border-radius:12px;padding:6px 12px;font:700 15px Mukta,sans-serif;cursor:pointer}
@@ -99,16 +125,23 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
   </div>
 
   <div id="play" hidden>
-    <div class="shots">
+    <div class="shots" id="shotbar">
       <button type="button" data-shot="leg">◀ Leg side<small>flick, pull</small></button>
       <button type="button" data-shot="straight">▲ Straight<small>drive, block</small></button>
       <button type="button" data-shot="off">Off side ▶<small>cut, cover drive</small></button>
+    </div>
+    <div class="shots runbar" id="runbar" hidden>
+      <button type="button" data-run="0">0<small>stay</small></button>
+      <button type="button" data-run="1">1<small></small></button>
+      <button type="button" data-run="2">2<small></small></button>
+      <button type="button" data-run="3">3<small></small></button>
     </div>
     <div class="opts">
       <button class="chip" type="button" id="air" aria-pressed="false">Go aerial: off</button>
       <button class="chip" type="button" id="snd" aria-pressed="true">Sound on</button>
       <button class="chip" type="button" id="lang" aria-pressed="false">नेपाली</button>
       <button class="chip" type="button" id="voice" aria-pressed="false">Voice off</button>
+      <button class="chip" type="button" id="big">⛶ Big screen</button>
       <button class="chip end" type="button" id="quit">Quit</button>
     </div>
     <div class="log" id="log" aria-label="This over"></div>
@@ -189,6 +222,10 @@ function squad(t){
   const roles=['pace','off','pace','leg','pace'].sort(()=>r()-.5);
   while(out.length<11){const f=pk(P.f),l=pk(P.l),n=f+' '+l;if(used.has(n)||out.some(p=>p.l===l&&r()<.7))continue;used.add(n);
     const i=out.length;out.push({name:n,l,short:f[0]+'. '+l,skin:pk(P.skin),num:String(1+Math.floor(r()*98)),bowl:i>=6?roles[i-6]:null})}
+  const cu=R.custom&&R.custom[t.code];
+  if(cu&&cu.players)cu.players.forEach((c,i)=>{if(!c||!out[i])return;const p=out[i];
+    if(c.name&&c.name.trim()){const n=c.name.trim().replace(/\s+/g,' '),pp=n.split(' ');p.name=n;p.l=pp[pp.length-1];p.short=pp.length>1?pp[0][0]+'. '+pp[pp.length-1]:n}
+    if(c.face){p.face=c.face;faceImg(c.face)}});
   return SQUADS[t.code]=out;
 }
 const DIFF={
@@ -205,7 +242,9 @@ try{
   if(o)R={...R,...o,set:{...R.set,...(o.set||{})},titles:{...R.titles,...(o.titles||{})}};
   else{const old=JSON.parse(localStorage.getItem('pj-gully2')||'null');if(old){R.fours=old.fours||0;R.sixes=old.sixes||0;R.muted=!!old.muted;R.aerial=!!old.aerial}}
 }catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R));return true}catch(e){return false}};
+const FACES={};function faceImg(d){if(!FACES[d]){const i=new Image();i.src=d;FACES[d]=i}return FACES[d]}
+R.custom=R.custom||{};TEAMS.forEach(t=>{t.orig=t.name;const c=R.custom[t.code];if(c&&c.team&&c.team.trim())t.name=c.team.trim()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const oversTxt=b=>`${Math.floor(b/6)}.${b%6}`;
 
@@ -257,7 +296,7 @@ const VIDX={gully:0,club:1,stadium:2};
 const cdist=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))};
 function awayKit(you,opp){if(cdist(you.c1,opp.c1)>120)return opp;if(cdist(you.c1,opp.c2)>120&&opp.c2!=='#ffffff')return{...opp,c1:opp.c2,c2:opp.c1};return{...opp,c1:'#eeeeee',c2:opp.c1}}
 function mkL(venue,diff,overs,opp){const D=DIFF[diff]||DIFF.normal;return{...D,diff,venue,sky:VENUES[venue].sky,overs,wk:FORMATS[overs].wk,team:opp.c1,team2:opp.c2}}
-function teamKit(t,p,hat){return{shirt:t.c1,trim:t.c2,pants:shade(t.c1,-.45),skin:p?p.skin:'#b98560',num:p?p.num:'',hat,helmet:shade(t.c1,-.25)}}
+function teamKit(t,p,hat){return{shirt:t.c1,trim:t.c2,pants:shade(t.c1,-.45),skin:p?p.skin:'#b98560',num:p?p.num:'',face:p?p.face:null,hat,helmet:shade(t.c1,-.25)}}
 function menuState(){
   const st=R.set,you=TEAM[st.team]||TEAMS[0],opp=(st.opp!=='rand'&&TEAM[st.opp])||TEAMS.find(t=>t.code!==you.code&&t.str>=4);
   const venue=st.mode==='tour'?'club':st.venue,ov=st.mode==='super'?1:st.fmt;
@@ -280,7 +319,7 @@ function startMatch(cfg){
   S={id:S.id+1,cfg,you,opp,oppK,L,li:VIDX[cfg.venue],target:first?Infinity:os.r+1,oppScore:os,runs:0,wk:0,legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:0,
     bat:squad(you).map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
     bowlers:bs.filter(p=>p.bowl).map(p=>({...p,balls:0,r:0,w:0})),bw:null,lastBw:null,fieldNames:bs,milestones:{}};
-  S.bat[0].in=S.bat[1].in=true;
+  S.bat[0].in=S.bat[1].in=true;S.card={p:S.bat[0],t:performance.now()+2200};
   newOver(true);buildBG();
   $('menu').hidden=true;$('play').hidden=false;$('log').innerHTML='';
   if(first){comm(tx(`1st innings: bat for ${you.name} and set a target in ${cfg.overs} over${cfg.overs>1?'s':''}. Then you bat for ${opp.name} to chase it.`,`पहिलो इनिङ्स: ${you.name} का लागि ब्याटिङ गरेर ${cfg.overs} ओभरमा लक्ष्य बनाउनुहोस्। त्यसपछि ${opp.name} का लागि पछ्याउनुहोस्।`))}
@@ -300,7 +339,7 @@ const NES={'Top edge':'टप एज','Outside edge':'बाहिरी कि�
 const nshot=n=>ne()?NES[n]||n:n;
 const NE_SIX=['छक्का! बल सीधै दर्शकमाझ!','कस्तो प्रहार! आकाशतिर उड्यो, छक्का!','गजब! मैदानबाहिर, छक्का!'],NE_FOUR=['चौका! बल सिमानापारि!','राम्रो टाइमिङ, चौका!','फिल्डरले छुनै पाएनन्, चौका!'];
 let voiceOn=R.voice!==false;
-const CLIPS={six:3,four:3,three:1,two:2,one:2,dot:2,beaten:1,left:2,wide:1,bowled:2,lbw:1,caught:2,behind:1,bcatch:1,dropped:1,newbat:1,over:2,fifty:1,hundred:1,won:1,lost:1,tied:1,welcome:1};
+const CLIPS={runout:2,six:3,four:3,three:1,two:2,one:2,dot:2,beaten:1,left:2,wide:1,bowled:2,lbw:1,caught:2,behind:1,bcatch:1,dropped:1,newbat:1,over:2,fifty:1,hundred:1,won:1,lost:1,tied:1,welcome:1};
 const clipBuf={},clipQ=[];let clipSrc=null,clipBusy=false;
 async function loadClip(n){if(clipBuf[n])return clipBuf[n];const a=audio();if(!a)return null;try{const r=await fetch(`audio/ne/${n}.mp3`);const ab=await r.arrayBuffer();return clipBuf[n]=await new Promise((ok,no)=>a.decodeAudioData(ab,ok,no))}catch(e){return null}}
 function preloadClips(){if(!ne()||!voiceOn)return;for(const k in CLIPS)for(let i=0;i<CLIPS[k];i++)loadClip(k+i)}
@@ -333,7 +372,8 @@ function hud(){
   $('ovr').textContent=`Over ${oversTxt(S.legal)} of ${S.L.overs} · ${S.L.wk-S.wk} wicket${S.L.wk-S.wk===1?'':'s'} left`;
   $('rrr').textContent=inf?(S.legal?`Run rate ${(S.runs/S.legal*6).toFixed(1)}`:''):left>0&&need>0?`Need ${need} from ${left} · RRR ${(need/left*6).toFixed(1)}`:'';
   const b=S.bat[S.str],n=S.bat[S.non];
-  $('bats').textContent=b?`🏏 ${b.short} ${b.r} (${b.b})`+(n&&n.in&&!n.out?` · ${n.short} ${n.r} (${n.b})`:''):'';
+  const av=p=>p.face?`<img class="av" src="${p.face}" alt="">`:'';
+  $('bats').innerHTML=b?`${av(b)||'🏏 '}<b>${esc(b.short)} ${b.r}*</b> (${b.b})`+(n&&n.in&&!n.out?` · ${av(n)}${esc(n.short)} ${n.r} (${n.b})`:''):'';
   $('bowl').textContent=S.bw?`${tx('Bowling','बलर')}: ${S.bw.short}, ${bowlName(S.bw)} ${Math.floor(S.bw.balls/6)}.${S.bw.balls%6}-${S.bw.r}-${S.bw.w}`:'';
 }
 function comm(t,talk){$('comm').textContent=t;if(talk!==false)speak(t)}
@@ -475,13 +515,22 @@ function finishBall(o){
   if(S.state==='end')return;
   S.state='result';
   const bw=S.bw,bt=S.bat[S.str];
+  if(o.runout){
+    S.legal++;bw.balls++;bt.b++;S.runs+=o.runs;bt.r+=o.runs;bw.r+=o.runs;
+    const vi=o.who==='non'?S.non:S.str,v=S.bat[vi];v.out=`run out (${o.fielder})`;S.wk++;
+    if(o.runs%2===1)[S.str,S.non]=[S.non,S.str];
+    logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true);sfx.groan();buzz([40,60,40]);call('runout');
+    let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
+    if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
+    comm(t);hud();afterTalk(reduce?400:900,nextBall);return;
+  }
   if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
   else{
     S.legal++;bw.balls++;bt.b++;
     if(o.out){
       S.wk++;bw.w++;bt.out=o.how;logBall('W','w');say(tx(o.title||'Out!',o.titleNe||'आउट!'),'#ff6b81',true);sfx.groan();buzz([40,60,40]);
       let t=tx(`${o.text} ${bt.short} ${bt.r} (${bt.b}).`,`${o.textNe} ${bt.short} ${bt.b} बलमा ${bt.r} रन बनाएर आउट।`);
-      call(o.clip||'caught');if(S.wk<S.L.wk&&S.next<11){call('newbat',true);S.str=S.next++;S.bat[S.str].in=true;t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
+      call(o.clip||'caught');if(S.wk<S.L.wk&&S.next<11){call('newbat',true);S.str=S.next++;S.bat[S.str].in=true;S.card={p:S.bat[S.str],t:performance.now()+1500};t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
       comm(t);
     }else{
       S.runs+=o.runs;bt.r+=o.runs;bw.r+=o.runs;
@@ -500,7 +549,7 @@ function finishBall(o){
     }
   }
   hud();
-  later(reduce?700:1300,nextBall);
+  afterTalk(reduce?400:900,nextBall);
 }
 function nextBall(){
   S.shot=null;S.ball=null;
@@ -551,7 +600,7 @@ function renderResult(head,sub,note){
   const nextBtn=tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
   $('menu').innerHTML=`<h2>${esc(head)}</h2><p>${esc(sub)}${note?' '+esc(note):''}</p>
   <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-  <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="3"></td></tr></table></div>
+  <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${b.face}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="3"></td></tr></table></div>
   <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${b.r}</td><td>${b.w}</td></tr>`).join('')}</table></div>
   <div class="again">${nextBtn}<button class="btn ghost" type="button" data-act="setup">Change teams</button></div>`;
 }
@@ -622,7 +671,32 @@ function renderTour(){
 
 /* ---------- setup panel ---------- */
 function seg(k,opts,cur){return`<div class="seg" role="group" data-k="${k}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`}
+let ED=null;
+function renderEditor(code){
+  const t=TEAM[code],sq=squad(t),cu=R.custom[code]||{};
+  ED={code,faces:sq.map((p,i)=>cu.players&&cu.players[i]&&cu.players[i].face||null)};
+  $('menu').innerHTML=`<div class="edit"><h2>${tx('Player names & photos','खेलाडीको नाम र फोटो')}</h2>
+  <div class="row"><label>${tx('Team','टिम')}<select id="edTeam">${TEAMS.map(x=>`<option value="${x.code}" ${x.code===code?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <label>${tx('Team name','टिमको नाम')}<input type="text" id="edTeamName" maxlength="24" value="${esc(t.name)}"></label></div>
+  ${sq.map((p,i)=>`<div class="prow"><b>${i+1}</b><input type="text" data-i="${i}" maxlength="24" value="${esc(p.name)}" aria-label="Player ${i+1} name"><img class="ph" id="ph${i}" alt="" ${ED.faces[i]?`src="${ED.faces[i]}"`:''}><span><label class="up">📷<input type="file" accept="image/*" data-i="${i}"></label>${ED.faces[i]?`<button class="x" type="button" data-rmface="${i}" aria-label="Remove photo">✕</button>`:''}</span></div>`).join('')}
+  <p class="note">${tx('Players 7 to 11 bowl. Photos are shrunk and kept only on this device; they are never uploaded. Only add photos of people who are happy to be in the game.','७ देखि ११ नम्बरका खेलाडीले बलिङ गर्छन्। फोटो यही फोनमा मात्र रहन्छ, कतै अपलोड हुँदैन।')}</p>
+  <div class="again"><button class="btn red" type="button" data-act="edsave">${tx('Save','सेभ')}</button><button class="btn ghost" type="button" data-act="edreset">${tx('Reset this team','यो टिम रिसेट')}</button><button class="btn ghost" type="button" data-act="setup">${tx('Back','पछाडि')}</button></div></div>`;
+  $('menu').hidden=false;$('play').hidden=true;
+}
+function edSave(){
+  const code=ED.code,box=$('menu');
+  const players=[...box.querySelectorAll('input[type=text][data-i]')].map((el,i)=>({name:el.value.slice(0,24),face:ED.faces[i]||null}));
+  const tn=$('edTeamName').value.trim().slice(0,24);
+  R.custom[code]={team:tn&&tn!==TEAM[code].orig?tn:'',players};
+  delete SQUADS[code];TEAM[code].name=R.custom[code].team||TEAM[code].orig;
+  if(!save()){alertMsg(tx('Could not save: the photos are too big for this browser. Try fewer photos.','सेभ भएन: फोटो धेरै ठूलो भयो।'));return}
+  renderSetup();
+}
+function edReset(){delete R.custom[ED.code];delete SQUADS[ED.code];TEAM[ED.code].name=TEAM[ED.code].orig;save();renderEditor(ED.code)}
+function alertMsg(t){const p=document.createElement('p');p.className='note';p.style.color='#ff6b81';p.textContent=t;$('menu').prepend(p)}
+function shrinkPhoto(file,cb){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d'),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2*.6,m,m,0,0,112,112);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.78))};img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 function renderSetup(){
+  document.body.classList.remove('big');if($('big'))$('big').textContent='⛶ Big screen';
   const st=R.set,m=st.mode;
   if(m==='tour'&&st.fmt===2)st.fmt=5;
   const teamOpts=sel=>TEAMS.map(t=>`<option value="${t.code}" ${t.code===sel?'selected':''}>${esc(t.name)}</option>`).join('');
@@ -637,6 +711,7 @@ function renderSetup(){
   <span class="lbl">Difficulty</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']],st.diff)}
   ${m==='tour'?'':`<span class="lbl">Ground</span>${seg('venue',[['gully','Gully lane'],['club','Club ground'],['stadium','Stadium lights']],st.venue)}`}
   <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':(st.inn==='both'?'You bat first for your team to set a target, then bat for the other team to chase it.':'The other team bats first; you chase their score.')} Wickets: 2 overs 3, 5 overs 5, T10 all 10.</p>
+  <div class="again"><button class="btn ghost" type="button" data-act="edit">✏️ Player names &amp; photos</button></div>
   <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start a new tournament':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
   <p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`+(R.bestInn?` · best innings ${esc(R.bestInn.name)} ${R.bestInn.r} (${R.bestInn.b})`:'')+(R.titles[5]||R.titles[10]?` · 🏆 titles: ${R.titles[5]||0} five-over, ${R.titles[10]||0} T10`:''):'Records are saved on this device.'} Player names are made up.</p>`;
   $('menu').hidden=false;$('play').hidden=true;
@@ -767,7 +842,10 @@ function figure(o){
   // neck + head
   limb(J(0,shY-.02),J(0,shY+.09),.085*s,k.skin);
   const hc=J(0,hdY),hr=.118*s;ball3(hc[0],hc[1],hr,k.skin);
-  if(!back&&s>45&&k.hat!=='helmet'){ctx.fillStyle='#1a1a1a';ctx.fillRect(hc[0]-.05*s,hc[1]-.01*s,.025*s,.02*s);ctx.fillRect(hc[0]+.025*s,hc[1]-.01*s,.025*s,.02*s)}
+  if(back&&k.hat!=='helmet'){const hg2=ctx.createRadialGradient(hc[0]-hr*.3,hc[1]-hr*.5,hr*.1,hc[0],hc[1],hr*1.1);hg2.addColorStop(0,'#3a2a20');hg2.addColorStop(1,'#120c08');ctx.fillStyle=hg2;ctx.beginPath();ctx.arc(hc[0],hc[1],hr*1.02,Math.PI*.78,Math.PI*2.22);ctx.closePath();ctx.fill();
+    ctx.fillStyle=shade(k.skin,-.15);[-1,1].forEach(d=>{ctx.beginPath();ctx.ellipse(hc[0]+d*hr*.98,hc[1]+hr*.05,hr*.16,hr*.26,0,0,7);ctx.fill()})}
+  if(!back&&k.face&&FACES[k.face]&&s>24){const im=FACES[k.face];ctx.save();ctx.beginPath();ctx.arc(hc[0],hc[1]+hr*.05,hr*.98,0,7);ctx.clip();ctx.drawImage(im,hc[0]-hr,hc[1]-hr*.95,hr*2,hr*2);ctx.restore()}
+  if(!back&&s>45&&k.hat!=='helmet'&&!k.face){ctx.fillStyle='#1a1a1a';ctx.fillRect(hc[0]-.05*s,hc[1]-.01*s,.025*s,.02*s);ctx.fillRect(hc[0]+.025*s,hc[1]-.01*s,.025*s,.02*s)}
   if(k.hat==='helmet'){
     const hg=ctx.createRadialGradient(hc[0]-hr*.4,hc[1]-hr*.6,hr*.1,hc[0],hc[1],hr*1.3);hg.addColorStop(0,shade(k.helmet,.35));hg.addColorStop(1,shade(k.helmet,-.35));
     ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hc[0],hc[1]-hr*.08,hr*1.16,Math.PI*1.02,Math.PI*1.98);ctx.lineTo(hc[0]+hr*1.16,hc[1]+(back?hr*.6:hr*.05));ctx.lineTo(hc[0]-hr*1.16,hc[1]+(back?hr*.6:hr*.05));ctx.fill();
@@ -859,6 +937,11 @@ function bowlView(now){
   if(S.cfg){ctx.fillStyle='#061a4ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(16,H-58,330,40,8):ctx.rect(16,H-58,330,40);ctx.fill();ctx.fillStyle=you.c1;ctx.fillRect(16,H-58,8,40);
     ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='800 20px Mukta,sans-serif';ctx.fillText(`${you.code} ${S.runs}/${S.wk}`,32,H-31);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(`${oversTxt(S.legal)} ov · ${S.target===Infinity?'1st inns':'need '+Math.max(0,S.target-S.runs)} · v ${opp.code}`,150,H-32)}
   if(b&&b.tStart&&now-b.tStart<2200){ctx.globalAlpha=clamp(1-(now-b.tStart-1600)/600,0,1);ctx.fillStyle='#061a4acc';ctx.beginPath();ctx.roundRect?ctx.roundRect(16,14,230,52,10):ctx.rect(16,14,230,52);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 26px Mukta,sans-serif';ctx.textAlign='left';ctx.fillText(`${b.kmh} km/h`,30,42);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(`${S.bw?S.bw.short+' · ':''}${lbl(st==='ball'&&b.type==='slow'?'Fast':b.label)}`,30,60);ctx.globalAlpha=1}
+  if(S.card){const t=now-S.card.t;if(t>3200)S.card=null;else if(t>0){const p=S.card.p,a=Math.min(1,t/250,(3200-t)/300);ctx.globalAlpha=a;const x=480,y=118;
+    ctx.fillStyle='#061a4ae8';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-200,y-52,400,104,16):ctx.rect(x-200,y-52,400,104);ctx.fill();ctx.fillStyle=you.c1;ctx.fillRect(x-200,y-52,8,104);
+    const cx=x-140;ctx.save();ctx.beginPath();ctx.arc(cx,y,40,0,7);ctx.clip();if(p.face&&FACES[p.face]&&FACES[p.face].complete){ctx.drawImage(FACES[p.face],cx-40,y-40,80,80)}else{ctx.fillStyle=you.c1;ctx.fillRect(cx-40,y-40,80,80);ctx.fillStyle='#fff';ctx.font='800 30px Mukta,sans-serif';ctx.textAlign='center';ctx.fillText(p.name.split(' ').map(w=>w[0]).join('').slice(0,2),cx,y+11)}ctx.restore();
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,y,40,0,7);ctx.stroke();
+    ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 26px Mukta,sans-serif';ctx.fillText(p.name,x-86,y-6);ctx.font='600 16px Mukta,sans-serif';ctx.fillStyle='#c9d2ec';ctx.fillText(tx(`${you.name} · comes in to bat`,`${you.name} · ब्याटिङमा आउँदै`),x-86,y+20);ctx.globalAlpha=1}}
   miniMap();
   ctx.font='700 14px Mukta,sans-serif';ctx.fillStyle='#ffffffb0';ctx.textAlign='right';ctx.fillText('◀ LEG   ·   OFF ▶',W-14,H-14);
 }
@@ -877,6 +960,8 @@ function miniMap(){
 
 /* ---------- top-down field view ---------- */
 const TK=3.6,TD=(x,y)=>[480+x*TK,270+y*TK];
+const RUNMS=reduce?350:650;
+function runnerDot(x,y,out){const q=TD(x,y),c=S.you?S.you.c1:'#003893';ctx.fillStyle='#00000045';ctx.beginPath();ctx.ellipse(q[0]+2,q[1]+4,8,4,0,0,7);ctx.fill();ctx.fillStyle=out?'#ff6b81':c;ctx.beginPath();ctx.arc(q[0],q[1],8,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='800 10px Mukta,sans-serif';ctx.textAlign='center';ctx.fillText('🏏',q[0],q[1]+4)}
 function fieldView(now,anim){
   ctx.drawImage(FBG,0,0,W,H);
   S.shots.forEach(s=>{const a=TD(0,-10),e=TD(Math.sin(s.phi*D2R)*s.d,-10+Math.cos(s.phi*D2R)*s.d);ctx.strokeStyle=s.runs===6?'#ff6b81':s.runs===4?'#f5b700':s.out?'#9aa3bd':'#ffffff90';ctx.lineWidth=anim?1.5:3;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...e);ctx.stroke()});
@@ -888,14 +973,17 @@ function fieldView(now,anim){
     if(s.kind==='air'){const carry=s.out||s.dist>=s.B?s.endD:s.dist;const ue=clamp(dd/carry,0,1);h=dd<=carry?4*ue*(1-ue)*(s.dist>60?26:s.dist*.35):0}
     if(s.fielder){const f=s.fielder,tgt=s.kind==='air'&&!s.out?[Math.sin(ph)*s.dist,-10+Math.cos(ph)*s.dist]:[Math.sin(ph)*s.endD,-10+Math.cos(ph)*s.endD];const m=Math.min(1,u*1.3);catcher=f;cpos=[f.x+(tgt[0]-f.x)*m,f.y+(tgt[1]-f.y)*m]}
     // runners
-    const runs=s.out?0:Math.min(s.runs,3);
-    if(runs&&runs<4){const rp=(u*runs)%1,leg=Math.floor(u*runs)%2;const y1=-9+18*(leg?1-rp:rp);[[-1.5,y1],[1.5,-y1]].forEach(([x,y])=>{const q=TD(x,y);ctx.fillStyle=(S.you?S.you.c1:'#003893');ctx.beginPath();ctx.arc(q[0],q[1],6,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()})}
+    if(S.state==='running'){const t=(now-S.runT)/RUNMS;let y1=-9.5;for(let i=0;i<S.runK;i++){let p=clamp(t-i,0,1);if(S.runOut&&i===S.runK-1)p=Math.min(p,.82);y1=i%2?9.5-19*p:-9.5+19*p}
+      const outIdx=S.runOut&&t>=S.runK-1+.82?(S.runWho==='non'?1:0):-1;
+      [[-1.6,y1],[1.6,-y1]].forEach(([x,y],i)=>runnerDot(x,y,i===outIdx));
+      if(S.runOut&&t>S.runK-1.4){const f=S.shot.fielder,fx=f?(f===catcher?cpos[0]:f.x):ballP[0],fy=f?(f===catcher?cpos[1]:f.y):ballP[1],end=(S.runWho==='non')===((S.runK%2)===1)?-10:10,tt=clamp((t-(S.runK-1.4))/.6,0,1);ballP=[fx+(0-fx)*tt,fy+(end-fy)*tt];h=0}}
     // trail
     const a=TD(0,-10),bq=TD(...ballP);ctx.strokeStyle=s.runs===6?'#ff6b81':s.runs===4?'#f5b700':'#ffffffcc';ctx.lineWidth=3;ctx.setLineDash(s.kind==='air'?[8,6]:[]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...bq);ctx.stroke();ctx.setLineDash([]);
   }
   S.fielders.forEach(f=>{const p=TD(...(f===catcher?cpos:[f.x,f.y]));ctx.fillStyle='#00000040';ctx.beginPath();ctx.ellipse(p[0]+2,p[1]+3,8,4,0,0,7);ctx.fill();ctx.fillStyle=f.k==='keeper'?S.L.team2:S.L.team;ctx.beginPath();ctx.arc(p[0],p[1],7.5,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
     if(f===catcher||!anim){ctx.font=`700 ${anim?14:12}px Mukta,sans-serif`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(f===catcher?`${f.player} (${f.name})`:f.name,p[0],p[1]-12)}});
-  if(!anim||!s||(s.out?0:s.runs)===0){[[0,-10],[0,10]].forEach(([x,y],i)=>{const q=TD(i?1.5:0,y);ctx.fillStyle=(S.you?S.you.c1:'#003893');ctx.beginPath();ctx.arc(q[0],q[1],6,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()})}
+  if(S.state!=='running'){runnerDot(-1.6,-9.5,false);runnerDot(1.6,9.5,false)}
+  if(S.state==='rundecide'||S.state==='running'){ctx.font='800 15px Mukta,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';const b1=S.bat[S.str],b2=S.bat[S.non];if(b1){const q=TD(-1.6,-9.5);ctx.fillText(b1.short,q[0]-50,q[1]+5)}if(b2){const q=TD(1.6,9.5);ctx.fillText(b2.short,q[0]+50,q[1]+5)}}
   if(ballP){const g=TD(...ballP);ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(g[0],g[1],5,2.5,0,0,7);ctx.fill();const r=5+h*.35;ctx.fillStyle=SKY[S.L.sky].ball;ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.arc(g[0],g[1]-h*1.6,r,0,7);ctx.fill();ctx.stroke()}
   // side panel
   ctx.textAlign='left';ctx.fillStyle='#ffffff';
@@ -911,6 +999,27 @@ function effects(now){
   if(banner){const t=(now-banner.t)/1400;if(t>1){banner=null;return}
     const sc=banner.big?1+.25*Math.max(0,1-t*5):1;ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.translate(480,banner.big?200:170);ctx.scale(sc,sc);
     ctx.font=`800 ${banner.big?96:54}px Mukta,sans-serif`;ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#061a4acc';ctx.strokeText(banner.text,0,0);ctx.fillStyle=banner.color;ctx.fillText(banner.text,0,0);ctx.restore()}
+}
+
+/* ---------- running between the wickets ---------- */
+function showRunBar(on){
+  $('runbar').hidden=!on;$('shotbar').hidden=on;
+  if(on){const sf=S.safe;$('runbar').querySelectorAll('button').forEach(b=>{const k=+b.dataset.run;b.classList.toggle('safe',k===sf);b.querySelector('small').textContent=k===0?tx('stay','नदौडने'):k<=sf?tx(k===sf?'safe':'easy','सुरक्षित'):k===sf+1?tx('risky','जोखिम'):tx('very risky','धेरै जोखिम')})}
+}
+function chooseRun(k){
+  if(S.state!=='rundecide')return;
+  showRunBar(false);
+  const sf=S.safe,s=S.shot;
+  if(k===0){finishBall({runs:0,clip:'dot',text:tx(`${s.name}. They stay in their crease.`,''),textNe:`${NES[s.name]||s.name}। ब्याटरहरू क्रिजमै रहे।`});S.state='fieldhold';S.phaseT=performance.now();return}
+  const risk=k<=sf?(k===sf&&s.fielder&&s.fielder.d<35?.04:0):k===sf+1?(s.fielder&&s.fielder.d>45?.4:.6):.85;
+  S.runK=k;S.runT=performance.now();S.runOut=Math.random()<risk;S.runWho=Math.random()<.5?'str':'non';S.state='running';sfx.tick();
+}
+function endRun(){
+  const s=S.shot,k=S.runK;
+  if(S.runOut){const f=s.fielder?s.fielder.player:S.fielders[1].player;sfx.stumps();
+    finishBall({runout:true,runs:k-1,who:S.runWho,fielder:f,clip:'runout',text:`${s.name}. Going for ${k}... direct hit from ${f}! Run out.`,textNe:`${NES[s.name]||s.name}। ${k} रन लिन खोज्दा ${f} को सीधा थ्रो! रन आउट!`})}
+  else finishBall({runs:k,clip:s.clip,text:`${s.name}. ${k===s.runs?s.note:`They push hard and come back for ${k}!`}`,textNe:`${NES[s.name]||s.name}। ${k===s.runs?s.ne:`जोखिम लिएर ${k} रन दौडिए!`}`});
+  S.state='fieldhold';S.phaseT=performance.now();
 }
 
 /* ---------- loop ---------- */
@@ -934,11 +1043,14 @@ function frame(now){
   if(S.state==='field'&&now-S.phaseT>S.fdur){
     const s=S.shot;S.shots.push({phi:s.phi,d:s.endD,runs:s.out?0:s.runs,out:!!s.out});
     if(s.out){const f=s.fielder,bw=S.bw.short;finishBall({out:'caught',clip:s.clip,how:f&&f.k==='keeper'?`c †${f.player} b ${bw}`:`c ${f?f.player:'sub'} b ${bw}`,title:'CAUGHT!',titleNe:'क्याच आउट!',text:`${s.name}... ${s.note}`,textNe:`${NES[s.name]||s.name}... ${s.ne}`})}
-    else finishBall({runs:s.runs,clip:s.clip,text:`${s.name}. ${s.note}`,textNe:`${NES[s.name]||s.name}। ${s.ne}`});
+    else if(s.runs>=4)finishBall({runs:s.runs,clip:s.clip,text:`${s.name}. ${s.note}`,textNe:`${NES[s.name]||s.name}। ${s.ne}`});
+    else{S.state='rundecide';S.rdT=now;S.safe=s.runs;showRunBar(true);return requestAnimationFrame(frame)}
     S.state='fieldhold';S.phaseT=now;
   }
+  if(S.state==='rundecide'&&now-S.rdT>(reduce?2500:3500))chooseRun(S.safe);
+  if(S.state==='running'&&now-S.runT>S.runK*RUNMS+(S.runOut?250:100))endRun();
   if(st==='menu')menuScene(now);
-  else if(S.state==='field'||S.state==='fieldhold')fieldView(now,true);
+  else if(S.state==='field'||S.state==='fieldhold'||S.state==='rundecide'||S.state==='running')fieldView(now,true);
   else if(S.state==='end')fieldView(now,false);
   else bowlView(now);
   if(S.state==='fieldhold'&&now-S.phaseT>700)S.state='result_f';
@@ -958,6 +1070,10 @@ new ResizeObserver(size).observe(cv);
 
 /* ---------- input ---------- */
 function flashBtn(dir){const b=document.querySelector(`[data-shot="${dir}"]`);if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),150)}}
+document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();chooseRun(+b.dataset.run)}));
+$('big').addEventListener('click',()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('big').textContent=on?'✕ Exit':'⛶ Big screen';
+  try{if(on&&document.documentElement.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  if(on)comm(tx('Tip: turn your phone sideways for the biggest picture.','सुझाव: ठूलो स्क्रिनका लागि फोन तेर्सो पार्नुहोस्।'),false)});
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
 $('cv').addEventListener('pointerdown',e=>{if(S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;swing(x<.33?'leg':x>.67?'off':'straight')});
 const setAir=v=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;save()};
@@ -971,16 +1087,24 @@ $('quit').addEventListener('click',quit);
 $('menu').addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
   if(sb){const k=sb.parentElement.dataset.k,v=sb.dataset.v;if(k==='lang'){R.lang=v;setLang()}else R.set[k]=k==='fmt'?+v:v;save();renderSetup();return}
+  const rm=e.target.closest('[data-rmface]');if(rm&&ED){const i=+rm.dataset.rmface;ED.faces[i]=null;$('ph'+i).removeAttribute('src');rm.remove();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
-  ({start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  if(b.dataset.rmface!==undefined)return;
+  ({edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
+  if(e.target.closest('.edit')){
+    if(e.target.id==='edTeam')renderEditor(e.target.value);
+    else if(e.target.type==='file'&&e.target.files[0]){const i=+e.target.dataset.i;shrinkPhoto(e.target.files[0],d=>{ED.faces[i]=d;$('ph'+i).src=d})}
+    return;
+  }
   if(e.target.id==='selTeam'){R.set.team=e.target.value;if(R.set.opp===R.set.team)R.set.opp='rand'}
   if(e.target.id==='selOpp')R.set.opp=e.target.value;
   save();renderSetup();
 });
 addEventListener('keydown',e=>{
+  if(S.state==='rundecide'&&/^Digit[0-3]$/.test(e.code)){chooseRun(+e.code.slice(5));return}
   if(e.target.closest&&e.target.closest('button,select')&&(e.code==='Space'||e.code==='Enter'||e.code.startsWith('Arrow')))return;
   const m={ArrowLeft:'leg',KeyA:'leg',ArrowUp:'straight',KeyW:'straight',Space:'straight',ArrowRight:'off',KeyD:'off'}[e.code];
   if(m&&(S.state!=='menu'&&S.state!=='end')){e.preventDefault();swing(m)}
