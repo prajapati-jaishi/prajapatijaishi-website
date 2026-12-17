@@ -87,7 +87,10 @@ const ALLOWED_ORIGINS = [
   'https://prajapatijaishi.com.np',
   'https://www.prajapatijaishi.com.np',
   'https://prajapati-jaishi.github.io',
-  'https://prazbot.prajapatijaishi.workers.dev'
+  'https://prazbot.prajapatijaishi.workers.dev',
+  // Until GitHub Pages issues the HTTPS certificate the site is also served over http.
+  'http://prajapatijaishi.com.np',
+  'http://www.prajapatijaishi.com.np'
 ];
 
 // The Worker also serves the PrazBot page itself (copied from the public repo), so it

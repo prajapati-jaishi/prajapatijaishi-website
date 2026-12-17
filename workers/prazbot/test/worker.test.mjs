@@ -121,3 +121,9 @@ test('serves the page from the repo with same-origin API', async () => {
   res = await worker.fetch(req('/chat', { messages: [{ role: 'user', content: 'hi' }], models: ['granite-4'] }, 'https://prazbot.prajapatijaishi.workers.dev'), env());
   assert.equal(res.status, 200);
 });
+
+test('allows the site over http while HTTPS is pending', async () => {
+  const res = await worker.fetch(req('/chat', { messages: [{ role: 'user', content: 'hi' }], models: ['granite-4'] }, 'http://prajapatijaishi.com.np'), env());
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'http://prajapatijaishi.com.np');
+});
