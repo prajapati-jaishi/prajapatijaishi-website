@@ -12,3 +12,7 @@ Plain static site: no build step. Upload this folder as-is to any static host
 2. In `index.html`, add an entry to the `apps` array near the bottom:
    `{name:'My app',desc:'What it solves',href:'apps/my-app/index.html',icon:'chart'}`
    Remove `soon:true` from a planned app once it is live.
+
+## Hosting (Netlify, free)
+Connected the same way as the AJ Removals site: Netlify builds from the `main`
+branch of this repo, so every push goes live in about a minute.
