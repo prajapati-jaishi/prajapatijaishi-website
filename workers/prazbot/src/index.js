@@ -9,17 +9,15 @@
 export const MODELS = [
   { id: 'llama-3.3-70b', provider: 'cf', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', name: 'Llama 3.3 70B', maker: 'Meta', note: 'Strong all-rounder' },
   { id: 'llama-4-scout', provider: 'cf', model: '@cf/meta/llama-4-scout-17b-16e-instruct', name: 'Llama 4 Scout', maker: 'Meta', note: 'Newest Llama' },
-  { id: 'llama-3.1-8b', provider: 'cf', model: '@cf/meta/llama-3.1-8b-instruct-fp8', name: 'Llama 3.1 8B', maker: 'Meta', note: 'Fastest' },
+  { id: 'llama-3.2-3b', provider: 'cf', model: '@cf/meta/llama-3.2-3b-instruct', name: 'Llama 3.2 3B', maker: 'Meta', note: 'Fastest' },
   { id: 'gpt-oss-120b', provider: 'cf', model: '@cf/openai/gpt-oss-120b', name: 'GPT-OSS 120B', maker: 'OpenAI', note: 'Open-weight GPT', api: 'responses' },
   { id: 'gpt-oss-20b', provider: 'cf', model: '@cf/openai/gpt-oss-20b', name: 'GPT-OSS 20B', maker: 'OpenAI', note: 'Quick GPT', api: 'responses' },
   { id: 'mistral-small', provider: 'cf', model: '@cf/mistralai/mistral-small-3.1-24b-instruct', name: 'Mistral Small 3.1', maker: 'Mistral AI', note: 'Clear writer' },
   { id: 'gemma-4', provider: 'cf', model: '@cf/google/gemma-4-26b-a4b-it', name: 'Gemma 4 26B', maker: 'Google', note: 'Many languages' },
-  { id: 'qwen3-30b', provider: 'cf', model: '@cf/qwen/qwen3-30b-a3b-fp8', name: 'Qwen3 30B', maker: 'Alibaba', note: 'Reasoning' },
-  { id: 'qwq-32b', provider: 'cf', model: '@cf/qwen/qwq-32b', name: 'QwQ 32B', maker: 'Alibaba', note: 'Maths and logic' },
+  { id: 'qwen3.8', provider: 'cf', model: '@cf/qwen/qwen3.8-27b', name: 'Qwen3.8 27B', maker: 'Alibaba', note: 'Reasoning' },
   { id: 'qwen-coder', provider: 'cf', model: '@cf/qwen/qwen2.5-coder-32b-instruct', name: 'Qwen2.5 Coder', maker: 'Alibaba', note: 'Code' },
-  { id: 'deepseek-r1', provider: 'cf', model: '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b', name: 'DeepSeek R1 32B', maker: 'DeepSeek', note: 'Step-by-step thinker' },
   { id: 'glm-4.7-flash', provider: 'cf', model: '@cf/zai-org/glm-4.7-flash', name: 'GLM 4.7 Flash', maker: 'Zhipu', note: 'Fast and smart' },
-  { id: 'nemotron-3', provider: 'cf', model: '@cf/nvidia/nemotron-3-120b-a12b', name: 'Nemotron 3 120B', maker: 'NVIDIA', note: 'Big reasoner' },
+  { id: 'sea-lion', provider: 'cf', model: '@cf/aisingapore/gemma-sea-lion-v4-27b-it', name: 'SEA-LION v4 27B', maker: 'AI Singapore', note: 'Asian languages' },
   { id: 'granite-4', provider: 'cf', model: '@cf/ibm-granite/granite-4.0-h-micro', name: 'Granite 4.0 Micro', maker: 'IBM', note: 'Small and tidy' },
   { id: 'groq-llama-70b', provider: 'groq', model: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Groq)', maker: 'Meta on Groq', note: 'Very fast' },
   { id: 'groq-gpt-oss', provider: 'groq', model: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B (Groq)', maker: 'OpenAI on Groq', note: 'Very fast' },
@@ -39,7 +37,7 @@ const PROVIDERS = {
 // Auto mode tries the chosen model first, then these, spreading across providers
 // so that one provider's empty quota doesn't stop the chat.
 export const FALLBACK = ['groq-llama-70b', 'gemini-flash', 'llama-3.3-70b', 'openrouter-free', 'groq-gpt-oss',
-  'gpt-oss-120b', 'gemini-flash-lite', 'mistral-small', 'llama-4-scout', 'groq-llama-8b', 'qwen3-30b', 'llama-3.1-8b'];
+  'gpt-oss-120b', 'gemini-flash-lite', 'mistral-small', 'llama-4-scout', 'groq-llama-8b', 'qwen3.8', 'llama-3.2-3b'];
 
 export function available(env) {
   return MODELS.filter(m => m.provider === 'cf' ? !!env.AI : !!env[PROVIDERS[m.provider].secret]);
@@ -77,7 +75,7 @@ function sniffType(bytes, fallback) {
 }
 
 export const LIMITS = {
-  maxModels: 14,        // models in one request
+  maxModels: 18,        // models in one request
   maxMessages: 12,      // conversation turns kept
   maxChars: 4000,       // per message
   maxTokens: 900,       // per answer

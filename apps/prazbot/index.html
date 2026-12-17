@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PrazBot: free AI chat with many models</title>
-<meta name="description" content="PrazBot: chat with 14 or more free AI models, compare their answers side by side, merge them into one best answer, make pictures and listen to replies.">
-<meta name="claude:search" content="PrazBot, a free AI chatbot that combines many open AI models such as Llama, GPT-OSS, Gemma, Mistral, Qwen and DeepSeek. Chat with one model that switches automatically when its free quota runs out, compare several answers side by side and merge them into one best answer, generate images from a description, dictate by voice and hear replies read aloud. Chat app look in crimson and deep blue. Similar to a multi-model AI chat or chatbot arena.">
+<meta name="description" content="PrazBot: chat with 12 or more free AI models, compare their answers side by side, merge them into one best answer, make pictures and listen to replies.">
+<meta name="claude:search" content="PrazBot, a free AI chatbot that combines many open AI models such as Llama, GPT-OSS, Gemma, Mistral, Qwen and GLM. Chat with one model that switches automatically when its free quota runs out, compare several answers side by side and merge them into one best answer, generate images from a description, dictate by voice and hear replies read aloud. Chat app look in crimson and deep blue. Similar to a multi-model AI chat or chatbot arena.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -154,10 +154,10 @@ const modelSel = $('#model'), imodelSel = $('#imodel'), picks = $('#picks'), not
 
 // Shown before the API answers (or if it's not set up yet).
 let MODELS = [
-  ['llama-3.3-70b','Llama 3.3 70B','Meta'],['llama-4-scout','Llama 4 Scout','Meta'],['llama-3.1-8b','Llama 3.1 8B','Meta'],
+  ['llama-3.3-70b','Llama 3.3 70B','Meta'],['llama-4-scout','Llama 4 Scout','Meta'],['llama-3.2-3b','Llama 3.2 3B','Meta'],
   ['gpt-oss-120b','GPT-OSS 120B','OpenAI'],['gpt-oss-20b','GPT-OSS 20B','OpenAI'],['mistral-small','Mistral Small 3.1','Mistral AI'],
-  ['gemma-4','Gemma 4 26B','Google'],['qwen3-30b','Qwen3 30B','Alibaba'],['qwq-32b','QwQ 32B','Alibaba'],['qwen-coder','Qwen2.5 Coder','Alibaba'],
-  ['deepseek-r1','DeepSeek R1 32B','DeepSeek'],['glm-4.7-flash','GLM 4.7 Flash','Zhipu'],['nemotron-3','Nemotron 3 120B','NVIDIA'],['granite-4','Granite 4.0 Micro','IBM']
+  ['gemma-4','Gemma 4 26B','Google'],['qwen3.8','Qwen3.8 27B','Alibaba'],['qwen-coder','Qwen2.5 Coder','Alibaba'],
+  ['glm-4.7-flash','GLM 4.7 Flash','Zhipu'],['sea-lion','SEA-LION v4 27B','AI Singapore'],['granite-4','Granite 4.0 Micro','IBM']
 ].map(([id,name,maker]) => ({id,name,maker}));
 let IMAGES = [{id:'flux-schnell',name:'FLUX.1 schnell'},{id:'sdxl-lightning',name:'SDXL Lightning'}];
 let VOICES = ['luna'];
