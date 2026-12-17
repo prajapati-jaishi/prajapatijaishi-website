@@ -85,8 +85,24 @@ export const LIMITS = {
 const ALLOWED_ORIGINS = [
   'https://prajapatijaishi.com.np',
   'https://www.prajapatijaishi.com.np',
-  'https://prajapati-jaishi.github.io'
+  'https://prajapati-jaishi.github.io',
+  'https://prazbot.prajapatijaishi.workers.dev'
 ];
+
+// The Worker also serves the PrazBot page itself (copied from the public repo), so it
+// can be opened at the Worker's own address while the main domain is unavailable.
+const RAW = 'https://raw.githubusercontent.com/prajapati-jaishi/prajapatijaishi-website/main/';
+export async function servePage(path) {
+  const css = path === '/site.css';
+  const res = await fetch(RAW + (css ? 'css/site.css' : 'apps/prazbot/index.html'), { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!res.ok) return new Response('PrazBot is temporarily unavailable.', { status: 502 });
+  let body = await res.text();
+  if (!css) body = body
+    .replace('<script src="config.js"></script>', '<script>window.PRAZBOT_API = location.origin;</script>')
+    .replace('href="../../css/site.css"', 'href="/site.css"')
+    .replaceAll('href="../../index.html', 'href="https://prajapatijaishi.com.np/index.html');
+  return new Response(body, { headers: { 'Content-Type': css ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+}
 
 function cors(origin) {
   const ok = ALLOWED_ORIGINS.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
@@ -246,7 +262,8 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
 
-    if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/models')) {
+    if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/site.css')) return servePage(url.pathname);
+    if (request.method === 'GET' && url.pathname === '/models') {
       return json({ models: available(env).map(({ id, name, maker, note, provider }) => ({ id, name, maker, note, provider })),
         images: env.AI ? IMAGE_MODELS.map(({ id, name, maker }) => ({ id, name, maker })) : [], voices: env.AI ? VOICES : [], judge: JUDGE, fallback: FALLBACK, limits: LIMITS }, 200, origin);
     }
