@@ -13,6 +13,7 @@ Plain static site: no build step. Upload this folder as-is to any static host
    `{name:'My app',desc:'What it solves',href:'apps/my-app/index.html',icon:'chart'}`
    Remove `soon:true` from a planned app once it is live.
 
-## Hosting (Netlify, free)
-Connected the same way as the AJ Removals site: Netlify builds from the `main`
-branch of this repo, so every push goes live in about a minute.
+## Hosting (Cloudflare Pages, free)
+Cloudflare Pages builds from the `main` branch of this repo (no build command,
+output folder `/`), so every push goes live in about a minute.
+`netlify.toml` is kept only as a fallback if the site ever moves to Netlify.
