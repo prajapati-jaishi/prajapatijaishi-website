@@ -31,7 +31,8 @@ Every push goes live in about a minute.
 The page `apps/prazbot/` talks to a small Cloudflare Worker in `workers/prazbot/`
 that holds every key, so nothing secret is in this public repo. No database.
 
-- 14 models on Cloudflare Workers AI need no key (free daily allowance).
+- 12 models on Cloudflare Workers AI need no key (free daily allowance). Cloudflare
+  retired several models on 2026-11-20; test new ones before adding them.
 - Optional extra models, each with its own free quota, appear when you add a
   repo secret: `GROQ_API_KEY` (3 models), `GEMINI_API_KEY` (2), `OPENROUTER_API_KEY` (1).
 - Chat mode falls back to the next model (and provider) when one is busy or out
@@ -41,6 +42,7 @@ that holds every key, so nothing secret is in this public repo. No database.
   browser speech recognition for the mic.
 - Rate limits: 30 model calls a minute per visitor, 200 site-wide (Workers rate limiting).
 
-Deploy: add repo secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers")
+Live at https://prazbot.prajapatijaishi.workers.dev (first deployed via the Cloudflare
+connector). For deploys from GitHub: add repo secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers")
 and `CLOUDFLARE_ACCOUNT_ID`, then run the "Deploy PrazBot API" action. It deploys the
 Worker and writes its URL into `apps/prazbot/config.js`. Tests: `cd workers/prazbot && npm test`.

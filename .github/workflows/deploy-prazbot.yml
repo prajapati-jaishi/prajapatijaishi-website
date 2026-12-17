@@ -1,7 +1,8 @@
 name: Deploy PrazBot API
 
 # Deploys the Cloudflare Worker in workers/prazbot and points the PrazBot page at it.
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# The Worker was first deployed through the Cloudflare connector; without secrets this
+# workflow only runs the tests. To deploy from GitHub it needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 # Optional secrets add more free models: GROQ_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY.
 on:
   push:
@@ -29,20 +30,25 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check secrets
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Test
         run: npm test
 
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Tests passed. Not deploying: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy from GitHub."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy
+        if: steps.secrets.outputs.deploy == 'true'
         run: npx --yes wrangler@4 deploy
 
       - name: Set optional provider keys
+        if: steps.secrets.outputs.deploy == 'true'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -58,6 +64,7 @@ jobs:
           done
 
       - name: Point the PrazBot page at the Worker
+        if: steps.secrets.outputs.deploy == 'true'
         working-directory: .
         run: |
           sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \

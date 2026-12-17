@@ -17,7 +17,7 @@ function env(over = {}) {
       calls.push({ model, input });
       if (over.fail?.includes(model)) throw new Error('4006: you have used up your daily free allocation of 10,000 neurons');
       if (model.includes('gpt-oss')) return { output: [{ type: 'reasoning', content: [{ text: 'hmm' }] }, { type: 'message', content: [{ type: 'output_text', text: 'oss says hi' }] }] };
-      if (model.includes('qwq')) return { response: '<think>long thoughts</think>\n\nqwq answer' };
+      if (model.includes('qwen3.8')) return { response: '<think>long thoughts</think>\n\nqwen answer' };
       return { response: 'answer from ' + model + ' last=' + input.messages.at(-1).content + ' n=' + input.messages.length };
     } },
     ...over.env
@@ -36,21 +36,21 @@ test('helpers', () => {
 
 test('models list hides providers without keys', async () => {
   let r = await (await worker.fetch(req('/models', null, ORIGIN, 'GET'), env())).json();
-  assert.equal(r.models.length, 14);
+  assert.equal(r.models.length, 12);
   r = await (await worker.fetch(req('/models', null, ORIGIN, 'GET'), env({ env: { GROQ_API_KEY: 'x', GEMINI_API_KEY: 'y', OPENROUTER_API_KEY: 'z' } }))).json();
-  assert.equal(r.models.length, 20);
+  assert.equal(r.models.length, 18);
 });
 
 test('compare mode runs models in parallel and keeps context', async () => {
   const e = env();
-  const res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.3-70b', 'gpt-oss-120b', 'qwq-32b', 'nope'] }), e);
+  const res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.3-70b', 'gpt-oss-120b', 'qwen3.8', 'nope'] }), e);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), ORIGIN);
   const { results } = await res.json();
   assert.equal(results.length, 3);
   assert.match(results[0].text, /last=What is NEPSE\? n=4/);
   assert.equal(results[1].text, 'oss says hi');
-  assert.equal(results[2].text, 'qwq answer');
+  assert.equal(results[2].text, 'qwen answer');
   assert.ok(e.calls.find(c => c.model.includes('gpt-oss')).input.input);
 });
 
@@ -73,7 +73,7 @@ test('auto mode falls back with the same conversation', async () => {
 test('merge', async () => {
   const e = env();
   e.AI.run = async () => ({ response: 'Merged answer.\n\nBEST: 2' });
-  const r = await (await worker.fetch(req('/merge', { question: 'q', answers: [{ id: 'llama-3.1-8b', text: 'a' }, { id: 'mistral-small', text: 'b' }] }), e)).json();
+  const r = await (await worker.fetch(req('/merge', { question: 'q', answers: [{ id: 'llama-3.2-3b', text: 'a' }, { id: 'mistral-small', text: 'b' }] }), e)).json();
   assert.equal(r.text, 'Merged answer.');
   assert.equal(r.best, 'mistral-small');
 });
@@ -81,11 +81,11 @@ test('merge', async () => {
 test('rate limit, origin and validation', async () => {
   let n = 0;
   const e = env({ env: { PER_VISITOR: { limit: async () => ({ success: ++n <= 2 }) } } });
-  let res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.1-8b', 'gemma-4', 'granite-4'] }), e);
+  let res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.2-3b', 'gemma-4', 'granite-4'] }), e);
   assert.equal(res.status, 429);
-  res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.1-8b'] }, 'https://evil.example'), env());
+  res = await worker.fetch(req('/chat', { messages: msgs, models: ['llama-3.2-3b'] }, 'https://evil.example'), env());
   assert.equal(res.status, 403);
-  res = await worker.fetch(req('/chat', { messages: [], models: ['llama-3.1-8b'] }), env());
+  res = await worker.fetch(req('/chat', { messages: [], models: ['llama-3.2-3b'] }), env());
   assert.equal(res.status, 400);
   res = await worker.fetch(req('/chat', null, ORIGIN, 'OPTIONS'), env());
   assert.equal(res.status, 204);
