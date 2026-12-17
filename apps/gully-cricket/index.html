@@ -282,6 +282,7 @@ function startMatch(cfg){
   comm(tx(`${opp.name} made ${os.r}/${os.w} in ${cfg.overs} over${cfg.overs>1?'s':''}. ${you.name} need ${S.target} to win. ${S.bw.short} (${bowlName(S.bw)}) to bowl.`,`${opp.name} ले ${cfg.overs} ओभरमा ${os.r}/${os.w} रन बनायो। ${you.name} लाई जित्न ${S.target} रन चाहिन्छ। ${S.bw.short} (${bowlName(S.bw)}) ले बलिङ सुरु गर्दै।`));
   hud();say(tx(`${you.code} need ${S.target}`,`लक्ष्य ${S.target}`),'#fff');
   try{document.querySelector('.hud').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}catch(e){}
+  preloadClips();call('welcome');crowdOn(true);
   later(reduce?700:1600,runup);
 }
 const bowlName=b=>ne()?({pace:'फास्ट',off:'अफ स्पिन',leg:'लेग स्पिन'})[b.bowl]:({pace:'fast',off:'off spin',leg:'leg spin'})[b.bowl];
@@ -293,8 +294,24 @@ const npos=n=>NEP[n]||n;
 const NES={'Top edge':'टप एज','Outside edge':'बाहिरी किनारा','Inside edge':'भित्री किनारा','Thick edge':'मोटो किनारा','Hooked':'हुक सट','Pulled':'पुल सट','Straight drive':'स्ट्रेट ड्राइभ','Off drive':'अफ ड्राइभ','On drive':'अन ड्राइभ','Cover drive':'कभर ड्राइभ','Flick through midwicket':'मिडविकेटतिर फ्लिक','Square cut':'स्क्वायर कट','Pull':'पुल सट','Late cut':'लेट कट','Glance':'लेग ग्लान्स','Lofted straight':'सीधै माथिबाट','Lofted over long-off':'लङ-अफमाथि उचालेर','Lofted over long-on':'लङ-अनमाथि उचालेर','Inside-out over cover':'कभरमाथि इनसाइड-आउट','Slog over midwicket':'मिडविकेटमाथि स्लग','Upper cut':'अपर कट','Slog sweep':'स्लग स्वीप','Ramp':'र्‍याम्प सट','Scoop':'स्कुप सट'};
 const nshot=n=>ne()?NES[n]||n:n;
 const NE_SIX=['छक्का! बल सीधै दर्शकमाझ!','कस्तो प्रहार! आकाशतिर उड्यो, छक्का!','गजब! मैदानबाहिर, छक्का!'],NE_FOUR=['चौका! बल सिमानापारि!','राम्रो टाइमिङ, चौका!','फिल्डरले छुनै पाएनन्, चौका!'];
-let voiceOn=false;
-function speak(t){if(!voiceOn||R.muted||!('speechSynthesis' in window)||!t)return;try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices(),want=ne()?['ne','hi']:['en-IN','en'];let v=null;for(const w of want){v=vs.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)break}if(v){u.voice=v;u.lang=v.lang}else u.lang=ne()?'ne-NP':'en-IN';u.rate=ne()?1:1.08;sy.speak(u)}catch(e){}}
+let voiceOn=R.voice!==false;
+const CLIPS={six:3,four:3,three:1,two:2,one:2,dot:2,beaten:1,left:2,wide:1,bowled:2,lbw:1,caught:2,behind:1,bcatch:1,dropped:1,newbat:1,over:2,fifty:1,hundred:1,won:1,lost:1,tied:1,welcome:1};
+const clipBuf={},clipQ=[];let clipSrc=null,clipBusy=false;
+async function loadClip(n){if(clipBuf[n])return clipBuf[n];const a=audio();if(!a)return null;try{const r=await fetch(`audio/ne/${n}.mp3`);const ab=await r.arrayBuffer();return clipBuf[n]=await new Promise((ok,no)=>a.decodeAudioData(ab,ok,no))}catch(e){return null}}
+function preloadClips(){if(!ne()||!voiceOn)return;for(const k in CLIPS)for(let i=0;i<CLIPS[k];i++)loadClip(k+i)}
+function call(key,queue){
+  if(!voiceOn||R.muted||!CLIPS[key])return;
+  if(!ne())return;
+  const n=key+Math.floor(Math.random()*CLIPS[key]);
+  if(!queue){clipQ.length=0;try{clipSrc&&clipSrc.stop()}catch(e){}clipBusy=false}
+  clipQ.push(n);if(!clipBusy)playNext();
+}
+async function playNext(){const n=clipQ.shift();if(!n){clipBusy=false;return}clipBusy=true;const b=await loadClip(n),a=audio();if(!b||!a){clipBusy=false;return playNext()}
+  const s=a.createBufferSource(),g=a.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g).connect(a.destination);s.onended=()=>{if(clipSrc===s){clipSrc=null;playNext()}};clipSrc=s;s.start()}
+let crowd=null;
+function crowdOn(on){const a=audio();if(!a)return;if(on&&!crowd&&!R.muted){const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=700;f.Q.value=.5;g.gain.value=.035;s.connect(f).connect(g).connect(a.destination);s.start();crowd={s,g}}
+  if(!on&&crowd){try{crowd.s.stop()}catch(e){}crowd=null}}
+function speak(t){if(ne()||!voiceOn||R.muted||!('speechSynthesis' in window)||!t)return;try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices(),want=ne()?['ne','hi']:['en-IN','en'];let v=null;for(const w of want){v=vs.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)break}if(v){u.voice=v;u.lang=v.lang}else u.lang=ne()?'ne-NP':'en-IN';u.rate=ne()?1:1.08;sy.speak(u)}catch(e){}}
 function newOver(first){
   const q=Math.max(1,Math.ceil(S.L.overs/5));
   let c=S.bowlers.filter(b=>b.balls<q*6&&b!==S.lastBw);
@@ -425,15 +442,15 @@ function resolve(s){
     const land=[dv[0]*s.dist,-10+dv[1]*s.dist];
     if(s.dist>=B){
       const f=F.find(f=>f.d>45&&Math.abs(angN(f.phi-s.phi))<7);
-      if(f&&s.dist<B+4&&Math.random()<.6){r.out='caught';r.fielder=f;r.endD=f.d;r.note=`Caught on the boundary by ${f.player}!`;r.ne=`सिमानामा ${f.player} को शानदार क्याच!`}
+      if(f&&s.dist<B+4&&Math.random()<.6){r.out='caught';r.clip='bcatch';r.fielder=f;r.endD=f.d;r.note=`Caught on the boundary by ${f.player}!`;r.ne=`सिमानामा ${f.player} को शानदार क्याच!`}
       else{r.runs=6;r.note='Six!';r.ne=pick(NE_SIX)}
     }else{
       let best=null;
       for(const f of F){const dd=Math.hypot(f.x-land[0],f.y-land[1]),cr=f.k==='keeper'?3:f.k==='slip'?3.5:f.d>45?9:6.5;if(dd<cr&&(!best||dd<best.dd))best={f,dd}}
       if(best){
         r.fielder=best.f;
-        if(Math.random()<(s.edge?.8:.9)){r.out='caught';r.note=best.f.k==='keeper'?'Edged and caught behind!':`Caught by ${best.f.player} at ${best.f.name}!`;r.ne=best.f.k==='keeper'?'किनारा लाग्यो, विकेटकिपरले समाते!':`${npos(best.f.name)} मा ${best.f.player} ले क्याच समाते!`}
-        else{r.runs=1;r.note=`Dropped by ${best.f.player} at ${best.f.name}! They scamper one.`;r.ne=`${npos(best.f.name)} मा ${best.f.player} ले क्याच छुटाए! एक रन दौडिए।`}
+        if(Math.random()<(s.edge?.8:.9)){r.out='caught';r.clip=best.f.k==='keeper'?'behind':'caught';r.note=best.f.k==='keeper'?'Edged and caught behind!':`Caught by ${best.f.player} at ${best.f.name}!`;r.ne=best.f.k==='keeper'?'किनारा लाग्यो, विकेटकिपरले समाते!':`${npos(best.f.name)} मा ${best.f.player} ले क्याच समाते!`}
+        else{r.runs=1;r.clip='dropped';r.note=`Dropped by ${best.f.player} at ${best.f.name}! They scamper one.`;r.ne=`${npos(best.f.name)} मा ${best.f.player} ले क्याच छुटाए! एक रन दौडिए।`}
       }else{const roll=s.dist*1.3;if(roll>=B){r.runs=4;r.endD=B+2;r.note='Bounces over the rope, four!';r.ne='टप्पा खाएर सिमानापारि, चौका!'}else{r.runs=s.dist<22?1:2;r.endD=roll;r.note=`Drops safe, ${r.runs} run${r.runs>1?'s':''}`;r.ne=`बल सुरक्षित खस्यो, ${r.runs} रन।`}}
     }
   }
@@ -452,13 +469,13 @@ function finishBall(o){
   if(S.state==='end')return;
   S.state='result';
   const bw=S.bw,bt=S.bat[S.str];
-  if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
+  if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
   else{
     S.legal++;bw.balls++;bt.b++;
     if(o.out){
       S.wk++;bw.w++;bt.out=o.how;logBall('W','w');say(tx(o.title||'Out!',o.titleNe||'आउट!'),'#ff6b81',true);sfx.groan();buzz([40,60,40]);
       let t=tx(`${o.text} ${bt.short} ${bt.r} (${bt.b}).`,`${o.textNe} ${bt.short} ${bt.b} बलमा ${bt.r} रन बनाएर आउट।`);
-      if(S.wk<S.L.wk&&S.next<11){S.str=S.next++;S.bat[S.str].in=true;t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
+      call(o.clip||'caught');if(S.wk<S.L.wk&&S.next<11){call('newbat',true);S.str=S.next++;S.bat[S.str].in=true;t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
       comm(t);
     }else{
       S.runs+=o.runs;bt.r+=o.runs;bw.r+=o.runs;
@@ -467,6 +484,7 @@ function finishBall(o){
       if(!o.runs)S.dots++;
       logBall(o.runs||'•',o.runs===6?'s':o.runs===4?'b':'');
       let ms='';if(S.L.overs>=5)for(const m of[100,50])if(bt.r>=m&&bt.r-o.runs<m){ms=m===100?tx('HUNDRED!','शतक!'):tx('FIFTY!','अर्धशतक!');break}
+      call(ms?(bt.r>=100?'hundred':'fifty'):o.runs===6?'six':o.runs===4?'four':o.runs===3?'three':o.runs===2?(o.clip||'two'):o.runs===1?(o.clip||'one'):(o.clip||'dot'));
       if(ms){say(ms,'#f5b700',true);sfx.cheer(true);burst(70)}
       else if(o.runs===6){say(tx('SIX!','छक्का!'),'#f5b700',true);sfx.cheer(true);burst(60)}
       else if(o.runs===4){say(tx('FOUR!','चौका!'),'#fff',true);sfx.cheer(false);burst(25)}
@@ -485,7 +503,7 @@ function nextBall(){
   if(S.wk>=S.L.wk||S.legal>=tb)return finish(false);
   S.state='wait';
   if(S.legal>0&&S.legal%6===0&&S.lastOverNote!==S.legal){
-    S.lastOverNote=S.legal;[S.str,S.non]=[S.non,S.str];newOver();S.over=[];renderLog();hud();
+    S.lastOverNote=S.legal;call('over',true);[S.str,S.non]=[S.non,S.str];newOver();S.over=[];renderLog();hud();
     say(tx(`End of over ${S.legal/6}`,`ओभर ${S.legal/6} सकियो`),'#fff');comm(tx(`${S.bw.short} (${bowlName(S.bw)}) comes on. ${S.deepCount||'Nobody'} on the rope, check the map for gaps.`,`अब ${S.bw.short} (${bowlName(S.bw)}) बलिङमा। सिमानामा ${S.deepCount} फिल्डर, नक्सामा खाली ठाउँ हेर्नुहोस्।`));sfx.tick();
     later(reduce?900:1800,runup);
   }else later(reduce?300:600,runup);
@@ -505,6 +523,7 @@ function finish(won){
   const sub=`${S.you.code} ${S.runs}/${S.wk} (${oversTxt(S.legal)} ov) chasing ${S.opp.code} ${S.oppScore.r}/${S.oppScore.w}`+(won&&left?`, with ${left} ball${left===1?'':'s'} to spare.`:'.');
   renderResult(head,sub,note);
   $('play').hidden=true;$('menu').hidden=false;comm('');
+  call(won?'won':tied?'tied':'lost');crowdOn(false);
   say(won?tx('WON!','जित्यो!'):tied?tx('TIED','बराबरी'):tx('LOST','हार्यो'),won?'#f5b700':'#ff6b81',true);
   $('rrr').textContent='';$('ovr').textContent='Match over · wagon wheel of your shots';
 }
@@ -610,7 +629,7 @@ function startFromSetup(){
   const opp=st.opp==='rand'||st.opp===st.team?pick(TEAMS.filter(t=>t.code!==st.team)).code:st.opp;
   startMatch({mode:st.mode,team:st.team,opp,overs:st.mode==='super'?1:st.fmt,diff:st.diff,venue:st.venue});
 }
-function quit(){S.id++;S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
+function quit(){S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
 /* ---------- 3D bowl view ---------- */
 const CAM={z:-13.7,y:2.6,f:2280,hy:90,cx:480};
 const P=(x,y,z)=>{const d=z-CAM.z;return[CAM.cx+CAM.f*x/d,CAM.hy+CAM.f*(CAM.y-y)/d,CAM.f/d]};
@@ -888,15 +907,15 @@ function frame(now){
       const sw=S.swing&&S.swing.t>=b.tStart,bw=S.bw.short;
       if(b.wide)finishBall({wide:true});
       else if(b.onStumps){S.stumpsHit=now;sfx.stumps();const p=ballPos(b,20);const lbw=!sw&&p.y<.5&&Math.random()<.35;
-        finishBall({out:lbw?'lbw':'bowled',how:lbw?`lbw b ${bw}`:`b ${bw}`,title:lbw?'LBW!':'BOWLED!',titleNe:lbw?'एलबीडब्ल्यू!':'बोल्ड!',textNe:lbw?`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। अम्पायरको औंला माथि, एलबीडब्ल्यू!`:pick([`${b.kmh} किमी प्रतिघण्टाको ${lbl(b.label)}, स्टम्प उखेलियो!`,`क्लिन बोल्ड! ${bw} ले स्टम्प ढाले।`]),text:lbw?`${b.label} from ${bw}, trapped in front. LBW.`:`${b.label} at ${b.kmh} km/h${b.type==='yorker'?', right in the blockhole':''}. ${bw} knocks the stumps over.`})}
-      else finishBall({runs:0,textNe:sw?`${bw} को ${lbl(b.label)}, ब्याट घुमाए तर बल छोएन!`:`${bw} को ${lbl(b.label)}, बल छोडिदिए। डट बल।`,text:sw?`${b.label} from ${bw}, swung and missed. Beaten!`:`${b.label} from ${bw}. Well left.`});
+        finishBall({clip:lbw?'lbw':'bowled',out:lbw?'lbw':'bowled',how:lbw?`lbw b ${bw}`:`b ${bw}`,title:lbw?'LBW!':'BOWLED!',titleNe:lbw?'एलबीडब्ल्यू!':'बोल्ड!',textNe:lbw?`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। अम्पायरको औंला माथि, एलबीडब्ल्यू!`:pick([`${b.kmh} किमी प्रतिघण्टाको ${lbl(b.label)}, स्टम्प उखेलियो!`,`क्लिन बोल्ड! ${bw} ले स्टम्प ढाले।`]),text:lbw?`${b.label} from ${bw}, trapped in front. LBW.`:`${b.label} at ${b.kmh} km/h${b.type==='yorker'?', right in the blockhole':''}. ${bw} knocks the stumps over.`})}
+      else finishBall({runs:0,clip:sw?'beaten':'left',textNe:sw?`${bw} को ${lbl(b.label)}, ब्याट घुमाए तर बल छोएन!`:`${bw} को ${lbl(b.label)}, बल छोडिदिए। डट बल।`,text:sw?`${b.label} from ${bw}, swung and missed. Beaten!`:`${b.label} from ${bw}. Well left.`});
     }
   }
   if(S.state==='hit'&&now-S.phaseT>(reduce?120:300)){S.state='field';S.phaseT=now;S.fdur=reduce?500:clamp(S.shot.endD*24,800,1700);if(S.shot.runs>=4||S.shot.kind==='air')sfx.whoosh()}
   if(S.state==='field'&&now-S.phaseT>S.fdur){
     const s=S.shot;S.shots.push({phi:s.phi,d:s.endD,runs:s.out?0:s.runs,out:!!s.out});
-    if(s.out){const f=s.fielder,bw=S.bw.short;finishBall({out:'caught',how:f&&f.k==='keeper'?`c †${f.player} b ${bw}`:`c ${f?f.player:'sub'} b ${bw}`,title:'CAUGHT!',titleNe:'क्याच आउट!',text:`${s.name}... ${s.note}`,textNe:`${NES[s.name]||s.name}... ${s.ne}`})}
-    else finishBall({runs:s.runs,text:`${s.name}. ${s.note}`,textNe:`${NES[s.name]||s.name}। ${s.ne}`});
+    if(s.out){const f=s.fielder,bw=S.bw.short;finishBall({out:'caught',clip:s.clip,how:f&&f.k==='keeper'?`c †${f.player} b ${bw}`:`c ${f?f.player:'sub'} b ${bw}`,title:'CAUGHT!',titleNe:'क्याच आउट!',text:`${s.name}... ${s.note}`,textNe:`${NES[s.name]||s.name}... ${s.ne}`})}
+    else finishBall({runs:s.runs,clip:s.clip,text:`${s.name}. ${s.note}`,textNe:`${NES[s.name]||s.name}। ${s.ne}`});
     S.state='fieldhold';S.phaseT=now;
   }
   if(st==='menu')menuScene(now);
@@ -925,10 +944,10 @@ $('cv').addEventListener('pointerdown',e=>{if(S.state==='menu'||S.state==='end')
 const setAir=v=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;save()};
 const setLang=()=>{$('lang').setAttribute('aria-pressed',ne());$('lang').textContent=ne()?'नेपाली ✓':'नेपाली';$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent=voiceOn?tx('Voice on','आवाज: अन'):tx('Voice off','आवाज: अफ')};
 $('lang').addEventListener('click',()=>{R.lang=ne()?'en':'ne';save();setLang();hud();comm(tx('Commentary in English.','अब कमेन्ट्री नेपालीमा।'))});
-$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;setLang();if(voiceOn)speak(tx('Voice commentary on.','नमस्ते! नेपाली कमेन्ट्रीमा स्वागत छ।'));else try{speechSynthesis.cancel()}catch(e){}});
+$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;R.voice=voiceOn;save();preloadClips();if(voiceOn&&ne())call('welcome');setLang();if(voiceOn)speak(tx('Voice commentary on.','नमस्ते! नेपाली कमेन्ट्रीमा स्वागत छ।'));else try{speechSynthesis.cancel()}catch(e){}});
 const setSnd=()=>{$('snd').setAttribute('aria-pressed',!R.muted);$('snd').textContent=R.muted?'Sound off':'Sound on'};
 $('air').addEventListener('click',()=>setAir(!R.aerial));
-$('snd').addEventListener('click',()=>{R.muted=!R.muted;save();setSnd();if(!R.muted)sfx.tick()});
+$('snd').addEventListener('click',()=>{R.muted=!R.muted;save();setSnd();if(R.muted)crowdOn(false);else if(S.cfg&&S.state!=='end')crowdOn(true);if(!R.muted)sfx.tick()});
 $('quit').addEventListener('click',quit);
 $('menu').addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
