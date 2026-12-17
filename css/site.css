@@ -1,0 +1,48 @@
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1430);
+  --ink:light-dark(#0d1633,#eef1fa);
+  --soft:light-dark(#4a5576,#aab3cf);
+  --panel:light-dark(#f3f5fb,#121d40);
+  --line:light-dark(#dde2ef,#24315c);
+  --blue:#003893;
+  --deep:#061a4a;
+  --red:#dc143c;
+  --gold:#f5b700;
+  --up:light-dark(#0a8f4e,#3ad08a);
+  --down:light-dark(#c8102e,#ff6b81)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:21px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--soft)}
+
+/* nav */
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--deep) 94%,transparent);backdrop-filter:blur(8px);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+.brand b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--red);font-size:16px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;opacity:.88}
+nav a:hover,nav a:focus-visible{opacity:1;background:#ffffff1a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){nav .hide-sm{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font:inherit;font-weight:700}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{border-color:currentColor}
+.btn:hover{filter:brightness(1.08)}
+
+footer{background:var(--deep);color:#c9d2ec;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:#fff}
