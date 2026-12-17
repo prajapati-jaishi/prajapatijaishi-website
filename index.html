@@ -49,12 +49,6 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .app.soon{background:transparent;border-style:dashed;color:#c9d2ec}
 .app.soon .ico{background:#1b3478}
 .app p{color:inherit;opacity:.85;margin:0;font-size:16px}
-.idea{margin-top:36px;background:#0e2a6b;border-radius:16px;padding:22px}
-.idea .ir{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end}
-.idea label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.idea input{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid #2a4590;background:#061a4a;color:#fff}
-.idea p{margin:10px 0 0;color:#c9d2ec}
-@media(max-width:700px){.idea .ir{grid-template-columns:minmax(0,1fr)}}
 .app .tag{margin-top:auto;font-size:14px;font-weight:700;color:var(--gold)}
 .app.soon .tag{color:#8ea1d6}
 
@@ -218,15 +212,6 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
   <h2>Apps for real-life problems</h2>
   <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
   <div class="grid" id="appgrid"></div>
-  <form class="idea" id="ideaform">
-    <h3>Have a problem an app could solve?</h3>
-    <div class="ir">
-      <label for="idea">Your idea<input id="idea" name="idea" required minlength="5" maxlength="500" placeholder="For example: track my IPO applications"></label>
-      <label for="iname">Your name (optional)<input id="iname" name="iname" maxlength="80"></label>
-      <button class="btn red" type="submit">Send idea</button>
-    </div>
-    <p id="ideamsg" role="status"></p>
-  </form>
 </div></section>
 
 <section class="band" id="hobbies"><div class="wrap">
@@ -283,17 +268,6 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
     return a.soon?`<div class="app soon">${inner}</div>`:`<a class="app" href="${a.href}">${inner}</a>`;
   }).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
-  const f=document.getElementById('ideaform'),msg=document.getElementById('ideamsg');
-  f.addEventListener('submit',async e=>{
-    e.preventDefault();
-    msg.textContent='Sending…';
-    try{
-      const r=await fetch('/api/ideas',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idea:f.idea.value,name:f.iname.value})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(d.error||'');
-      f.reset();msg.textContent='Thank you! Your idea is saved.';
-    }catch(err){msg.textContent=err.message||'Could not send right now. Please email me instead.'}
-  });
 }
 </script>
 </body>

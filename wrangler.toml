@@ -1,9 +1,0 @@
-# Cloudflare Pages + D1 (free). Pages reads this file for the database binding.
-name = "prajapatijaishi-website"
-pages_build_output_dir = "."
-compatibility_date = "2026-12-01"
-
-[[d1_databases]]
-binding = "DB"                     # used in code as env.DB
-database_name = "pj-site"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
