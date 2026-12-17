@@ -87,7 +87,17 @@ html,body{background:#040c26}
 #sky3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage-ui{position:absolute;left:0;right:0;top:max(12vh,64px);text-align:center;padding:0 20px;pointer-events:none}
 .stage-ui>*{pointer-events:auto}
-.mono{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--red);font-weight:800;font-size:21px;box-shadow:0 0 0 6px #dc143c33,0 0 40px #dc143c88}
+.me{position:relative;display:inline-block;width:clamp(108px,15vw,150px);aspect-ratio:1;translate:var(--px,0px) var(--py,0px);transition:translate .4s ease-out;animation:me-in 1.4s cubic-bezier(.2,.9,.25,1.15) both}
+.me picture,.me img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.me picture{position:relative;z-index:1;border:4px solid #040c26;border-radius:50%;overflow:hidden;animation:float 6s 1.4s ease-in-out infinite}
+.me .ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,var(--red),var(--gold),#3d6fd6,var(--red));animation:spin 6s linear infinite;filter:drop-shadow(0 0 18px #dc143caa)}
+.me .ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid #f5b70055;animation:pulse 3s ease-out infinite}
+.me .wave{position:absolute;z-index:2;right:-6px;bottom:4px;font-size:clamp(24px,3vw,32px);transform-origin:70% 80%;animation:wave 2.4s 1.6s ease-in-out 2 both}
+@keyframes me-in{0%{opacity:0;transform:translateY(160px) scale(.3);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes pulse{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}
 .stage h1{font-size:clamp(44px,9vw,96px);margin:18px 0 6px;letter-spacing:-.02em;text-shadow:0 4px 30px #000a;animation:rise 1.2s .1s cubic-bezier(.2,.8,.2,1) both}
 .stage .role{margin:0 auto;color:#c9d6ff;font-size:clamp(17px,2.4vw,22px);font-weight:600;max-width:none;animation:rise 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
 .stage .intro{margin:14px auto 0;max-width:620px;color:#b4c3ee;font-size:clamp(15px,1.9vw,18px);line-height:1.5;text-shadow:0 2px 12px #000c;animation:rise 1.2s .4s cubic-bezier(.2,.8,.2,1) both}
@@ -115,7 +125,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
   <div class="stage-ui">
-    <span class="mono">PJ</span>
+    <div class="me" id="me">
+      <span class="ring" aria-hidden="true"></span>
+      <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.jpg" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high"></picture>
+      <span class="wave" aria-hidden="true">👋</span>
+    </div>
     <h1>Prajapati Jaishi</h1>
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
@@ -362,8 +376,9 @@ var sky=(function(){
   function play(){if(running||calm){draw(0);return}running=true;last=0;raf=requestAnimationFrame(loop)}
   function pause(){running=false;cancelAnimationFrame(raf)}
   addEventListener('resize',size);
-  addEventListener('pointermove',function(e){tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5)});
-  addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60))});
+  var me=document.getElementById('me');function par(){if(me){me.style.setProperty('--px',(-tx*14).toFixed(1)+'px');me.style.setProperty('--py',(-ty*14).toFixed(1)+'px')}}
+  addEventListener('pointermove',function(e){tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5);par()});
+  addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/60));par()});
   c.addEventListener('click',function(){if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(function(){})});
   document.addEventListener('visibilitychange',function(){if(document.hidden)pause();else if(!document.getElementById('sheet').classList.contains('on'))play()});
   size();
