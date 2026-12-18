@@ -51,3 +51,19 @@ test('/live keeps the owner list in KV behind a passcode', async () => {
     assert.equal((await worker.fetch(new Request('https://x.workers.dev/live', { method: 'OPTIONS' }), env)).status, 204);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('watch subdomain gives the video picture and title, then forwards to the site', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => new Response(JSON.stringify({ title: 'Big <six>', thumbnail_url: 'https://p16.tiktokcdn.com/x.jpg' }));
+  try {
+    let h = await (await worker.fetch(new Request('https://watch.prajapatijaishi.com.np/?y=dQw4w9WgXcQ&s=1'), {})).text();
+    assert.match(h, /og:image" content="https:\/\/i\.ytimg\.com\/vi\/dQw4w9WgXcQ\/hqdefault\.jpg"/);
+    assert.match(h, /og:title" content="Big &#60;six&#62;"/);
+    assert.match(h, /location\.replace\("https:\/\/prajapatijaishi\.com\.np\/watch\/\?y=dQw4w9WgXcQ&s=1"\)/);
+    h = await (await worker.fetch(new Request('https://watch.prajapatijaishi.com.np/?t=6718335390845095173&n=Mine'), {})).text();
+    assert.match(h, /og:image" content="https:\/\/p16\.tiktokcdn\.com\/x\.jpg"/);
+    assert.match(h, /og:title" content="Mine"/);
+    h = await (await worker.fetch(new Request('https://watch.prajapatijaishi.com.np/?f=https%3A%2F%2Fwww.facebook.com%2Freel%2F1'), {})).text();
+    assert.match(h, /break-time-og\.jpg/);
+  } finally { globalThis.fetch = realFetch; }
+});

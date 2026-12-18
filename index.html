@@ -664,8 +664,9 @@ var sky=(function(){
     if(it.k==='list')return{e:NC+'videoseries?list='+it.list+'&autoplay=1&playsinline=1',w:YT+'playlist?list='+it.list};
     return{e:NC+it.v+'?autoplay=1&playsinline=1&rel=0',w:it.tall?YT+'shorts/'+it.v:YT+'watch?v='+it.v};
   }
-  // Share links point to the watch page on this site, so people who open them land here.
-  var SITE='https://prajapatijaishi.com.np/watch/';
+  // Share links go through watch.prajapatijaishi.com.np, which gives link previews the video's own picture
+  // and title, then forwards people to /watch/ on this site.
+  var SITE='https://watch.prajapatijaishi.com.np/';
   function shareLink(it,name){
     var q;
     if(it.k==='video')q='y='+it.v+(it.tall?'&s=1':'');
