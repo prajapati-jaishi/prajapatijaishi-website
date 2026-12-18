@@ -271,6 +271,25 @@ html,body{background:#040c26}
 .stage.trip h1,.stage.trip .role,.stage.trip .intro,.stage.trip .pills,.stage.trip .stage-ui::before{opacity:0;visibility:hidden;animation:none}
 .snd{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .stage.trip .snd{opacity:1;visibility:visible}
+/* Get in touch: glowing pill, opens on hover or tap */
+.hello{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:4;display:flex;flex-direction:column;align-items:flex-end;animation:rise 1s 1s both;transition:opacity .8s,visibility .8s}
+.stage.trip .hello{opacity:0;visibility:hidden}
+.hello-btn{font:inherit;font-weight:800;color:#1a1200;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd447,var(--gold));animation:glow 2.2s ease-in-out infinite;transition:transform .2s}
+.hello-btn:hover,.hello-btn:focus-visible,.hello.on .hello-btn{transform:translateY(-2px) scale(1.04)}
+.hello-btn .dot{width:9px;height:9px;border-radius:50%;background:#1f8f55;box-shadow:0 0 0 0 #1f8f55;animation:ping 1.6s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #f5b70099,0 6px 20px #f5b70055}50%{box-shadow:0 0 0 10px #f5b70000,0 6px 28px #f5b700aa}}
+@keyframes ping{0%{box-shadow:0 0 0 0 #2bb673cc}80%,100%{box-shadow:0 0 0 8px #2bb67300}}
+.hello-card{margin-top:10px;width:min(280px,calc(100vw - 32px));padding:16px;border-radius:16px;background:#0b1f55;border:1px solid #ffffff38;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 40px #0008;display:grid;gap:8px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top right;transition:opacity .2s,transform .2s,visibility .2s}
+.hello.on .hello-card{opacity:1;visibility:visible;transform:none}
+@media (hover:hover){.hello:hover .hello-card{opacity:1;visibility:visible;transform:none}}
+.hello-card p{margin:0 0 4px;font-size:14px;color:#c9d2ec;text-align:left}
+.hello-card a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border-radius:10px;background:#ffffff14;color:#fff;text-decoration:none;font-weight:700}
+.hello-card a span{width:22px;text-align:center;font-weight:800}
+.hello-card a:hover,.hello-card a:focus-visible{background:#ffffff2e}
+.hello-card a.go{background:var(--red)}.hello-card a.go:hover{background:#f0284f}
+@media (prefers-reduced-motion:reduce){.hello-btn,.hello-btn .dot{animation:none}}
+.hello-btn .sm{display:none}
+@media (max-width:700px){.hello{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}.hello-btn{font-size:14px;min-height:40px;padding:8px 13px;gap:7px}.hello-btn .lg{display:none}.hello-btn .sm{display:inline}}
 .hint .jh{display:none}.stage:has(.flying) .hint .jh{display:inline}.stage:has(.flying) .hint .nh{display:none}
 .stage:not(:has(.flying)) .me .ring{animation-duration:2.5s}
 .hint b{display:inline-block;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
@@ -307,8 +326,17 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
+      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a>
     </nav>
+  </div>
+  <div class="hello" id="hello">
+    <button type="button" class="hello-btn" aria-expanded="false" aria-controls="helloCard"><span class="dot" aria-hidden="true"></span><span class="lg">Get in touch</span><span class="sm">Connect</span></button>
+    <div class="hello-card" id="helloCard">
+      <p>Open to database and cloud roles, and to ideas for the next app.</p>
+      <a class="go" href="mailto:prajapati.jaishi1990@gmail.com"><span aria-hidden="true">✉</span>Email me</a>
+      <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener"><span aria-hidden="true">in</span>LinkedIn</a>
+      <a href="#about"><span aria-hidden="true">👋</span>More about me</a>
+    </div>
   </div>
   <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
   <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
@@ -1120,6 +1148,15 @@ var sky=(function(){
   addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))location.hash='home'});
   route();
 })();
+</script>
+<script>
+(function(){var h=document.getElementById('hello'),b=h.querySelector('.hello-btn');
+function set(o){h.classList.toggle('on',o);b.setAttribute('aria-expanded',String(o))}
+b.addEventListener('click',function(e){e.stopPropagation();set(!h.classList.contains('on'))});
+h.addEventListener('click',function(e){e.stopPropagation()});h.addEventListener('pointerdown',function(e){e.stopPropagation()});
+document.addEventListener('click',function(){set(false)});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('on')){set(false);b.focus()}});
+h.querySelectorAll('.hello-card a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){set(false)})});})();
 </script>
 <script>
 (function(){var b=document.getElementById('snd');function show(){b.textContent=spaceSound.muted?'🔇':'🔊';b.setAttribute('aria-label',spaceSound.muted?'Turn sound on':'Turn sound off')}
