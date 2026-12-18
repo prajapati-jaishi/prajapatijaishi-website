@@ -1,5 +1,5 @@
 name = "prazbot"
-main = "src/index.js"
+main = "src/reels.js"  # /reels for the site's Break time Shorts, everything else goes to src/index.js
 compatibility_date = "2026-12-01"
 workers_dev = true
 
