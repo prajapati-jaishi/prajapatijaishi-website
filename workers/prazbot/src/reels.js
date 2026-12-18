@@ -131,9 +131,53 @@ async function live(request, env, origin) {
   return reply({ channels: await Promise.all(now.map(liveState)) });
 }
 
+// watch.prajapatijaishi.com.np: share links. Gives link previews (WhatsApp, Facebook, X) the video's own
+// picture and title, then sends people on to the watch page on the main site.
+const SITE = 'https://prajapatijaishi.com.np';
+const OG_DEFAULT = SITE + '/img/break-time-og.jpg';
+const attr = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+async function oembed(url) {
+  try {
+    const r = await fetch(url, { headers: UA, cf: { cacheTtl: 86400, cacheEverything: true } });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+export async function watchPage(url) {
+  const q = url.searchParams;
+  const y = q.get('y'), t = q.get('t'), c = q.get('c');
+  let title = (q.get('n') || '').slice(0, 120), image = OG_DEFAULT, tall = false;
+  if (y && /^[\w-]{11}$/.test(y)) {
+    image = `https://i.ytimg.com/vi/${y}/hqdefault.jpg`;
+    if (!title) title = (await oembed(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + y)}`))?.title || '';
+  } else if (t && /^\d{8,25}$/.test(t)) {
+    const o = await oembed(`https://www.tiktok.com/oembed?url=${encodeURIComponent('https://www.tiktok.com/@/video/' + t)}`);
+    if (o?.thumbnail_url) { image = o.thumbnail_url; tall = true; }
+    if (!title) title = o?.title || '';
+  } else if (c && CH_ID.test(c)) {
+    const latest = parseFeed(await page(`https://www.youtube.com/feeds/videos.xml?channel_id=${c}`, 600))[0];
+    if (latest) image = `https://i.ytimg.com/vi/${latest.id}/hqdefault.jpg`;
+    if (!title) title = (latest?.channel ? latest.channel + ' ' : '') + 'live on Break time';
+  }
+  title = title || 'Watch this on Break time';
+  const target = SITE + '/watch/' + url.search;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${attr(title)}</title><meta name="robots" content="noindex">
+<meta property="og:type" content="video.other"><meta property="og:site_name" content="Prajapati Jaishi · Break time">
+<meta property="og:title" content="${attr(title)}"><meta property="og:description" content="Watch on Break time at prajapatijaishi.com.np">
+<meta property="og:image" content="${attr(image)}">${tall ? '' : '<meta property="og:image:width" content="480"><meta property="og:image:height" content="360">'}
+<meta property="og:url" content="${attr(url.href)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${attr(image)}">
+<link rel="canonical" href="${attr(target)}"><script>location.replace(${JSON.stringify(target).replace(/</g, '\\u003c')})</script>
+<style>body{font:18px system-ui;background:#061a4a;color:#fff;display:grid;place-items:center;min-height:90vh;text-align:center}a{color:#f5b700}</style></head>
+<body><p>Opening the video…<br><a href="${attr(target)}">Tap here if it doesn't open</a></p></body></html>`;
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname === 'watch.prajapatijaishi.com.np') return url.pathname === '/' ? watchPage(url) : Response.redirect(SITE + '/#breaktime', 302);
     if (url.pathname === '/live') return live(request, env, request.headers.get('Origin') || '');
     if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'));
     return prazbot.fetch(request, env, ctx);

@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="Prajapati Jaishi">
 <meta property="og:title" content="Watch this on Break time">
 <meta property="og:description" content="Cricket, football, funny clips, AI and share market Shorts, all in one place. Tap to watch.">
-<meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/break-time-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,follow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@ h1{font-size:clamp(22px,4vw,32px);text-align:center;margin:4px 0 0}
   pl.innerHTML='<button type="button" class="tap" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dc143c"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>Tap to play</span></button>';
   pl.firstChild.addEventListener('click',function(){pl.innerHTML='<iframe src="'+src.replace(/"/g,'&quot;')+'" title="'+(n||'Video').replace(/[<>"&]/g,'')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'});
   document.getElementById('share').addEventListener('click',function(){
-    var u=location.href;
+    var u='https://watch.prajapatijaishi.com.np/'+location.search;
     if(navigator.share)navigator.share({title:n||'Watch this',url:u}).catch(function(){});
     else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){msg.textContent='Link copied. Paste it anywhere to share.'});
     else msg.textContent=u;
