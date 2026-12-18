@@ -34,6 +34,8 @@
 <p>Messages you send in PrazBot go to a small server run by this site on Cloudflare, which passes them to the AI model you pick (Cloudflare Workers AI and, when enabled, Groq, Google Gemini or OpenRouter) to get an answer. Conversations are not stored on that server. Do not enter personal or confidential information.</p>
 <h2>Hosting and fonts</h2>
 <p>The site is hosted on GitHub Pages, and its domain uses Cloudflare DNS. Like any web host, they may log your IP address and browser details for security and operations. Fonts load from Google Fonts. The live scores page loads match data from ESPN's public feed.</p>
+<h2>Visit counting</h2>
+<p>Pages on this site use Cloudflare Web Analytics to count visits. It sets no cookies and does not track you across sites; it records only things like which page was viewed, the referring site, country and browser type, as described in <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare's Web Analytics page</a>.</p>
 <h2>Break time videos</h2>
 <p>The Break time section plays videos from YouTube. Nothing loads from YouTube until you tap a channel, open the Shorts tab or paste a link; after that, YouTube's own (or TikTok's or Facebook's, for links you paste) <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a> applies to the player. The trending Shorts list comes from my own server, which reads public YouTube feeds and stores nothing about you. The Live now channel list is chosen by me and kept on that same server. Links you save to My list stay in your browser only. Share links go through watch.prajapatijaishi.com.np, which shows link previews the video's picture and title and then opens the watch page on this site; the video loads only after you tap play.</p>
 <h2>Advertising and cookies</h2>
@@ -51,5 +53,7 @@
   <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
 </div></footer>
 <script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 </body>
 </html>
