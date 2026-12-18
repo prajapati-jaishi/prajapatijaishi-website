@@ -112,7 +112,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .bk-tip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);margin:0;background:#000a;padding:6px 14px;border-radius:999px;font-size:14px;transition:opacity .6s;pointer-events:none}
 .bk-tip.off{opacity:0}
 .bk-wide{grid-column:1/-1}
-.bk-mng{margin:4px 0 0}.bk-mng button,#bkAlt{font:inherit;font-weight:700;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:36px}
+.bk-mng{margin:4px 0 0}.bk-mng button,#bkAlt,#bkShare{font:inherit;font-weight:700;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:36px}
 .bk-own{margin-top:6px}
 .bk-empty{grid-column:1/-1;color:#c9d2ec;padding:14px 0}
 .bk-paste{margin-top:26px;background:#ffffff0f;border-radius:14px;padding:16px}
@@ -346,12 +346,12 @@ html:not(.js) .stage{position:relative;height:100vh}
   </div>
   <div class="bk-stage">
     <div class="bk-player" id="bkPlayer"><div class="bk-idle"><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dc143c"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>Pick a channel below to start watching</span></div></div>
-    <div class="bk-now"><span id="bkNow" aria-live="polite">Nothing playing</span><a id="bkOpen" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>Open on YouTube</a><button type="button" id="bkAlt" hidden>Not live? Play newest video</button><button type="button" id="bkStop" hidden>Stop</button></div>
+    <div class="bk-now"><span id="bkNow" aria-live="polite">Nothing playing</span><a id="bkOpen" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>Open on YouTube</a><button type="button" id="bkAlt" hidden>Not live? Play newest video</button><button type="button" id="bkShare" hidden>Share</button><button type="button" id="bkStop" hidden>Stop</button></div>
   </div>
   <div class="bk-cards" id="bkCards"></div>
   <form class="bk-paste" id="bkForm">
     <label for="bkUrl">Paste a YouTube, TikTok or Facebook video link</label>
-    <div><input id="bkUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required><input id="bkName" type="text" maxlength="40" placeholder="Name (for My list)" aria-label="Name for My list" class="nm"><button type="submit">Play</button><button type="button" id="bkSave">Save to my list</button></div>
+    <div><input id="bkUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required><input id="bkName" type="text" maxlength="40" placeholder="Name (for My list)" aria-label="Name for My list" class="nm"><button type="submit">Play</button><button type="button" id="bkSave">Save to my list</button><button type="button" id="bkLink">Get share link</button></div>
     <p class="bk-msg" id="bkMsg" role="status"></p>
   </form>
   <p class="bk-note">Only YouTube channels and links that allow embedding play here. When a channel is not live, or the broadcaster blocks playback on other sites, use Open on YouTube. Video loads only after you tap.</p>
@@ -664,14 +664,33 @@ var sky=(function(){
     if(it.k==='list')return{e:NC+'videoseries?list='+it.list+'&autoplay=1&playsinline=1',w:YT+'playlist?list='+it.list};
     return{e:NC+it.v+'?autoplay=1&playsinline=1&rel=0',w:it.tall?YT+'shorts/'+it.v:YT+'watch?v='+it.v};
   }
-  function play(it,label){
+  // Share links point to the watch page on this site, so people who open them land here.
+  var SITE='https://prajapatijaishi.com.np/watch/';
+  function shareLink(it,name){
+    var q;
+    if(it.k==='video')q='y='+it.v+(it.tall?'&s=1':'');
+    else if(it.k==='tiktok')q='t='+it.v;
+    else if(it.k==='fb')q='f='+encodeURIComponent(it.u);
+    else if(it.k==='live')q='c='+it.id;
+    else return null;
+    name=String(name||'').replace(/^Your link$/,'').trim();
+    return SITE+'?'+q+(name?'&n='+encodeURIComponent(name.slice(0,90)):'');
+  }
+  function share(link,name,out){
+    if(!link)return;
+    if(navigator.share)return navigator.share({title:name||'Watch this',url:link}).catch(function(){});
+    if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){out.textContent='Share link copied: '+link},function(){out.textContent=link});
+    else out.textContent=link;
+  }
+  var curLabel='';
+  function play(it,label){curLabel=label;
     var s=src(it);cur=it;
     player.classList.toggle('tall',!!it.tall||it.k==='shorts');
     player.innerHTML='<iframe src="'+esc(s.e)+'" title="'+esc(label)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-    now.textContent='Now playing: '+label;open.href=s.w;open.hidden=false;stop.hidden=false;
+    now.textContent='Now playing: '+label;open.href=s.w;open.hidden=false;stop.hidden=false;$('bkShare').hidden=!shareLink(it);
     player.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  function halt(){if(!cur)return;cur=null;$('bkAlt').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
+  function halt(){if(!cur)return;cur=null;$('bkAlt').hidden=true;$('bkShare').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
     cards.querySelectorAll('.bk-card.on').forEach(function(c){c.classList.remove('on')})}
   window.breakStop=halt;
   var sub={live:'Live stream',latest:'Latest uploads',shorts:'Latest Shorts'};
@@ -786,7 +805,7 @@ var sky=(function(){
     halt();if(!reelList.length)return;first=true;
     view=document.createElement('div');view.className='bk-view';view.setAttribute('role','dialog');view.setAttribute('aria-label','Shorts');
     view.innerHTML='<button type="button" class="bk-x" aria-label="Close">✕</button><div class="bk-track">'+reelList.map(function(it,i){
-      return'<section class="bk-slide" data-i="'+i+'"><div class="bk-frame"></div><div class="bk-meta"><b>'+esc(it.n)+'</b><small>'+esc(it.c||it.t||'')+' · <a href="'+esc(src(it).w)+'" target="_blank" rel="noopener">Open</a></small></div></section>'}).join('')+'</div><p class="bk-tip">Swipe up for the next one</p>';
+      return'<section class="bk-slide" data-i="'+i+'"><div class="bk-frame"></div><div class="bk-meta"><b>'+esc(it.n)+'</b><small>'+esc(it.c||it.t||'')+' · <a href="'+esc(src(it).w)+'" target="_blank" rel="noopener">Open</a> · <a href="'+esc(shareLink(it,it.n)||'#')+'" class="bk-sh" data-i="'+i+'">Share</a></small></div></section>'}).join('')+'</div><p class="bk-tip">Swipe up for the next one</p>';
     document.body.appendChild(view);document.documentElement.style.overflow='hidden';
     var track=view.querySelector('.bk-track');
     io=new IntersectionObserver(function(es){es.forEach(function(en){
@@ -797,6 +816,7 @@ var sky=(function(){
     track.querySelectorAll('.bk-slide').forEach(function(sl){io.observe(sl)});
     track.children[start].scrollIntoView({block:'start'});
     view.querySelector('.bk-x').addEventListener('click',closeReels);
+    track.addEventListener('click',function(e){var a=e.target.closest('.bk-sh');if(!a)return;e.preventDefault();var it=reelList[+a.dataset.i];share(shareLink(it,it.n),it.n,{set textContent(v){a.textContent='Link copied'}})});
     setTimeout(function(){var t=view&&view.querySelector('.bk-tip');if(t)t.classList.add('off')},3500);
   }
   function closeReels(){if(!view)return;io.disconnect();view.remove();view=null;document.documentElement.style.overflow=''}
@@ -804,6 +824,10 @@ var sky=(function(){
     if(e.key==='Escape'){e.stopPropagation();closeReels()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();tr.scrollBy({top:(e.key==='ArrowDown'?1:-1)*tr.clientHeight,behavior:'smooth'})}},true);
   var oldHalt=halt;halt=function(){closeReels();oldHalt()};window.breakStop=halt;
   stop.addEventListener('click',function(){halt()});
+  $('bkShare').addEventListener('click',function(){share(shareLink(cur,curLabel),curLabel,now)});
+  $('bkLink').addEventListener('click',function(){var it=fromBox();if(!it)return;var l=shareLink(it,$('bkName').value.trim());
+    if(!l){msg.textContent='Share links work for single videos, Shorts, live channels, TikTok and Facebook videos.';return}
+    msg.innerHTML='Your link: <a href="'+esc(l)+'" target="_blank" rel="noopener">'+esc(l)+'</a>';share(l,$('bkName').value.trim(),msg)});
   render();
 })();
 </script>
