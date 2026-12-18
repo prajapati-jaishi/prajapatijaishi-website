@@ -30,6 +30,15 @@ Every push goes live in about a minute.
   share-market tools; fee and tax rates live in `apps/shared/nepse-fees.js` (update there, and in
   `apps/nepse-calculator`, when rates change)
 
+## ShareHub (`#sharehub` on the home page)
+Live NEPSE market, IPO/FPO/right-share issues, SEBON pipeline, price history and charts with
+technical analysis. Code: `js/sharehub.js`.
+- Market data and history: the open [yonepse](https://github.com/Shubhamnpk/yonepse) feed (MIT),
+  read straight from raw.githubusercontent.com; it refreshes from NEPSE every few minutes.
+- Share issues and SEBON pipeline: the PrazBot Worker's `/nepse/issues` (`workers/prazbot/src/nepse.js`),
+  which reads ShareSansar and sebon.gov.np and caches for 30 minutes.
+- Charts: TradingView Lightweight Charts, bundled in `js/vendor` with its Apache-2.0 licence.
+
 ## Oracle guides
 `oracle/<slug>/index.html`, styled by `css/article.css`. Add a new guide's link to `oracle/index.html`
 and `sitemap.xml`.

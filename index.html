@@ -89,6 +89,75 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .shl a{display:block;padding:14px 16px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;text-decoration:none;font-weight:700}
 .shl a:hover,.shl a:focus-visible{border-color:var(--gold)}
 .shl small{display:block;font-weight:400;opacity:.8;margin-top:4px}
+.shub .seg{display:inline-flex;flex-wrap:wrap;background:#ffffff1a;border-radius:12px;padding:4px;margin-top:8px;gap:2px}
+.shub .seg button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:0;border-radius:9px;background:transparent;color:#fff;cursor:pointer}
+.shub .seg button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.shub .seg.sm button{min-height:40px;padding:4px 12px;font-size:15px}
+.shub [hidden]{display:none!important}
+.shub .up{color:#7ee2a0}.shub .dn{color:#ff9aa9}
+.sh-note{font-size:14px;opacity:.85;margin:12px 0 0}.sh-note a,.shub .sh-links a{color:var(--gold)}
+.sh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:24px;font-size:15px}
+.sh-pill{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:5px 12px;border-radius:999px;background:#ffffff22}
+.sh-pill.open{background:#1f8f55}.sh-pill.open::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#b6ffd2;margin-right:7px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.sh-btn{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer}
+.sh-btn:hover{border-color:var(--gold)}
+.sh-idxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.sh-idx{font:inherit;text-align:left;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:2px;background:#0b1f55;border:1px solid #ffffff26;border-radius:14px;padding:14px 16px}
+.sh-idx:hover{border-color:var(--gold)}.sh-idx span{font-size:14px;opacity:.85}.sh-idx b{font-size:24px}.sh-idx.main{background:var(--red);border-color:var(--red)}.sh-idx.main b{font-size:30px}.sh-idx.main em{color:#fff}
+.sh-idx em{font-style:normal;font-weight:700}.sh-idx small{font-size:12px;opacity:.75}
+.sh-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0 0}
+.sh-sum div{background:#ffffff10;border-radius:12px;padding:10px 14px}.sh-sum dt{font-size:13px;opacity:.8}.sh-sum dd{margin:2px 0 0;font-weight:800;font-size:18px}
+.sh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px 28px}
+.sh-movers{display:grid;gap:6px;margin-top:12px}
+.sh-movers button{font:inherit;color:#fff;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto 96px;align-items:center;gap:10px;text-align:left;background:#ffffff0d;border:1px solid transparent;border-radius:10px;padding:8px 10px}
+.sh-movers button:hover{border-color:var(--gold)}.sh-movers .n{opacity:.6;font-size:14px}.sh-movers small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.sh-movers .v{text-align:right;font-weight:700}.sh-movers .v small{opacity:1;font-weight:700}.sh-movers .x{text-align:right;font-size:14px;opacity:.85}
+.sh-sect{display:grid;gap:4px;margin-top:12px}
+.sh-sect button{font:inherit;color:#fff;cursor:pointer;display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;background:none;border:0;padding:4px 0;text-align:left}
+.sh-sect button small{display:none}.sh-sect button:hover span{color:var(--gold)}.sh-sect span{font-size:14px}
+.sh-sect i{height:10px;background:#ffffff14;border-radius:6px;overflow:hidden}.sh-sect i b{display:block;height:100%;border-radius:6px;background:currentColor}
+.sh-sect em{font-style:normal;font-weight:700;text-align:right;font-size:14px}
+.sh-turn{margin-top:10px}.sh-turn svg{width:100%;height:110px;display:block}.sh-turn rect{fill:var(--gold)}.sh-turn rect:hover{fill:#fff}
+.sh-axis{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:4px}
+.sh-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}.sh-find label{font-weight:700}
+.sh-find input,.sh-cf input{font:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff55;background:#0b1f55;color:#fff;min-width:240px;flex:1;max-width:420px}
+.sh-find span{font-size:14px;opacity:.8}
+.sh-scroll{overflow:auto;max-height:560px;margin-top:12px;border-radius:12px;border:1px solid #ffffff22}
+.sh-tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.sh-tbl th,.sh-tbl td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #ffffff14}
+.sh-tbl thead th{position:sticky;top:0;background:#0b1f55;font-size:13px;z-index:1}
+.sh-tbl th[data-k]{cursor:pointer}.sh-tbl th[aria-sort=ascending]::after{content:" ▲"}.sh-tbl th[aria-sort=descending]::after{content:" ▼"}
+.sh-tbl th:first-child{text-align:left}.sh-tbl tbody th small{display:block;font-weight:400;font-size:12px;opacity:.7;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.sh-tbl tbody tr[data-sym]{cursor:pointer}.sh-tbl tbody tr[data-sym]:hover{background:#ffffff10}
+.sh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px}
+.sh-issue{background:#ffffff10;border:1px solid #ffffff26;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.sh-issue.open{border-color:#2bb673;background:#1f8f5522}.sh-issue.upcoming{border-color:var(--gold)}
+.sh-issue h4{margin:2px 0 0;font-size:18px}.sh-issue h4 small{font-size:13px;opacity:.75}
+.sh-badge{align-self:flex-start;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:var(--red)}
+.sh-when{margin:0;font-weight:700;font-size:14px;opacity:.9}.sh-when.open{color:#7ee2a0}.sh-when.soon{color:var(--gold)}
+.sh-issue dl{display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;margin:4px 0 0;font-size:14px}.sh-issue dl .w{grid-column:1/-1}
+.sh-issue dt{opacity:.7;font-size:12px}.sh-issue dd{margin:0;font-weight:700}
+.sh-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 0;font-weight:700}
+.sh-links a.go{background:#2bb673;color:#04170c!important;padding:8px 14px;border-radius:10px;text-decoration:none}
+.sh-count{font-size:14px;background:#ffffff22;border-radius:999px;padding:2px 10px;vertical-align:middle}
+.sh-cf{margin-top:24px}.sh-cf label{display:block;font-weight:700;margin-bottom:6px}.sh-cf div{display:flex;flex-wrap:wrap;gap:10px}
+.sh-ctrl{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:8px}
+.sh-ind{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}.sh-ind legend{float:left;font-weight:700;margin-right:6px;padding:0}
+.sh-ind label{display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}.sh-ind input{width:18px;height:18px}.sh-ind i{width:14px;height:3px;border-radius:2px}
+.sh-chart{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid #2a4590;min-height:200px;background:#081a4a}
+.sh-ana{margin-top:20px;background:#ffffff10;border:1px solid #ffffff26;border-radius:18px;padding:20px}
+.sh-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.sh-head h3{margin:0}.sh-head p{margin:2px 0 0;opacity:.8}
+.sh-px{text-align:right}.sh-px b{display:block;font-size:30px}.sh-px em{font-style:normal;font-weight:700}
+.sh-gauge{margin-top:16px;display:grid;gap:6px;max-width:440px}.sh-gauge>span{font-size:14px;opacity:.8}.sh-gauge>b{font-size:26px}
+.sh-gauge i{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#e5484d,#ffffff55,#2bb673)}
+.sh-gauge u{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px var(--deep)}
+.sh-gauge small{display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+.sh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0 0}.sh-stats div{background:#0b1f55;border-radius:12px;padding:10px 14px}
+.sh-stats dt{font-size:13px;opacity:.8}.sh-stats dd{margin:2px 0 0;font-weight:800;font-size:17px}
+.sh-sig{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.sh-sig th,.sh-sig td{text-align:left;padding:8px 10px;border-bottom:1px solid #ffffff14}.sh-sig thead th{font-size:13px;opacity:.8}
+.sh-sig td:last-child{font-weight:700}
+@media (max-width:560px){.sh-movers button{grid-template-columns:22px 1fr auto}.sh-movers .x{display:none}.sh-sect button{grid-template-columns:120px 1fr 62px}.sh-idx.main{grid-column:1/-1}.sh-px{text-align:left}}
 
 /* Break time: official YouTube embeds, loaded only on tap */
 .brk{background:linear-gradient(180deg,var(--deep),#0a1f5c);color:#fff}
@@ -352,7 +421,70 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <section class="band shub" id="sharehub"><div class="wrap">
   <h2>ShareHub</h2>
-  <p class="lead">Everything for the Nepal share market in one place: a quick profit check, my NEPSE calculators and the official sites you need to trade.</p>
+  <p class="lead">The Nepal share market in one place: live NEPSE prices, IPOs and FPOs open now or coming up, what's waiting for SEBON approval, price history and charts with technical analysis.</p>
+  <div class="seg" role="group" aria-label="ShareHub sections" id="shTabs">
+    <button type="button" data-v="market" aria-pressed="true">Live market</button>
+    <button type="button" data-v="issues" aria-pressed="false">IPO, FPO and rights</button>
+    <button type="button" data-v="charts" aria-pressed="false">Charts and analysis</button>
+    <button type="button" data-v="tools" aria-pressed="false">Calculators</button>
+  </div>
+
+  <div id="shv-market">
+    <div class="sh-bar"><span class="sh-pill" id="shStatus">Market</span><span id="shMkMsg" role="status">Loading the market…</span><button type="button" class="sh-btn" id="shRefresh">Refresh</button></div>
+    <div class="sh-idxs" id="shIdx"></div>
+    <dl class="sh-sum" id="shSum"></dl>
+    <div class="sh-two">
+      <div>
+        <h3 class="sub">Top movers</h3>
+        <div class="seg sm" role="group" aria-label="Top movers" id="shMvTabs"><button type="button" data-m="gain" aria-pressed="true">Gainers</button><button type="button" data-m="lose" aria-pressed="false">Losers</button><button type="button" data-m="turn" aria-pressed="false">Turnover</button><button type="button" data-m="vol" aria-pressed="false">Volume</button></div>
+        <div class="sh-movers" id="shMovers"></div>
+      </div>
+      <div>
+        <h3 class="sub">Sectors today</h3>
+        <div class="sh-sect" id="shSect">Loading sectors…</div>
+        <h3 class="sub">Daily turnover, last 40 sessions</h3>
+        <div class="sh-turn" id="shTurn"></div>
+      </div>
+    </div>
+    <h3 class="sub">All traded stocks</h3>
+    <div class="sh-find"><label for="shFind">Find a stock</label><input id="shFind" type="search" placeholder="Symbol or company, e.g. NABIL" autocomplete="off"><span id="shCount" aria-live="polite"></span></div>
+    <div class="sh-scroll"><table class="sh-tbl" id="shTable"><thead><tr><th scope="col" data-k="symbol" aria-sort="none">Stock</th><th scope="col" data-k="ltp" aria-sort="none">LTP</th><th scope="col" data-k="percent_change" aria-sort="none">Change</th><th scope="col" data-k="high" aria-sort="none">High</th><th scope="col" data-k="low" aria-sort="none">Low</th><th scope="col" data-k="previous_close" aria-sort="none">Prev close</th><th scope="col" data-k="volume" aria-sort="none">Volume</th><th scope="col" data-k="turnover" aria-sort="descending">Turnover (Rs lakh)</th></tr></thead><tbody id="shRows"></tbody></table></div>
+    <p class="sh-note">Tap any stock, index or sector to open its chart. Prices come from NEPSE through the open <a href="https://github.com/Shubhamnpk/yonepse" target="_blank" rel="noopener">yonepse</a> data feed and can lag the exchange by a few minutes.</p>
+  </div>
+
+  <div id="shv-issues" hidden>
+    <div class="seg sm" role="group" aria-label="Issue type" id="shIssueTabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="IPO" aria-pressed="false">IPO</button><button type="button" data-f="FPO" aria-pressed="false">FPO</button><button type="button" data-f="Right share" aria-pressed="false">Right share</button><button type="button" data-f="Mutual fund" aria-pressed="false">Mutual fund</button><button type="button" data-f="Debenture" aria-pressed="false">Debenture</button></div>
+    <p class="sh-note" id="shIssueMsg" role="status"></p>
+    <div id="shIssues"></div>
+    <p class="sh-note">Apply for IPOs, FPOs and right shares through <a href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener">MeroShare</a> or your bank's C-ASBA. Always check the offer letter before you apply.</p>
+  </div>
+
+  <div id="shv-charts" hidden>
+    <form class="sh-cf" id="shChartForm">
+      <label for="shSym">Stock or index</label>
+      <div><input id="shSym" list="shSyms" value="NEPSE" autocomplete="off" autocapitalize="characters" placeholder="NEPSE, NABIL, HYDPOWIND…"><datalist id="shSyms"></datalist><button type="submit" class="sh-btn">Show chart</button></div>
+    </form>
+    <div class="sh-ctrl">
+      <div class="seg sm" role="group" aria-label="Time range" id="shRange"><button type="button" data-r="1" aria-pressed="false">1M</button><button type="button" data-r="3" aria-pressed="false">3M</button><button type="button" data-r="6" aria-pressed="true">6M</button><button type="button" data-r="12" aria-pressed="false">1Y</button><button type="button" data-r="24" aria-pressed="false">2Y</button><button type="button" data-r="60" aria-pressed="false">5Y</button></div>
+      <fieldset class="sh-ind" id="shInd"><legend>Indicators</legend>
+        <label><input type="checkbox" value="sma20"> <i style="background:#4cc9f0"></i>SMA 20</label>
+        <label><input type="checkbox" value="sma50"> <i style="background:#f72585"></i>SMA 50</label>
+        <label><input type="checkbox" value="sma200"> <i style="background:#fff"></i>SMA 200</label>
+        <label><input type="checkbox" value="bb"> <i style="background:#9d8df1"></i>Bollinger</label>
+        <label><input type="checkbox" value="rsi"> <i style="background:#f5b700"></i>RSI</label>
+        <label><input type="checkbox" value="macd"> <i style="background:#2bb673"></i>MACD</label>
+      </fieldset>
+    </div>
+    <p class="sh-note" id="shChartMsg" role="status"></p>
+    <div class="sh-chart" id="shChart"></div>
+    <p class="sh-note">Indices show daily candles; stocks show the daily closing price. Volume is at the bottom, RSI and MACD in their own panels. Arrows mark SMA 20 and SMA 50 crossovers. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts.</p>
+    <div class="sh-ana" id="shAna"></div>
+    <h3 class="sub">Price history, last 30 sessions</h3>
+    <p><button type="button" class="sh-btn" id="shCsv">Download full history (CSV)</button></p>
+    <div class="sh-scroll" id="shHist"></div>
+  </div>
+
+  <div id="shv-tools" hidden>
   <form class="shq" id="shq" onsubmit="return false">
     <h3>Quick trade check</h3>
     <div class="f">
@@ -379,6 +511,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <li><a href="https://www.cdsc.com.np/" target="_blank" rel="noopener">CDSC<small>Demat accounts and IPO results</small></a></li>
     <li><a href="https://www.sebon.gov.np/" target="_blank" rel="noopener">SEBON<small>Regulator: rules, notices and public issues</small></a></li>
   </ul>
+  </div>
 </div></section>
 
 <section class="band" id="hobbies"><div class="wrap">
@@ -991,6 +1124,7 @@ var sky=(function(){
 b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);show()});show()})();
 </script>
 <script src="apps/shared/nepse-fees.js"></script>
+<script src="js/sharehub.js" defer></script>
 <script>
 (function(){
   var N=window.NEPSE;if(!N)return;
