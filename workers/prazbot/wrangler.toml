@@ -7,6 +7,11 @@ workers_dev = true
 [ai]
 binding = "AI"
 
+# Break time "Live now" channels and "My list" (passcode in the LIVE_PASS secret).
+[[kv_namespaces]]
+binding = "LIVE"
+id = "0cf45c4f08f44e688b2bef991959db3b"
+
 # Stateless rate limits (no database). Periods can only be 10 or 60 seconds.
 # Each model asked counts as one request.
 [[ratelimits]]
