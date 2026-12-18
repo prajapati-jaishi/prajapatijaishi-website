@@ -67,3 +67,20 @@ test('watch subdomain gives the video picture and title, then forwards to the si
     assert.match(h, /break-time-og\.jpg/);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('/saved keeps videos for everyone; add and remove need the passcode', async () => {
+  const store = {};
+  const env = { LIVE_PASS: 'pw', LIVE: { get: async (k) => store[k] ? JSON.parse(store[k]) : null, put: async (k, v) => { store[k] = v; } } };
+  const post = body => worker.fetch(new Request('https://x.workers.dev/saved', { method: 'POST', body: JSON.stringify(body) }), env);
+  assert.equal((await post({ pass: 'no', action: 'add', item: { k: 'video', v: 'dQw4w9WgXcQ' } })).status, 403);
+  assert.equal((await post({ pass: 'pw', action: 'add', item: { k: 'video', v: 'bad' } })).status, 400);
+  assert.equal((await post({ pass: 'pw', action: 'add', item: { k: 'fb', u: 'javascript:alert(1)' } })).status, 400);
+  let d = await (await post({ pass: 'pw', action: 'add', item: { k: 'tiktok', v: '6718335390845095173', n: 'Funny', t: 'TikTok', extra: 'x' } })).json();
+  assert.equal(d.items.length, 1);
+  assert.equal(d.items[0].u, 'https://www.tiktok.com/@/video/6718335390845095173');
+  assert.equal(d.items[0].extra, undefined);
+  d = await (await worker.fetch(new Request('https://x.workers.dev/saved'), env)).json();
+  assert.equal(d.items[0].n, 'Funny');
+  d = await (await post({ pass: 'pw', action: 'remove', sid: d.items[0].sid })).json();
+  assert.equal(d.items.length, 0);
+});

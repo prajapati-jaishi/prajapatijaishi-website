@@ -114,7 +114,7 @@ async function live(request, env, origin) {
   if (request.method === 'OPTIONS') return reply(null, 204);
   if (!env.LIVE) return reply({ error: 'Live list storage is not set up.' }, 503);
   const list = await readList(env);
-  if (request.method === 'GET') return reply({ channels: await Promise.all(list.map(liveState)) }, 200, 'public, max-age=60');
+  if (request.method === 'GET') return reply({ channels: await Promise.all(list.map(liveState)) });
   if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
   let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
   if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
@@ -174,10 +174,48 @@ export async function watchPage(url) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 
+// Saved videos (Break time "My list"): kept in the same KV store for every visitor; add/remove need LIVE_PASS.
+const FB = /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\/[^\s"<>]{1,400}$/;
+export function cleanItem(it) {
+  if (!it || typeof it !== 'object') return null;
+  const n = String(it.n || 'Video').slice(0, 40), t = String(it.t || '').slice(0, 20);
+  let o = null;
+  if (it.k === 'video' && /^[\w-]{11}$/.test(it.v)) o = { k: 'video', v: it.v, tall: !!it.tall };
+  else if (it.k === 'tiktok' && /^\d{8,25}$/.test(it.v)) o = { k: 'tiktok', v: it.v, u: 'https://www.tiktok.com/@/video/' + it.v, tall: true };
+  else if (it.k === 'fb' && FB.test(it.u)) o = { k: 'fb', u: it.u, tall: !!it.tall };
+  else if (it.k === 'list' && /^[\w-]{10,64}$/.test(it.list)) o = { k: 'list', list: it.list };
+  else if (it.k === 'live' && CH_ID.test(it.id)) o = { k: 'live', id: it.id };
+  return o && { ...o, n, t, sid: crypto.randomUUID().slice(0, 8) };
+}
+
+async function saved(request, env, origin) {
+  const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
+  const reply = (obj, status = 200) => new Response(status === 204 ? null : JSON.stringify(obj), { status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin' } });
+  if (request.method === 'OPTIONS') return reply(null, 204);
+  if (!env.LIVE) return reply({ error: 'Storage is not set up.' }, 503);
+  const items = (await env.LIVE.get('saved', 'json')) || [];
+  if (request.method === 'GET') return reply({ items });
+  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+  let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
+  if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
+  let next;
+  if (body.action === 'remove') next = items.filter(i => i.sid !== body.sid);
+  else if (body.action === 'add') {
+    const it = cleanItem(body.item);
+    if (!it) return reply({ error: 'That video link can\u2019t be saved.' }, 400);
+    if (items.length >= 100) return reply({ error: 'The list is full (100 videos). Remove one first.' }, 400);
+    next = [it, ...items];
+  } else return reply({ error: 'Bad request.' }, 400);
+  await env.LIVE.put('saved', JSON.stringify(next));
+  return reply({ items: next });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === 'watch.prajapatijaishi.com.np') return url.pathname === '/' ? watchPage(url) : Response.redirect(SITE + '/#breaktime', 302);
+    if (url.pathname === '/saved') return saved(request, env, request.headers.get('Origin') || '');
     if (url.pathname === '/live') return live(request, env, request.headers.get('Origin') || '');
     if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'));
     return prazbot.fetch(request, env, ctx);
