@@ -351,7 +351,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   <div class="bk-cards" id="bkCards"></div>
   <form class="bk-paste" id="bkForm">
     <label for="bkUrl">Paste a YouTube, TikTok or Facebook video link</label>
-    <div><input id="bkUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required><input id="bkName" type="text" maxlength="40" placeholder="Name (for My list)" aria-label="Name for My list" class="nm"><button type="submit">Play</button><button type="button" id="bkSave">Save to my list</button><button type="button" id="bkLink">Get share link</button></div>
+    <div><input id="bkUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required><input id="bkPw" type="password" class="nm" placeholder="Passcode" aria-label="Passcode" autocomplete="current-password" hidden><input id="bkName" type="text" maxlength="40" placeholder="Name (for My list)" aria-label="Name for My list" class="nm"><button type="submit">Play</button><button type="button" id="bkSave">Save to my list</button><button type="button" id="bkLink">Get share link</button></div>
     <p class="bk-msg" id="bkMsg" role="status"></p>
   </form>
   <p class="bk-note">Only YouTube channels and links that allow embedding play here. When a channel is not live, or the broadcaster blocks playback on other sites, use Open on YouTube. Video loads only after you tap.</p>
@@ -633,8 +633,29 @@ var sky=(function(){
   var $=function(i){return document.getElementById(i)};
   var player=$('bkPlayer'),idle=player.innerHTML,cards=$('bkCards'),now=$('bkNow'),open=$('bkOpen'),stop=$('bkStop'),msg=$('bkMsg'),url=$('bkUrl');
   var tab='live',cur=null;
-  function mine(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-  function setMine(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,30)))}catch(e){}}
+  // My list is kept on the site's server, so it stays after a reload and every visitor sees it.
+  // Saving and removing need the owner's passcode (the same one as Live now).
+  var SAVED='https://prazbot.prajapatijaishi.workers.dev/saved',savedList=null,savedBusy=false;
+  function mine(){if(!savedList)loadSaved();return savedList||[]}
+  function loadSaved(){
+    if(savedBusy)return;savedBusy=true;
+    fetch(SAVED).then(function(r){return r.json()}).then(function(d){savedList=d.items||[]}).catch(function(){savedList=savedList||[]})
+      .then(function(){savedBusy=false;migrate();if(tab==='mine'||tab==='shorts')render()});
+  }
+  // Videos saved in this browser before My list moved to the server: upload them once the owner's passcode is known.
+  function migrate(){
+    var old;try{old=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){old=[]}
+    if(!old.length||!owner())return;
+    try{localStorage.removeItem(KEY)}catch(e){}
+    (function next(i){if(i<0)return;saveReq({action:'add',item:old[i]},function(){if(tab==='mine')render();next(i-1)})})(old.length-1);
+  }
+  function owner(){try{return localStorage.getItem('pj-break-pass')||''}catch(e){return''}}
+  function saveReq(body,done){
+    body.pass=owner();
+    fetch(SAVED,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+      .then(function(x){if(x.ok&&x.d.items){savedList=x.d.items;done(null)}else{if(x.d.error==='Wrong passcode.')try{localStorage.removeItem('pj-break-pass')}catch(e){}done(x.d.error||'Something went wrong.')}})
+      .catch(function(){done('Couldn\u2019t reach the server. Try again.')});
+  }
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
   function initials(n){return n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'▶'}
   // Turn a pasted YouTube link into something we can embed.
@@ -699,15 +720,15 @@ var sky=(function(){
     if(tab==='shorts')return reelsTab();
     if(tab==='live')return liveTab();
     var list=tab==='mine'?mine():CH.map(function(c){return{k:tab,id:c.id,n:c.n,t:c.t+' · '+sub[tab]}});
-    if(!list.length){cards.innerHTML='<p class="bk-empty">Your list is empty. Paste a YouTube link below and tap Save to my list.</p>';return}
+    if(!list.length){cards.innerHTML=(savedList?'<p class="bk-empty">My list is empty. Paste a video link below and tap Save to my list.</p>':'<p class="bk-empty">Loading…</p>');return}
     cards.innerHTML=list.map(function(it,i){
-      return '<button type="button" class="bk-card" data-i="'+i+'"><span class="av">'+esc(initials(it.n))+'</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span>'+(tab==='mine'?'<span class="rm" data-rm="'+i+'" role="button" aria-label="Remove '+esc(it.n)+'">×</span>':'')+'</button>';
+      return '<button type="button" class="bk-card" data-i="'+i+'"><span class="av">'+esc(initials(it.n))+'</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span>'+(tab==='mine'&&owner()?'<span class="rm" data-rm="'+i+'" role="button" aria-label="Remove '+esc(it.n)+'">×</span>':'')+'</button>';
     }).join('');
     cards._list=list;
   }
   cards.addEventListener('click',function(e){
     var rm=e.target.closest('[data-rm]');
-    if(rm){var a=mine();a.splice(+rm.dataset.rm,1);setMine(a);render();return}
+    if(rm){var x=mine()[+rm.dataset.rm];if(x)saveReq({action:'remove',sid:x.sid},function(err){msg.textContent=err||'Removed from My list.';render()});return}
     var b=e.target.closest('.bk-card,[data-r]');if(!b)return;
     if(b.dataset.r!=null)return openReels(+b.dataset.r);
     if(b.dataset.l!=null){if(e.target.closest('[data-lrm]'))return liveRemove(b.dataset.l);return playLive(liveData[+b.dataset.l],b)}
@@ -723,9 +744,15 @@ var sky=(function(){
   $('bkForm').addEventListener('submit',function(e){e.preventDefault();var it=fromBox();if(it)play(it,'Your link')});
   $('bkSave').addEventListener('click',function(){
     var it=fromBox();if(!it)return;
-    it.n=($('bkName').value.trim()||'My video '+(mine().length+1)).slice(0,40);$('bkName').value='';it.t=it.k==='tiktok'?'TikTok':it.k==='fb'?'Facebook video':it.k==='list'?'Playlist':it.k==='live'?'Live stream':it.tall?'Short':'Video';
-    var a=mine();a.unshift(it);setMine(a);msg.textContent='Saved to My list.';url.value='';
-    if(tab==='mine')render();
+    it.n=($('bkName').value.trim()||'My video '+(mine().length+1)).slice(0,40);it.t=it.k==='tiktok'?'TikTok':it.k==='fb'?'Facebook video':it.k==='list'?'Playlist':it.k==='live'?'Live stream':it.tall?'Short':'Video';
+    var pw=$('bkPw');
+    if(!owner()){if(pw.hidden){pw.hidden=false;pw.focus();msg.textContent='Enter your passcode, then tap Save to my list again.';return}
+      if(!pw.value.trim()){pw.focus();return}try{localStorage.setItem('pj-break-pass',pw.value.trim())}catch(e){}}
+    msg.textContent='Saving…';
+    saveReq({action:'add',item:it},function(err){
+      if(err){msg.textContent=err;if(!owner()){pw.hidden=false;pw.value=''}return}
+      pw.hidden=true;pw.value='';$('bkName').value='';msg.textContent='Saved to My list. It stays there for everyone until you remove it.';url.value='';render();
+    });
   });
 
 
