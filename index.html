@@ -67,6 +67,29 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .app .tag{margin-top:auto;font-size:14px;font-weight:700;color:var(--gold)}
 .app.soon .tag{color:#8ea1d6}
 
+
+/* ShareHub: NEPSE quick check, share tools and official links */
+.shub{background:linear-gradient(180deg,#5c0a1d,var(--deep));color:#fff}
+.shub .lead{color:#e6d3da}
+.shq{margin-top:28px;background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:22px}
+.shq h3{margin:0 0 14px}
+.shq .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+.shq label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.shq input[type=number]{font:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff55;background:#0b1f55;color:#fff}
+.shq .ck{flex-direction:row;align-items:center;min-height:44px}
+.shq .ck input{width:22px;height:22px}
+.shq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 0}
+.shq dl div{background:#0b1f55;border-radius:12px;padding:12px 14px}
+.shq dt{font-size:14px;opacity:.8}.shq dd{margin:4px 0 0;font-size:20px;font-weight:800}
+.shq dd.up{color:#7ee2a0}.shq dd.dn{color:#ff9aa9}
+.shq .note{margin:12px 0 0;font-size:14px;opacity:.8}
+.shub h3.sub{margin-top:36px}
+.shub .app{background:#ffffff10;border-color:#ffffff30}
+.shl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px;padding:0;list-style:none}
+.shl a{display:block;padding:14px 16px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;text-decoration:none;font-weight:700}
+.shl a:hover,.shl a:focus-visible{border-color:var(--gold)}
+.shl small{display:block;font-weight:400;opacity:.8;margin-top:4px}
+
 /* Break time: official YouTube embeds, loaded only on tap */
 .brk{background:linear-gradient(180deg,var(--deep),#0a1f5c);color:#fff}
 .brk .lead{color:#c9d2ec}
@@ -214,7 +237,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
+      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a><a href="#hobbies">Hobbies</a><a href="#contact">Contact</a>
     </nav>
   </div>
   <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
@@ -227,6 +250,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <a href="#about">About</a>
     <a href="#career">Career</a>
     <a href="#apps">Apps</a>
+    <a href="#sharehub">ShareHub</a>
     <a href="#breaktime">Break time</a>
     <a href="oracle/index.html">Guides</a>
     <a href="#hobbies">Hobbies</a>
@@ -326,6 +350,37 @@ html:not(.js) .stage{position:relative;height:100vh}
   <div class="grid" id="appgrid"></div>
 </div></section>
 
+<section class="band shub" id="sharehub"><div class="wrap">
+  <h2>ShareHub</h2>
+  <p class="lead">Everything for the Nepal share market in one place: a quick profit check, my NEPSE calculators and the official sites you need to trade.</p>
+  <form class="shq" id="shq" onsubmit="return false">
+    <h3>Quick trade check</h3>
+    <div class="f">
+      <label>Shares (units)<input type="number" id="shQ" min="1" step="1" value="100" inputmode="numeric"></label>
+      <label>Buy price (Rs)<input type="number" id="shB" min="0" step="0.01" value="500" inputmode="decimal"></label>
+      <label>Sell price (Rs)<input type="number" id="shS" min="0" step="0.01" value="560" inputmode="decimal"></label>
+      <label class="ck"><input type="checkbox" id="shL"> Held over 365 days</label>
+    </div>
+    <dl aria-live="polite">
+      <div><dt>Total cost to buy</dt><dd id="shC">–</dd></div>
+      <div><dt>You receive on sale</dt><dd id="shR">–</dd></div>
+      <div><dt>Capital gains tax</dt><dd id="shT">–</dd></div>
+      <div><dt>Profit after fees and tax</dt><dd id="shP">–</dd></div>
+      <div><dt>Break-even sell price</dt><dd id="shE">–</dd></div>
+    </dl>
+    <p class="note">Includes broker commission, SEBON fee and Rs 25 DP charge on each side. For a full breakdown use the share calculator below.</p>
+  </form>
+  <h3 class="sub">Share-market tools</h3>
+  <div class="grid" id="sharegrid"></div>
+  <h3 class="sub">Official sites</h3>
+  <ul class="shl">
+    <li><a href="https://www.nepalstock.com/" target="_blank" rel="noopener">NEPSE<small>Live market, indices and floor sheet</small></a></li>
+    <li><a href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener">MeroShare<small>Apply for IPOs, check allotment, EDIS</small></a></li>
+    <li><a href="https://www.cdsc.com.np/" target="_blank" rel="noopener">CDSC<small>Demat accounts and IPO results</small></a></li>
+    <li><a href="https://www.sebon.gov.np/" target="_blank" rel="noopener">SEBON<small>Regulator: rules, notices and public issues</small></a></li>
+  </ul>
+</div></section>
+
 <section class="band" id="hobbies"><div class="wrap">
   <h2>Away from the server room</h2>
   <div class="hob">
@@ -381,7 +436,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© <span id="yr">2026</span> Prajapati Jaishi · Fort Worth, Texas</span>
-  <span><a href="#apps">Apps</a> · <a href="oracle/index.html">Oracle guides</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
+  <span><a href="#apps">Apps</a> · <a href="#sharehub">ShareHub</a> · <a href="oracle/index.html">Oracle guides</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
 </div></footer>
 </div>
 
@@ -389,11 +444,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 {
   // Add a new app here and it appears in the hub.
   const apps=[
-    {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',icon:'chart'},
-    {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',icon:'ipo'},
-    {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',icon:'pct'},
-    {name:'Capital gains tax',desc:'Add your purchases with dates and see the 5% or 3.75% tax on a sale, lot by lot.',href:'apps/capital-gains/index.html',icon:'tax'},
-    {name:'SIP calculator',desc:'What a monthly mutual fund SIP could grow to, with a yearly step-up, or compare a lump sum.',href:'apps/sip-calculator/index.html',icon:'grow'},
+    {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
+    {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
+    {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
+    {name:'Capital gains tax',desc:'Add your purchases with dates and see the 5% or 3.75% tax on a sale, lot by lot.',href:'apps/capital-gains/index.html',share:true,icon:'tax'},
+    {name:'SIP calculator',desc:'What a monthly mutual fund SIP could grow to, with a yearly step-up, or compare a lump sum.',href:'apps/sip-calculator/index.html',share:true,icon:'grow'},
     {name:'Live cricket and football',desc:'Live scores from around the world, Nepal matches first, plus where to watch each game legally.',href:'apps/live-scores/index.html',icon:'live'},
     {name:'Gully cricket chase',desc:'A quick batting game: time your swing, hit sixes and chase the target in two overs.',href:'apps/gully-cricket/index.html',icon:'bat'},
     {name:'Loan EMI planner',desc:'Monthly instalment, total interest, payoff date and how much an extra payment saves, for home, car or personal loans.',href:'apps/loan-emi/index.html',icon:'cal'},
@@ -414,10 +469,12 @@ html:not(.js) .stage{position:relative;height:100vh}
     grow:'<path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
     send:'<path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
   };
-  document.getElementById('appgrid').innerHTML=apps.map(a=>{
+  const card=a=>{
     const inner=`<span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[a.icon]}</svg></span><h3>${a.name}</h3><p>${a.desc}</p><span class="tag">${a.soon?'Coming next':'Open app →'}</span>`;
     return a.soon?`<div class="app soon">${inner}</div>`:`<a class="app" href="${a.href}">${inner}</a>`;
-  }).join('');
+  };
+  document.getElementById('appgrid').innerHTML=apps.map(card).join('');
+  document.getElementById('sharegrid').innerHTML=apps.filter(a=>a.share).map(card).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
@@ -913,7 +970,7 @@ var sky=(function(){
 </script>
 <script>
 (function(){
-  var sheet=document.getElementById('sheet'),ids=['about','career','apps','breaktime','hobbies','contact'];
+  var sheet=document.getElementById('sheet'),ids=['about','career','apps','sharehub','breaktime','hobbies','contact'];
   function route(){
     var id=location.hash.slice(1);
     if(ids.indexOf(id)<0){if(window.breakStop)breakStop();sheet.classList.remove('on');sky.play();return}
@@ -932,6 +989,26 @@ var sky=(function(){
 <script>
 (function(){var b=document.getElementById('snd');function show(){b.textContent=spaceSound.muted?'🔇':'🔊';b.setAttribute('aria-label',spaceSound.muted?'Turn sound on':'Turn sound off')}
 b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);show()});show()})();
+</script>
+<script src="apps/shared/nepse-fees.js"></script>
+<script>
+(function(){
+  var N=window.NEPSE;if(!N)return;
+  function g(id){return document.getElementById(id)}
+  function calc(){
+    var q=Math.floor(+g('shQ').value)||0,b=+g('shB').value||0,sp=+g('shS').value||0;
+    if(q<=0||b<=0){['shC','shR','shT','shP','shE'].forEach(function(k){g(k).textContent='–';g(k).className=''});return}
+    var buy=N.buy(q,b),sell=N.sell(q,sp),gain=sell.receivable-buy.total;
+    var tax=gain>0?N.r2(gain*(g('shL').checked?N.CGT_LONG:N.CGT_SHORT)):0,net=N.r2(gain-tax);
+    // Break-even: lowest sell price whose receivable covers the cost
+    var lo=0,hi=buy.total/q*2+10;for(var i=0;i<50;i++){var m=(lo+hi)/2;if(N.sell(q,m).receivable>=buy.total)hi=m;else lo=m}
+    g('shC').textContent=N.fmt(buy.total);g('shR').textContent=N.fmt(sell.receivable);
+    g('shT').textContent=N.fmt(tax)+(tax?' ('+(g('shL').checked?'3.75':'5')+'%)':'');
+    g('shP').textContent=N.fmt(net);g('shP').className=net>=0?'up':'dn';
+    g('shE').textContent=N.fmt(Math.ceil(hi*100)/100);
+  }
+  g('shq').addEventListener('input',calc);calc();
+})();
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
