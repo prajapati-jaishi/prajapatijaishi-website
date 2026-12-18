@@ -31,3 +31,23 @@ test('/reels answers with topics and CORS for the site; other paths go to PrazBo
   const m = await worker.fetch(new Request('https://x.workers.dev/models'), { AI: {} });
   assert.equal(m.status, 200);
 });
+
+test('/live keeps the owner list in KV behind a passcode', async () => {
+  const store = {};
+  const env = { LIVE_PASS: 'pw', LIVE: { get: async (k) => store[k] ? JSON.parse(store[k]) : null, put: async (k, v) => { store[k] = v; } } };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('<feed><title>ICC</title>' + xml(2).slice(6));
+  const post = body => worker.fetch(new Request('https://x.workers.dev/live', { method: 'POST', headers: { Origin: 'https://prajapatijaishi.com.np' }, body: JSON.stringify(body) }), env);
+  try {
+    assert.equal((await post({ pass: 'nope', action: 'add', url: 'youtube.com/channel/UCt2JXOLNxqry7B_4rRZME3Q' })).status, 403);
+    assert.equal((await post({ pass: 'pw', action: 'add', url: 'https://example.com/x' })).status, 400);
+    let d = await (await post({ pass: 'pw', action: 'add', url: 'https://www.youtube.com/channel/UCt2JXOLNxqry7B_4rRZME3Q/live' })).json();
+    assert.deepEqual(d.channels.map(c => [c.id, c.name]), [['UCt2JXOLNxqry7B_4rRZME3Q', 'ICC']]);
+    assert.equal(d.channels[0].latest.id, 'abcdefghij0');
+    d = await (await worker.fetch(new Request('https://x.workers.dev/live'), env)).json();
+    assert.equal(d.channels.length, 1);
+    d = await (await post({ pass: 'pw', action: 'remove', id: 'UCt2JXOLNxqry7B_4rRZME3Q' })).json();
+    assert.equal(d.channels.length, 0);
+    assert.equal((await worker.fetch(new Request('https://x.workers.dev/live', { method: 'OPTIONS' }), env)).status, 204);
+  } finally { globalThis.fetch = realFetch; }
+});

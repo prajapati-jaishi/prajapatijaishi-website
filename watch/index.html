@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch on Prajapati Jaishi's Break time</title>
+<meta name="description" content="A video shared from Break time on prajapatijaishi.com.np: cricket, football, funny clips, AI and tech, and share market Shorts.">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="Prajapati Jaishi">
+<meta property="og:title" content="Watch this on Break time">
+<meta property="og:description" content="Cricket, football, funny clips, AI and share market Shorts, all in one place. Tap to watch.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+body{background:var(--deep);color:#fff}
+main{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 40px;display:grid;gap:14px;justify-items:center}
+h1{font-size:clamp(22px,4vw,32px);text-align:center;margin:4px 0 0}
+.pl{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:1px solid #2a4590;position:relative}
+.pl.tall{width:auto;height:min(66vh,700px);height:min(66dvh,700px);max-width:100%;aspect-ratio:9/16}
+.pl iframe{width:100%;height:100%;border:0;display:block}
+.tap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#000;color:#c9d2ec;border:0;font:inherit;cursor:pointer;width:100%}
+.tap svg{width:72px;height:72px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts a,.acts button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;min-height:46px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.red{background:var(--red);color:#fff}.wh{background:#fff;color:var(--deep)}.gh{background:transparent;color:#fff;border:1px solid #ffffff55!important}
+.msg{min-height:1.3em;color:var(--gold);margin:0}
+.bad{color:#c9d2ec;text-align:center;padding:40px 10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../index.html#breaktime">Break time</a><a href="../index.html#apps">Apps</a></nav>
+</div></header>
+<main>
+  <h1 id="t">Shared from Break time</h1>
+  <div class="pl" id="pl"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="acts">
+    <button type="button" class="red" id="share">Share this video</button>
+    <a class="wh" href="../index.html#breaktime">More videos on Break time</a>
+    <a class="gh" id="orig" href="#" target="_blank" rel="noopener" hidden>Open original</a>
+  </div>
+</main>
+<script>
+(function(){
+  // Plays one video shared from the site. Link format (see shareLink in index.html):
+  //   ?y=<YouTube id>[&s=1 for a Short]   ?t=<TikTok id>   ?f=<Facebook video URL>   ?c=<YouTube channel id, live>   &n=<title>
+  var q=new URLSearchParams(location.search),pl=document.getElementById('pl'),msg=document.getElementById('msg');
+  var y=q.get('y'),t=q.get('t'),f=q.get('f'),c=q.get('c'),n=(q.get('n')||'').slice(0,120),src=null,orig=null,tall=q.get('s')==='1';
+  if(y&&/^[\w-]{11}$/.test(y)){src='https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&playsinline=1&rel=0';orig=tall?'https://www.youtube.com/shorts/'+y:'https://www.youtube.com/watch?v='+y}
+  else if(t&&/^\d{8,25}$/.test(t)){src='https://www.tiktok.com/player/v1/'+t+'?autoplay=1&loop=1&rel=0';orig='https://www.tiktok.com/@/video/'+t;tall=true}
+  else if(c&&/^UC[\w-]{22}$/.test(c)){src='https://www.youtube.com/embed/live_stream?channel='+c+'&autoplay=1&playsinline=1';orig='https://www.youtube.com/channel/'+c+'/live'}
+  else if(f&&/^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//.test(f)){src='https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(f)+'&show_text=false&autoplay=true';orig=f;tall=/\/(reel|share\/r)\b/.test(f)}
+  if(n){document.getElementById('t').textContent=n;document.title=n+' · Break time'}
+  if(!src){pl.outerHTML='<p class="bad">This share link is incomplete. <a href="../index.html#breaktime" style="color:#f5b700">Open Break time</a> for more videos.</p>';document.getElementById('share').hidden=true;return}
+  pl.classList.toggle('tall',tall);
+  var o=document.getElementById('orig');o.href=orig;o.hidden=false;
+  // Tap to play, so the video starts with sound and nothing loads from the video site before that.
+  pl.innerHTML='<button type="button" class="tap" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dc143c"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>Tap to play</span></button>';
+  pl.firstChild.addEventListener('click',function(){pl.innerHTML='<iframe src="'+src.replace(/"/g,'&quot;')+'" title="'+(n||'Video').replace(/[<>"&]/g,'')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'});
+  document.getElementById('share').addEventListener('click',function(){
+    var u=location.href;
+    if(navigator.share)navigator.share({title:n||'Watch this',url:u}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){msg.textContent='Link copied. Paste it anywhere to share.'});
+    else msg.textContent=u;
+  });
+})();
+</script>
+</body>
+</html>
