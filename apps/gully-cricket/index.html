@@ -78,12 +78,21 @@ body.big header.top,body.big .stage h1,body.big .lead2{display:none}
 body.big .hud{gap:4px;margin-bottom:4px}body.big .hud div{padding:2px 8px}body.big .hud b{font-size:20px}body.big .hud span{font-size:11px}
 body.big .cv{width:min(100%,calc((100dvh - 250px)*16/9));margin:0 auto;border-radius:8px}
 body.big .box{max-width:none}
+@media (orientation:portrait){body.big .sub,body.big .log,body.big .feed,body.big #bats,body.big .bowlnow{display:none}body.big .cv{width:100%}body.big .stage{display:flex;flex-direction:column;justify-content:center}}
 @media (orientation:landscape) and (max-height:520px){
   body.big .hud,body.big .sub,body.big .log,body.big .comm,body.big .feed{display:none}
-  body.big .cv{width:min(100%,calc((100dvh - 16px)*16/9))}
-  body.big .shots{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:8px;z-index:60;margin:0}
-  body.big .shots button{min-height:52px;opacity:.82}
-  body.big .opts{position:fixed;top:6px;right:max(8px,env(safe-area-inset-right));z-index:60;margin:0}
+  body.big .stage{padding:6px 0}
+  body.big .cv{width:min(calc(100vw - 2*max(100px,calc(env(safe-area-inset-left) + 92px))),calc((100dvh - 12px)*16/9))}
+  body.big #shotbar{position:fixed;inset:0;z-index:60;margin:0;display:block;pointer-events:none}
+  body.big #shotbar button{position:fixed;pointer-events:auto;width:max(88px,calc((100vw - (100dvh - 12px)*16/9)/2 - 14px));min-height:0;opacity:.92;font-size:16px;padding:4px;border-radius:12px}
+  body.big #shotbar button small{font-size:11px}
+  body.big #shotbar [data-shot=leg]{left:max(6px,env(safe-area-inset-left));top:6px;height:calc(58dvh - 9px)}
+  body.big #shotbar [data-shot=straight]{left:max(6px,env(safe-area-inset-left));bottom:6px;height:calc(42dvh - 9px)}
+  body.big #shotbar [data-shot=off]{right:max(6px,env(safe-area-inset-right));top:6px;height:calc(100dvh - 64px)}
+  body.big #runbar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,70vw);bottom:8px;z-index:61;margin:0}
+  body.big #runbar button{min-height:46px;opacity:.92}
+  body.big .opts{position:fixed;bottom:6px;top:auto;right:max(6px,env(safe-area-inset-right));z-index:60;margin:0}
+  body.big #big{min-height:46px;width:max(88px,calc((100vw - (100dvh - 12px)*16/9)/2 - 14px));padding:0 6px}
   body.big .opts .chip:not(#big){display:none}
 }
 @media (max-width:600px){.stage{padding-left:4px;padding-right:4px}.cv{border-radius:10px}}
@@ -579,7 +588,7 @@ function finishBall(o){
     logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
     if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
-    comm(t);hud();afterTalk(reduce?400:900,nextBall);return;
+    comm(t);hud();afterTalk(reduce?400:2400,nextBall);return;
   }
   if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
   else{
@@ -614,7 +623,7 @@ function finishBall(o){
    const fl=o.wide?'':pick(FL[res[3]][ne()?1:0]);
    feed(no,tx(`${bw.short} to ${bt.short}, ${res[0]}`,`${bw.short} बाट ${bt.short} लाई, ${res[1]}`),(pd?pd+' ':'')+ct+(fl?(/[.!?।]$/.test(ct)?' ':'. ')+fl:''),res[3],res[2])}
   hud();
-  afterTalk(reduce?400:900,nextBall);
+  afterTalk(reduce?400:2400,nextBall);
 }
 function nextBall(){
   S.shot=null;S.ball=null;S.live=null;
@@ -625,8 +634,8 @@ function nextBall(){
   if(S.legal>0&&S.legal%6===0&&S.lastOverNote!==S.legal){
     S.lastOverNote=S.legal;feedOver();call('over',true);[S.str,S.non]=[S.non,S.str];newOver();S.over=[];renderLog();hud();
     say(tx(`End of over ${S.legal/6}`,`ओभर ${S.legal/6} सकियो`),'#fff');comm(tx(`${S.bw.short} (${bowlName(S.bw)}) comes on. ${S.deepCount||'Nobody'} on the rope, check the map for gaps.`,`अब ${S.bw.short} (${bowlName(S.bw)}) बलिङमा। सिमानामा ${S.deepCount} फिल्डर, नक्सामा खाली ठाउँ हेर्नुहोस्।`));sfx.tick();
-    afterTalk(reduce?500:1000,runup);
-  }else afterTalk(reduce?300:900,runup);
+    afterTalk(reduce?500:2800,runup);
+  }else afterTalk(reduce?300:1200,runup);
 }
 function finish(won){
   S.state='end';
@@ -1137,7 +1146,7 @@ new ResizeObserver(size).observe(cv);
 /* ---------- input ---------- */
 function flashBtn(dir){const b=document.querySelector(`[data-shot="${dir}"]`);if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),150)}}
 document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();chooseRun(+b.dataset.run)}));
-$('big').addEventListener('click',()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('big').textContent=on?'✕ Exit':'⛶ Big screen';
+$('big').addEventListener('click',()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('big').textContent=on?'✕ Exit':'⛶ Big screen';$('big').blur();
   try{if(on&&document.documentElement.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
   if(on)comm(tx('Tip: turn your phone sideways for the biggest picture.','सुझाव: ठूलो स्क्रिनका लागि फोन तेर्सो पार्नुहोस्।'),false)});
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
