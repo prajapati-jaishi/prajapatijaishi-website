@@ -78,6 +78,7 @@ body.big header.top,body.big .stage h1,body.big .lead2{display:none}
 body.big .hud{gap:4px;margin-bottom:4px}body.big .hud div{padding:2px 8px}body.big .hud b{font-size:20px}body.big .hud span{font-size:11px}
 body.big .cv{width:min(100%,calc((100dvh - 250px)*16/9));margin:0 auto;border-radius:8px}
 body.big .box{max-width:none}
+body.big .comm,body.big .feed,body.big .log{display:none}
 @media (orientation:portrait){body.big .sub,body.big .log,body.big .feed,body.big #bats,body.big .bowlnow{display:none}body.big .cv{width:100%}body.big .stage{display:flex;flex-direction:column;justify-content:center}}
 @media (orientation:landscape) and (max-height:520px){
   body.big .hud,body.big .sub,body.big .log,body.big .comm,body.big .feed{display:none}
@@ -1148,7 +1149,7 @@ function flashBtn(dir){const b=document.querySelector(`[data-shot="${dir}"]`);if
 document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();chooseRun(+b.dataset.run)}));
 $('big').addEventListener('click',()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('big').textContent=on?'✕ Exit':'⛶ Big screen';$('big').blur();
   try{if(on&&document.documentElement.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
-  if(on)comm(tx('Tip: turn your phone sideways for the biggest picture.','सुझाव: ठूलो स्क्रिनका लागि फोन तेर्सो पार्नुहोस्।'),false)});
+});
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
 $('cv').addEventListener('pointerdown',e=>{if(S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;swing(x<.33?'leg':x>.67?'off':'straight')});
 const setAir=v=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;save()};
