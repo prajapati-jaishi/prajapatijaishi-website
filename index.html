@@ -139,6 +139,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .sh-issue dl{display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;margin:4px 0 0;font-size:14px}.sh-issue dl .w{grid-column:1/-1}
 .sh-issue dt{opacity:.7;font-size:12px}.sh-issue dd{margin:0;font-weight:700}
 .sh-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 0;font-weight:700}
+.sh-live{font-size:15px;margin-top:12px}
 .sh-links a.go{background:#2bb673;color:#04170c!important;padding:8px 14px;border-radius:10px;text-decoration:none}
 .sh-count{font-size:14px;background:#ffffff22;border-radius:999px;padding:2px 10px;vertical-align:middle}
 .sh-cf{margin-top:24px}.sh-cf label{display:block;font-weight:700;margin-bottom:6px}.sh-cf div{display:flex;flex-wrap:wrap;gap:10px}
@@ -431,6 +432,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 
   <div id="shv-market">
     <div class="sh-bar"><span class="sh-pill" id="shStatus">Market</span><span id="shMkMsg" role="status">Loading the market…</span><button type="button" class="sh-btn" id="shRefresh">Refresh</button></div>
+    <p class="sh-links sh-live">Up-to-the-second prices: <a href="https://www.nepalstock.com/" target="_blank" rel="noopener">NEPSE (official)</a><a href="https://www.sharesansar.com/live-trading" target="_blank" rel="noopener">ShareSansar live trading</a><a href="https://merolagani.com/" target="_blank" rel="noopener">Merolagani</a></p>
     <div class="sh-idxs" id="shIdx"></div>
     <dl class="sh-sum" id="shSum"></dl>
     <div class="sh-two">
