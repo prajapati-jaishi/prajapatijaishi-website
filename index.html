@@ -68,7 +68,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 .app.soon .tag{color:#8ea1d6}
 
 
-/* ShareHub: NEPSE quick check, share tools and official links */
+/* PrazInvest: NEPSE quick check, share tools and official links */
 .shub{background:linear-gradient(180deg,#5c0a1d,var(--deep));color:#fff}
 .shub .lead{color:#e6d3da}
 .shq{margin-top:28px;background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:22px}
@@ -338,7 +338,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Tech Hub</a>
+      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Tech Hub</a>
     </nav>
     <div class="featured" aria-label="Featured apps">
       <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
@@ -356,7 +356,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <a href="#about">About</a>
     
     <a href="#apps">Apps</a>
-    <a href="#sharehub">ShareHub</a>
+    <a href="#prazinvest">PrazInvest</a>
     <a href="#breaktime">Break time</a>
     <a href="oracle/index.html">Tech Hub</a>
     
@@ -466,10 +466,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 </div></section>
 
 <section class="band shub" id="sharehub"><div class="wrap">
-  <h2>ShareHub</h2>
-  <p class="lead">The Nepal share market in one place: live NEPSE prices, IPOs and FPOs open now or coming up, what's waiting for SEBON approval, price history and charts with technical analysis.</p>
+  <h2 style="color:inherit">Praz<span style="color:#169b72">Invest</span></h2>
+  <p style="font-weight:700;letter-spacing:.03em;color:inherit">Invest Locally. Think Globally.</p>
+  <p class="lead">Your gateway to Nepal and global investments. Currently available: live NEPSE prices, IPOs and FPOs open now or coming up, what's waiting for SEBON approval, price history and charts with technical analysis.</p>
   <div class="sh-bar" style="flex-wrap:wrap;margin:16px 0"><div><strong>My Portfolio</strong><p class="sh-note">Track holdings, investment value and unrealized returns. No login required.</p></div><a class="btn red" href="apps/portfolio/index.html">Open My Portfolio</a></div>
-  <div class="seg" role="group" aria-label="ShareHub sections" id="shTabs">
+  <div class="seg" role="group" aria-label="PrazInvest sections" id="shTabs">
     <button type="button" data-v="market" aria-pressed="true">Live market</button>
     <button type="button" data-v="issues" aria-pressed="false">IPO, FPO and rights</button>
     <button type="button" data-v="charts" aria-pressed="false">Charts and analysis</button>
@@ -592,7 +593,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© <span id="yr">2026</span> Prajapati Jaishi · Fort Worth, Texas</span>
-  <span><a href="#apps">Apps</a> · <a href="#sharehub">ShareHub</a> · <a href="oracle/index.html">Oracle guides</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
+  <span><a href="#apps">Apps</a> · <a href="#prazinvest">PrazInvest</a> · <a href="oracle/index.html">Oracle guides</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
 </div></footer>
 </div>
 
@@ -1131,12 +1132,13 @@ var sky=(function(){
   var sheet=document.getElementById('sheet'),ids=['about','apps','sharehub','breaktime'];
   function route(){
     var id=location.hash.slice(1);
+    if(id==='prazinvest'||id==='sharehub')id='sharehub';
     if(id==='career'||id==='contact'||id==='hobbies')id='about';
     if(ids.indexOf(id)<0){if(window.breakStop)breakStop();sheet.classList.remove('on');sky.play();return}
     var was=sheet.classList.contains('on');
     if(id!=='breaktime'&&window.breakStop)breakStop();
     ids.forEach(function(k){document.getElementById(k).classList.toggle('on',k===id)});
-    sheet.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+id)});
+    sheet.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+(id==='sharehub'?'prazinvest':id))});
     if(!was){void sheet.offsetWidth;sheet.classList.add('on')}
     sheet.scrollTop=0;sky.pause();
   }
