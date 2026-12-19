@@ -460,6 +460,21 @@ function quip(ev){const st=funny()?'funny':'normal',big=ev==='six'||ev==='four'|
   if(ne()){const k=QN[st][ev];if(!k||!CLIPS[k])return '';const i=Math.floor(Math.random()*CLIPS[k]);if(voiceOn&&!R.muted){clipQ.push(k+i);if(!clipBusy)playNext()}return QNT[k][i]}
   const arr=QE[st][ev];if(!arr)return '';const t=pick(arr);if(voiceOn&&!R.muted)sayEn(t,true);return t}
 function quipShow(t){if(t)$('comm').textContent=$('comm').textContent+' “'+t+'”'}
+function matchComment(o){
+  if(!S.cfg)return;
+  const left=S.L.overs*6-S.legal,need=S.target-S.runs;
+  let lines=null,key='';
+  if(need<=0){key='win';lines=[['The chase is complete! What a finish!','लक्ष्य पूरा भयो! कस्तो शानदार जित!']]}
+  else if(left===0){key='end';lines=[[need===1?'Scores level! What a contest!':'The final ball is done.','अन्तिम बल सकियो।']]}
+  else if(Number.isFinite(need)&&left<=6&&!o.wide){key='last'+left;lines=[[`The tension is rising: ${need} needed from ${left}!`,`रोमाञ्च बढ्दैछ: ${left} बलमा ${need} रन चाहियो!`]]}
+  else if(o.runs===6){key='six';lines=funny()?[['That ball needs a passport!','त्यो बललाई त पासपोर्ट चाहिने भयो!'],['Someone check the parking lot!','पार्किङमा बल खोज्न जानुपर्ला!']]:[['An enormous strike over the rope!','सिमानापारि विशाल छक्का!']]}
+  else if(o.runs===4){key='four';lines=funny()?[['The fielders are getting their daily steps in!','फिल्डरहरूको आजको दौड पूरा हुने भयो!']]:[['Precision placement, beautifully played.','खाली ठाउँमा उत्कृष्ट प्रहार।']]}
+  else if(o.out||o.runout){key='wicket';lines=[['Momentum shifts with that wicket.','यो विकेटले खेलको गति बदल्यो।']]}
+  if(!lines||(!key.startsWith('last')&&key!=='win'&&key!=='end'&&Math.random()>.45))return;
+  if(S.lastContext===key)return;S.lastContext=key;
+  const pair=pick(lines),line=tx(pair[0],pair[1]);quipShow(line);
+  if(!ne()&&voiceOn&&!R.muted)sayEn(line,true);
+}
 function liveKey(s){return s.out?(s.clip==='bcatch'?'hbc':s.clip==='behind'?'hk':'hc'):s.clip==='dropped'?'hd':s.runs===6?'h6':s.runs===4?'h4':'hr'}
 function speak(t){if(ne()||!voiceOn||R.muted||!('speechSynthesis' in window)||!t)return;try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices(),want=ne()?['ne','hi']:['en-IN','en'];let v=null;for(const w of want){v=vs.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)break}if(v){u.voice=v;u.lang=v.lang}else u.lang=ne()?'ne-NP':'en-IN';u.rate=ne()?1:1.08;sy.speak(u)}catch(e){}}
 function newOver(first){
@@ -643,7 +658,7 @@ function finishBall(o){
     logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');S.qev='';S.qt=quip('wicket');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
     if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
-    comm(t);quipShow(S.qt);S.qt='';hud();afterTalk(reduce?400:1700,nextBall);return;
+    comm(t);quipShow(S.qt);S.qt='';matchComment(o);hud();afterTalk(reduce?400:1700,nextBall);return;
   }
   if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');S.qev='wide';say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
   else{
@@ -671,6 +686,7 @@ function finishBall(o){
     }
   }
   if(S.qev){quipShow(quip(S.qev));S.qev=''}
+  matchComment(o);
   {const d=S.runs-r0,ct=$('comm').textContent;S.overRuns=(S.overRuns||0)+d;
    const res=o.wide?['wide','वाइड','Wd','']:o.runout?['run out','रन आउट','W','w']:o.out?['OUT','आउट','W','w']:o.runs===6?['SIX','छक्का','6','s']:o.runs===4?['FOUR','चौका','4','b']:o.runs?[`${o.runs} run${o.runs>1?'s':''}`,`${o.runs} रन`,o.runs,'']:['no run','रन आएन','•',''];
    const FL={s:[['That has gone a long, long way!','Into the crowd, what a hit!','Cleared the rope with ease!'],['धेरै टाढा पुग्यो!','सीधै दर्शकमाझ, कस्तो प्रहार!','सजिलै सिमानापारि!']],
