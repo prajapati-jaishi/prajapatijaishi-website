@@ -326,6 +326,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 .pi-markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 12px}.pi-market{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}.pi-market h3{margin:0 0 8px;font-size:18px}.pi-market p{font-size:14px;margin:0 0 12px}.pi-market a{display:inline-block;font-weight:700;padding:8px 0;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:#169b72;text-underline-offset:4px}.pi-market small{display:block;font-size:12px;opacity:.8}.pi-market:first-child{border-color:#169b72}@media(max-width:700px){.pi-markets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pi-market{padding:12px}.pi-market h3{font-size:16px}}@media(max-width:350px){.pi-markets{grid-template-columns:1fr}}
 #sharehub .pi-market{display:flex;flex-direction:column;gap:4px}#sharehub .pi-market a{margin-top:auto}#sharehub .pi-market p{color:var(--soft)}#sharehub .pi-market small{color:var(--soft)}#sharehub .pi-market:focus-within{outline:2px solid var(--up);outline-offset:2px}#sharehub .sh-bar .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center} @media(max-width:480px){#sharehub .sh-bar .btn{flex:1 1 140px}#sharehub .pi-market a{font-size:14px}}
 .app-groups{display:grid;gap:32px}.app-group{min-width:0}.app-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.app-group-heading h3{margin:0;font-size:clamp(21px,3vw,27px)}.app-group-heading span{color:var(--soft);font-size:14px;white-space:nowrap}@media(max-width:480px){.app-groups{gap:24px}}
+.app-category{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}.app-category-back{justify-self:start;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.app-category-grid{width:100%}
 </style>
 </head>
 <body>
@@ -651,7 +652,21 @@ html:not(.js) .stage{position:relative;height:100vh}
   const grouped=new Set();
   const sections=groups.map(([name,test])=>{const items=apps.filter(a=>!grouped.has(a)&&test(a));items.forEach(a=>grouped.add(a));return [name,items]});
   const remaining=apps.filter(a=>!grouped.has(a));if(remaining.length)sections.push(['Other Apps',remaining]);
-  document.getElementById('appgrid').innerHTML=sections.filter(([,items])=>items.length).map(([name,items],i)=>`<section class="app-group" aria-labelledby="app-group-${i}"><div class="app-group-heading"><h3 id="app-group-${i}">${name}</h3><span>${items.length} apps</span></div><div class="grid">${items.map(card).join('')}</div></section>`).join('');
+  const appRoot=document.getElementById('appgrid');
+  const visibleGroups=sections.filter(([,items])=>items.length);
+  const groupIcons=['chart','cal','bot','bat','date'];
+  function showCategories(focusIndex){
+    appRoot.innerHTML='<div class="grid app-category-grid">'+visibleGroups.map(([name,items],i)=>`<button type="button" class="app app-category" data-category="${i}"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[groupIcons[i]||'cal']}</svg></span><h3>${name}</h3><p>${items.length} apps</p><span class="tag">Explore category →</span></button>`).join('')+'</div>';
+    if(Number.isInteger(focusIndex))appRoot.querySelector('[data-category="'+focusIndex+'"]')?.focus();
+  }
+  function showCategory(i){
+    const group=visibleGroups[i];if(!group)return;
+    appRoot.innerHTML=`<button type="button" class="app-category-back" data-back="${i}">← Back to Categories</button><section class="app-group" aria-labelledby="app-category-title"><div class="app-group-heading"><h3 id="app-category-title" tabindex="-1">${group[0]}</h3><span>${group[1].length} apps</span></div><div class="grid">${group[1].map(card).join('')}</div></section>`;
+    appRoot.querySelector('#app-category-title').focus();
+  }
+  appRoot.addEventListener('click',e=>{const b=e.target.closest('[data-category],[data-back]');if(!b)return;if(b.hasAttribute('data-back'))showCategories(Number(b.dataset.back));else showCategory(Number(b.dataset.category))});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#apps')showCategories()});
+  showCategories();
   document.getElementById('sharegrid').innerHTML=apps.filter(a=>a.share).map(card).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 }
