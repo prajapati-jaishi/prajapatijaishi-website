@@ -325,6 +325,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 /* PrazInvest global market directory */
 .pi-markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 12px}.pi-market{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}.pi-market h3{margin:0 0 8px;font-size:18px}.pi-market p{font-size:14px;margin:0 0 12px}.pi-market a{display:inline-block;font-weight:700;padding:8px 0;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:#169b72;text-underline-offset:4px}.pi-market small{display:block;font-size:12px;opacity:.8}.pi-market:first-child{border-color:#169b72}@media(max-width:700px){.pi-markets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pi-market{padding:12px}.pi-market h3{font-size:16px}}@media(max-width:350px){.pi-markets{grid-template-columns:1fr}}
 #sharehub .pi-market{display:flex;flex-direction:column;gap:4px}#sharehub .pi-market a{margin-top:auto}#sharehub .pi-market p{color:var(--soft)}#sharehub .pi-market small{color:var(--soft)}#sharehub .pi-market:focus-within{outline:2px solid var(--up);outline-offset:2px}#sharehub .sh-bar .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center} @media(max-width:480px){#sharehub .sh-bar .btn{flex:1 1 140px}#sharehub .pi-market a{font-size:14px}}
+.app-groups{display:grid;gap:32px}.app-group{min-width:0}.app-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.app-group-heading h3{margin:0;font-size:clamp(21px,3vw,27px)}.app-group-heading span{color:var(--soft);font-size:14px;white-space:nowrap}@media(max-width:480px){.app-groups{gap:24px}}
 </style>
 </head>
 <body>
@@ -465,7 +466,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 <section class="band apps" id="apps"><div class="wrap">
   <h2>Apps for real-life problems</h2>
   <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
-  <div class="grid" id="appgrid"></div>
+  <div class="app-groups" id="appgrid"></div>
 </div></section>
 
 <section class="band shub" id="sharehub"><div class="wrap">
@@ -640,7 +641,17 @@ html:not(.js) .stage{position:relative;height:100vh}
     const inner=`<span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[a.icon]}</svg></span><h3>${a.name}</h3><p>${a.desc}</p><span class="tag">${a.soon?'Coming next':'Open app →'}</span>`;
     return a.soon?`<div class="app soon">${inner}</div>`:`<a class="app" href="${a.href}">${inner}</a>`;
   };
-  document.getElementById('appgrid').innerHTML=apps.map(card).join('');
+  const groups=[
+    ['Investment & Trading',a=>a.share&&a.name!=='SIP calculator'],
+    ['Personal Finance',a=>['SIP calculator','Loan EMI planner','Remittance helper'].includes(a.name)],
+    ['AI & Technology',a=>a.icon==='bot'],
+    ['Sports & Entertainment',a=>['live','bat'].includes(a.icon)],
+    ['Everyday Utilities',a=>a.icon==='date']
+  ];
+  const grouped=new Set();
+  const sections=groups.map(([name,test])=>{const items=apps.filter(a=>!grouped.has(a)&&test(a));items.forEach(a=>grouped.add(a));return [name,items]});
+  const remaining=apps.filter(a=>!grouped.has(a));if(remaining.length)sections.push(['Other Apps',remaining]);
+  document.getElementById('appgrid').innerHTML=sections.filter(([,items])=>items.length).map(([name,items],i)=>`<section class="app-group" aria-labelledby="app-group-${i}"><div class="app-group-heading"><h3 id="app-group-${i}">${name}</h3><span>${items.length} apps</span></div><div class="grid">${items.map(card).join('')}</div></section>`).join('');
   document.getElementById('sharegrid').innerHTML=apps.filter(a=>a.share).map(card).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 }
