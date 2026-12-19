@@ -1033,8 +1033,8 @@ var sky=(function(){
   }
   // Shorts: trending Shorts by topic, ranked on the server from official channels' feeds; swipe like reels.
   var FEED='https://prazbot.prajapatijaishi.workers.dev/reels';
-  var TOP=[['all','All'],['cricket','Cricket'],['football','Football'],['funny','Funny'],['ai','AI and tech'],['shares','Shares and markets'],['social','TikTok and Facebook']];
-  var topic='all',data=null,loading=false,reelList=[];
+  var TOP=[['all','All'],['cricket','Cricket'],['football','Football'],['funny','Funny'],['ai','AI and tech'],['shares','Shares and markets'],['social','TikTok and Facebook'],['liked','Liked']];
+  var topic='all',data=null,loading=false,reelList=[],liked={};try{liked=JSON.parse(localStorage.getItem('pj-shorts-likes')||'{}')||{}}catch(e){};function reelKey(it){return it.k+':'+(it.v||it.id||src(it).w)}
   function fmt(n){return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n)}
   function load(){
     if(data||loading)return;loading=true;
@@ -1043,26 +1043,27 @@ var sky=(function(){
       .catch(function(){data={error:true,topics:{}}}).then(function(){loading=false;if(tab==='shorts')render()});
   }
   function pick(){
+    if(topic==='liked')return Object.values(liked);
     if(topic==='social')return mine().filter(function(m){return m.k==='tiktok'||m.k==='fb'||m.tall});
     var t=data&&data.topics||{},keys=topic==='all'?['cricket','football','funny','ai','shares']:[topic],out=[];
-    if(topic==='all'){for(var i=0;i<10;i++)keys.forEach(function(k){if(t[k]&&t[k][i])out.push(t[k][i])})}
+    if(topic==='all'){for(var i=0;i<Math.max(0,...keys.map(function(k){return (t[k]||[]).length}));i++)keys.forEach(function(k){if(t[k]&&t[k][i])out.push(t[k][i])})}
     else out=(t[topic]||[]).slice();
     return out.map(function(v){return{k:'video',v:v.id,tall:v.short!==false,n:v.title,c:v.channel,views:v.views}});
   }
   function reelsTab(){
     load();
     var chips='<div class="bk-chips" role="group" aria-label="Topic">'+TOP.map(function(x){return'<button type="button" data-t="'+x[0]+'" aria-pressed="'+(x[0]===topic)+'">'+x[1]+'</button>'}).join('')+'</div>';
-    reelList=data?pick():[];
+    reelList=(data||topic==='liked'?pick():[]).filter(function(it,i,a){return a.findIndex(function(x){return reelKey(x)===reelKey(it)})===i});
     var body;
     if(!data)body='<p class="bk-empty">Loading trending Shorts…</p>';
     else if(!reelList.length)body=topic==='social'?'<p class="bk-empty">TikTok and Facebook don\u2019t offer a public trending list for other websites, so add your favourites here: paste a TikTok or Facebook video link below and tap Save to my list.</p>':'<p class="bk-empty">No Shorts available for this topic right now. Try another topic or return later.</p>';
     else body='<button type="button" class="bk-go" data-r="0">▶ Watch '+reelList.length+' in a row, swipe up for the next</button>'+reelList.map(function(it,i){
       var th=it.k==='video'?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+it.v+'/hqdefault.jpg">':'<span class="ph">'+(it.k==='tiktok'?'TikTok':'Facebook')+'</span>';
       return'<button type="button" class="bk-reel" data-r="'+i+'">'+th+'<span class="cap"><b>'+esc(it.n)+'</b><small>'+esc(it.c||it.t||'')+(it.views?' · '+fmt(it.views)+' views':'')+'</small></span></button>'}).join('');
-    cards.innerHTML=chips+'<div class="bk-reels">'+body+'</div>';
+    cards.innerHTML=chips+'<div class="bk-wide"><button type="button" data-refresh>Refresh Shorts</button> <button type="button" data-shuffle>Shuffle</button></div><div class="bk-reels">'+body+'</div>';
     cards._list=reelList;
   }
-  cards.addEventListener('click',function(e){var c=e.target.closest('.bk-chips button');if(!c)return;topic=c.dataset.t;render()});
+  cards.addEventListener('click',function(e){if(e.target.closest('[data-refresh]')){data=null;try{sessionStorage.removeItem('pj-reels')}catch(x){}render();return}if(e.target.closest('[data-shuffle]')){for(var i=reelList.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=reelList[i];reelList[i]=reelList[j];reelList[j]=v}if(reelList.length)openReels(0);return}var c=e.target.closest('.bk-chips button');if(!c)return;topic=c.dataset.t;render()});
   // Full-screen swipe viewer. One YouTube player sits under a transparent, swipeable track and switches
   // videos as you swipe, so once you start the first one with sound the next ones keep their sound.
   // TikTok and Facebook reels get their own player inside their slide.
@@ -1078,7 +1079,7 @@ var sky=(function(){
   function keepSound(){if(!ytReady||muted===null)return;if(muted&&!yt.isMuted())yt.mute();else if(!muted&&yt.isMuted())yt.unMute()}
   function sndIcon(){var b=view&&view.querySelector('[data-snd]');if(b&&ytReady){var m=yt.isMuted();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-label',m?'Turn sound on':'Turn sound off')}}
   function showReel(i){
-    if(!view||i===curReel)return;curReel=i;var it=reelList[i];
+    if(!view||i===curReel)return;curReel=i;var it=reelList[i];var like=view.querySelector('[data-like]');if(like){like.textContent=liked[reelKey(it)]?'♥':'♡';like.setAttribute('aria-pressed',String(!!liked[reelKey(it)]))}if(i>=reelList.length-3)moreReels(false);
     view.querySelectorAll('.bk-slide .bk-frame').forEach(function(f){if(+f.parentNode.dataset.i!==i&&f.firstChild)f.innerHTML=''});
     var box=view.querySelector('.bk-yt');
     if(isYT(it)){
@@ -1090,15 +1091,17 @@ var sky=(function(){
       if(f&&!f.firstChild)f.innerHTML='<iframe src="'+esc(src(it).e)+'" title="'+esc(it.n)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     }
   }
-  function go(d){var tr=view&&view.querySelector('.bk-track');if(tr)tr.scrollBy({top:d*tr.clientHeight,behavior:'smooth'})}
+  function go(d){var tr=view&&view.querySelector('.bk-track');if(!tr)return;if(d>0&&curReel>=reelList.length-1){moreReels(true);return}tr.scrollBy({top:d*tr.clientHeight,behavior:'smooth'})}
+  function slideMarkup(it,i){return '<section class="bk-slide'+(isYT(it)?' yt':'')+'" data-i="'+i+'"><div class="bk-frame"></div><div class="bk-meta"><b>'+esc(it.n)+'</b><small>'+esc(it.c||it.t||'')+' · <a href="'+esc(src(it).w)+'" target="_blank" rel="noopener">Open</a> · <a href="'+esc(shareLink(it,it.n)||'#')+'" class="bk-sh" data-i="'+i+'">Share</a></small></div></section>'}
+  var moreBusy=false,lastMore=0;
+  function moreReels(advance){if(!view||moreBusy)return;var tip=view.querySelector('.bk-tip');if(Date.now()-lastMore<60000){if(advance){tip.textContent='End of available Shorts. Refresh later for new videos.';tip.classList.remove('off')}return}moreBusy=true;lastMore=Date.now();var active=view;fetch(FEED,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error();return r.json()}).then(function(d){if(view!==active)return;data=d;var seen=new Set(reelList.map(reelKey)),extra=pick().filter(function(it){var k=reelKey(it);if(seen.has(k))return false;seen.add(k);return true});var tr=view.querySelector('.bk-track');extra.forEach(function(it){var i=reelList.length;reelList.push(it);tr.insertAdjacentHTML('beforeend',slideMarkup(it,i));io.observe(tr.lastElementChild)});if(advance&&extra.length)go(1);if(!extra.length&&advance){tip.textContent='You are caught up. Check again later for fresh Shorts.';tip.classList.remove('off')}}).catch(function(){if(view===active){tip.textContent='Could not refresh Shorts. Try again later.';tip.classList.remove('off')}}).finally(function(){moreBusy=false})}
   function openReels(start){
     halt();if(!reelList.length)return;curReel=-1;heard=false;muted=null;ytReady=false;wantVid=null;
     view=document.createElement('div');view.className='bk-view';view.setAttribute('role','dialog');view.setAttribute('aria-label','Shorts');
     view.innerHTML='<div class="bk-yt"><div class="bg"></div><div id="bkYT"></div></div>'+
       '<button type="button" class="bk-x" aria-label="Close">✕</button>'+
-      '<div class="bk-nav"><button type="button" data-go="-1" aria-label="Previous">▲</button><button type="button" data-snd aria-label="Sound">🔊</button><button type="button" data-go="1" aria-label="Next">▼</button></div>'+
-      '<div class="bk-track pre">'+reelList.map(function(it,i){
-      return'<section class="bk-slide'+(isYT(it)?' yt':'')+'" data-i="'+i+'"><div class="bk-frame"></div><div class="bk-meta"><b>'+esc(it.n)+'</b><small>'+esc(it.c||it.t||'')+' · <a href="'+esc(src(it).w)+'" target="_blank" rel="noopener">Open</a> · <a href="'+esc(shareLink(it,it.n)||'#')+'" class="bk-sh" data-i="'+i+'">Share</a></small></div></section>'}).join('')+'</div><p class="bk-tip">Tap ▶ to start with sound, then swipe up for the next one</p>';
+      '<div class="bk-nav"><button type="button" data-go="-1" aria-label="Previous">▲</button><button type="button" data-like aria-label="Like video" aria-pressed="false">♡</button><button type="button" data-snd aria-label="Sound">🔊</button><button type="button" data-go="1" aria-label="Next">▼</button></div>'+
+      '<div class="bk-track pre">'+reelList.map(slideMarkup).join('')+'</div><p class="bk-tip">Tap ▶ to start with sound, then swipe up for the next one</p>';
     document.body.appendChild(view);document.documentElement.style.overflow='hidden';
     var track=view.querySelector('.bk-track');
     var first=reelList[start];
@@ -1117,7 +1120,7 @@ var sky=(function(){
     track.querySelectorAll('.bk-slide').forEach(function(sl){io.observe(sl)});
     track.children[start].scrollIntoView({block:'start'});showReel(start);
     view.querySelector('.bk-x').addEventListener('click',closeReels);
-    view.querySelector('.bk-nav').addEventListener('click',function(e){if(e.target.closest('[data-snd]')&&ytReady){if(yt.isMuted())yt.unMute();else yt.mute();muted=yt.isMuted();setTimeout(sndIcon,50);return}var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+    view.querySelector('.bk-nav').addEventListener('click',function(e){if(e.target.closest('[data-like]')){var it=reelList[curReel];if(!it)return;var k=reelKey(it),b=e.target.closest('[data-like]');if(liked[k])delete liked[k];else liked[k]=it;try{localStorage.setItem('pj-shorts-likes',JSON.stringify(liked))}catch(x){}b.textContent=liked[k]?'♥':'♡';b.setAttribute('aria-pressed',String(!!liked[k]));return}if(e.target.closest('[data-snd]')&&ytReady){if(yt.isMuted())yt.unMute();else yt.mute();muted=yt.isMuted();setTimeout(sndIcon,50);return}var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
     track.addEventListener('click',function(e){
       var a=e.target.closest('.bk-sh');
       if(a){e.preventDefault();var it=reelList[+a.dataset.i];share(shareLink(it,it.n),it.n,{set textContent(v){a.textContent='Link copied'}});return}
@@ -1126,7 +1129,7 @@ var sky=(function(){
       if(ytReady&&isYT(reelList[curReel])){var st=yt.getPlayerState();if(st===window.YT.PlayerState.PLAYING)yt.pauseVideo();else yt.playVideo()}
     });
   }
-  function closeReels(){if(!view)return;io.disconnect();try{yt&&yt.destroy()}catch(e){}yt=null;ytReady=false;view.remove();view=null;document.documentElement.style.overflow=''}
+  function closeReels(){if(!view)return;io.disconnect();try{yt&&yt.destroy()}catch(e){}yt=null;ytReady=false;view.remove();view=null;document.documentElement.style.overflow='';if(tab==='shorts')render()}
   addEventListener('keydown',function(e){if(!view)return;var tr=view.querySelector('.bk-track');
     if(e.key==='Escape'){e.stopPropagation();closeReels()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();go(e.key==='ArrowDown'?1:-1)}},true);
   var oldHalt=halt;halt=function(){closeReels();oldHalt()};window.breakStop=halt;
