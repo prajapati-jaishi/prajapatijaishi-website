@@ -434,12 +434,18 @@ const EN={h6:['Up in the air... this is big... and that is SIX!','Massive hit! T
  one:['One run.','Just a single.'],two:['Two runs!','They come back for two!'],three:['Three! Great running!'],dot:['No run.','Dot ball.'],beaten:['Oh! Beaten!'],left:['Left alone.','Well left.'],wide:['Wide ball!'],
  bowled:['Bowled him! The stumps are shattered!','Clean bowled!'],lbw:['Hits the pad... and that is out! LBW!'],runout:['Direct hit! Run out!','Short of the crease! Run out!'],newbat:['A new batter walks in.'],over:['End of the over.','Over complete.'],
  fifty:['Fifty! What an innings!'],hundred:['A hundred! Unforgettable!'],won:['They have done it! What a win!'],lost:['That is the game. Better luck next time.'],tied:['It is a tie!'],welcome:['Welcome to the game! Let us play!']};
+const HI={h6:['हवा में गई गेंद, और ये शानदार छक्का!','क्या प्रहार है! गेंद सीधे दर्शकों के बीच!'],h4:['गैप मिला और गेंद सीमा रेखा के पार!','बेहतरीन टाइमिंग, शानदार चौका!'],hc:['हवा में गेंद और कैच पकड़ लिया!'],hbc:['बाउंड्री पर लाजवाब कैच!'],hk:['बल्ले का किनारा और विकेटकीपर ने पकड़ा!'],hd:['ओह! कैच छूट गया!'],hr:['खूबसूरत शॉट, रन का मौका!'],one:['एक रन पूरा।'],two:['तेजी से दो रन!'],three:['शानदार दौड़, तीन रन!'],dot:['कोई रन नहीं। दबाव बढ़ रहा है।'],beaten:['गेंद ने बल्लेबाज को छका दिया!'],left:['समझदारी से गेंद छोड़ी।'],wide:['वाइड गेंद, एक अतिरिक्त रन।'],bowled:['बोल्ड! गिल्लियाँ बिखर गईं!'],lbw:['पैड पर लगी गेंद, एलबीडब्ल्यू आउट!'],runout:['क्रीज तक नहीं पहुँच पाए, रन आउट!'],newbat:['नए बल्लेबाज मैदान में।'],over:['ओवर समाप्त।'],fifty:['शानदार अर्धशतक!'],hundred:['क्या शानदार शतक!'],won:['जीत गए! क्या शानदार मुकाबला!'],lost:['आज जीत नहीं मिली, अगली बार फिर कोशिश करें।'],tied:['मुकाबला बराबरी पर समाप्त!'],welcome:['गली क्रिकेट में आपका स्वागत है!']};
+const EXTRA={six:[['That ball has booked a one-way ticket!','त्यो बलको फर्किने टिकट छैन!','गेंद ने वापसी का टिकट ही नहीं लिया!'],['The bowler needs a moment to recover!','बलरलाई एकछिन आराम चाहियो!','गेंदबाज को थोड़ा आराम चाहिए!']],four:[['The fielders are chasing shadows!','फिल्डरहरू छायाको पछि दौडिए!','फील्डर तो परछाईं के पीछे दौड़ रहे हैं!']],dot:[['Even the scoreboard is taking a tea break.','स्कोरबोर्ड पनि चिया खान गएछ।','स्कोरबोर्ड भी चाय पीने चला गया!']],wicket:[['The dressing room has a new visitor!','ड्रेसिङ रुममा नयाँ पाहुना!','ड्रेसिंग रूम में नया मेहमान आ गया!']],wide:[['The bowler is exploring new territory!','बलर नयाँ ठाउँ खोज्दैछन्!','गेंदबाज नई जगह तलाश रहे हैं!']]};
+const hi=()=>R.lang==='hi';
+const tri=(en,np,h)=>hi()?h:ne()?np:en;
+function voiceLine(t,lang,queue){if(!t||!voiceOn||R.muted||!('speechSynthesis' in window))return;try{const sy=speechSynthesis;if(!queue)sy.cancel();const u=new SpeechSynthesisUtterance(t),v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;u.lang=v?v.lang:lang;u.rate=1.05;sy.speak(u)}catch(e){}}
 const clipBuf={},clipQ=[];let clipSrc=null,clipBusy=false,clipT0=0;
 function liveLeft(){if(!ne())return 1900;if(clipSrc&&clipSrc.buffer&&AC)return Math.max(0,(clipSrc.buffer.duration-(AC.currentTime-clipT0))*1000);return clipBusy?2200:0}
 async function loadClip(n){if(clipBuf[n])return clipBuf[n];const a=audio();if(!a)return null;try{const r=await fetch(`audio/ne/${n}.mp3`);const ab=await r.arrayBuffer();return clipBuf[n]=await new Promise((ok,no)=>a.decodeAudioData(ab,ok,no))}catch(e){return null}}
 function preloadClips(){if(!ne()||!voiceOn)return;for(const k in CLIPS)for(let i=0;i<CLIPS[k];i++)loadClip(k+i)}
 function call(key,queue){
   if(!voiceOn||R.muted||!CLIPS[key])return;
+  if(hi())return voiceLine(pick(HI[key]||['']),'hi-IN',queue);
   if(!ne())return sayEn(pick(EN[key]||['']),queue);
   const n=key+Math.floor(Math.random()*CLIPS[key]);
   if(!queue){clipQ.length=0;try{clipSrc&&clipSrc.stop()}catch(e){}clipBusy=false}
@@ -474,6 +480,8 @@ const funny=()=>R.style==='funny';
 function quip(ev){const st=funny()?'funny':'normal',big=ev==='six'||ev==='four'||ev==='bowled'||ev==='caught'||ev==='wicket'||ev==='last'||ev==='won';
   const chance=funny()?(big||ev==='wide'||ev==='dropped'||ev==='yorker'?1:ev==='dot'?.45:.8):(ev==='last'?1:big?.6:ev==='dot'?.15:0);
   if(Math.random()>chance)return '';
+  if(funny()&&EXTRA[ev]&&Math.random()<.55){const a=pick(EXTRA[ev]),t=tri(...a);voiceLine(t,tri('en-IN','ne-NP','hi-IN'),true);return t}
+  if(hi()){const k={six:'h6',four:'h4',caught:'hc',wicket:'bowled',last:'over',dropped:'hd',yorker:'bowled',fifty:'fifty'}[ev]||ev;return HI[k]?pick(HI[k]):''}
   if(ne()){const k=QN[st][ev];if(!k||!CLIPS[k])return '';const i=Math.floor(Math.random()*CLIPS[k]);if(voiceOn&&!R.muted){clipQ.push(k+i);if(!clipBusy)playNext()}return QNT[k][i]}
   const arr=QE[st][ev];if(!arr)return '';const t=pick(arr);if(voiceOn&&!R.muted)sayEn(t,true);return t}
 function quipShow(t){if(t)$('comm').textContent=$('comm').textContent+' “'+t+'”'}
@@ -489,8 +497,8 @@ function matchComment(o){
   else if(o.out||o.runout){key='wicket';lines=[['Momentum shifts with that wicket.','यो विकेटले खेलको गति बदल्यो।']]}
   if(!lines||(!key.startsWith('last')&&key!=='win'&&key!=='end'&&Math.random()>.45))return;
   if(S.lastContext===key)return;S.lastContext=key;
-  const pair=pick(lines),line=tx(pair[0],pair[1]);quipShow(line);
-  if(!ne()&&voiceOn&&!R.muted)sayEn(line,true);
+  const pair=pick(lines),line=hi()?(key.startsWith('last')?`${left} गेंदों में ${need} रन चाहिए! मुकाबला रोमांचक हो गया है!`:key==='win'?HI.won[0]:key==='end'?(need===1?HI.tied[0]:'अंतिम गेंद पूरी हुई।'):pick(HI[{six:'h6',four:'h4',wicket:'hc'}[key]]||HI.dot)):tx(pair[0],pair[1]);quipShow(line);
+  if(hi())voiceLine(line,'hi-IN',true);else if(!ne()&&voiceOn&&!R.muted)sayEn(line,true);
 }
 function liveKey(s){return s.out?(s.clip==='bcatch'?'hbc':s.clip==='behind'?'hk':'hc'):s.clip==='dropped'?'hd':s.runs===6?'h6':s.runs===4?'h4':'hr'}
 function speak(t){if(ne()||!voiceOn||R.muted||!('speechSynthesis' in window)||!t)return;try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices(),want=ne()?['ne','hi']:['en-IN','en'];let v=null;for(const w of want){v=vs.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)break}if(v){u.voice=v;u.lang=v.lang}else u.lang=ne()?'ne-NP':'en-IN';u.rate=ne()?1:1.08;sy.speak(u)}catch(e){}}
@@ -675,7 +683,7 @@ function finishBall(o){
     logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');S.qev='';S.qt=quip('wicket');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
     if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
-    comm(t);quipShow(S.qt);S.qt='';matchComment(o);hud();afterTalk(reduce?400:1700,nextBall);return;
+    comm(hi()?pick(HI.runout):t);quipShow(S.qt);S.qt='';matchComment(o);hud();afterTalk(reduce?400:1700,nextBall);return;
   }
   if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');S.qev='wide';say(tx('Wide','वाइड'),'#c9d2ec');comm(tx('Wide. One extra run and the ball is bowled again.','वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।'));}
   else{
@@ -703,6 +711,7 @@ function finishBall(o){
     }
   }
   if(S.qev){quipShow(quip(S.qev));S.qev=''}
+  if(hi()){const k=o.wide?'wide':o.out?(o.clip||'bowled'):o.runs===6?'h6':o.runs===4?'h4':o.runs===3?'three':o.runs===2?'two':o.runs===1?'one':'dot';comm(pick(HI[k]||HI.dot));if(funny()&&EXTRA[o.runs===6?'six':o.runs===4?'four':o.out?'wicket':o.wide?'wide':'dot'])quipShow(quip(o.runs===6?'six':o.runs===4?'four':o.out?'wicket':o.wide?'wide':'dot'))}
   matchComment(o);
   {const d=S.runs-r0,ct=$('comm').textContent;S.overRuns=(S.overRuns||0)+d;
    const res=o.wide?['wide','वाइड','Wd','']:o.runout?['run out','रन आउट','W','w']:o.out?['OUT','आउट','W','w']:o.runs===6?['SIX','छक्का','6','s']:o.runs===4?['FOUR','चौका','4','b']:o.runs?[`${o.runs} run${o.runs>1?'s':''}`,`${o.runs} रन`,o.runs,'']:['no run','रन आएन','•',''];
@@ -871,7 +880,7 @@ function renderSetup(){
   ${m==='tour'?'':`<label>Opponent<select id="selOpp"><option value="rand">Random</option>${TEAMS.filter(t=>t.code!==st.team).map(t=>`<option value="${t.code}" ${t.code===st.opp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}</div>
   ${m==='super'?'':`<span class="lbl">Format</span>${seg('fmt',m==='tour'?[[5,'5 overs'],[10,'T10 (10 overs)']]:[[2,'2 overs'],[5,'5 overs'],[10,'T10 (10 overs)'],[20,'T20 (20 overs)']],st.fmt)}`}
   ${m==='tour'?'':`<span class="lbl">Innings</span>${seg('inn',[['chase','Chase a target'],['both','Bat both innings']],st.inn||'chase')}`}
-  <span class="lbl">Commentary</span>${seg('lang',[['en','English'],['ne','नेपाली']],R.lang||'en')}
+  <span class="lbl">Commentary</span>${seg('lang',[['en','English'],['ne','नेपाली'],['hi','हिन्दी']],R.lang||'en')}
   <span class="lbl">Difficulty</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard'],['expert','Expert']],st.diff)}
   ${m==='tour'?'':`<span class="lbl">Ground</span>${seg('venue',[['gully','Gully lane'],['club','Club ground'],['stadium','Stadium lights']],st.venue)}`}
   <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':(st.inn==='both'?'You bat first for your team to set a target, then bat for the other team to chase it.':'The other team bats first; you chase their score.')} Wickets: 2 overs 3, 5 overs 5, T10 and T20 all 10.</p>
@@ -1250,8 +1259,8 @@ $('big').addEventListener('click',()=>{const on=!document.body.classList.contain
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
 $('cv').addEventListener('pointerdown',e=>{if(S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;swing(x<.33?'leg':x>.67?'off':'straight')});
 const setAir=v=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;save()};
-const setLang=()=>{typeof setStyle==='function'&&setStyle();$('lang').setAttribute('aria-pressed',ne());$('lang').textContent=ne()?'नेपाली ✓':'नेपाली';$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent=voiceOn?tx('Voice on','आवाज: अन'):tx('Voice off','आवाज: अफ')};
-$('lang').addEventListener('click',()=>{R.lang=ne()?'en':'ne';save();setLang();hud();comm(tx('Commentary in English.','अब कमेन्ट्री नेपालीमा।'))});
+const setLang=()=>{typeof setStyle==='function'&&setStyle();$('lang').setAttribute('aria-pressed',ne());$('lang').textContent=tri('English','नेपाली','हिन्दी');$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent=voiceOn?tx('Voice on','आवाज: अन'):tx('Voice off','आवाज: अफ')};
+$('lang').addEventListener('click',()=>{clipQ.length=0;try{clipSrc&&clipSrc.stop();speechSynthesis.cancel()}catch(e){}R.lang=ne()?'hi':hi()?'en':'ne';save();setLang();hud();comm(tri('Commentary in English.','अब कमेन्ट्री नेपालीमा।','अब कमेंट्री हिन्दी में।'))});
 const setStyle=()=>{$('style').setAttribute('aria-pressed',funny());$('style').textContent=funny()?tx('Commentary: Funny 😂','कमेन्ट्री: रमाइलो 😂'):tx('Commentary: Normal','कमेन्ट्री: सामान्य')};
 $('style').addEventListener('click',()=>{R.style=funny()?'normal':'funny';save();setStyle();$('style').blur();const t=quip(funny()?'dot':'four');if(t)$('comm').textContent='“'+t+'”'});
 $('voice').addEventListener('click',()=>{voiceOn=!voiceOn;R.voice=voiceOn;save();preloadClips();if(voiceOn&&ne())call('welcome');setLang();if(voiceOn)speak(tx('Voice commentary on.','नमस्ते! नेपाली कमेन्ट्रीमा स्वागत छ।'));else try{speechSynthesis.cancel()}catch(e){}});
