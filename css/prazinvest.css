@@ -1,0 +1,17 @@
+/* PrazInvest shared design system */
+:root{color-scheme:dark;--pi-bg:#0b1430;--pi-panel:#121d40;--pi-line:#30415e;--pi-text:#eef1fa;--pi-muted:#b9c5df;--pi-accent:#48d6a1}
+body.pi-page{background:var(--pi-bg);color:var(--pi-text);font:16px/1.55 system-ui,-apple-system,sans-serif;margin:0}
+.pi-page main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,32px)}
+.pi-page h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:18px 0 8px;letter-spacing:-.025em}
+.pi-page h2{font-size:21px;margin:0 0 14px}.pi-page p,.pi-page small,.pi-page footer{color:var(--pi-muted)}
+.pi-page section,.pi-page .tile,.pi-page .stats div,.pi-page #stats div{background:var(--pi-panel);border:1px solid var(--pi-line);border-radius:14px}
+.pi-page section{padding:clamp(12px,3vw,20px)}
+.pi-page input,.pi-page select{background:#0b1430;color:var(--pi-text);border:1px solid #64749a;border-radius:8px;min-height:44px;font-size:16px}
+.pi-page button{background:#20365d;color:var(--pi-text);border:1px solid #64749a;border-radius:8px;min-height:44px;font-size:15px}
+.pi-page button.primary,.pi-page button#save,.pi-page button#add{background:#147354;color:white;border-color:#48d6a1}
+.pi-page a{color:#a9d7ff}.pi-page :where(a,button,input,select):focus-visible{outline:3px solid var(--pi-accent);outline-offset:3px}
+.pi-page button:disabled{opacity:.5;cursor:not-allowed}.pi-page th{color:var(--pi-muted);font-size:13px}.pi-page td,.pi-page th{border-color:var(--pi-line)}
+.pi-page .scroll{overflow:auto;max-width:100%}.pi-page header{background:var(--pi-panel);padding:14px 20px;border-bottom:1px solid var(--pi-line)}
+.pi-page .pi-nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:0 0 14px;border-bottom:1px solid var(--pi-line);font-size:14px}
+.pi-page .pi-nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.pi-page .pi-nav a[aria-current=page]{color:var(--pi-accent);font-weight:700}
+@media(max-width:480px){.pi-page .stats,.pi-page #stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-page .stats strong,.pi-page #stats strong,.pi-page .tile strong{font-size:19px}.pi-page .pi-nav{gap:0 14px}.pi-page .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
