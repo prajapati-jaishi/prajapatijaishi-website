@@ -311,6 +311,17 @@ nav a.x{font-size:18px;padding-inline:14px;position:sticky;right:0;background:va
 .sheet nav a{flex:none}
 @media(max-width:700px){.sheet .brand{font-size:0;gap:0}.sheet nav a{padding:10px 9px}.stage-ui{top:max(7vh,40px)}.stage h1{margin-top:12px}}
 html:not(.js) .stage{position:relative;height:100vh}
+
+/* Homepage quick access and responsive layout */
+.stage .tagline{margin:10px auto 0;color:#a9c8ff;font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.stage .featured{max-width:560px;margin:20px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.featured a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:8px;border:1px solid #ffffff40;border-radius:12px;background:#08163bd9;color:#fff;text-decoration:none;font-size:14px;font-weight:800}
+.featured a span{font-size:12px;font-weight:400;color:#c9d6ff}
+.featured a:hover,.featured a:focus-visible{border-color:#fff;background:#19336c}
+.stage.trip .featured,.stage.trip .tagline{visibility:hidden;opacity:0}
+.pills a{color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:700px){.stage-ui{top:max(12px,env(safe-area-inset-top));bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px}.stage.trip .stage-ui{overflow:visible}.stage .me{width:96px}.stage h1{font-size:clamp(32px,9vw,48px);margin:8px 0 4px}.stage .role{font-size:16px}.stage .intro{font-size:14px;margin-top:8px}.pills{margin-top:16px;gap:6px}.pills a{padding:8px 13px;font-size:14px}.stage .featured{margin-top:12px;gap:6px}.featured a{font-size:13px;min-height:60px}.featured a span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.stage h1,.stage .role,.stage .intro,.pills,.hint,.me{animation:none}}
 </style>
 </head>
 <body>
@@ -323,11 +334,17 @@ html:not(.js) .stage{position:relative;height:100vh}
       <span class="wave" aria-hidden="true">👋</span>
     </div>
     <h1>Prajapati Jaishi</h1>
+    <p class="tagline">Technology · Finance · Innovation</p>
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a>
+      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Tech Hub</a>
     </nav>
+    <div class="featured" aria-label="Featured apps">
+      <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
+      <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
+      <a href="apps/gully-cricket/index.html">Gully Cricket<span>Play a quick game</span></a>
+    </div>
   </div>
   <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
   <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
@@ -341,7 +358,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <a href="#apps">Apps</a>
     <a href="#sharehub">ShareHub</a>
     <a href="#breaktime">Break time</a>
-    <a href="oracle/index.html">Guides</a>
+    <a href="oracle/index.html">Tech Hub</a>
     
     
     <a href="#home" class="x" aria-label="Close and go home">✕</a>
