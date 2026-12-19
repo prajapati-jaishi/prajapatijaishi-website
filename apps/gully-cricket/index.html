@@ -163,7 +163,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
   <div class="sub"><span id="ovr">Over 0.0</span><span id="rrr"></span></div>
   <div class="sub sub2"><span id="bats"></span><span id="bowl"></span></div>
   <div class="cv" id="cv">
-    <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved.</span><button type="button" id="resume">▶ Resume match</button></div><canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
+    <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved while paused. Reopening restores the last saved delivery.</span><button type="button" id="resume">▶ Resume match</button></div><canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
   </div>
 
   <div id="play" hidden>
@@ -378,6 +378,13 @@ function setField(){
 let S={state:'menu',id:0,li:2,shots:[],fielders:[],runs:0,wk:0,legal:0,target:0};
 let banner=null,particles=[],lastCfg=null;
 let pausedAt=null;
+const MATCH_KEY='pj-gully-match-v1';
+function savedMatch(){try{const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null');return x&&x.version===1&&x.state&&x.state.cfg&&Array.isArray(x.state.bat)&&Array.isArray(x.state.bowlers)?x:null}catch(e){return null}}
+function clearMatch(){try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
+function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};localStorage.setItem(MATCH_KEY,JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)}));save();return true}catch(e){return false}}
+function resumeSaved(){const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of x.feed||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();hud();comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
+function resumeButton(){const x=savedMatch();return x?'<div class="again"><button class="btn red" type="button" data-act="resumeSaved">▶ Continue saved match · '+esc(x.state.you.code)+' '+x.state.runs+'/'+x.state.wk+'</button></div>':''}
+
 function gameDelay(ms,fn){const id=S.id;let remaining=ms,last=performance.now();const tick=()=>{if(S.id!==id)return;const now=performance.now();if(pausedAt===null)remaining-=now-last;last=now;if(remaining<=0&&pausedAt===null)fn();else setTimeout(tick,Math.min(100,Math.max(10,remaining)))};setTimeout(tick,Math.min(100,ms))}
 const later=gameDelay;
 function setPaused(on){
@@ -422,7 +429,7 @@ function startMatch(cfg){
   else comm(tx((cfg.both?'2nd innings! ':'')+`${opp.name} made ${os.r}/${os.w} in ${cfg.overs} over${cfg.overs>1?'s':''}. ${you.name} need ${S.target} to win. ${S.bw.short} (${bowlName(S.bw)}) to bowl.`,`${opp.name} ले ${cfg.overs} ओभरमा ${os.r}/${os.w} रन बनायो। ${you.name} लाई जित्न ${S.target} रन चाहिन्छ। ${S.bw.short} (${bowlName(S.bw)}) ले बलिङ सुरु गर्दै।`));
   hud();say(first?tx(`${you.code} bat first`,`${you.code} पहिले ब्याटिङ`):tx(`${you.code} need ${S.target}`,`लक्ष्य ${S.target}`),'#fff');
   try{document.querySelector('.hud').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}catch(e){}
-  preloadClips();call('welcome');crowdOn(true);
+  checkpoint();preloadClips();call('welcome');crowdOn(true);
   later(reduce?700:1600,runup);
 }
 const bowlName=b=>ne()?({pace:'फास्ट',off:'अफ स्पिन',leg:'लेग स्पिन'})[b.bowl]:({pace:'fast',off:'off spin',leg:'leg spin'})[b.bowl];
@@ -549,7 +556,7 @@ function runup(){
   if(S.state==='end'||S.state==='menu')return;
   if(S.cfg&&S.L&&S.legal===S.L.overs*6-1&&S.target-S.runs<=6&&!S.lastQ){S.lastQ=1;quipShow(quip('last'))}
   S.state='runup';S.phaseT=performance.now();S.swing=null;S.ball=null;S.shot=null;S.stumpsHit=0;S.trail=[];
-  S.ru=reduce?650:1100;
+  S.ru=reduce?650:1100;checkpoint();
 }
 function mix(){
   const d=S.L.diff,b=S.bw;
@@ -745,7 +752,7 @@ function nextBall(){
   }else afterTalk(reduce?300:1200,runup);
 }
 function finish(won){
-  S.state='end';
+  clearMatch();S.state='end';
   if(S.cfg.both&&S.cfg.inn===1)return inningsBreak();
   const tied=!won&&S.runs===S.target-1;
   const allOut=S.wk>=S.L.wk,balls=won?S.legal:S.L.overs*6;
@@ -882,7 +889,7 @@ function renderSetup(){
   if(m==='tour'&&![5,10].includes(st.fmt))st.fmt=5;
   const teamOpts=sel=>TEAMS.map(t=>`<option value="${t.code}" ${t.code===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   const T=R.tour,cont=T&&T.stage!=='done';
-  $('menu').innerHTML=`<h2>Match setup</h2>
+  $('menu').innerHTML=`<h2>Match setup</h2>${resumeButton()}
   ${seg('mode',[['quick','Quick match'],['tour','Tournament'],['super','Super over']],m)}
   <div class="row"><label>Your team<select id="selTeam">${teamOpts(st.team)}</select></label>
   ${m==='tour'?'':`<label>Opponent<select id="selOpp"><option value="rand">Random</option>${TEAMS.filter(t=>t.code!==st.team).map(t=>`<option value="${t.code}" ${t.code===st.opp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}</div>
@@ -899,6 +906,7 @@ function renderSetup(){
   menuState();
 }
 function startFromSetup(){
+  if(savedMatch()&&!confirm('Start a new match and replace your saved match?'))return;
   const st=R.set;
   if(st.mode==='tour')return newTour();
   const opp=st.opp==='rand'||st.opp===st.team?pick(TEAMS.filter(t=>t.code!==st.team)).code:st.opp;
@@ -1290,7 +1298,7 @@ $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
   if(b.dataset.rmface!==undefined)return;
-  ({edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.closest('.edit')){
@@ -1312,7 +1320,7 @@ addEventListener('keydown',e=>{
 });
 window.gullyDebug=()=>S;
 setAir(R.aerial);setSnd();setLang();setStyle();size();
-if(R.tour&&R.tour.stage!=='done'&&R.set.mode==='tour')renderTour();else renderSetup();
+if(!savedMatch()&&R.tour&&R.tour.stage!=='done'&&R.set.mode==='tour')renderTour();else renderSetup();
 requestAnimationFrame(frame);
 }
 </script>
