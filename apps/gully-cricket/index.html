@@ -143,7 +143,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 .stage button:focus-visible,.stage select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
 .careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}.timing-help{margin:8px 0 4px;padding:6px 10px;text-align:center;background:#102431;color:#c8d9df;border-radius:8px;font-size:14px}.timing-help.ready{background:#214b3e;color:#c9f9db}.shots button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.stage .chip{min-height:44px}.stage select{min-height:44px}.hud div{min-width:0;overflow-wrap:anywhere}.stage .careerbox{margin-top:20px}.stage .cv{overflow:hidden}.stage canvas{display:block;max-width:100%}@media(max-width:480px){.stage .hud b{font-size:23px}.stage .hud span{font-size:10px}.stage .shots button{font-size:14px;padding:8px 3px}.stage .shots small{font-size:11px}.stage .opts{justify-content:center}.stage .chip{flex:0 1 auto}.stage .sub{flex-wrap:wrap}.stage .panel .again button{min-height:48px}} 
-.cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}</style>
+.cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}#shotFeedback{padding:8px 12px;background:#102431;color:#e4eef7;font-size:14px;line-height:1.4;overflow-wrap:anywhere;border-radius:8px 8px 0 0}#shotFeedback[hidden]{display:none}</style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
 <body>
 <header class="top"><div class="wrap">
@@ -162,7 +162,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
   </div>
   <div class="sub"><span id="ovr">Over 0.0</span><span id="rrr"></span></div>
   <div class="sub sub2"><span id="bats"></span><span id="bowl"></span></div>
-  <div class="cv" id="cv">
+  <div id="shotFeedback" role="status" hidden></div><div class="cv" id="cv">
     <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved while paused. Reopening restores the last saved delivery.</span><button type="button" id="resume">▶ Resume match</button></div><canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
   </div>
 
@@ -1184,7 +1184,7 @@ function fieldView(now,anim){
   if(ballP){const g=TD(...ballP);ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(g[0],g[1],5,2.5,0,0,7);ctx.fill();const r=5+h*.35;ctx.fillStyle=SKY[S.L.sky].ball;ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.arc(g[0],g[1]-h*1.6,r,0,7);ctx.fill();ctx.stroke()}
   // side panel
   ctx.textAlign='left';ctx.fillStyle='#ffffff';
-  if(anim&&s){ctx.fillStyle='#102431e8';ctx.fillRect(8,10,Math.min(W-16,440),65);ctx.fillStyle='#fff';ctx.font='800 26px Mukta,sans-serif';ctx.fillText(nshot(s.name),18,40);ctx.font='600 16px Mukta,sans-serif';ctx.fillStyle='#d6def5';const tm=s.timing;const tw=ne()?(tm.tier===0?'उत्कृष्ट टाइमिङ':tm.tier===1?'राम्रो टाइमिङ':tm.tier===2?(tm.err<0?'अलि छिटो':'अलि ढिलो'):(tm.err<0?'छिटो':'ढिलो')):(tm.tier===0?'Perfect timing':tm.tier===1?'Good timing':tm.tier===2?(tm.err<0?'A bit early':'A bit late'):(tm.err<0?'Early':'Late'));ctx.fillText(`${tw} (${tm.err>0?'+':''}${Math.round(tm.err)} ms)${tm.mm?tx(' · wrong shot for that ball',' · यो बलका लागि गलत सट'):''}`,18,64)}
+  if(anim&&s){const tm=s.timing;const tw=ne()?(tm.tier===0?'उत्कृष्ट टाइमिङ':tm.tier===1?'राम्रो टाइमिङ':tm.tier===2?(tm.err<0?'अलि छिटो':'अलि ढिलो'):(tm.err<0?'छिटो':'ढिलो')):(tm.tier===0?'Perfect timing':tm.tier===1?'Good timing':tm.tier===2?(tm.err<0?'A bit early':'A bit late'):(tm.err<0?'Early':'Late'));const line=`${tw} (${tm.err>0?'+':''}${Math.round(tm.err)} ms)${tm.mm?tx(' · wrong shot for that ball',' · यो बलका लागि गलत सट'):''}`;const el=$('shotFeedback');el.hidden=false;const value=nshot(s.name)+' · '+line;if(el.textContent!==value)el.textContent=value;}
   if(!anim){ctx.font='800 24px Mukta,sans-serif';ctx.fillText('Wagon wheel',18,38);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#d6def5';ctx.fillText('Gold fours, red sixes',18,60)}
   ctx.font='700 14px Mukta,sans-serif';ctx.fillStyle='#ffffffb0';ctx.textAlign='left';ctx.fillText('◀ LEG',14,H-14);ctx.textAlign='right';ctx.fillText('OFF ▶',W-14,H-14);
 }
@@ -1225,6 +1225,7 @@ function frame(now){
   if(pausedAt!==null)return requestAnimationFrame(frame);
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   const st=S.state;
+  if(!['field','fieldhold','rundecide','running'].includes(st))$('shotFeedback').hidden=true;
   const hint=$('timingHelp');if(hint){const label=st==='ball'?'Ball in play · choose your shot':st==='runup'?'Bowler approaching · get ready':st==='rundecide'?'Choose how many runs to take':'Watch the play';if(hint.textContent!==label)hint.textContent=label;hint.classList.toggle('ready',st==='ball')}
   if(st==='runup'&&now-S.phaseT>=S.ru){S.ball=makeBall();S.ball.tStart=now;S.state='ball';sfx.whoosh()}
   if(S.state==='ball'){
