@@ -143,7 +143,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 .stage button:focus-visible,.stage select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
 .careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}.timing-help{margin:8px 0 4px;padding:6px 10px;text-align:center;background:#102431;color:#c8d9df;border-radius:8px;font-size:14px}.timing-help.ready{background:#214b3e;color:#c9f9db}.shots button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.stage .chip{min-height:44px}.stage select{min-height:44px}.hud div{min-width:0;overflow-wrap:anywhere}.stage .careerbox{margin-top:20px}.stage .cv{overflow:hidden}.stage canvas{display:block;max-width:100%}@media(max-width:480px){.stage .hud b{font-size:23px}.stage .hud span{font-size:10px}.stage .shots button{font-size:14px;padding:8px 3px}.stage .shots small{font-size:11px}.stage .opts{justify-content:center}.stage .chip{flex:0 1 auto}.stage .sub{flex-wrap:wrap}.stage .panel .again button{min-height:48px}} 
-</style>
+.cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}</style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
 <body>
 <header class="top"><div class="wrap">
@@ -163,7 +163,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
   <div class="sub"><span id="ovr">Over 0.0</span><span id="rrr"></span></div>
   <div class="sub sub2"><span id="bats"></span><span id="bowl"></span></div>
   <div class="cv" id="cv">
-    <canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
+    <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved.</span><button type="button" id="resume">▶ Resume match</button></div><canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
   </div>
 
   <div id="play" hidden>
@@ -185,7 +185,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
       <button class="chip" type="button" id="voice" aria-pressed="false">Voice off</button>
       <button class="chip" type="button" id="style" aria-pressed="false">Commentary: Normal</button>
       <button class="chip" type="button" id="big">⛶ Big screen</button>
-      <button class="chip end" type="button" id="quit">Quit</button>
+      <button class="chip pause-control" type="button" id="pause" aria-pressed="false">⏸ Pause</button><button class="chip end" type="button" id="quit">Quit</button>
     </div>
     <div class="log" id="log" aria-label="This over"></div>
     <p class="comm" id="comm" aria-live="polite"></p>
@@ -377,10 +377,17 @@ function setField(){
 /* ---------- game state ---------- */
 let S={state:'menu',id:0,li:2,shots:[],fielders:[],runs:0,wk:0,legal:0,target:0};
 let banner=null,particles=[],lastCfg=null;
-const later=(ms,fn)=>{const id=S.id;setTimeout(()=>{if(S.id===id)fn()},ms)};
+let pausedAt=null;
+function gameDelay(ms,fn){const id=S.id;let remaining=ms,last=performance.now();const tick=()=>{if(S.id!==id)return;const now=performance.now();if(pausedAt===null)remaining-=now-last;last=now;if(remaining<=0&&pausedAt===null)fn();else setTimeout(tick,Math.min(100,Math.max(10,remaining)))};setTimeout(tick,Math.min(100,ms))}
+const later=gameDelay;
+function setPaused(on){
+ if(on){if(pausedAt!==null||$('play').hidden||S.state==='menu'||S.state==='end')return;pausedAt=performance.now();try{speechSynthesis.pause()}catch(e){}if(AC&&AC.state==='running')AC.suspend().catch(()=>{});}
+ else{if(pausedAt===null)return;const dt=performance.now()-pausedAt;for(const k of ['phaseT','rdT','runT','stumpsHit'])if(Number.isFinite(S[k])&&S[k]>0)S[k]+=dt;if(S.ball&&Number.isFinite(S.ball.tStart))S.ball.tStart+=dt;if(S.swing)S.swing.t+=dt;if(S.card)S.card.t+=dt;if(banner)banner.t+=dt;pausedAt=null;try{speechSynthesis.resume()}catch(e){}if(AC&&!R.muted)AC.resume().catch(()=>{});}
+ $('pauseOverlay').hidden=!on;$('pause').textContent=on?'▶ Resume':'⏸ Pause';$('pause').setAttribute('aria-pressed',String(on));for(const b of document.querySelectorAll('[data-shot],[data-run]'))b.disabled=on;
+}
 // wait for the commentary to finish (up to 7 s), then a short pause, before the next ball
 const talking=()=>voiceOn&&!R.muted&&(ne()?(clipBusy||clipQ.length>0):('speechSynthesis' in window&&speechSynthesis.speaking));
-function afterTalk(pause,fn){const id=S.id,t0=performance.now();const chk=()=>{if(S.id!==id)return;if(talking()&&performance.now()-t0<7000)return setTimeout(chk,150);setTimeout(()=>{if(S.id===id)fn()},pause)};setTimeout(chk,400)}
+function afterTalk(pause,fn){let waited=0;const chk=()=>{if(talking()&&waited<7000){waited+=150;return gameDelay(150,chk)}gameDelay(pause,fn)};gameDelay(400,chk)}
 const VIDX={gully:0,club:1,stadium:2};
 const cdist=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))};
 function awayKit(you,opp){if(cdist(you.c1,opp.c1)>120)return opp;if(cdist(you.c1,opp.c2)>120&&opp.c2!=='#ffffff')return{...opp,c1:opp.c2,c2:opp.c1};return{...opp,c1:'#eeeeee',c2:opp.c1}}
@@ -400,7 +407,7 @@ function simInnings(t,overs,diff){
   return{r,w,b:overs*6};
 }
 function startMatch(cfg){
-  audio();lastCfg=cfg;
+  setPaused(false);audio();lastCfg=cfg;
   const you=TEAM[cfg.team],opp=TEAM[cfg.opp],oppK=awayKit(you,opp),L=mkL(cfg.venue,cfg.diff,cfg.overs,oppK);
   const first=cfg.both&&cfg.inn===1;
   const os=first?{r:0,w:0,b:0}:cfg.oppScore||simInnings(opp,cfg.overs,cfg.diff);
@@ -591,6 +598,7 @@ function ideal(b){
   return{leg:0,straight:1,off:2};
 }
 function swing(dir){
+  if(pausedAt!==null)return;
   audio();
   if(S.state==='runup'){comm(tx('Too early. Wait for the ball to be bowled.','धेरै छिटो! बल नआउन्जेल पर्खनुहोस्।'),false);return}
   if(S.state!=='ball'||S.swing)return;
@@ -896,7 +904,7 @@ function startFromSetup(){
   const opp=st.opp==='rand'||st.opp===st.team?pick(TEAMS.filter(t=>t.code!==st.team)).code:st.opp;
   startMatch({mode:st.mode,team:st.team,opp,overs:st.mode==='super'?1:st.fmt,diff:st.diff,venue:st.venue,both:st.inn==='both',inn:1});
 }
-function quit(){S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
+function quit(){setPaused(false);S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
 /* ---------- 3D bowl view ---------- */
 const CAM={z:-13.7,y:2.6,f:2280,hy:90,cx:480};
 const P=(x,y,z)=>{const d=z-CAM.z;return[CAM.cx+CAM.f*x/d,CAM.hy+CAM.f*(CAM.y-y)/d,CAM.f/d]};
@@ -1188,6 +1196,7 @@ function showRunBar(on){
   if(on){const sf=S.safe;$('runbar').querySelectorAll('button').forEach(b=>{const k=+b.dataset.run;b.classList.toggle('safe',k===sf);b.querySelector('small').textContent=k===0?tx('stay','नदौडने'):k<=sf?tx(k===sf?'safe':'easy','सुरक्षित'):k===sf+1?tx('risky','जोखिम'):tx('very risky','धेरै जोखिम')})}
 }
 function chooseRun(k){
+  if(pausedAt!==null)return;
   if(S.state!=='rundecide')return;
   showRunBar(false);
   const sf=S.safe,s=S.shot;
@@ -1205,6 +1214,7 @@ function endRun(){
 
 /* ---------- loop ---------- */
 function frame(now){
+  if(pausedAt!==null)return requestAnimationFrame(frame);
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   const st=S.state;
   const hint=$('timingHelp');if(hint){const label=st==='ball'?'Ball in play · choose your shot':st==='runup'?'Bowler approaching · get ready':st==='rundecide'?'Choose how many runs to take':'Watch the play';if(hint.textContent!==label)hint.textContent=label;hint.classList.toggle('ready',st==='ball')}
@@ -1268,6 +1278,11 @@ const setSnd=()=>{$('snd').setAttribute('aria-pressed',!R.muted);$('snd').textCo
 $('air').addEventListener('click',()=>setAir(!R.aerial));
 $('snd').addEventListener('click',()=>{R.muted=!R.muted;save();setSnd();if(R.muted)crowdOn(false);else if(S.cfg&&S.state!=='end')crowdOn(true);if(!R.muted)sfx.tick()});
 $('quit').addEventListener('click',quit);
+$('pause').addEventListener('click',()=>setPaused(pausedAt===null));
+$('resume').addEventListener('click',()=>setPaused(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
+document.addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='p'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();setPaused(pausedAt===null)}});
+
 $('menu').addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
   if(sb){const k=sb.parentElement.dataset.k,v=sb.dataset.v;if(k==='lang'){R.lang=v;setLang()}else R.set[k]=k==='fmt'?+v:v;save();renderSetup();return}
