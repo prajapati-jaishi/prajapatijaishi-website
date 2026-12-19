@@ -329,15 +329,6 @@ html:not(.js) .stage{position:relative;height:100vh}
       <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a>
     </nav>
   </div>
-  <div class="hello" id="hello">
-    <button type="button" class="hello-btn" aria-expanded="false" aria-controls="helloCard"><span class="dot" aria-hidden="true"></span><span class="lg">Get in touch</span><span class="sm">Connect</span></button>
-    <div class="hello-card" id="helloCard">
-      <p>Open to database and cloud roles, and to ideas for the next app.</p>
-      <a class="go" href="mailto:prajapati.jaishi1990@gmail.com"><span aria-hidden="true">✉</span>Email me</a>
-      <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener"><span aria-hidden="true">in</span>LinkedIn</a>
-      <a href="#about"><span aria-hidden="true">👋</span>More about me</a>
-    </div>
-  </div>
   <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
   <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
 </div>
@@ -379,6 +370,14 @@ html:not(.js) .stage{position:relative;height:100vh}
         <li>Janbi Banking Certification, Nepal Banking Institute</li>
         <li>Elementary Digital Banking, Nepal Banking Institute</li>
       </ul>
+    </div>
+  </div>
+  <div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+    <h3>Connect</h3>
+    <p>Open to database and cloud roles, and to ideas for the next app.</p>
+    <div class="acts">
+      <a class="btn red" href="mailto:prajapati.jaishi1990@gmail.com">Email me</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
   </div>
   <div class="figs">
@@ -1150,15 +1149,6 @@ var sky=(function(){
   addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))location.hash='home'});
   route();
 })();
-</script>
-<script>
-(function(){var h=document.getElementById('hello'),b=h.querySelector('.hello-btn');
-function set(o){h.classList.toggle('on',o);b.setAttribute('aria-expanded',String(o))}
-b.addEventListener('click',function(e){e.stopPropagation();set(!h.classList.contains('on'))});
-h.addEventListener('click',function(e){e.stopPropagation()});h.addEventListener('pointerdown',function(e){e.stopPropagation()});
-document.addEventListener('click',function(){set(false)});
-addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('on')){set(false);b.focus()}});
-h.querySelectorAll('.hello-card a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){set(false)})});})();
 </script>
 <script>
 (function(){var b=document.getElementById('snd');function show(){b.textContent=spaceSound.muted?'🔇':'🔊';b.setAttribute('aria-label',spaceSound.muted?'Turn sound on':'Turn sound off')}
