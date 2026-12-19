@@ -52,3 +52,8 @@ footer a{color:#fff}
 :where(button,input,select,textarea){font-family:inherit}
 @media(pointer:coarse){header.top nav a{min-height:44px;display:inline-flex;align-items:center}}
 @media(max-width:480px){.band{padding-block:32px}h1{font-size:clamp(30px,8vw,40px)}h2{font-size:clamp(26px,7vw,34px)}.lead{font-size:18px}}
+
+/* Small-screen navigation and resilient content layout */
+@media(max-width:600px){header.top .wrap{gap:8px;padding:8px 12px;flex-wrap:wrap}header.top nav{max-width:100%;min-width:0;flex:1 1 100%;margin-left:0;scrollbar-width:thin}header.top nav a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:8px 12px}.brand{max-width:100%;white-space:normal}.brand b{flex:none}}
+main pre{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}main p,main h1,main h2,main h3{overflow-wrap:anywhere}
+@media(max-width:380px){main{padding-inline:12px}}
