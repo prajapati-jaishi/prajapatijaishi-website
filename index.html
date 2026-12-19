@@ -329,6 +329,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 .app-category{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}.app-category-back{justify-self:start;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.app-category-grid{width:100%}
 #sharehub [hidden]{display:none!important}.pi-hero{padding:24px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.pi-hero h2{margin:0 0 8px}.pi-hero h2 span{color:var(--up)}.pi-hero p{margin:0;color:var(--soft)}.pi-heading{margin:24px 0 12px;font-size:22px}.pi-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pi-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:96px;font:inherit;cursor:pointer;width:100%}.pi-entry strong,.pi-entry small{display:block;line-height:1.3}.pi-entry small{color:var(--soft);font-size:14px;margin-top:5px}.pi-icon{font-size:25px;flex:none;color:var(--up)}.pi-arrow{margin-left:auto;color:var(--up);font-size:24px}.pi-entry:hover{border-color:var(--up)}.pi-back{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}.pi-manage{margin-bottom:20px}@media(max-width:760px){.pi-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-manage{grid-template-columns:1fr}.pi-entry{padding:12px;gap:8px;min-height:88px}.pi-entry strong{font-size:16px}.pi-entry small{font-size:12px}.pi-icon{font-size:20px}}@media(max-width:350px){.pi-directory{grid-template-columns:1fr}}
 .about-hero{display:flex;align-items:center;gap:24px;padding:24px;border:1px solid var(--line);background:var(--panel);border-radius:18px}.about-hero img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--up)}.about-hero h2{margin:0 0 8px}.about-role{color:var(--up);font-weight:700;margin:0}.about-origin{color:var(--soft);margin:4px 0 0}.about-story,.about-expertise,.about-projects,.about-vision{margin-top:32px}.about-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}.about-metrics div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.about-metrics b{display:block;font-size:28px;color:var(--up)}.about-metrics span{color:var(--soft);font-size:14px}.about-expertise h3{margin-top:20px}.about-projects .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-vision{border-left:3px solid var(--up);padding-left:18px}@media(max-width:600px){.about-hero{flex-direction:column;text-align:center;gap:12px;padding:20px}.about-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.about-projects .grid{grid-template-columns:1fr}}
+#breaktime [hidden]{display:none!important}.bk-hero{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}.bk-hero h2{margin:0 0 8px}.bk-hero p{color:var(--soft);margin:0}.bk-directory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}.bk-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:94px;font:inherit;cursor:pointer}.bk-entry>span{font-size:26px;color:#9b87e9}.bk-entry strong,.bk-entry small{display:block;line-height:1.3}.bk-entry small{font-size:13px;color:var(--soft);margin-top:5px}.bk-entry:hover{border-color:#9b87e9}.bk-back{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}@media(max-width:800px){.bk-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-entry{padding:12px;gap:8px}}@media(max-width:350px){.bk-directory{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -547,20 +548,18 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 
 <section class="band brk" id="breaktime"><div class="wrap">
-  <h2>Break time</h2>
-  <p class="lead">Watch live streams, the latest videos and Shorts from official YouTube channels, right here. Paste any YouTube link to play it too.</p>
-  <div class="seg" role="group" aria-label="What to watch" id="bkTabs">
+  <div class="bk-hero"><h2>Break Time</h2><p>Relax. Watch. Play. Enjoy.</p></div><div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news"><span aria-hidden="true">▤</span><div><strong>News & TV</strong><small>Nepali television</small></div></button><button type="button" class="bk-entry" data-bk-category="music"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Music channels</small></div></button><button type="button" class="bk-entry" data-bk-category="latest"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos</small></div></button><a class="bk-entry" href="apps/live-scores/index.html"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>Live scores</small></div></a><a class="bk-entry" href="apps/gully-cricket/index.html"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>Gully cricket</small></div></a><button type="button" class="bk-entry" data-bk-category="shorts"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Quick videos</small></div></button><button type="button" class="bk-entry" data-bk-category="mine"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
     <button type="button" data-k="live" aria-pressed="true">Live now</button>
     <button type="button" data-k="latest" aria-pressed="false">Latest videos</button>
     <button type="button" data-k="shorts" aria-pressed="false">Shorts</button>
     <button type="button" data-k="mine" aria-pressed="false">My list</button>
   </div>
-  <div class="bk-stage">
+  <div class="bk-stage" id="bkStage" hidden>
     <div class="bk-player" id="bkPlayer"><div class="bk-idle"><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dc143c"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>Pick a channel below to start watching</span></div></div>
     <div class="bk-now"><span id="bkNow" aria-live="polite">Nothing playing</span><a id="bkOpen" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>Open on YouTube</a><button type="button" id="bkAlt" hidden>Not live? Play newest video</button><button type="button" id="bkShare" hidden>Share</button><button type="button" id="bkStop" hidden>Stop</button></div>
   </div>
   <div class="bk-cards" id="bkCards"></div>
-  <form class="bk-paste" id="bkForm">
+  </div><form class="bk-paste" id="bkForm">
     <label for="bkUrl">Paste a YouTube, TikTok or Facebook video link</label>
     <div><input id="bkUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required><input id="bkPw" type="password" class="nm" placeholder="Passcode" aria-label="Passcode" autocomplete="current-password" hidden><input id="bkName" type="text" maxlength="40" placeholder="Name (for My list)" aria-label="Name for My list" class="nm"><button type="submit">Play</button><button type="button" id="bkSave">Save to my list</button><button type="button" id="bkLink">Get share link</button></div>
     <p class="bk-msg" id="bkMsg" role="status"></p>
@@ -863,7 +862,7 @@ var sky=(function(){
   var KEY='pj-break-mine',YT='https://www.youtube.com/',NC='https://www.youtube-nocookie.com/embed/';
   var $=function(i){return document.getElementById(i)};
   var player=$('bkPlayer'),idle=player.innerHTML,cards=$('bkCards'),now=$('bkNow'),open=$('bkOpen'),stop=$('bkStop'),msg=$('bkMsg'),url=$('bkUrl');
-  var tab='live',cur=null;
+  var tab='live',cur=null,categoryFilter='';
   // My list is kept on the site's server, so it stays after a reload and every visitor sees it.
   // Saving and removing need the owner's passcode (the same one as Live now).
   var SAVED='https://prazbot.prajapatijaishi.workers.dev/saved',savedList=null,savedBusy=false;
@@ -936,21 +935,21 @@ var sky=(function(){
     else out.textContent=link;
   }
   var curLabel='';
-  function play(it,label){curLabel=label;
+  function play(it,label){$('bkBrowse').hidden=false;$('bkDirectory').hidden=true;$('bkStage').hidden=false;curLabel=label;
     var s=src(it);cur=it;
     player.classList.toggle('tall',!!it.tall||it.k==='shorts');
     player.innerHTML='<iframe src="'+esc(s.e)+'" title="'+esc(label)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     now.textContent='Now playing: '+label;open.href=s.w;open.hidden=false;stop.hidden=false;$('bkShare').hidden=!shareLink(it);
     player.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  function halt(){if(!cur)return;cur=null;$('bkAlt').hidden=true;$('bkShare').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
+  function halt(){$('bkStage').hidden=true;if(!cur)return;cur=null;$('bkAlt').hidden=true;$('bkShare').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
     cards.querySelectorAll('.bk-card.on').forEach(function(c){c.classList.remove('on')})}
   window.breakStop=halt;
   var sub={live:'Live stream',latest:'Latest uploads',shorts:'Latest Shorts'};
   function render(){
     if(tab==='shorts')return reelsTab();
     if(tab==='live')return liveTab();
-    var list=tab==='mine'?mine():CH.map(function(c){return{k:tab,id:c.id,n:c.n,t:c.t+' · '+sub[tab]}});
+    var list=tab==='mine'?mine():CH.filter(function(c){return !categoryFilter||c.t===categoryFilter}).map(function(c){return{k:tab,id:c.id,n:c.n,t:c.t+' · '+sub[tab]}});
     if(!list.length){cards.innerHTML=(savedList?'<p class="bk-empty">My list is empty. Paste a video link below and tap Save to my list.</p>':'<p class="bk-empty">Loading…</p>');return}
     cards.innerHTML=list.map(function(it,i){
       return '<button type="button" class="bk-card" data-i="'+i+'"><span class="av">'+esc(initials(it.n))+'</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span>'+(tab==='mine'&&owner()?'<span class="rm" data-rm="'+i+'" role="button" aria-label="Remove '+esc(it.n)+'">×</span>':'')+'</button>';
@@ -968,9 +967,11 @@ var sky=(function(){
     play(it,it.n+(it.k==='live'?' (live)':it.k==='shorts'?' Shorts':''));
   });
   $('bkTabs').addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;tab=b.dataset.k;
+    var b=e.target.closest('button');if(!b)return;categoryFilter='';tab=b.dataset.k;
     this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render();
   });
+  $('bkDirectory').addEventListener('click',function(e){var b=e.target.closest('[data-bk-category]');if(!b)return;var k=b.dataset.bkCategory;halt();$('bkDirectory').hidden=true;$('bkBrowse').hidden=false;$('bkHeading').textContent=b.querySelector('strong').textContent;var t=k==='news'||k==='music'?'latest':k;$('bkTabs').querySelector('[data-k="'+t+'"]').click();categoryFilter=k==='news'?'Nepali TV':k==='music'?'Music':'';render();$('bkHeading').focus({preventScroll:true})});
+  $('bkBack').addEventListener('click',function(){halt();categoryFilter='';$('bkBrowse').hidden=true;$('bkDirectory').hidden=false;$('bkDirectory').querySelector('button').focus({preventScroll:true})});
   function fromBox(){var it=parse(url.value);if(it&&it.bad){msg.textContent='For TikTok, open the video in the TikTok app or site, tap Share, Copy link, then open that link in a browser and copy the full tiktok.com/@name/video/… address.';return null}if(!it){msg.textContent='Paste a YouTube, TikTok or Facebook video link.';return null}msg.textContent='';return it}
   $('bkForm').addEventListener('submit',function(e){e.preventDefault();var it=fromBox();if(it)play(it,'Your link')});
   $('bkSave').addEventListener('click',function(){
