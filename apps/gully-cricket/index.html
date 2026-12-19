@@ -550,7 +550,7 @@ function feedOver(){const el=$('feed');if(!el)return;const n=S.legal/6,r=S.overR
   li.innerHTML=`<span></span><span></span>`;li.children[0].textContent=tx(`Over ${n} · ${r} run${r===1?'':'s'}`,`ओभर ${n} · ${r} रन`);li.children[1].textContent=`${S.you.code} ${S.runs}/${S.wk}`;el.prepend(li);S.overRuns=0}
 function logBall(t,c){S.over.push([t,c]);renderLog()}
 function renderLog(){$('log').innerHTML=`<em>This over</em>`+S.over.map(([t,c])=>`<i class="${c}">${t}</i>`).join('')}
-function say(text,color='#fff',big=false){banner={text,color,big,t:performance.now()}}
+function say(text,color='#fff',big=false,center=false){banner={text,color,big,center,t:performance.now()}}
 
 function runup(){
   if(S.state==='end'||S.state==='menu')return;
@@ -695,7 +695,7 @@ function finishBall(o){
     S.legal++;bw.balls++;bt.b++;S.runs+=o.runs;bt.r+=o.runs;bw.r+=o.runs;S.overRuns=(S.overRuns||0)+o.runs;
     const vi=o.who==='non'?S.non:S.str,v=S.bat[vi];v.out=`run out (${o.fielder})`;S.wk++;
     if(o.runs%2===1)[S.str,S.non]=[S.non,S.str];
-    logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');S.qev='';S.qt=quip('wicket');
+    logBall(o.runs?o.runs+'W':'RO','w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');S.qev='';S.qt=quip('wicket');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
     if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
     comm(hi()?pick(HI.runout):t);quipShow(S.qt);S.qt='';matchComment(o);hud();afterTalk(reduce?400:1700,nextBall);return;
@@ -704,7 +704,7 @@ function finishBall(o){
   else{
     S.legal++;bw.balls++;bt.b++;
     if(o.out){
-      S.wk++;bw.w++;bt.out=o.how;logBall('W','w');say(tx(o.title||'Out!',o.titleNe||'आउट!'),'#ff6b81',true);sfx.groan();play('wicket');buzz([40,60,40]);
+      S.wk++;bw.w++;bt.out=o.how;logBall('W','w');say(tx(o.title||'Out!',o.titleNe||'आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);
       let t=tx(`${o.text} ${bt.short} ${bt.r} (${bt.b}).`,`${o.textNe} ${bt.short} ${bt.b} बलमा ${bt.r} रन बनाएर आउट।`);
       if(!S.live)call(o.clip||'bowled');S.qt=quip(o.out==='bowled'?(S.ball&&S.ball.type==='yorker'&&funny()?'yorker':'bowled'):o.out==='caught'?'caught':'wicket');if(S.wk<S.L.wk&&S.next<11){call('newbat',true);S.str=S.next++;S.bat[S.str].in=true;S.card={p:S.bat[S.str],t:performance.now()+1500};t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
       comm(t);quipShow(S.qt);S.qt='';
@@ -716,9 +716,9 @@ function finishBall(o){
       logBall(o.runs||'•',o.runs===6?'s':o.runs===4?'b':'');
       let ms='';if(S.L.overs>=5)for(const m of[100,50])if(bt.r>=m&&bt.r-o.runs<m){ms=m===100?tx('HUNDRED!','शतक!'):tx('FIFTY!','अर्धशतक!');break}
       if(ms)call(bt.r>=100?'hundred':'fifty',true);else if(o.runs<4)call(o.runs===3?'three':o.runs===2?(o.clip||'two'):o.runs===1?(o.clip||'one'):(o.clip||'dot'));
-      if(ms){say(ms,'#f5b700',true);sfx.cheer(true);play(o.runs===6?'six':'four');burst(70)}
-      else if(o.runs===6){say(tx('SIX!','छक्का!'),'#f5b700',true);sfx.cheer(true);play('six');burst(60)}
-      else if(o.runs===4){say(tx('FOUR!','चौका!'),'#fff',true);sfx.cheer(false);play('four');burst(25)}
+      if(ms){say(o.runs===6?tx('SIX!','छक्का!'):tx('FOUR!','चौका!'),'#f5b700',true,true);sfx.cheer(true);play(o.runs===6?'six':'four');burst(70)}
+      else if(o.runs===6){say(tx('SIX!','छक्का!'),'#f5b700',true,true);sfx.cheer(true);play('six');burst(60)}
+      else if(o.runs===4){say(tx('FOUR!','चौका!'),'#fff',true,true);sfx.cheer(false);play('four');burst(25)}
       else say(o.runs?tx(`${o.runs} run${o.runs>1?'s':''}`,`${o.runs} रन`):tx('Dot ball','डट बल'),'#fff');
       comm(tx(o.text+(ms?` ${bt.short} raises the bat: ${bt.r} off ${bt.b} balls.`:''),o.textNe+(ms?` ${bt.short} ले ब्याट उचाले: ${bt.b} बलमा ${bt.r} रन।`:'')));
       S.qev=ms?'fifty':o.runs===6?'six':o.runs===4?'four':(!o.runs&&!o.wide)?'dot':'';if(S.live==='hd')S.qev='dropped';
@@ -1189,9 +1189,10 @@ function burst(n){if(reduce)return;const cols=['#f5b700','#dc143c','#ffffff','#3
 function effects(now){
   particles=particles.filter(p=>p.l-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s*.6)});
   const el=$('matchNotice');if(banner&&now-banner.t>1400)banner=null;
+  if(banner&&banner.center){const t=Math.max(0,(now-banner.t)/1400),sc=1+.25*Math.max(0,1-t*5);ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.translate(W/2,H/2);ctx.scale(sc,sc);ctx.font='800 76px Mukta,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#061a4acc';ctx.strokeText(banner.text,0,0,W*.85);ctx.fillStyle=banner.color;ctx.fillText(banner.text,0,0,W*.85);ctx.restore()}
   if(S.card&&now-S.card.t>3200)S.card=null;
   const entry=S.card&&now>=S.card.t?tri(S.card.p.name+' · comes in to bat',S.card.p.name+' · ब्याटिङमा आउँदै',S.card.p.name+' · बल्लेबाजी के लिए आए'):'';
-  const value=[banner?banner.text:'',entry].filter(Boolean).join(' · ');if(el.textContent!==value)el.textContent=value;el.style.color=banner?banner.color:'';
+  const value=[banner&&!banner.center?banner.text:'',entry].filter(Boolean).join(' · ');if(el.textContent!==value)el.textContent=value;el.style.color=banner?banner.color:'';
 }
 
 /* ---------- running between the wickets ---------- */
