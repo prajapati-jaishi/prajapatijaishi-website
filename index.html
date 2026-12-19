@@ -342,7 +342,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <a href="#sharehub">ShareHub</a>
     <a href="#breaktime">Break time</a>
     <a href="oracle/index.html">Guides</a>
-    <a href="#hobbies">Hobbies</a>
+    
     
     <a href="#home" class="x" aria-label="Close and go home">✕</a>
   </nav>
@@ -545,23 +545,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   </div>
 </div></section>
 
-<section class="band" id="hobbies"><div class="wrap">
-  <h2>Away from the server room</h2>
-  <div class="hob">
-    <article class="nepse">
-      <svg viewBox="0 0 200 120" aria-hidden="true"><polyline points="10,100 40,80 60,90 90,50 120,62 150,28 190,14" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="190" cy="14" r="8" fill="#f5b700"/></svg>
-      <h3>Nepal share trading</h3>
-      <p>I follow NEPSE closely, from IPOs to sector moves. The share calculator in the apps section came out of doing the fee maths by hand too many times.</p>
-      <p class="hl"><a href="apps/nepse-calculator/index.html">Open the share calculator</a></p>
-    </article>
-    <article class="sport">
-      <svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="140" cy="56" r="40" fill="#fff"/><path d="M140 16 a40 40 0 0 1 0 80 M100 56 h80" fill="none" stroke="#dc143c" stroke-width="5"/><ellipse cx="140" cy="112" rx="34" ry="5" fill="#00000033"/></svg>
-      <h3>Sports</h3>
-      <p>Playing and watching sports keeps me sharp and connected with friends, wherever I am.</p>
-      <p class="hl"><a href="apps/live-scores/index.html">Live scores</a> · <a href="apps/gully-cricket/index.html">Play gully cricket</a></p>
-    </article>
-  </div>
-</div></section>
+
 
 <section class="band brk" id="breaktime"><div class="wrap">
   <h2>Break time</h2>
@@ -1125,10 +1109,10 @@ var sky=(function(){
 </script>
 <script>
 (function(){
-  var sheet=document.getElementById('sheet'),ids=['about','apps','sharehub','breaktime','hobbies'];
+  var sheet=document.getElementById('sheet'),ids=['about','apps','sharehub','breaktime'];
   function route(){
     var id=location.hash.slice(1);
-    if(id==='career'||id==='contact')id='about';
+    if(id==='career'||id==='contact'||id==='hobbies')id='about';
     if(ids.indexOf(id)<0){if(window.breakStop)breakStop();sheet.classList.remove('on');sky.play();return}
     var was=sheet.classList.contains('on');
     if(id!=='breaktime'&&window.breakStop)breakStop();
