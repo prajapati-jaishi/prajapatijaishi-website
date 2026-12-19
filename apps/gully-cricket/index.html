@@ -143,7 +143,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 .stage button:focus-visible,.stage select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
 .careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}.timing-help{margin:8px 0 4px;padding:6px 10px;text-align:center;background:#102431;color:#c8d9df;border-radius:8px;font-size:14px}.timing-help.ready{background:#214b3e;color:#c9f9db}.shots button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.stage .chip{min-height:44px}.stage select{min-height:44px}.hud div{min-width:0;overflow-wrap:anywhere}.stage .careerbox{margin-top:20px}.stage .cv{overflow:hidden}.stage canvas{display:block;max-width:100%}@media(max-width:480px){.stage .hud b{font-size:23px}.stage .hud span{font-size:10px}.stage .shots button{font-size:14px;padding:8px 3px}.stage .shots small{font-size:11px}.stage .opts{justify-content:center}.stage .chip{flex:0 1 auto}.stage .sub{flex-wrap:wrap}.stage .panel .again button{min-height:48px}} 
-.cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}#shotFeedback{padding:8px 12px;background:#102431;color:#e4eef7;font-size:14px;line-height:1.4;overflow-wrap:anywhere;border-radius:8px 8px 0 0}#shotFeedback[hidden]{display:none}</style>
+.cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}#shotFeedback{padding:8px 12px;background:#102431;color:#e4eef7;font-size:14px;line-height:1.4;overflow-wrap:anywhere;border-radius:8px 8px 0 0}#shotFeedback[hidden]{display:none}#matchNotice{min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:3px 8px;font-size:14px;font-weight:800;line-height:1.4;background:#102431;color:#fff;text-align:center} </style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
 <body>
 <header class="top"><div class="wrap">
@@ -162,7 +162,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
   </div>
   <div class="sub"><span id="ovr">Over 0.0</span><span id="rrr"></span></div>
   <div class="sub sub2"><span id="bats"></span><span id="bowl"></span></div>
-  <div id="shotFeedback" role="status" hidden></div><div class="cv" id="cv">
+  <div id="matchNotice" role="status" aria-live="polite"></div><div id="shotFeedback" role="status" hidden></div><div class="cv" id="cv">
     <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved while paused. Reopening restores the last saved delivery.</span><button type="button" id="resume">▶ Resume match</button></div><canvas id="c" width="960" height="540" aria-label="Cricket ground seen from behind the bowler. The batter waits at the far end; after each shot the view switches to the whole field from above."></canvas>
   </div>
 
@@ -1193,9 +1193,8 @@ function fieldView(now,anim){
 function burst(n){if(reduce)return;const cols=['#f5b700','#dc143c','#ffffff','#3d6fd6','#0a8f4e'];for(let i=0;i<n;i++)particles.push({x:480,y:200,vx:rnd(-9,9),vy:rnd(-12,-2),c:pick(cols),l:rnd(50,90),s:rnd(4,8)})}
 function effects(now){
   particles=particles.filter(p=>p.l-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s*.6)});
-  if(banner){const t=(now-banner.t)/1400;if(t>1){banner=null;return}
-    const sc=banner.big?1+.25*Math.max(0,1-t*5):1;ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.translate(480,banner.big?200:170);ctx.scale(sc,sc);
-    ctx.font=`800 ${banner.big?96:54}px Mukta,sans-serif`;ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#061a4acc';ctx.strokeText(banner.text,0,0);ctx.fillStyle=banner.color;ctx.fillText(banner.text,0,0);ctx.restore()}
+  const el=$('matchNotice');if(banner&&now-banner.t>1400)banner=null;
+  const value=banner?banner.text:'';if(el.textContent!==value)el.textContent=value;el.style.color=banner?banner.color:'';
 }
 
 /* ---------- running between the wickets ---------- */
