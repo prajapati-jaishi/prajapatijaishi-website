@@ -483,6 +483,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   </div>
 
   <div id="shv-issues" hidden>
+    <div class="sh-bar" style="flex-wrap:wrap"><div><strong>Bulk IPO Checker</strong><p class="sh-note">Manage multiple BOIDs, verify each result on CDSC and track allotments in one dashboard. No login required.</p></div><a class="btn red" href="apps/ipo-checker/index.html">Open Bulk IPO Checker</a></div>
     <div class="seg sm" role="group" aria-label="Issue type" id="shIssueTabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="IPO" aria-pressed="false">IPO</button><button type="button" data-f="FPO" aria-pressed="false">FPO</button><button type="button" data-f="Right share" aria-pressed="false">Right share</button><button type="button" data-f="Mutual fund" aria-pressed="false">Mutual fund</button><button type="button" data-f="Debenture" aria-pressed="false">Debenture</button></div>
     <p class="sh-note" id="shIssueMsg" role="status"></p>
     <div id="shIssues"></div>
@@ -608,6 +609,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   // Add a new app here and it appears in the hub.
   const apps=[
     {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
+    {name:'Bulk IPO Checker',desc:'Track allotments for multiple BOIDs with a guided manual CDSC checking queue and results dashboard.',href:'apps/ipo-checker/index.html',share:true,icon:'ipo'},
     {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
     {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
     {name:'Capital gains tax',desc:'Add your purchases with dates and see the 5% or 3.75% tax on a sale, lot by lot.',href:'apps/capital-gains/index.html',share:true,icon:'tax'},
