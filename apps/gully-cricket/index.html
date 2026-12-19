@@ -119,6 +119,29 @@ body.big .comm,body.big .feed,body.big .log{display:none}
 .how table{border-collapse:collapse;font-size:15px;margin:8px 0 16px}
 .how td,.how th{text-align:left;padding:4px 14px 4px 0;border-bottom:1px solid var(--line)}
 kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
+/* Match-day interface */
+.stage{background:radial-gradient(ellipse at top,#193b42 0,#101e2c 45%,#09121e 100%);padding-bottom:32px}
+.stage h1{letter-spacing:-.035em;text-transform:none;color:#f5faf8}
+.lead2{color:#a9c4c4}
+.hud{gap:8px;margin-top:16px}
+.hud div{background:#152936;border:1px solid #36505a;border-radius:10px;padding:9px 12px}
+.hud .need{border-color:#8dcdb0;background:#173d35}
+.hud .need b{color:#b8f5c9}
+.hud b{font-variant-numeric:tabular-nums}
+.cv{border:1px solid #527269;box-shadow:0 12px 32px #0005}
+.panel{background:#142633;border:1px solid #36505a;padding:clamp(12px,3vw,24px)}
+.panel .seg button,.panel select{background:#0b1926;border-color:#415763}
+.panel .seg button[aria-pressed=true]{background:#b8f5c9;color:#102d24;border-color:#b8f5c9}
+.shots button{background:#234c42;border:1px solid #80b9a2;box-shadow:0 3px 0 #102c27}
+#shotbar [data-shot=straight]{background:#306b50}
+.runbar button{background:#233b50}
+.runbar button.safe{background:#176343}
+.chip{border-color:#58737e;background:#142633}
+.chip[aria-pressed=true]{background:#b8f5c9;border-color:#b8f5c9;color:#102d24}
+.comm{background:#142633;border-left:3px solid #b8f5c9;padding:10px 12px;border-radius:6px}
+#menu [data-act=start]{background:#b8f5c9;color:#102d24;border-color:#b8f5c9;flex:1;min-height:52px}
+.stage button:focus-visible,.stage select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
 </style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
 <body>
@@ -128,8 +151,8 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 </div></header>
 
 <section class="stage"><div class="box">
-  <h1>Gully cricket chase</h1>
-  <p class="lead2">Pick a nation, chase the target, win the tournament.</p>
+  <h1>Gully Cricket Chase</h1>
+  <p class="lead2">MATCH DAY · Pick your nation. Time your shots. Chase glory.</p>
   <div class="hud">
     <div class="need"><b id="need">0</b><span>runs to win</span></div>
     <div><b id="score">0/0</b><span id="scoreL">score</span></div>
@@ -504,7 +527,7 @@ function makeBall(){
   const xf=ln==='wide'?rnd(.9,1.05):LINES[ln]+rnd(-.03,.03);
   const xb=spin?xf-spin:xf+rnd(-L.seam,L.seam);
   const isSpin=type==='off'||type==='leg'||type==='quick'||(type==='wide'&&S.bw.bowl!=='pace');
-  const v=kmh/3.6*L.sp*(isSpin?1.4:1);
+  const v=kmh/3.6*L.sp;
   const b={type:t2,label,kmh:Math.round(kmh),zb,spin,x0:-.22,y0,xb,xf,v,wide:ln==='wide',zHit:19.1,bounced:false,isSpin};
   b.tHit=b.zHit/v*1000;
   const p=ballPos(b,20.6);b.onStumps=Math.abs(p.x)<.14&&p.y<.74;
@@ -513,7 +536,7 @@ function makeBall(){
 function ballPos(b,z){
   let x,y;
   if(z<b.zb){const s=z/b.zb;x=b.x0+(b.xb-b.x0)*s;y=b.y0*(1-s)*(1+.25*s)}
-  else{const d=z-b.zb;x=b.xb+(b.xf-b.xb)*Math.min(1,d/Math.max(.5,20.6-b.zb));y=.1*d+.006*d*d}
+  else{const d=z-b.zb;x=b.xb+(b.xf-b.xb)*Math.min(1,d/Math.max(.5,20.6-b.zb));const slope=b.type==='bouncer'?.25:b.type==='yorker'?.055:b.isSpin?.13:.16;y=Math.max(0,slope*d-.004*d*d)}
   return{x,y,z};
 }
 function ideal(b){
@@ -538,6 +561,7 @@ function swing(dir){
   const P=30*w,G=62*w,O=98*w,E=140*w,a=Math.abs(err);
   let tier=a<P?0:a<G?1:a<O?2:a<E?3:4;
   if(tier===4){say(err<0?tx('TOO EARLY','धेरै छिटो'):tx('TOO LATE','धेरै ढिलो'),'#ff9a9a');sfx.whoosh();comm(err<0?tx(`Too early by ${Math.round(-err)} ms. Swung at fresh air.`,`${Math.round(-err)} मिलिसेकेन्ड छिटो, ब्याट हावामा मात्र घुम्यो।`):tx('Too late.','ढिलो भयो।'),false);return}
+  if(b.wide){sfx.whoosh();comm(tx('Too far outside off to reach.','अफ स्टम्पभन्दा धेरै बाहिर।'));return}
   const mm=ideal(b)[dir];
   let t2=Math.min(3,tier+mm);
   const z=b.v*(now-b.tStart)/1000,p=ballPos(b,Math.min(z,20.4));
@@ -562,6 +586,7 @@ function playShot(dir,tier,err,b){
     else{kind='ground';phi=rnd(-172,-138);dist=rnd(25,62);reach=3}
   }else if(aerial){kind='air';dist=[rnd(77,98),rnd(56,78),rnd(26,46)][tier]}
   else{kind='ground';dist=[rnd(86,96),rnd(64,82),rnd(14,38)][tier];reach=[1.6,3,4.5][tier]}
+  const contact=clamp(1-Math.abs(err)/(220*w),.72,1);dist*=contact; if(b.type==='yorker'&&aerial)dist*=.88;
   return resolve({phi:angN(phi),kind,dist,reach,tier,dir,edge,bouncer:b.type==='bouncer'});
 }
 function resolve(s){
