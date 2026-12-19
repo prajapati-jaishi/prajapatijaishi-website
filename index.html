@@ -468,6 +468,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 <section class="band shub" id="sharehub"><div class="wrap">
   <h2>ShareHub</h2>
   <p class="lead">The Nepal share market in one place: live NEPSE prices, IPOs and FPOs open now or coming up, what's waiting for SEBON approval, price history and charts with technical analysis.</p>
+  <div class="sh-bar" style="flex-wrap:wrap;margin:16px 0"><div><strong>My Portfolio</strong><p class="sh-note">Track holdings, investment value and unrealized returns. No login required.</p></div><a class="btn red" href="apps/portfolio/index.html">Open My Portfolio</a></div>
   <div class="seg" role="group" aria-label="ShareHub sections" id="shTabs">
     <button type="button" data-v="market" aria-pressed="true">Live market</button>
     <button type="button" data-v="issues" aria-pressed="false">IPO, FPO and rights</button>
@@ -600,6 +601,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   // Add a new app here and it appears in the hub.
   const apps=[
     {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
+    {name:'My Portfolio',desc:'Track NEPSE holdings and unrealized returns with manually entered prices.',href:'apps/portfolio/index.html',share:true,icon:'chart'},
     {name:'Bulk IPO Checker',desc:'Track allotments for multiple BOIDs with a guided manual CDSC checking queue and results dashboard.',href:'apps/ipo-checker/index.html',share:true,icon:'ipo'},
     {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
     {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
