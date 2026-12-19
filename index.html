@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prajapati Jaishi</title>
-<meta name="claude:search" content="A personal website for an Oracle database administrator with a background in banking and cloud. It has an about section, career timeline, skills, an apps hub with a share calculator, live sports scores and a cricket game, hobbies and contact links. It opens on an illustrated Himalayan skyline whose ridge doubles as a stock price line, in Nepal flag crimson and blue. Similar to a developer portfolio or personal homepage.">
+<meta name="claude:search" content="A personal website for an Oracle database administrator with a background in banking and cloud. It has an about section, career timeline, skills, an apps hub with a share calculator, live sports scores and a cricket game, career and contact information inside About. It opens on an illustrated Himalayan skyline whose ridge doubles as a stock price line, in Nepal flag crimson and blue. Similar to a developer portfolio or personal homepage.">
 <meta name="description" content="Prajapati Jaishi, Senior Oracle DBA: free NEPSE share-market calculators (IPO, commission, capital gains tax, SIP), Oracle DBA guides and SQL scripts, and small apps for everyday problems.">
 <link rel="canonical" href="https://prajapatijaishi.com.np/">
 <meta property="og:title" content="Prajapati Jaishi">
@@ -324,6 +324,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(prefers-reduced-motion:reduce){.stage h1,.stage .role,.stage .intro,.pills,.hint,.me{animation:none}}
 /* PrazInvest global market directory */
 .pi-markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 12px}.pi-market{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}.pi-market h3{margin:0 0 8px;font-size:18px}.pi-market p{font-size:14px;margin:0 0 12px}.pi-market a{display:inline-block;font-weight:700;padding:8px 0;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:#169b72;text-underline-offset:4px}.pi-market small{display:block;font-size:12px;opacity:.8}.pi-market:first-child{border-color:#169b72}@media(max-width:700px){.pi-markets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pi-market{padding:12px}.pi-market h3{font-size:16px}}@media(max-width:350px){.pi-markets{grid-template-columns:1fr}}
+#sharehub .pi-market{display:flex;flex-direction:column;gap:4px}#sharehub .pi-market a{margin-top:auto}#sharehub .pi-market p{color:var(--soft)}#sharehub .pi-market small{color:var(--soft)}#sharehub .pi-market:focus-within{outline:2px solid var(--up);outline-offset:2px}#sharehub .sh-bar .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center} @media(max-width:480px){#sharehub .sh-bar .btn{flex:1 1 140px}#sharehub .pi-market a{font-size:14px}}
 </style>
 </head>
 <body>
@@ -606,8 +607,10 @@ html:not(.js) .stage{position:relative;height:100vh}
 {
   // Add a new app here and it appears in the hub.
   const apps=[
+    {name:'Global Portfolio',desc:'Track stocks, ETFs, metals and crypto in USD and NPR.',href:'apps/global-portfolio/index.html',share:true,icon:'chart'},
+    {name:'Global Markets',desc:'Explore international market quotes and charts.',href:'apps/global-markets/index.html',share:true,icon:'grow'},
     {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
-    {name:'My Portfolio',desc:'Track NEPSE holdings and unrealized returns with manually entered prices.',href:'apps/portfolio/index.html',share:true,icon:'chart'},
+    {name:'My Portfolio',desc:'Track NEPSE holdings with market price refresh and unrealized returns.',href:'apps/portfolio/index.html',share:true,icon:'chart'},
     {name:'Bulk IPO Checker',desc:'Track allotments for multiple BOIDs with a guided manual CDSC checking queue and results dashboard.',href:'apps/ipo-checker/index.html',share:true,icon:'ipo'},
     {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
     {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
