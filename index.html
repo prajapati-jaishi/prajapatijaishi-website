@@ -326,7 +326,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#career">Career</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a>
+      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#sharehub">ShareHub</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Oracle guides</a>
     </nav>
   </div>
   <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
@@ -337,13 +337,13 @@ html:not(.js) .stage{position:relative;height:100vh}
   <a class="brand" href="#home" aria-label="Back to the home screen"><b>PJ</b>Prajapati Jaishi</a>
   <nav aria-label="Main">
     <a href="#about">About</a>
-    <a href="#career">Career</a>
+    
     <a href="#apps">Apps</a>
     <a href="#sharehub">ShareHub</a>
     <a href="#breaktime">Break time</a>
     <a href="oracle/index.html">Guides</a>
     <a href="#hobbies">Hobbies</a>
-    <a href="#contact">Contact</a>
+    
     <a href="#home" class="x" aria-label="Close and go home">✕</a>
   </nav>
 </div></header>
@@ -372,23 +372,7 @@ html:not(.js) .stage{position:relative;height:100vh}
       </ul>
     </div>
   </div>
-  <div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
-    <h3>Connect</h3>
-    <p>Open to database and cloud roles, and to ideas for the next app.</p>
-    <div class="acts">
-      <a class="btn red" href="mailto:prajapati.jaishi1990@gmail.com">Email me</a>
-      <a class="btn ghost" href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  </div>
-  <div class="figs">
-    <div><b>10+</b><span>years in banking IT</span></div>
-    <div><b>40%</b><span>faster query times from tuning</span></div>
-    <div><b>24/7</b><span>core banking support</span></div>
-    <div><b>0</b><span>data lost in merger migration</span></div>
-  </div>
-</div></section>
-
-<section class="band career" id="career"><div class="wrap">
+  <div id="career" style="margin-top:40px">
   <h2>Career</h2>
   <div class="job" data-fold="book">
     <div><div class="when">2025 – now</div><div class="org">Texas, USA</div></div>
@@ -439,7 +423,24 @@ html:not(.js) .stage{position:relative;height:100vh}
       </ul></div>
     </div>
   </div>
+</div>
+  <div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+    <h3>Connect</h3>
+    <p>Open to database and cloud roles, and to ideas for the next app.</p>
+    <div class="acts">
+      <a class="btn red" href="mailto:prajapati.jaishi1990@gmail.com">Email me</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+  <div class="figs">
+    <div><b>10+</b><span>years in banking IT</span></div>
+    <div><b>40%</b><span>faster query times from tuning</span></div>
+    <div><b>24/7</b><span>core banking support</span></div>
+    <div><b>0</b><span>data lost in merger migration</span></div>
+  </div>
 </div></section>
+
+
 
 <section class="band apps" id="apps"><div class="wrap">
   <h2>Apps for real-life problems</h2>
@@ -584,17 +585,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   <p class="bk-note">Only YouTube channels and links that allow embedding play here. When a channel is not live, or the broadcaster blocks playback on other sites, use Open on YouTube. Video loads only after you tap.</p>
 </div></section>
 
-<section class="band contact" id="contact" style="background:var(--panel)"><div class="wrap">
-  <div>
-    <h2>Let's talk</h2>
-    <p class="lead">Open to database and cloud roles, and to ideas for the next app.</p>
-    <p>Email: prajapati.jaishi1990@gmail.com</p>
-  </div>
-  <div class="acts">
-    <a class="btn red" href="mailto:prajapati.jaishi1990@gmail.com">Email me</a>
-    <a class="btn ghost" href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a>
-  </div>
-</div></section>
+
 </main>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
@@ -1134,9 +1125,10 @@ var sky=(function(){
 </script>
 <script>
 (function(){
-  var sheet=document.getElementById('sheet'),ids=['about','career','apps','sharehub','breaktime','hobbies','contact'];
+  var sheet=document.getElementById('sheet'),ids=['about','apps','sharehub','breaktime','hobbies'];
   function route(){
     var id=location.hash.slice(1);
+    if(id==='career'||id==='contact')id='about';
     if(ids.indexOf(id)<0){if(window.breakStop)breakStop();sheet.classList.remove('on');sky.play();return}
     var was=sheet.classList.contains('on');
     if(id!=='breaktime'&&window.breakStop)breakStop();
