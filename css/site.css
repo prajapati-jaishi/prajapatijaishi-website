@@ -46,3 +46,9 @@ nav a:hover,nav a:focus-visible{opacity:1;background:#ffffff1a}
 footer{background:var(--deep);color:#c9d2ec;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 footer a{color:#fff}
+
+/* Shared accessibility and responsive polish */
+:where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--up);outline-offset:3px}
+:where(button,input,select,textarea){font-family:inherit}
+@media(pointer:coarse){header.top nav a{min-height:44px;display:inline-flex;align-items:center}}
+@media(max-width:480px){.band{padding-block:32px}h1{font-size:clamp(30px,8vw,40px)}h2{font-size:clamp(26px,7vw,34px)}.lead{font-size:18px}}
