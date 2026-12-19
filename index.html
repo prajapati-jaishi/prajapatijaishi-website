@@ -328,6 +328,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 .app-groups{display:grid;gap:32px}.app-group{min-width:0}.app-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.app-group-heading h3{margin:0;font-size:clamp(21px,3vw,27px)}.app-group-heading span{color:var(--soft);font-size:14px;white-space:nowrap}@media(max-width:480px){.app-groups{gap:24px}}
 .app-category{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}.app-category-back{justify-self:start;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.app-category-grid{width:100%}
 #sharehub [hidden]{display:none!important}.pi-hero{padding:24px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.pi-hero h2{margin:0 0 8px}.pi-hero h2 span{color:var(--up)}.pi-hero p{margin:0;color:var(--soft)}.pi-heading{margin:24px 0 12px;font-size:22px}.pi-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pi-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:96px;font:inherit;cursor:pointer;width:100%}.pi-entry strong,.pi-entry small{display:block;line-height:1.3}.pi-entry small{color:var(--soft);font-size:14px;margin-top:5px}.pi-icon{font-size:25px;flex:none;color:var(--up)}.pi-arrow{margin-left:auto;color:var(--up);font-size:24px}.pi-entry:hover{border-color:var(--up)}.pi-back{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}.pi-manage{margin-bottom:20px}@media(max-width:760px){.pi-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-manage{grid-template-columns:1fr}.pi-entry{padding:12px;gap:8px;min-height:88px}.pi-entry strong{font-size:16px}.pi-entry small{font-size:12px}.pi-icon{font-size:20px}}@media(max-width:350px){.pi-directory{grid-template-columns:1fr}}
+.about-hero{display:flex;align-items:center;gap:24px;padding:24px;border:1px solid var(--line);background:var(--panel);border-radius:18px}.about-hero img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--up)}.about-hero h2{margin:0 0 8px}.about-role{color:var(--up);font-weight:700;margin:0}.about-origin{color:var(--soft);margin:4px 0 0}.about-story,.about-expertise,.about-projects,.about-vision{margin-top:32px}.about-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}.about-metrics div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.about-metrics b{display:block;font-size:28px;color:var(--up)}.about-metrics span{color:var(--soft);font-size:14px}.about-expertise h3{margin-top:20px}.about-projects .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-vision{border-left:3px solid var(--up);padding-left:18px}@media(max-width:600px){.about-hero{flex-direction:column;text-align:center;gap:12px;padding:20px}.about-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.about-projects .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -344,7 +345,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Tech Hub</a>
+      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="oracle/index.html">Tech Hub</a>
     </nav>
     <div class="featured" aria-label="Featured apps">
       <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
@@ -359,7 +360,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 <header class="top"><div class="wrap">
   <a class="brand" href="#home" aria-label="Back to the home screen"><b>PJ</b>Prajapati Jaishi</a>
   <nav aria-label="Main">
-    <a href="#about">About</a>
+    <a href="#about">About Me</a>
     
     <a href="#apps">Apps</a>
     <a href="#prazinvest">PrazInvest</a>
@@ -373,32 +374,10 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <main id="top">
 
-<section class="band" id="about"><div class="wrap">
-  <div class="about">
-    <div>
-      <h2>Keeping banks online, day and night</h2>
-      <p class="lead">I am an Oracle 19c Certified Professional with more than ten years managing large databases, cloud migrations and the Finacle core banking system in tightly regulated industries.</p>
-      <p>Today I run Oracle RAC, Data Guard and GoldenGate environments and move on-premises databases to AWS. Before that, I kept a merged Nepali bank's core systems online through the merger with zero data loss. I work closely with application, infrastructure and compliance teams so that mission-critical systems stay fast, secure and available.</p>
-      <p>Outside work I follow the Nepal share market and sports, and I build small apps that make everyday tasks easier.</p>
-    </div>
-    <div>
-      <h3>Core skills</h3>
-      <ul class="chips">
-        <li>Oracle 11g / 12c / 19c</li><li>Data Guard</li><li>RAC</li><li>GoldenGate</li><li>RMAN</li><li>OEM</li><li>Finacle CBS v7 &amp; v10</li><li>PL/SQL</li><li>Shell scripting</li><li>Linux / Unix</li><li>PostgreSQL</li><li>SQL Server</li><li>ASM</li><li>AWS RDS, EC2 &amp; DMS</li><li>Oracle Cloud (OCI)</li><li>Exadata Cloud</li><li>Data Pump</li><li>ISO 8583</li><li>PCI-DSS</li><li>JavaScript</li>
-      </ul>
-      <h3>Education and certifications</h3>
-      <ul class="chips">
-        <li>B.E. Computer Science, Pokhara University (2012), First Division</li>
-        <li>Oracle Database Administration 2019 Certified Professional</li>
-        <li>Janbi Banking Certification, Nepal Banking Institute</li>
-        <li>Elementary Digital Banking, Nepal Banking Institute</li>
-      </ul>
-    </div>
-  </div>
-  <div id="career" style="margin-top:40px">
-  <h2>Career</h2>
+<section class="band" id="about"><div class="wrap"><div class="about-hero"><img src="img/portrait.jpg" alt="Prajapati Jaishi" width="112" height="112"><div><h2>Prajapati Jaishi</h2><p class="about-role">Database Professional · Technology Enthusiast</p><p class="about-origin">From Nepal to the world</p></div></div><div class="about-story"><h3>My Story</h3><p class="lead">I am a technology professional from Nepal with over a decade of experience in database administration, banking technology and enterprise systems.</p><p>My interests extend beyond databases into artificial intelligence, financial technology and building digital tools that simplify everyday life.</p></div><div class="about-metrics"><div><b>10+</b><span>Years of experience</span></div><div><b>OCP</b><span>Oracle certified</span></div><div><b>24/7</b><span>Critical systems support</span></div><div><b>3</b><span>Organizations</span></div></div><div id="career" style="margin-top:40px">
+  <h2>My Professional Journey</h2>
   <div class="job" data-fold="book">
-    <div><div class="when">2025 – now</div><div class="org">Texas, USA</div></div>
+    <div><div class="when">2025</div><div class="org">Texas, USA</div></div>
     <div>
       <h3>Senior Oracle Database Administrator · Amex Systems</h3>
       <button class="open-btn" type="button" aria-expanded="false">View →</button>
@@ -447,21 +426,21 @@ html:not(.js) .stage{position:relative;height:100vh}
     </div>
   </div>
 </div>
-  <div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <div class="about-expertise"><h2>My Expertise</h2><h3>Database administration</h3><ul class="chips"><li>Oracle 11g / 12c / 19c</li><li>RMAN</li><li>OEM</li><li>PL/SQL</li><li>PostgreSQL</li><li>SQL Server</li><li>Data Pump</li></ul><h3>Availability & cloud</h3><ul class="chips"><li>Data Guard</li><li>RAC</li><li>GoldenGate</li><li>ASM</li><li>AWS RDS, EC2 &amp; DMS</li><li>Oracle Cloud (OCI)</li><li>Exadata Cloud</li></ul><h3>Banking & automation</h3><ul class="chips"><li>Finacle CBS v7 &amp; v10</li><li>ISO 8583</li><li>PCI-DSS</li><li>Shell scripting</li><li>Linux / Unix</li><li>JavaScript</li></ul><h3>Education and certifications</h3>
+      <ul class="chips">
+        <li>B.E. Computer Science, Pokhara University (2012), First Division</li>
+        <li>Oracle Database Administration 2019 Certified Professional</li>
+        <li>Janbi Banking Certification, Nepal Banking Institute</li>
+        <li>Elementary Digital Banking, Nepal Banking Institute</li>
+      </ul></div><div class="about-projects"><h2>What I'm Building</h2><div class="grid"><a class="app" href="#prazinvest"><h3>PrazInvest</h3><p>Making investment information accessible.</p><span class="tag">Explore →</span></a><a class="app" href="apps/prazbot/index.html"><h3>PrazBot</h3><p>Exploring the possibilities of AI.</p><span class="tag">Explore →</span></a><a class="app" href="oracle/index.html"><h3>Tech Hub</h3><p>Sharing technical knowledge.</p><span class="tag">Explore →</span></a><a class="app" href="#apps"><h3>Everyday Apps</h3><p>Solving real-life problems through technology.</p><span class="tag">Explore →</span></a></div></div><div class="about-vision"><h2>My Vision</h2><p>To make technology, knowledge and financial information more accessible through practical digital solutions.</p></div><div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
     <h3>Connect</h3>
-    <p>Open to database and cloud roles, and to ideas for the next app.</p>
+    <p>I welcome conversations about technology, database systems and ideas for useful digital tools.</p>
     <div class="acts">
       <a class="btn red" href="mailto:prajapati.jaishi1990@gmail.com">Email me</a>
       <a class="btn ghost" href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
   </div>
-  <div class="figs">
-    <div><b>10+</b><span>years in banking IT</span></div>
-    <div><b>40%</b><span>faster query times from tuning</span></div>
-    <div><b>24/7</b><span>core banking support</span></div>
-    <div><b>0</b><span>data lost in merger migration</span></div>
-  </div>
-</div></section>
+  </div></section>
 
 
 
