@@ -142,7 +142,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 #menu [data-act=start]{background:#b8f5c9;color:#102d24;border-color:#b8f5c9;flex:1;min-height:52px}
 .stage button:focus-visible,.stage select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
-</style>
+.careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}</style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
 <body>
 <header class="top"><div class="wrap">
@@ -291,6 +291,22 @@ const FACES={};function faceImg(d){if(!FACES[d]){const i=new Image();i.src=d;FAC
 R.custom=R.custom||{};TEAMS.forEach(t=>{t.orig=t.name;const c=R.custom[t.code];if(c&&c.team&&c.team.trim())t.name=c.team.trim()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const oversTxt=b=>`${Math.floor(b/6)}.${b%6}`;
+R.career=R.career||{xp:0,runs:0,days:{}};
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function careerAward(won,tied){
+ const p=R.career,k=dayKey(),d=p.days[k]||(p.days[k]={matches:0,wins:0,sixes:0,bonus:false});
+ d.matches++;d.wins+=won?1:0;d.sixes+=S.sixes;p.runs+=S.runs;
+ let xp=20+(won?40:tied?15:0)+S.fours*2+S.sixes*4;
+ if(d.matches>=2&&d.wins>=1&&d.sixes>=3&&!d.bonus){d.bonus=true;xp+=75}
+ p.xp+=xp;S.earnedXP=xp;
+ const keys=Object.keys(p.days);while(keys.length>30)delete p.days[keys.shift()];
+}
+function careerPanel(){
+ const p=R.career,d=p.days[dayKey()]||{matches:0,wins:0,sixes:0},level=1+Math.floor(p.xp/150),rank=level>=20?'Legend':level>=10?'International':level>=5?'Club star':'Rookie';
+ const badges=[['First victory',R.won>=1],['Boundary hunter',R.fours>=25],['Six machine',R.sixes>=25],['Half century',R.bestInn&&R.bestInn.r>=50],['Centurion',R.bestInn&&R.bestInn.r>=100],['Champion',Object.values(R.titles).some(n=>n>0)]];
+ return `<section class="careerbox"><h3>My cricket career</h3><p>Level ${level} · ${rank} · ${p.xp} XP</p><progress aria-label="Progress to next level" max="150" value="${p.xp%150}"></progress><p class="note">${150-p.xp%150} XP to next level · ${p.runs} career runs since upgrade</p><div class="sum"><div><b>${R.played}</b><span>Matches</span></div><div><b>${R.won}</b><span>Wins</span></div><div><b>${R.played?Math.round(R.won/R.played*100):0}%</b><span>Win rate</span></div></div><h3>Daily challenge · +75 XP</h3><p>${d.bonus?'Completed today!':'Complete all three in finished matches.'}</p><div class="careerbadges">${[['Play 2 matches',d.matches,2],['Win a match',d.wins,1],['Hit 3 sixes',d.sixes,3]].map(([n,v,m])=>`<span>${v>=m?'✓':'○'} ${n} · ${Math.min(v,m)}/${m}</span>`).join('')}</div><h3>Achievements</h3><div class="careerbadges">${badges.map(([n,ok])=>`<span class="${ok?'unlocked':''}">${ok?'🏆':'🔒'} ${n}</span>`).join('')}</div></section>`;
+}
+
 
 /* ---------- sound (made in the browser, no files) ---------- */
 let AC=null,noiseBuf=null;
@@ -719,7 +735,7 @@ function finish(won){
   for(const b of S.bat)if(b.in&&(!R.bestInn||b.r>R.bestInn.r))R.bestInn={r:b.r,b:b.b,name:b.short,team:S.you.code};
   let note='';
   if(S.cfg.mode==='tour')note=tourResult(won,tied,S.runs,allOut?S.L.overs*6:balls,S.oppScore.r);
-  save();
+  careerAward(won,tied);save();
   if(won){sfx.cheer(true);burst(90)}else sfx.groan();
   const left=S.L.overs*6-S.legal,wl=S.L.wk-S.wk;
   const head=won?`${S.you.name} won by ${wl} wicket${wl===1?'':'s'}`:tied?'Match tied':`${S.opp.name} won by ${S.target-1-S.runs} run${S.target-1-S.runs===1?'':'s'}`;
@@ -745,7 +761,7 @@ function renderResult(head,sub,note){
   const bat=S.bat.filter(b=>b.in),bowl=S.bowlers.filter(b=>b.balls);
   const tour=S.cfg.mode==='tour',T=R.tour;
   const nextBtn=tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
-  $('menu').innerHTML=`<h2>${esc(head)}</h2><p>${esc(sub)}${note?' '+esc(note):''}</p>
+  $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.earnedXP?`<p class="xpaward">+${S.earnedXP} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
   <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
   <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${b.face}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="3"></td></tr></table></div>
   <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${b.r}</td><td>${b.w}</td></tr>`).join('')}</table></div>
@@ -860,7 +876,7 @@ function renderSetup(){
   <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':(st.inn==='both'?'You bat first for your team to set a target, then bat for the other team to chase it.':'The other team bats first; you chase their score.')} Wickets: 2 overs 3, 5 overs 5, T10 and T20 all 10.</p>
   <div class="again"><button class="btn ghost" type="button" data-act="edit">✏️ Player names &amp; photos</button></div>
   <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start a new tournament':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
-  <p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`+(R.bestInn?` · best innings ${esc(R.bestInn.name)} ${R.bestInn.r} (${R.bestInn.b})`:'')+(R.titles[5]||R.titles[10]?` · 🏆 titles: ${R.titles[5]||0} five-over, ${R.titles[10]||0} T10`:''):'Records are saved on this device.'} Player names are made up.</p>`;
+  ${careerPanel()}<p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`+(R.bestInn?` · best innings ${esc(R.bestInn.name)} ${R.bestInn.r} (${R.bestInn.b})`:'')+(R.titles[5]||R.titles[10]?` · 🏆 titles: ${R.titles[5]||0} five-over, ${R.titles[10]||0} T10`:''):'Records are saved on this device.'} Player names are made up.</p>`;
   $('menu').hidden=false;$('play').hidden=true;
   menuState();
 }
