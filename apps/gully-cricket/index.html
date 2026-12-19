@@ -903,6 +903,10 @@ function buildBG(){
     [[70,0],[890,0]].forEach(([x])=>{g.fillStyle='#39425e';g.fillRect(x-3,0,6,by-80);const gl=g.createRadialGradient(x,20,2,x,20,120);gl.addColorStop(0,'#fffbe6');gl.addColorStop(.15,'#fff6c8aa');gl.addColorStop(1,'#fff6c800');g.fillStyle=gl;g.fillRect(x-130,-100,260,250);g.fillStyle='#fffef0';g.fillRect(x-24,8,48,22)});
     g.fillStyle='#0f1530';g.fillRect(400,by-128,160,30);g.fillStyle='#f5b700';g.font='800 16px Mukta,sans-serif';g.textAlign='center';g.fillText('PJ ARENA',480,by-108);
   }
+  // Stadium boundary boards and railings, cached with the venue.
+  g.save();g.fillStyle='#142c38';g.fillRect(0,by-12,W,12);
+  for(let x=0;x<W;x+=120){g.fillStyle=(x/120)%2?'#254b40':'#16344a';g.fillRect(x+2,by-11,116,10);g.fillStyle='#e4f5ee';g.font='800 8px sans-serif';g.textAlign='center';g.fillText((x/120)%2?'GULLY CRICKET':'MATCH DAY',x+60,by-3)}
+  g.restore();
   // 30 yard circle
   g.setLineDash([6,8]);g.strokeStyle='#ffffff70';g.lineWidth=1.5;g.beginPath();let first=true;for(let a=-180;a<=180;a+=3){const x=27.4*Math.sin(a*D2R),z=10.5+27.4*Math.cos(a*D2R);if(z<-8){first=true;continue}const p=P(x,0,z);if(first){g.moveTo(p[0],p[1]);first=false}else g.lineTo(p[0],p[1])}g.stroke();g.setLineDash([]);
   // pitch
@@ -912,6 +916,8 @@ function buildBG(){
   quad(-.9,.9,12,18,'#00000010');
   const line=(x1,z1,x2,z2,w)=>{const a=P(x1,.005,z1),b=P(x2,.005,z2);g.strokeStyle='#ffffffdd';g.lineWidth=w*a[2]/60;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
   [[0,1.22],[20.12,18.9]].forEach(([s,c])=>{line(-1.32,s,1.32,s,.9);line(-1.6,c,1.6,c,.9);line(-1.32,c,-1.32,s+(s?2:-1),.9);line(1.32,c,1.32,s+(s?2:-1),.9)});
+  // Subtle pitch wear and crease texture.
+  g.save();for(let i=0;i<90;i++){const x=(r()-.5)*2.4,z=2+r()*16,p=P(x,.008,z);g.fillStyle=i%2?'#765b3526':'#fff3d51f';g.fillRect(p[0],p[1],Math.max(1,p[2]*.025),1)}g.restore();
   BG=c;
   // top-down field
   [c,g]=mkCanvas();const k=3.6,C=[480,270];
@@ -1004,7 +1010,7 @@ function drawBat(now){
   const bx=-.2,bz=20,st=S.state;
   let ang=14;
   if(st==='ball'||st==='hit'||(st==='runup'&&now-S.phaseT>S.ru*.6))ang=150;
-  if(S.swing){const t=clamp((now-S.swing.t)/200,0,1),e=1-(1-t)**3,end={straight:-160,off:-35,leg:-100}[S.swing.dir];ang=150+(end-150)*e}
+  if(S.swing){const t=clamp((now-S.swing.t)/240,0,1),e=1-(1-t)**3,end={straight:-160,off:-35,leg:-100}[S.swing.dir];ang=150+(end-150)*e;const recovery=clamp((now-S.swing.t-320)/380,0,1);ang+=(14-ang)*recovery}
   else if(st==='result'||st==='dead')ang=14;
   const t=S.you||TEAMS[0],p=S.bat&&S.bat[S.str]||{skin:'#b98560'};
   const g=P(bx,0,bz),s=g[2],a=ang*D2R;
@@ -1025,6 +1031,7 @@ function drawBallAt(x,y,z,col){
   ctx.fillStyle='#00000045';ctx.beginPath();ctx.ellipse(sh[0],sh[1],r*1.1,r*.35,0,0,7);ctx.fill();
   const gl=ctx.createRadialGradient(p[0],p[1],r*.3,p[0],p[1],r*2.4);gl.addColorStop(0,col==='#ffffff'?'#ffffff60':'#ffd0d060');gl.addColorStop(1,'#ffffff00');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p[0],p[1],r*2.4,0,7);ctx.fill();
   ctx.fillStyle=col;ctx.strokeStyle='#00000060';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(reduce?0:z*.8);ctx.strokeStyle=col==='#ffffff'?'#6b625c':'#f5e0c8';ctx.lineWidth=Math.max(.7,r*.13);ctx.beginPath();ctx.moveTo(-r*.65,-r*.5);ctx.quadraticCurveTo(r*.15,0,-r*.65,r*.5);ctx.stroke();ctx.restore();
   ctx.fillStyle='#ffffff90';ctx.beginPath();ctx.arc(p[0]-r*.35,p[1]-r*.35,r*.3,0,7);ctx.fill();
 }
 function bowlView(now){
@@ -1037,7 +1044,7 @@ function bowlView(now){
   const items=[];
   for(const f of S.fielders){const x=f.x,z=10.5-f.y;if(f.k==='keeper'||z<CAM.z+4)continue;
     const kt=teamKit(opp,{skin:f.skin,num:f.num},'cap');
-    items.push({z,d:()=>figure({x,z,pose:'field',facing:z<20.4?'back':'front',kit:kt,crouch:.22,armL:25,armR:-25,bendR:-10})})}
+    items.push({z,d:()=>figure({x,z,pose:'field',facing:z<20.4?'back':'front',kit:kt,crouch:.22+(reduce?0:.035*Math.sin(now/420+x)),armL:25,armR:-25,bendR:-10})})}
   const kp=S.fielders.find(f=>f.k==='keeper');
   items.push({z:22.6,d:()=>{const g=P(.15,0,22.6),s=g[2];figure({x:.15,z:22.6,pose:'keep',facing:'front',kit:teamKit(opp,kp?{skin:kp.skin,num:kp.num}:null,'helmet'),crouch:1,pads:true,gloves:true,stance:.16,hands:[[g[0]-.12*s,g[1]-.5*s],[g[0]+.12*s,g[1]-.5*s]]})}});
   items.push({z:20.62,d:()=>drawStumps(20.62,S.stumpsHit,now)});
@@ -1119,7 +1126,7 @@ function fieldView(now,anim){
   if(ballP){const g=TD(...ballP);ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(g[0],g[1],5,2.5,0,0,7);ctx.fill();const r=5+h*.35;ctx.fillStyle=SKY[S.L.sky].ball;ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.arc(g[0],g[1]-h*1.6,r,0,7);ctx.fill();ctx.stroke()}
   // side panel
   ctx.textAlign='left';ctx.fillStyle='#ffffff';
-  if(anim&&s){ctx.font='800 26px Mukta,sans-serif';ctx.fillText(nshot(s.name),18,40);ctx.font='600 16px Mukta,sans-serif';ctx.fillStyle='#d6def5';const tm=s.timing;const tw=ne()?(tm.tier===0?'उत्कृष्ट टाइमिङ':tm.tier===1?'राम्रो टाइमिङ':tm.tier===2?(tm.err<0?'अलि छिटो':'अलि ढिलो'):(tm.err<0?'छिटो':'ढिलो')):(tm.tier===0?'Perfect timing':tm.tier===1?'Good timing':tm.tier===2?(tm.err<0?'A bit early':'A bit late'):(tm.err<0?'Early':'Late'));ctx.fillText(`${tw} (${tm.err>0?'+':''}${Math.round(tm.err)} ms)${tm.mm?tx(' · wrong shot for that ball',' · यो बलका लागि गलत सट'):''}`,18,64)}
+  if(anim&&s){ctx.fillStyle='#102431e8';ctx.fillRect(8,10,Math.min(W-16,440),65);ctx.fillStyle='#fff';ctx.font='800 26px Mukta,sans-serif';ctx.fillText(nshot(s.name),18,40);ctx.font='600 16px Mukta,sans-serif';ctx.fillStyle='#d6def5';const tm=s.timing;const tw=ne()?(tm.tier===0?'उत्कृष्ट टाइमिङ':tm.tier===1?'राम्रो टाइमिङ':tm.tier===2?(tm.err<0?'अलि छिटो':'अलि ढिलो'):(tm.err<0?'छिटो':'ढिलो')):(tm.tier===0?'Perfect timing':tm.tier===1?'Good timing':tm.tier===2?(tm.err<0?'A bit early':'A bit late'):(tm.err<0?'Early':'Late'));ctx.fillText(`${tw} (${tm.err>0?'+':''}${Math.round(tm.err)} ms)${tm.mm?tx(' · wrong shot for that ball',' · यो बलका लागि गलत सट'):''}`,18,64)}
   if(!anim){ctx.font='800 24px Mukta,sans-serif';ctx.fillText('Wagon wheel',18,38);ctx.font='600 15px Mukta,sans-serif';ctx.fillStyle='#d6def5';ctx.fillText('Gold fours, red sixes',18,60)}
   ctx.font='700 14px Mukta,sans-serif';ctx.fillStyle='#ffffffb0';ctx.textAlign='left';ctx.fillText('◀ LEG',14,H-14);ctx.textAlign='right';ctx.fillText('OFF ▶',W-14,H-14);
 }
