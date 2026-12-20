@@ -16,7 +16,7 @@ export async function identity(token, audience) {
      ![issuer,'accounts.google.com'].includes(claims.iss)||
      claims.aud!==audience|| (claims.azp && claims.azp!==audience)||
      !Number.isFinite(claims.exp)||claims.exp<=now||
-     !Number.isFinite(claims.iat)||claims.iat>now+60||
+     !Number.isFinite(claims.iat)||claims.iat>now+60||claims.exp<=claims.iat||claims.exp-claims.iat>3600||
      (claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now))||
      typeof claims.sub!=='string'||!claims.sub||claims.sub.length>255) throw Error('unauthorized');
   if(!keys||Date.now()>expires){
@@ -41,6 +41,13 @@ export default {async fetch(req,env){
   if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
   // Fail closed until authenticated integration and privacy tests are complete.
   if(env.ENABLE_PRIVATE_API !== 'true') return reply({error:'private API not enabled'},503);
+  // Use Cloudflare-provided client IP, never caller-supplied forwarding headers.
+  const ip=req.headers.get('CF-Connecting-IP');
+  if(!ip || !env.AUTH_LIMITER) return reply({error:'service unavailable'},503);
+  try {
+    const {success}=await env.AUTH_LIMITER.limit({key:ip});
+    if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
+  }catch{return reply({error:'service unavailable'},503);}
   let principal;
   try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
   try{
