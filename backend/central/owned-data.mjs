@@ -4,6 +4,7 @@ async function rows(db,sql,...args){const r=await db.prepare(sql).bind(...args).
 export async function ownedDetail(env,owner,path){
  const p=path.split('/');
  if(p[1]!=='v1')return null;
+ if(path==='/v1/guest-holdings')return {records:await rows(env.APPS,"SELECT record_id,updated_at FROM app_records WHERE user_id=? AND app_id='guest-holdings' ORDER BY updated_at DESC LIMIT 100",owner)};
  if(p.length===5&&p[2]==='portfolios'&&validId(p[3])){
   const id=p[3],kind=p[4];
   const queries={

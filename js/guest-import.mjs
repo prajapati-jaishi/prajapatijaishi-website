@@ -20,9 +20,20 @@ export function previewHoldings(storage,market){
 }
 export async function importHoldings(sync,owner,preview,consent){
  if(consent!==true||!preview?.holdings?.length)throw Error('Consent required');
- const json=JSON.stringify(preview);
+ validateHoldings(preview);const json=JSON.stringify(preview);
  if(new TextEncoder().encode(json).length>32768)throw Error('Snapshot too large');
- const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json))),b=>b.toString(16).padStart(2,'0')).join('');
+ const id=await snapshotId(preview);
  try{await sync.saveApp(owner,'guest-holdings',id,null,preview);return {id,duplicate:false};}
  catch(e){if(e.status!==409)throw e;const prior=await sync.readApp(owner,'guest-holdings',id);if(!prior.record||JSON.stringify(JSON.parse(prior.record.data_json))!==json)throw e;return {id,duplicate:true};}
 }
+
+export function validateHoldings(x){
+ const exact=(o,k)=>o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).length===k.length&&k.every(a=>Object.hasOwn(o,a));
+ if(!exact(x,['version','market','holdings'])||x.version!==1||!Object.hasOwn(keys,x.market)||!Array.isArray(x.holdings)||!x.holdings.length||x.holdings.length>100)throw Error('Invalid snapshot');
+ for(const h of x.holdings){
+  if(!exact(h,['symbol','kind','currency','quantity','purchasePrice','referencePrice'])||typeof h.symbol!=='string'||!h.symbol.trim()||h.symbol.length>40||/[<>\x00-\x1f]/.test(h.symbol)||typeof h.kind!=='string'||!h.kind.trim()||h.kind.length>40||/[<>\x00-\x1f]/.test(h.kind)||!['USD','NPR'].includes(h.currency)||![h.quantity,h.purchasePrice,h.referencePrice].every(number)||h.quantity<=0||h.purchasePrice<=0)throw Error('Invalid holding');
+  if(x.market==='NEPAL'&&(h.currency!=='NPR'||h.kind!=='Equity'||!Number.isInteger(h.quantity)||!/^[A-Z0-9_-]{1,20}$/.test(h.symbol)))throw Error('Invalid Nepal holding');
+ }
+ return x;
+}
+export async function snapshotId(x){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(x)))),b=>b.toString(16).padStart(2,'0')).join('');}
