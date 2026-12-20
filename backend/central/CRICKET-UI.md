@@ -1,1 +1,5 @@
-Explicit cloud backup and checkpoint retrieval for both game versions. Existing guest checkpoint functions unchanged. Loaded cloud JSON is displayed as text only: direct engine restore is intentionally blocked pending strict schema validation and audit of HTML rendering sinks. Match completion is manual and unverified. No automatic import, no automatic save. Match creation not idempotent; checkpoint replacement is explicit and revision checked. Browser testing pending.
+# Optional cloud matches
+
+Connect to view account history for the current game version. Copying a guest checkpoint is explicit and leaves guest progress in place. Choose **Restore and play** to enter an isolated in-memory session. Use **Save cloud progress** to upload the last delivery checkpoint. Save before hiding the page or switching apps. Hiding the page, quitting or disconnecting ends the session and discards unsaved cloud progress.
+
+Completion is manual and unverified. A conflict requires restoring the latest revision. The client never retries a conflicting write automatically. Creating the record and saving its first checkpoint are separate operations, so an interrupted first upload can leave an empty record.

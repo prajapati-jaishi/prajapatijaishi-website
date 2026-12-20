@@ -291,7 +291,7 @@ function squad(t){
   const cu=R.custom&&R.custom[t.code];
   if(cu&&cu.players)cu.players.forEach((c,i)=>{if(!c||!out[i])return;const p=out[i];
     if(c.name&&c.name.trim()){const n=c.name.trim().replace(/\s+/g,' '),pp=n.split(' ');p.name=n;p.l=pp[pp.length-1];p.short=pp.length>1?pp[0][0]+'. '+pp[pp.length-1]:n}
-    if(c.face){p.face=c.face;faceImg(c.face)}});
+    if(safeFace(c.face)){p.face=c.face;faceImg(c.face)}});
   return SQUADS[t.code]=out;
 }
 const DIFF={
@@ -303,13 +303,15 @@ const DIFF={
 const FORMATS={1:{name:'Super over',wk:2},2:{name:'2 overs',wk:3},5:{name:'5 overs',wk:5},10:{name:'T10',wk:10},20:{name:'T20',wk:10}};
 const VENUES={gully:{name:'Gully lane',sky:'dusk'},club:{name:'Club ground',sky:'day'},stadium:{name:'Stadium lights',sky:'night'}};
 const KEY='pj-gully3';
-let R={muted:false,aerial:false,set:{mode:'quick',team:'NEP',opp:'rand',fmt:5,diff:'normal',venue:'stadium'},played:0,won:0,titles:{5:0,10:0},bestInn:null,bestTotal:0,fours:0,sixes:0,tour:null};
+const freshProgress=()=>({muted:false,aerial:false,set:{mode:'quick',team:'NEP',opp:'rand',fmt:5,diff:'normal',venue:'stadium'},played:0,won:0,titles:{5:0,10:0},bestInn:null,bestTotal:0,fours:0,sixes:0,tour:null});
+let R=freshProgress(),cloudSession=null;
 try{
   const o=JSON.parse(localStorage.getItem(KEY)||'null');
   if(o)R={...R,...o,set:{...R.set,...(o.set||{})},titles:{...R.titles,...(o.titles||{})}};
   else{const old=JSON.parse(localStorage.getItem('pj-gully2')||'null');if(old){R.fours=old.fours||0;R.sixes=old.sixes||0;R.muted=!!old.muted;R.aerial=!!old.aerial}}
 }catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R));return true}catch(e){return false}};
+const save=()=>{if(cloudSession)return true;try{localStorage.setItem(KEY,JSON.stringify(R));return true}catch(e){return false}};
+const safeFace=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d)?d:'';
 const FACES={};function faceImg(d){if(!FACES[d]){const i=new Image();i.src=d;FACES[d]=i}return FACES[d]}
 R.custom=R.custom||{};TEAMS.forEach(t=>{t.orig=t.name;const c=R.custom[t.code];if(c&&c.team&&c.team.trim())t.name=c.team.trim()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -401,12 +403,36 @@ let S={state:'menu',id:0,li:2,shots:[],fielders:[],runs:0,wk:0,legal:0,target:0}
 let banner=null,particles=[],lastCfg=null;
 let pausedAt=null;
 const MATCH_KEY='pj-gully-match-v1';
-function savedMatch(){try{const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null');return x&&x.version===1&&x.state&&x.state.cfg&&Array.isArray(x.state.bat)&&Array.isArray(x.state.bowlers)?x:null}catch(e){return null}}
-window.pjCricketCheckpoint=()=>savedMatch();
-function clearMatch(){try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
-function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};localStorage.setItem(MATCH_KEY,JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)}));save();return true}catch(e){return false}}
-function resumeSaved(){const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of x.feed||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();hud();comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
-function resumeButton(){const x=savedMatch();return x?'<div class="again"><button class="btn red" type="button" data-act="resumeSaved">▶ Continue saved match · '+esc(x.state.you.code)+' '+x.state.runs+'/'+x.state.wk+'</button></div>':''}
+function savedMatch(){if(cloudSession)return cloudSession.checkpoint;try{const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null');return x&&x.version===1&&x.state&&x.state.cfg&&Array.isArray(x.state.bat)&&Array.isArray(x.state.bowlers)?x:null}catch(e){return null}}
+window.pjCricketCheckpoint=()=>cloudSession?structuredClone(cloudSession.checkpoint):savedMatch();
+function clearMatch(){if(cloudSession){cloudSession.checkpoint=null;return}try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
+function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}
+function resumeSaved(){if(cloudSession)return;const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);showRestored(x.feed)}
+function showRestored(lines){buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of lines||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();hud();comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
+// The cloud panel supplies the shared schema before any engine swap.
+window.pjCricketBridge=reconstruct=>{
+  const validate=x=>reconstruct(x,{TEAM,VIDX,mkL,awayKit,POS,DEEP,bdist});
+  function restore(x){
+    const next=validate(x);
+    setPaused(false);crowdOn(false);
+    const guest=cloudSession?.guest||R;
+    cloudSession={guest,checkpoint:structuredClone(x)};
+    R={...freshProgress(),custom:{},career:{xp:0,runs:0,days:{}},
+      muted:guest.muted,aerial:guest.aerial,lang:guest.lang,style:guest.style};
+    S={...next,id:S.id+1};lastCfg=S.cfg;banner=null;particles=[];
+    $('menu').replaceChildren();
+    try{showRestored(x.feed)}catch(error){leave();throw error}
+  }
+  function leave(){
+    if(!cloudSession)return;
+    setPaused(false);crowdOn(false);S.id++;
+    R=cloudSession.guest;cloudSession=null;lastCfg=null;banner=null;particles=[];
+    $('feed').replaceChildren();$('log').replaceChildren();comm('');showRunBar(false);
+    setAir(R.aerial,false);setSnd();setLang();setStyle();renderSetup();
+  }
+  return {validate,restore,leave,active:()=>!!cloudSession};
+};
+function resumeButton(){const x=savedMatch();return x?.state?.you?'<div class="again"><button class="btn red" type="button" data-act="resumeSaved">▶ Continue saved match · '+esc(x.state.you.code)+' '+esc(x.state.runs)+'/'+esc(x.state.wk)+'</button></div>':''}
 
 function gameDelay(ms,fn){const id=S.id;let remaining=ms,last=performance.now();const tick=()=>{if(S.id!==id)return;const now=performance.now();if(pausedAt===null)remaining-=now-last;last=now;if(remaining<=0&&pausedAt===null)fn();else setTimeout(tick,Math.min(100,Math.max(10,remaining)))};setTimeout(tick,Math.min(100,ms))}
 const later=gameDelay;
@@ -438,12 +464,14 @@ function simInnings(t,overs,diff){
 }
 function startMatch(cfg){
   setPaused(false);audio();lastCfg=cfg;
-  const you=TEAM[cfg.team],opp=TEAM[cfg.opp],oppK=awayKit(you,opp),L=mkL(cfg.venue,cfg.diff,cfg.overs,oppK);
+  // A second cloud innings uses the restored squads, never guest customizations.
+  const you=cloudSession?S.opp:TEAM[cfg.team],opp=cloudSession?S.you:TEAM[cfg.opp],oppK=awayKit(you,opp),L=mkL(cfg.venue,cfg.diff,cfg.overs,oppK);
   const first=cfg.both&&cfg.inn===1;
   const os=first?{r:0,w:0,b:0}:cfg.oppScore||simInnings(opp,cfg.overs,cfg.diff);
-  const bs=squad(opp);
+  const bs=cloudSession?S.bat.map(({name,l,short,skin,num,bowl})=>({name,l,short,skin,num,bowl})):squad(opp);
+  const batting=cloudSession?S.fieldNames:squad(you);
   S={id:S.id+1,cfg,you,opp,oppK,L,li:VIDX[cfg.venue],target:first?Infinity:os.r+1,oppScore:os,runs:0,wk:0,legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:0,
-    bat:squad(you).map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
+    bat:batting.map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
     bowlers:bs.filter(p=>p.bowl).map(p=>({...p,balls:0,r:0,w:0})),bw:null,lastBw:null,fieldNames:bs,milestones:{}};
   S.bat[0].in=S.bat[1].in=true;S.card={p:S.bat[0],t:performance.now()+2200};
   newOver(true);buildBG();
@@ -555,8 +583,8 @@ function hud(){
   $('ovr').textContent=`Over ${oversTxt(S.legal)} of ${S.L.overs} · ${S.L.wk-S.wk} wicket${S.L.wk-S.wk===1?'':'s'} left`;
   $('rrr').textContent=inf?(S.legal?`Run rate ${(S.runs/S.legal*6).toFixed(1)}`:''):left>0&&need>0?`Need ${need} from ${left} · RRR ${(need/left*6).toFixed(1)}`:'';
   const b=S.bat[S.str],n=S.bat[S.non];
-  const av=p=>p.face?`<img class="av" src="${p.face}" alt="">`:'';
-  $('bats').innerHTML=b?`${av(b)||'🏏 '}<b>${esc(b.short)} ${b.r}*</b> (${b.b})`+(n&&n.in&&!n.out?` · ${av(n)}${esc(n.short)} ${n.r} (${n.b})`:''):'';
+  const av=p=>p.face?`<img class="av" src="${safeFace(p.face)}" alt="">`:'';
+  $('bats').innerHTML=b?`${av(b)||'🏏 '}<b>${esc(b.short)} ${esc(b.r)}*</b> (${esc(b.b)})`+(n&&n.in&&!n.out?` · ${av(n)}${esc(n.short)} ${esc(n.r)} (${esc(n.b)})`:''):'';
   $('bowl').textContent=S.bw?`${tx('Bowling','बलर')}: ${S.bw.short}, ${bowlName(S.bw)} ${Math.floor(S.bw.balls/6)}.${S.bw.balls%6}-${S.bw.r}-${S.bw.w}`:'';
 }
 function comm(t){$('comm').textContent=t}
@@ -811,11 +839,11 @@ function inningsBreak(){
 function renderResult(head,sub,note){
   const bat=S.bat.filter(b=>b.in),bowl=S.bowlers.filter(b=>b.balls);
   const tour=S.cfg.mode==='tour',T=R.tour;
-  const nextBtn=tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
-  $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.cfg.daily?challengePanel(true):""}${S.earnedXP?`<p class="xpaward">+${S.earnedXP} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
-  <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-  <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${b.face}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="3"></td></tr></table></div>
-  <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${b.r}</td><td>${b.w}</td></tr>`).join('')}</table></div>
+  const nextBtn=cloudSession?'':tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
+  $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.cfg.daily?challengePanel(true):""}${S.earnedXP?`<p class="xpaward">+${esc(S.earnedXP)} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
+  <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div>
+  <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${safeFace(b.face)}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${esc(b.r)}</b></td><td>${esc(b.b)}</td><td>${esc(b.f4)}</td><td>${esc(b.f6)}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${esc(S.extras)}</td><td colspan="3"></td></tr></table></div>
+  <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${esc(b.r)}</td><td>${esc(b.w)}</td></tr>`).join('')}</table></div>
   <div class="again">${nextBtn}<button class="btn ghost" type="button" data-act="setup">Change teams</button></div>`;
 }
 
@@ -892,7 +920,7 @@ function renderEditor(code){
   $('menu').innerHTML=`<div class="edit"><h2>${tx('Player names & photos','खेलाडीको नाम र फोटो')}</h2>
   <div class="row"><label>${tx('Team','टिम')}<select id="edTeam">${TEAMS.map(x=>`<option value="${x.code}" ${x.code===code?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   <label>${tx('Team name','टिमको नाम')}<input type="text" id="edTeamName" maxlength="24" value="${esc(t.name)}"></label></div>
-  ${sq.map((p,i)=>`<div class="prow"><b>${i+1}</b><input type="text" data-i="${i}" maxlength="24" value="${esc(p.name)}" aria-label="Player ${i+1} name"><img class="ph" id="ph${i}" alt="" ${ED.faces[i]?`src="${ED.faces[i]}"`:''}><span><label class="up">📷<input type="file" accept="image/*" data-i="${i}"></label>${ED.faces[i]?`<button class="x" type="button" data-rmface="${i}" aria-label="Remove photo">✕</button>`:''}</span></div>`).join('')}
+  ${sq.map((p,i)=>`<div class="prow"><b>${i+1}</b><input type="text" data-i="${i}" maxlength="24" value="${esc(p.name)}" aria-label="Player ${i+1} name"><img class="ph" id="ph${i}" alt="" ${ED.faces[i]?`src="${safeFace(ED.faces[i])}"`:''}><span><label class="up">📷<input type="file" accept="image/*" data-i="${i}"></label>${ED.faces[i]?`<button class="x" type="button" data-rmface="${i}" aria-label="Remove photo">✕</button>`:''}</span></div>`).join('')}
   <p class="note">${tx('Players 7 to 11 bowl. Photos are shrunk and kept only on this device; they are never uploaded. Only add photos of people who are happy to be in the game.','७ देखि ११ नम्बरका खेलाडीले बलिङ गर्छन्। फोटो यही फोनमा मात्र रहन्छ, कतै अपलोड हुँदैन।')}</p>
   <div class="again"><button class="btn red" type="button" data-act="edsave">${tx('Save','सेभ')}</button><button class="btn ghost" type="button" data-act="edreset">${tx('Reset this team','यो टिम रिसेट')}</button><button class="btn ghost" type="button" data-act="setup">${tx('Back','पछाडि')}</button></div></div>`;
   $('menu').hidden=false;$('play').hidden=true;
@@ -913,7 +941,7 @@ function shrinkPhoto(file,cb){const url=URL.createObjectURL(file),img=new Image(
 function challengeDate(){return new Date(Date.now()+345*60000).toISOString().slice(0,10)}
 function dailyTarget(day){return 10+Math.floor(Date.parse(day)/86400000)%7}
 function challengePanel(result){
- const day=result?S.cfg.daily:challengeDate();
+ const day=result?esc(S.cfg.daily):challengeDate();
  const target=dailyTarget(day);
  const invite=/^#chase=(\d{4}-\d{2}-\d{2})-(\d{1,2})-([0-2])-([0-6])$/.exec(location.hash);
  const rival=invite && invite[1]===day && +invite[2]<=target+6
@@ -1070,7 +1098,7 @@ function startFromSetup(){
   const opp=st.opp==='rand'||st.opp===st.team?pick(TEAMS.filter(t=>t.code!==st.team)).code:st.opp;
   startMatch({mode:st.mode,team:st.team,opp,overs:st.mode==='super'?1:st.fmt,diff:st.diff,venue:st.venue,both:st.inn==='both',inn:1});
 }
-function quit(){setPaused(false);S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
+function quit(){if(cloudSession){window.dispatchEvent(new Event('pj-cloud-exit'));return}setPaused(false);S.id++;crowdOn(false);S.state='menu';if(lastCfg&&lastCfg.mode==='tour')renderTour();else renderSetup()}
 /* ---------- 3D bowl view ---------- */
 const CAM={z:-13.7,y:2.6,f:2280,hy:90,cx:480};
 const P=(x,y,z)=>{const d=z-CAM.z;return[CAM.cx+CAM.f*x/d,CAM.hy+CAM.f*(CAM.y-y)/d,CAM.f/d]};
@@ -1432,7 +1460,7 @@ $('big').addEventListener('click',()=>{const on=!document.body.classList.contain
 });
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
 $('cv').addEventListener('pointerdown',e=>{if(S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;swing(x<.33?'leg':x>.67?'off':'straight')});
-const setAir=v=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;save()};
+const setAir=(v,persist=true)=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;if(persist)save()};
 const setLang=()=>{typeof setStyle==='function'&&setStyle();$('lang').setAttribute('aria-pressed',ne());$('lang').textContent=tri('English','नेपाली','हिन्दी');$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent=voiceOn?tx('Voice on','आवाज: अन'):tx('Voice off','आवाज: अफ')};
 $('lang').addEventListener('click',()=>{clipQ.length=0;try{clipSrc&&clipSrc.stop();speechSynthesis.cancel()}catch(e){}R.lang=ne()?'hi':hi()?'en':'ne';save();setLang();hud();comm(tri('Commentary in English.','अब कमेन्ट्री नेपालीमा।','अब कमेंट्री हिन्दी में।'))});
 const setStyle=()=>{$('style').setAttribute('aria-pressed',funny());$('style').textContent=funny()?tx('Commentary: Funny 😂','कमेन्ट्री: रमाइलो 😂'):tx('Commentary: Normal','कमेन्ट्री: सामान्य')};
@@ -1454,7 +1482,7 @@ $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
   if(b.dataset.rmface!==undefined)return;
-  ({daily,shareDaily,copyDaily:()=>shareDaily(true),saveCard,postDaily,refreshDaily,resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>lastCfg.daily?daily():startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({daily,shareDaily,copyDaily:()=>shareDaily(true),saveCard,postDaily,refreshDaily,resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>lastCfg.daily?daily():startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:()=>cloudSession?quit():renderSetup(),tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.closest('.edit')){
@@ -1483,5 +1511,17 @@ requestAnimationFrame(frame);
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
-<details id="cloud-cricket" data-version="normal"><summary>Optional cloud match backups</summary><p role="status">Connect your account to save a checkpoint. Guest gameplay is unchanged.</p><a href="/account/">My account</a> <button type="button" data-cloud="connect">Connect / refresh history</button> <button type="button" data-cloud="create">Back up current local match as new</button><label>Cloud match <select></select></label><button type="button" data-cloud="load">Load checkpoint</button><button type="button" data-cloud="save">Replace selected checkpoint with current local match</button><button type="button" data-cloud="finish">Mark selected match completed</button><label>Loaded checkpoint (read-only; gameplay restore pending)<textarea readonly rows="4"></textarea></label></details><script type="module" src="/js/cricket-cloud-panel.mjs"></script></body>
+<details id="cloud-cricket" data-version="normal">
+<summary>Cloud matches · manual saves</summary>
+<p role="status">Connect to back up or restore Quick Matches and Super Overs without photos.</p>
+<a href="/account/">My account</a>
+<button type="button" data-cloud="connect">Connect / refresh history</button>
+<button type="button" data-cloud="create">Copy guest checkpoint to new cloud match</button>
+<label>Cloud match <select></select></label>
+<button type="button" data-cloud="load">Restore and play</button>
+<button type="button" data-cloud="save">Save cloud progress</button>
+<button type="button" data-cloud="finish">Mark cloud match completed</button>
+<button type="button" data-cloud="disconnect">Disconnect and return to guest</button>
+<p>Save before leaving or hiding this page. Unsaved cloud progress is cleared when the page is hidden.</p>
+</details><script type="module" src="/js/cricket-cloud-panel.mjs"></script></body>
 </html>

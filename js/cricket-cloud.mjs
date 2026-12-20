@@ -8,8 +8,9 @@ export function cricketCloud(sync,version){
  function bound(){if(!owner)throw Error('Sign in first');}
  async function connect(id){clear();return run(async g=>{const r=await sync.load(id);check(g);owner=id;return r.matches.filter(m=>m.game_version===version);});}
  async function create(teams,settings){bound();return run(async g=>{const r=await sync.createMatch(owner,{game_version:version,teams,settings});check(g);match=r.id;rev=null;return match;});}
- async function resume(id){bound();return run(async g=>{const rows=await sync.listMatches(owner);check(g);if(!rows.matches.some(m=>m.id===id&&m.game_version===version&&m.status==='started'))throw Error('Match unavailable');const r=await sync.readMatch(owner,id);check(g);const data=r.save?JSON.parse(r.save.state_json):null;match=id;rev=r.save?r.save.revision:null;return data;});}
+ async function resume(id){bound();return run(async g=>{const rows=await sync.listMatches(owner);check(g);if(!rows.matches.some(m=>m.id===id&&m.game_version===version&&m.status==='started'))throw Error('Match unavailable');const r=await sync.readMatch(owner,id);check(g);if(r.save && (!Number.isSafeInteger(r.save.revision)||r.save.revision<0||r.save.revision>=2147483647||typeof r.save.state_json!=='string'||r.save.state_json.length>32768))throw Error('Invalid cloud save');
+ const data=r.save?JSON.parse(r.save.state_json):null;match=id;rev=r.save?r.save.revision:null;return data;});}
  async function save(data){bound();if(!match)throw Error('Select a match');return run(async g=>{const r=await sync.saveMatch(owner,match,rev,data);check(g);rev=r.revision;return rev;});}
- async function finish(status){bound();if(!match)throw Error('Select a match');return run(async g=>{await sync.finishMatch(owner,match,status);check(g);match=null;rev=null;});}
+ async function finish(status){bound();if(!match)throw Error('Select a match');return run(async g=>{await sync.finishMatch(owner,match,status,rev);check(g);match=null;rev=null;});}
  return {connect,create,resume,save,finish,clear};
 }
