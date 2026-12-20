@@ -1,3 +1,4 @@
+import { ownedDetail } from './owned-data.mjs';
 import { createSession, readSession, revokeSession } from './sessions.mjs';
 import { sessionCookie, readCookie, clearCookie } from './cookies.mjs';
 import { consumeGoogleToken } from './replay.mjs';
@@ -101,6 +102,7 @@ export default {async fetch(req,env){
       const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
       return reply({matches:rows.results});
     }
+    if(req.method==='GET'){const detail=await ownedDetail(env,user.id,path);if(detail!==null)return reply(detail);}
     return reply({error:'not found'},404);
   }catch{return reply({error:'service unavailable'},503)}
 }};
