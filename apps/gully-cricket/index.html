@@ -149,7 +149,24 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 <meta property="og:description" content="Play free cricket with English, Nepali or Hindi commentary. Chase a six-ball target for Nepal, challenge friends, or start a tournament.">
 <meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
 <meta name="twitter:card" content="summary">
-</head>
+<style>
+/* Keep the playing field in place during play; remove the idle scoreboard from setup. */
+.box:has(#menu:not([hidden]) #selTeam) :is(.hud,.sub,#matchNotice,#shotFeedback,.cv){display:none}
+#menu .daily{background:linear-gradient(124deg,#153d41,#112334 80%);border:1px solid #477977;border-radius:16px;padding:clamp(12px,2.5vw,22px);margin:0 0 18px}
+.daily h3{color:#aeffe6;font-size:21px;margin:0 0 4px}
+.daily .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.daily .actions>*{flex:1 1 140px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font:700 16px/1.2 system-ui;padding:10px;border:1px solid #77a9b2;border-radius:12px;cursor:pointer;color:#f5fbff;background:#153247;text-decoration:none}
+.daily .actions .primary{background:#aaf7cf;color:#102d24;border-color:#aaf7cf}
+.daily summary{cursor:pointer;padding:10px 0;color:#c8e4fa;font-weight:bold}
+.daily details{border-top:1px solid #ffffff26}
+.daily li{padding:4px;font-variant-numeric:tabular-nums}
+.daily button:disabled{opacity:.65}
+.daily input{width:100%}
+.daily :focus-visible{outline:3px solid #ffd37b;outline-offset:2px}
+.daily .personal{color:#aaf7cf}
+#menu .daily .board-note{font-size:15px;color:#c6dddc}
+@media(max-width:520px){.daily .actions>*{flex-basis:110px;font-size:14px}#menu .daily h3{font-size:18px}}
+</style></head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
@@ -774,6 +791,7 @@ function finish(won){
   const sub=`${S.you.code} ${S.runs}/${S.wk} (${oversTxt(S.legal)} ov) chasing ${S.opp.code} ${S.oppScore.r}/${S.oppScore.w}`+(won&&left?`, with ${left} ball${left===1?'':'s'} to spare.`:'.');
   renderResult(head,sub,note);
   $('play').hidden=true;$('menu').hidden=false;comm('');
+  if(S.cfg.daily)$('menu').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
   call(won?'won':tied?'tied':'lost');if(!ne()&&(won||funny()))quip(won?'won':'lost');crowdOn(false);
   say(won?tx('WON!','जित्यो!'):tied?tx('TIED','बराबरी'):tx('LOST','हार्यो'),won?'#f5b700':'#ff6b81',true);
   $('rrr').textContent='';$('ovr').textContent='Match over · wagon wheel of your shots';
@@ -900,12 +918,31 @@ function challengePanel(result){
  const rival=invite && invite[1]===day && +invite[2]<=target+6
   ?'Friend’s score: '+invite[2]+'/'+invite[3]+' in '+invite[4]+' legal balls.':invite?'Old challenge. Try today’s target.':'';
  const rows=R.dailyBoard?.day===day?R.dailyBoard.rows:[];
- return `<section class="careerbox" style="margin:12px 0">
+ const alias=R.dailyBoard?.alias;
+ const canPost=result && day===challengeDate() && /^[A-F0-9]{8}$/.test(alias);
+ return `<section class="daily">
  <h3>Daily super over · नेपालको चुनौती</h3>
  <p>Nepal vs India · Chase ${target} in 6 balls · ${day} (Nepal)</p>
  ${rival?'<p>'+rival+'</p>':''}
- <button type="button" class="btn red" data-act="${result?'shareDaily':'daily'}">${result?'Share challenge':'Play daily chase'}</button>
+ ${result?`<p><strong>Your score · ${S.runs}/${S.wk} in ${S.legal} balls</strong></p>
+ <div class="actions">
+ <button type="button" class="primary" data-act="shareDaily">Share challenge</button>
+ <button type="button" data-act="copyDaily">Copy link</button>
+ <a href="https://wa.me/?text=${encodeURIComponent(dailyLink().message)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+ <button type="button" data-act="saveCard">Save scorecard</button>
+ </div>
+ <small>Use Share for Messenger or paste the link into a chat.</small>
  <div role="status" id="shareStatus"></div>
+ ${canPost?`<p class="board-note">Optional · Publish your score as Falcon ${alias} on today’s public board.</p>
+ <div class="actions"><button type="button" data-act="postDaily">Post score globally</button>
+ <button type="button" data-act="daily">Play again</button></div><div role="status" id="postStatus"></div>`:''}`:
+ `<div class="actions">
+ <button type="button" class="primary" data-act="daily">Play daily chase</button>
+ <button type="button" data-act="start">${R.set.mode==='tour'?'Start tournament':'Start match'}</button>
+ </div><p class="board-note">Start with your settings or choose teams and format below.</p>`}
+ <details id="world"><summary>Global leaderboard · Daily top 10</summary>
+ <p class="board-note">Community scores · Resets at midnight in Nepal. Fastest wins first, then highest unsuccessful chases.</p>
+ <div id="worldRows" role="status"></div><div class="actions"><button type="button" data-act="refreshDaily">Refresh rankings</button></div></details>
  <details ${result?'open':''}><summary>Leaderboard · this device</summary>
  <p>Pass the phone. Wins rank first, then fewer balls for wins or more runs for losses. Fewer wickets break ties.</p>
  ${rows.length?'<ol>'+rows.map(r=>'<li>Try '+Number(r.attempt)+' · '+Number(r.runs)+'/'+Number(r.wickets)+' in '+Number(r.balls)+' balls</li>').join('')+'</ol>':'No scores yet.'}</details></section>`;
@@ -920,23 +957,89 @@ function rankDaily(won){
  const day=S.cfg.daily;
  if(R.dailyBoard?.day!==day)R.dailyBoard={day,count:0,rows:[]};
  const board=R.dailyBoard;
+ if(!board.alias)board.alias=crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase();
  board.rows.push({attempt:++board.count,won,runs:S.runs,wickets:S.wk,balls:S.legal});
  board.rows.sort((a,b)=>Number(b.won)-Number(a.won)||(a.won?a.balls-b.balls:b.runs-a.runs)||a.wickets-b.wickets);
  board.rows.length=Math.min(board.rows.length,5);
 }
-async function shareDaily(){
+function dailyLink(){
  const url=location.origin+'/apps/gully-cricket/#chase='+[S.cfg.daily,S.runs,S.wk,S.legal].join('-');
  const text='I scored '+S.runs+'/'+S.wk+' for Nepal in '+S.legal+' balls. Can you beat me?';
+ return {url,text,message:text+' '+url};
+}
+async function shareDaily(copy=false){
+ const {url,text,message}=dailyLink();
  const status=$('shareStatus');
  try{
-  if(navigator.share)await navigator.share({title:'Gully Cricket',text,url});
-  else {await navigator.clipboard.writeText(text+' '+url);status.textContent='Challenge copied';}
+  if(!copy && navigator.share)await navigator.share({title:'Gully Cricket',text,url});
+  else {await navigator.clipboard.writeText(copy?url:message);status.textContent='Challenge copied';}
   window.pjEvent?.('challenge_share');
  }catch(e){
   if(e.name==='AbortError')return;
   const input=document.createElement('input');input.value=url;input.readOnly=true;input.setAttribute('aria-label','Copy challenge URL');status.replaceChildren(input);input.select();
  }
 }
+function saveCard(){
+ const card=document.createElement('canvas');card.width=1080;card.height=1080;
+ const pen=card.getContext('2d'),bg=pen.createLinearGradient(0,0,1080,1080);
+ bg.addColorStop(0,'#164654');bg.addColorStop(1,'#07142b');pen.fillStyle=bg;pen.fillRect(0,0,1080,1080);
+ pen.strokeStyle='#71eac544';pen.lineWidth=3;
+ for(let i=0;i<6;i++){pen.beginPath();pen.ellipse(540,500,360+i*63,290+i*48,-.32,0,Math.PI*2);pen.stroke()}
+ function line(t,y,size,color){pen.fillStyle=color;pen.textAlign='center';pen.font='bold '+size+'px sans-serif';pen.fillText(t,540,y,980)}
+ line('GULLY CRICKET    /    DAILY SUPER OVER',124,36,'#aff3cd');
+ line('NEPAL   vs   INDIA',310,62,'white');
+ line(S.runs+'/'+S.wk,556,226,'#ffdc8c');
+ line(S.legal+' balls    •    Target '+S.target,646,48,'white');
+ line('Can you beat my score?',812,60,'#aff3cd');
+ line(S.cfg.daily+'   /   Nepal',900,34,'white');
+ line('prajapatijaishi.com.np/apps/gully-cricket/',1000,35,'#d6ecff');
+ const a=document.createElement('a');a.download='gully-cricket-'+S.cfg.daily+'.png';a.href=card.toDataURL('image/png');a.click();
+}
+const scoreAPI='https://prazbot.prajapatijaishi.workers.dev/cricket/daily';
+async function scores(options={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const r=await fetch(scoreAPI,{...options,signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!r.ok)throw Error(String(r.status));
+  return await r.json();
+ }finally{clearTimeout(timer)}
+}
+async function refreshDaily(){
+ const el=$('worldRows');
+ if(!el||el.ariaBusy==='true')return;
+ el.ariaBusy='true';el.textContent='Loading scores…';
+ try{
+  const {day,rows}=await scores();
+  if(day!==challengeDate()||!Array.isArray(rows))throw Error();
+  const list=document.createElement('ol');
+  for(const r of rows.slice(0,10)){
+   const li=document.createElement('li');
+   li.textContent='Falcon '+r.alias+' · '+r.runs+'/'+r.wickets+' in '+r.balls+' balls';
+   if(r.alias===R.dailyBoard?.alias){li.className='personal';li.textContent+=' · You'}
+   list.append(li);
+  }
+  if(list.childElementCount)el.replaceChildren(list);
+  else el.textContent='No scores posted yet. Play today’s chase to enter.';
+ }catch{el.textContent='Global scores unavailable. You can still play and keep scores on this device.'}
+ finally{el.ariaBusy='false'}
+}
+async function postDaily(){
+ const status=$('postStatus'),button=$('menu').querySelector('[data-act="postDaily"]'),world=$('world');
+ if(!status||!button||button.disabled)return;
+ button.disabled=true;status.textContent='Posting…';
+ try{
+  const result=await scores({method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({day:S.cfg.daily,alias:R.dailyBoard.alias,runs:S.runs,wickets:S.wk,balls:S.legal})});
+  if(!result.posted)throw Error();
+  status.textContent='Posted. Rankings may take a minute to update.';
+  button.textContent='Score posted';
+  if(world.isConnected){if(world.open)refreshDaily();else world.open=true}
+ }catch(e){
+  button.disabled=false;
+  status.textContent=e.message==='409'?'The day changed. Start a new chase.':e.message==='429'?'Please wait a minute and retry.':'Score not posted. Your result is still on this device.';
+ }
+}
+$('menu').addEventListener('toggle',e=>{if(e.target.id==='world'&&e.target.open)refreshDaily()},true);
 function renderSetup(){
   document.body.classList.remove('big');if($('big'))$('big').textContent='⛶ Big screen';
   const st=R.set,m=st.mode;
@@ -954,7 +1057,7 @@ function renderSetup(){
   ${m==='tour'?'':`<span class="lbl">Ground</span>${seg('venue',[['gully','Gully lane'],['club','Club ground'],['stadium','Stadium lights']],st.venue)}`}
   <p class="note">${m==='tour'?'You and three other nations play each other once. The top two meet in the final under lights.':m==='super'?'One over, two wickets, a big target. Pure pressure.':(st.inn==='both'?'You bat first for your team to set a target, then bat for the other team to chase it.':'The other team bats first; you chase their score.')} Wickets: 2 overs 3, 5 overs 5, T10 and T20 all 10.</p>
   <div class="again"><button class="btn ghost" type="button" data-act="edit">✏️ Player names &amp; photos</button></div>
-  <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start a new tournament':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
+  <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start a new tournament':'Play with these settings'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
   ${careerPanel()}<p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`+(R.bestInn?` · best innings ${esc(R.bestInn.name)} ${R.bestInn.r} (${R.bestInn.b})`:'')+(R.titles[5]||R.titles[10]?` · 🏆 titles: ${R.titles[5]||0} five-over, ${R.titles[10]||0} T10`:''):'Records are saved on this device.'} Player names are made up.</p>`;
   $('menu').hidden=false;$('play').hidden=true;
   menuState();
@@ -1350,7 +1453,7 @@ $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
   if(b.dataset.rmface!==undefined)return;
-  ({daily,shareDaily,resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>lastCfg.daily?daily():startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({daily,shareDaily,copyDaily:()=>shareDaily(true),saveCard,postDaily,refreshDaily,resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>lastCfg.daily?daily():startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.closest('.edit')){
