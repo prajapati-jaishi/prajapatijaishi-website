@@ -333,6 +333,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 #breaktime .bk-description{color:inherit;opacity:.85;margin:8px 0 16px;max-width:65ch}#breaktime .bk-special{margin:16px 0}#breaktime .bk-feature{display:block;padding:20px;border:1px solid #9b87e9;border-radius:14px;color:inherit;text-decoration:none;background:#ffffff0c}#breaktime .bk-feature strong,#breaktime .bk-feature small{display:block}#breaktime .bk-feature small{margin-top:8px;opacity:.85}#breaktime .bk-card{animation:none;background:#ffffff0c;border-color:#ffffff30}#breaktime .bk-card .av{background:#5b479b}#breaktime .bk-card:hover,#breaktime .bk-card.on{border-color:#b9a8ff}#breaktime .bk-empty{grid-column:1/-1;padding:18px;border:1px dashed #ffffff40;border-radius:12px}#breaktime .bk-chips button{min-height:44px}#breaktime .bk-reel{overflow:hidden}#breaktime .bk-reel img{object-fit:cover}#breaktime .bk-card:focus-visible,#breaktime .bk-entry:focus-visible,#breaktime .bk-feature:focus-visible{outline:3px solid #b9a8ff;outline-offset:3px}@media(max-width:600px){#breaktime .bk-cards{grid-template-columns:1fr;gap:10px}#breaktime .bk-reels{grid-template-columns:repeat(2,minmax(0,1fr))}#breaktime .bk-paste input{min-width:0;width:100%;flex:1 1 100%}#breaktime .bk-paste button{flex:1 1 120px}}
 
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.app{min-width:0;overflow-wrap:anywhere}}
+#universeTour{bottom: max(12px,env(safe-area-inset-bottom)) !important;width:min(96%,560px)!important;padding:8px 12px!important;background:linear-gradient(0deg,rgba(5,10,24,.94),rgba(5,10,24,.48))!important;border:0!important;border-radius:12px!important}#universeTour h2{font-size:clamp(19px,4vw,25px);line-height:1.15}#universeTour #tourText{font-size:clamp(13px,3.5vw,16px);line-height:1.3;margin:4px 0!important}#universeTour #tourCount{font-size:11px}#universeTour #tourLink{font-size:14px;padding:4px 12px!important}#universeTour button{padding:4px 9px!important;font-size:12px!important;min-height:44px!important}#universeTour>div{gap:4px!important;margin-top:4px!important} .stage.guided #universeTour{box-shadow:none} 
 #universeTour[hidden]{display:none!important}#universeTour button{font:600 14px Mukta,sans-serif;color:white;background:#1c3058;border:1px solid #829bd0;border-radius:18px;padding:8px 12px;min-height:44px;cursor:pointer}.stage.guided .stage-ui,.stage.guided .hint{visibility:hidden}.stage.guided #universeTour{visibility:visible}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
@@ -800,7 +801,7 @@ var sky=(function(){
       if(hz<H*1.6)terrain(hz,cl((1-climb)*2.2))}
     // Milky Way, below the text
     ox=W/2-cx*40;oy=H*.56-cy*40;
-    var ga=bump(t,16,19.5,29.5,31.8);
+    if(stage.classList.contains('guided'))oy=H*.36-cy*20;var ga=bump(t,16,19.5,29.5,31.8);
     if(ga>0){var D=16-12.5*seg(t,17,29)-7*seg(t,29,31.8),sp=clock*.06,tl=1.05+cy*.3,cs=Math.cos(sp),sn=Math.sin(sp),ct=Math.cos(tl),st=Math.sin(tl);
       g.globalCompositeOperation='lighter';
       if(D>.6){var cz=D,cr=1.6*F/cz,cg=g.createRadialGradient(ox,oy,0,ox,oy,cr);cg.addColorStop(0,'rgba(255,230,170,'+(.55*ga).toFixed(3)+')');cg.addColorStop(.4,'rgba(255,150,90,'+(.18*ga).toFixed(3)+')');cg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=cg;g.fillRect(ox-cr,oy-cr,cr*2,cr*2)}
