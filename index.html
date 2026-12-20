@@ -342,8 +342,8 @@ body:has(.stage) #pj-analytics-toggle{top:max(12px,env(safe-area-inset-top));bot
 body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui{top:12px;bottom:65px;padding:12px}.stage .hint{bottom:12px}}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
-.stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,7vh,64px)} 
-@media(max-height:620px){.stage .stage-ui .pills{margin-top:20px}}
+.stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(64px,calc(100dvh - 440px),208px)} 
+@media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 440px),120px)}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 </head>
