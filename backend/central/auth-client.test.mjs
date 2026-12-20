@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createAuthClient} from '../../js/auth-client.mjs';
+test('browser client requires same-site HTTPS and sends credentials',async()=>{for(const u of ['https://x.workers.dev','http://api.prajapatijaishi.com.np','https://prajapatijaishi.com.np.evil.test'])assert.throws(()=>createAuthClient(u));const calls=[];const c=createAuthClient('https://api.prajapatijaishi.com.np',async(url,opts)=>{calls.push({url,...opts});return {ok:true,json:async()=>({user:{id:'a'}})};});await c.login('google-token');await c.me();await c.logout();assert.deepEqual(calls.map(x=>x.method),['POST','GET','POST']);assert.ok(calls.every(x=>x.credentials==='include'&&x.redirect==='error'));assert.equal(calls[0].headers.Authorization,'Bearer google-token');assert.deepEqual(calls[1].headers,{});});

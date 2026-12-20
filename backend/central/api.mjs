@@ -1,4 +1,5 @@
 import { createSession, readSession, revokeSession } from './sessions.mjs';
+import { sessionCookie, readCookie, clearCookie } from './cookies.mjs';
 import { consumeGoogleToken } from './replay.mjs';
 import { GOOGLE_CLIENT_ID } from './config.mjs';
 // Private API foundation. Authentication uses Google-issued ID tokens.
@@ -34,7 +35,7 @@ export async function identity(token, audience) {
 }
 export default {async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
-  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
+  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
   if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
@@ -50,26 +51,33 @@ export default {async fetch(req,env){
     const {success}=await env.AUTH_LIMITER.limit({key:ip});
     if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
   }catch{return reply({error:'service unavailable'},503);}
-  const token=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];
+  const bearer=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];
+  if(req.method==='POST'&&req.headers.get('Origin')!==origin)return reply({error:'forbidden'},403);
+  const cookie=readCookie(req.headers.get('Cookie'));
   if(path==='/v1/session'&&req.method==='POST'){
-    // Existing accounts only. Registration and browser login remain disabled.
+    // Existing accounts only. Registration remains disabled.
     if(req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
     let principal;
-    try{principal=await identity(token,GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+    try{principal=await identity(bearer,GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
     try{
       const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user)return reply({error:'unauthorized'},401);
-      if(!await consumeGoogleToken(env.USERS,token,principal.expires))return reply({error:'unauthorized'},401);
+      if(!await consumeGoogleToken(env.USERS,bearer,principal.expires))return reply({error:'unauthorized'},401);
       const session=await createSession(env.USERS,user.id);
-      return reply({session,user},201);
+      if(cookie)await revokeSession(env.USERS,cookie);
+      headers['Set-Cookie']=sessionCookie(session.token,session.expires);
+      return reply({expires:session.expires,user},201);
     }catch{return reply({error:'service unavailable'},503)}
   }
+  if(cookie&&bearer)return reply({error:'unauthorized'},401);
+  const token=cookie||bearer;
   if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return reply({error:'unauthorized'},401);
   try{
     const session=await readSession(env.USERS,token);
-    if(!session)return reply({error:'unauthorized'},401);
+    if(!session){if(cookie)headers['Set-Cookie']=clearCookie();return reply({error:'unauthorized'},401);}
     if(path==='/v1/logout'&&req.method==='POST'){
       await revokeSession(env.USERS,token);
+      headers['Set-Cookie']=clearCookie();
       return reply({ok:true});
     }
     const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE id=?').bind(session.user_id).first();
