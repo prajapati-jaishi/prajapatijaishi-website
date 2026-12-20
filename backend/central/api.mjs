@@ -1,3 +1,4 @@
+import { createSession, readSession, revokeSession } from './sessions.mjs';
 import { GOOGLE_CLIENT_ID } from './config.mjs';
 // Private API foundation. Authentication uses Google-issued ID tokens.
 const origin = 'https://prajapatijaishi.com.np';
@@ -48,15 +49,30 @@ export default {async fetch(req,env){
     const {success}=await env.AUTH_LIMITER.limit({key:ip});
     if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
   }catch{return reply({error:'service unavailable'},503);}
-  let principal;
-  try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+  const token=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];
+  if(path==='/v1/session'&&req.method==='POST'){
+    // Existing accounts only. Registration and browser login remain disabled.
+    if(req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
+    let principal;
+    try{principal=await identity(token,GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+    try{
+      const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
+      if(!user)return reply({error:'unauthorized'},401);
+      const session=await createSession(env.USERS,user.id);
+      return reply({session,user},201);
+    }catch{return reply({error:'service unavailable'},503)}
+  }
+  if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return reply({error:'unauthorized'},401);
   try{
-    if(path==='/v1/me'&&req.method==='POST'){
-      await env.USERS.prepare('INSERT INTO users(id,auth_issuer,auth_subject,display_name) VALUES(?,?,?,?) ON CONFLICT(auth_issuer,auth_subject) DO NOTHING').bind(crypto.randomUUID(),issuer,principal.sub,principal.name).run();
+    const session=await readSession(env.USERS,token);
+    if(!session)return reply({error:'unauthorized'},401);
+    if(path==='/v1/logout'&&req.method==='POST'){
+      await revokeSession(env.USERS,token);
+      return reply({ok:true});
     }
-    const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
-    if(!user) return reply({error:'register first'},404);
-    if(path==='/v1/me'&&['GET','POST'].includes(req.method)) return reply({user});
+    const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE id=?').bind(session.user_id).first();
+    if(!user)return reply({error:'unauthorized'},401);
+    if(path==='/v1/me'&&req.method==='GET')return reply({user});
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
       return reply({portfolios:rows.results});
