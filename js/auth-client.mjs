@@ -7,5 +7,5 @@ export function createAuthClient(apiOrigin,fetcher=globalThis.fetch){
   if(!res.ok)throw Object.assign(Error('Authentication request failed'),{status:res.status});
   return res.json();
  }
- return Object.freeze({login:credential=>request('/v1/session','POST',{Authorization:'Bearer '+credential}),me:()=>request('/v1/me'),logout:()=>request('/v1/logout','POST')});
+ return Object.freeze({login:(credential,consent=false)=>request('/v1/session','POST',{Authorization:'Bearer '+credential,...(consent===true?{'X-Registration-Consent':'v1'}:{})}),me:()=>request('/v1/me'),logout:()=>request('/v1/logout','POST')});
 }
