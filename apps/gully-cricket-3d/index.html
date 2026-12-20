@@ -390,7 +390,21 @@ let S={state:'menu',id:0,li:2,shots:[],fielders:[],runs:0,wk:0,legal:0,target:0}
 let banner=null,particles=[],lastCfg=null;
 let pausedAt=null;
 const MATCH_KEY='pj-gully-advanced-v1d-engine-match-v1';
-function savedMatch(){if(cloudSession)return cloudSession.checkpoint;try{const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null');return x&&x.version===1&&x.state&&x.state.cfg&&Array.isArray(x.state.bat)&&Array.isArray(x.state.bowlers)?x:null}catch(e){return null}}
+function savedMatch(){
+  if(cloudSession)return cloudSession.checkpoint;
+  try{
+    const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null'),s=x?.state;
+    if(x?.version!==1||!s?.cfg||!s.you||!s.opp||!Array.isArray(s.bat)||!Array.isArray(s.bowlers))return null;
+    // Guest checkpoints also feed scorecards and career records. Keep their
+    // local modes and photos, but never interpolate untyped scores or URLs.
+    const count=n=>Number.isSafeInteger(n)&&n>=0;
+    if(![s.runs,s.wk,s.legal,s.dots,s.fours,s.sixes,s.extras,x.fours,x.sixes].every(count))return null;
+    if(!s.bat.every(p=>[p.r,p.b,p.f4,p.f6].every(count)&&(!p.face||safeFace(p.face))))return null;
+    if(!s.bowlers.every(p=>[p.r,p.w,p.balls].every(count)&&(!p.face||safeFace(p.face))))return null;
+    if(s.cfg.daily && (typeof s.cfg.daily!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s.cfg.daily)))return null;
+    return x;
+  }catch(e){return null}
+}
 window.pjCricketCheckpoint=()=>cloudSession?structuredClone(cloudSession.checkpoint):savedMatch();
 function clearMatch(){if(cloudSession){cloudSession.checkpoint=null;return}try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
 function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}

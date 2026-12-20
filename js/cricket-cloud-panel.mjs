@@ -68,7 +68,7 @@ function requireActive(){
 button('connect').onclick=()=>{
   if(busy || engine.active())return;
   clear();
-  run(async g=>{
+  return run(async g=>{
     const me=await auth.me();
     if(g!==generation)return;
     const rows=await cloud.connect(me.user.id);

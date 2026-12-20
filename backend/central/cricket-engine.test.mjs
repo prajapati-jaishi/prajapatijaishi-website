@@ -12,7 +12,7 @@ function element(){
     prepend(n){this.children.unshift(n)},replaceChildren(...nodes){this.children=nodes},
     set innerHTML(html){this.children=html?[element(),element()]:[]}};
 }
-function game(dir,both=false){
+function game(dir,both=false,superOver=false){
   const html=readFileSync(new URL('../../apps/'+dir+'/index.html',import.meta.url),'utf8');
   const script=html.split('<script>')[1].split('</script>')[0];
   const elements={},storage=new Map(),writes=[],window={addEventListener:noop};
@@ -20,13 +20,13 @@ function game(dir,both=false){
   // Execute the real save, restore, scoring and innings code without canvas or timers.
   runInNewContext(script.slice(0,script.lastIndexOf('setAir(R.aerial);setSnd();setLang();setStyle();size();'))+`
     buildBG=()=>{};R.muted=true;voiceOn=false;
-    startMatch({mode:'quick',team:'NEP',opp:'IND',overs:5,diff:'normal',venue:'stadium',both,inn:1});
-    window.test={state:()=>S,runup,finishBall,nextBall,finish,second:()=>startMatch(S.next2)};
-  }`,{window,document,both,structuredClone,addEventListener:noop,performance,location:{},navigator:{},setTimeout:noop,requestAnimationFrame:noop,
+    startMatch({mode:superOver?'super':'quick',team:'NEP',opp:'IND',overs:superOver?1:5,diff:superOver?'easy':'normal',venue:'stadium',both,inn:1});
+    window.test={state:()=>S,resumeSaved,runup,finishBall,nextBall,finish,second:()=>startMatch(S.next2)};
+  }`,{window,document,both,superOver,structuredClone,addEventListener:noop,performance,location:{},navigator:{},setTimeout:noop,requestAnimationFrame:noop,
     matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>{writes.push(k);storage.set(k,v)},removeItem:k=>{writes.push(k);storage.delete(k)}}});
   writes.length=0;
-  return {writes,...window.test,...window.pjCricketBridge(reconstruct),storage,elements,
+  return {window,writes,...window.test,...window.pjCricketBridge(reconstruct),storage,elements,
     read:()=>JSON.parse(JSON.stringify(window.pjCricketCheckpoint()))};
 }
 
@@ -54,6 +54,24 @@ for(const dir of ['gully-cricket','gully-cricket-3d']){
     assert.deepEqual(g.writes,[]);
     assert.equal(g.read().state.runs,0);
   });
+  test(dir+' supports Super Over run outs and preserves guest resume',()=>{
+    const g=game(dir,false,true);
+    g.restore(g.read());
+    const fielder=g.state().fielders[1].player;
+    g.finishBall({runout:true,runs:1,who:'non',fielder,text:'Run out',textNe:'Run out'});
+    g.nextBall();g.runup();
+    g.restore(g.read());
+    assert.equal(g.state().wk,1);
+    assert.equal(g.state().bw.w,0);
+    g.leave();g.resumeSaved();
+    assert.equal(g.state().wk,0);
+    assert.equal(g.state().cfg.mode,'super');
+    const key=[...g.storage.keys()].find(k=>k.includes('match'));
+    const guest=g.read();
+    guest.state.bat[0].face='x" onerror="alert(1)';
+    g.storage.set(key,JSON.stringify(guest));
+    assert.equal(g.read(),null);
+  });
   test(dir+' restores both innings with the correct target',()=>{
     const g=game(dir,true);
     g.restore(g.read());
@@ -78,6 +96,56 @@ for(const dir of ['gully-cricket','gully-cricket-3d']){
       assert.equal(g.state(),original);assert.equal(g.active(),false);
     }
     assert.deepEqual(g.storage,guest);
+    assert.deepEqual(g.writes,[]);
+  });
+}
+
+// Drive the real panel handlers with a delayed transport and a selectable history.
+for(const dir of ['gully-cricket','gully-cricket-3d']){
+  test(dir+' panel binds saves to restored selection and discards late restores',async()=>{
+    const g=game(dir),checkpoint=g.read(),buttons={},listeners={},select=element(),status=element();
+    const root={dataset:{version:dir.endsWith('3d')?'3d':'normal'},querySelector:key=>{
+      if(key==='p')return status;
+      if(key==='select')return select;
+      return buttons[key.split('"')[1]]??=element();
+    }};
+    let saves=0,conflict=false,late=false;
+    const pending=Promise.withResolvers();
+    const cloud={
+      clear:noop,connect:async()=>['a','b'].map(id=>({id,status:'started'})),
+      resume:async()=>late?pending.promise:structuredClone(checkpoint),
+      save:async()=>{saves++;if(conflict)throw Object.assign(Error(),{status:409});return saves}
+    };
+    const panel=readFileSync(new URL('../../js/cricket-cloud-panel.mjs',import.meta.url),'utf8');
+    runInNewContext(panel.replace(/^import .*$/gm,''),{
+      document:{createElement:element,getElementById:()=>root,addEventListener:noop},
+      window:{...g.window,addEventListener:(k,fn)=>listeners[k]=fn},
+      createAuthClient:()=>({me:async()=>({user:{id:'user'}})}),createDataSync:noop,
+      cricketCloud:()=>cloud,confirm:()=>true,reconstruct
+    });
+    await buttons.connect.onclick();
+    select.value='a';
+    await buttons.load.onclick();
+    assert.equal(g.active(),true);
+    select.value='b';select.onchange();
+    assert.equal(buttons.save.disabled,true);
+    await buttons.save.onclick();
+    assert.equal(saves,0);
+    select.value='a';select.onchange();
+    await buttons.save.onclick();
+    assert.equal(saves,1);
+    conflict=true;
+    await buttons.save.onclick();
+    assert.match(status.textContent,/conflict/);
+    assert.equal(buttons.finish.disabled,true);
+    await buttons.save.onclick();
+    assert.equal(saves,2);
+    late=true;
+    const load=buttons.load.onclick();
+    listeners.pagehide();
+    pending.resolve(checkpoint);
+    await load;
+    assert.equal(g.active(),false);
     assert.deepEqual(g.writes,[]);
   });
 }
