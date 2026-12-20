@@ -341,7 +341,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
   <div class="stage-ui">
-    <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start a journey to the galaxies">
+    <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
       <span class="ring" aria-hidden="true"></span>
       <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.jpg" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high" decoding="async"></picture>
       <span class="wave" aria-hidden="true">👋</span>
@@ -350,7 +350,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="tagline">Technology · Finance · Innovation</p>
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
-    <button type="button" id="tourStart" style="margin:12px auto;padding:12px 22px;border:1px solid #a9c7ff;border-radius:30px;background:#142c65;color:white;font:700 17px Mukta,sans-serif;cursor:pointer">✦ Start Universe Tour</button><nav class="pills" aria-label="Open a section">
+    <nav class="pills" aria-label="Open a section">
       <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
     <div class="featured" aria-label="Featured apps">
@@ -360,7 +360,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     </div>
   </div>
   <div id="universeTour" hidden style="position:absolute;z-index:20;left:50%;bottom:5%;transform:translateX(-50%);width:min(90%,540px);padding:16px;background:#07132bea;color:white;border:1px solid #829bd0;border-radius:18px;text-align:center;box-sizing:border-box"><small id="tourCount"></small><h2 id="tourTitle" style="margin:4px 0;color:white"></h2><p id="tourText" style="margin:8px 0" aria-live="polite"></p><a id="tourLink" style="display:inline-block;color:#fff;background:#244e91;border-radius:20px;padding:8px 18px">Explore</a><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourVoice">Voice on</button><button type="button" id="tourExit">Skip tour</button></div></div><button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
-  <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
+  <p class="hint"><b id="trip">Tap my photo to explore my universe</b><br><span class="jh">Explore each galaxy · skip or pause anytime</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
 </div>
 <div class="sheet" id="sheet">
 <header class="top"><div class="wrap">
@@ -830,7 +830,7 @@ var sky=(function(){
     if(warp>.3&&!wasWarp)spaceSound.whoosh();wasWarp=warp>.3;
     var p=0;for(var j=0;j<PH.length;j++)if(t>=PH[j][0])p=j;
     if(!journey)p=-2;
-    if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to fly to the galaxies':PH[p][1]}
+    if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to explore my universe':PH[p][1]}
     if(me)me.classList.toggle('boost',climb>.3&&t<44.5);
   }
   function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}else if(!homing&&clock>=40)clock=34;if(journey&&clock>30&&clock<44)cruise+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
@@ -844,7 +844,7 @@ var sky=(function(){
   function start(){ask();spaceSound.start();journey=true;homing=false;cruise=0;clock=9;stage.classList.add('trip');if(me){me.classList.add('flying');me.setAttribute('aria-pressed','true')}play()}
   function home(){homing=true;if(clock<44)clock=44;spaceSound.stop(4.5)}
   function stop(){spaceSound.stop(1);journey=false;homing=false;clock=0;stage.classList.remove('trip');if(me){me.classList.remove('flying');me.setAttribute('aria-pressed','false')}}
-  if(me){me.addEventListener('click',function(){journey?home():start()});me.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();journey?home():start()}})}
+  
   c.addEventListener('click',function(){
     ask();if(!journey||phase>=4)return;
     var t=clock%L,n=PH[(phase+1)%PH.length][0];clock=clock-t+(n>t?n:L+n);if(!running)draw(0,0)});
@@ -1207,8 +1207,8 @@ let active=false,paused=false,voice=true,i=0,timer=0;const speech=window.speechS
 function show(){cancel();const s=stops[i];$('tourCount').textContent='GALAXY '+(i+1)+' / '+stops.length;$('tourTitle').textContent=s[0];$('tourText').textContent=s[1];$('tourLink').href=s[2];$('tourLink').textContent='Explore '+(i===0?'About Me':s[0]);sky.seek(s[3]);if(!paused){narrate();timer=setTimeout(()=>i===stops.length-1?end():advance(1),10000)}}
 function advance(d){i=Math.max(0,Math.min(stops.length-1,i+d));show()}
 function end(){if(!active)return;active=false;cancel();panel.hidden=true;stage.classList.remove('guided');sky.stop();sky.play()}
-$('tourStart').onclick=()=>{active=true;paused=false;i=0;panel.hidden=false;stage.classList.add('guided');$('tourPause').textContent='Pause';sky.start();show();$('tourExit').focus()};
-$('tourPrev').onclick=()=>advance(-1);$('tourNext').onclick=()=>i===stops.length-1?end():advance(1);$('tourExit').onclick=()=>{end();$('tourStart').focus()};$('tourLink').addEventListener('click',end);
+function begin(){if(active)return;active=true;paused=false;i=0;panel.hidden=false;stage.classList.add('guided');$('tourPause').textContent='Pause';sky.start();show();$('tourExit').focus()} $('me').addEventListener('click',begin);$('me').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}});
+$('tourPrev').onclick=()=>advance(-1);$('tourNext').onclick=()=>i===stops.length-1?end():advance(1);$('tourExit').onclick=()=>{end();$('me').focus()};$('tourLink').addEventListener('click',end);
 $('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){cancel();sky.pause()}else{sky.play();show()}};
 $('tourVoice').onclick=()=>{voice=!voice;$('tourVoice').textContent=voice?'Voice on':'Voice off';if(speech)speech.cancel();if(voice&&!paused)narrate()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)end()});window.addEventListener('hashchange',end);document.addEventListener('keydown',e=>{if(active&&e.key==='Escape')end()});
