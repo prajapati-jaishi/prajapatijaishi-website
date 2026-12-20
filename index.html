@@ -335,7 +335,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.app{min-width:0;overflow-wrap:anywhere}}
 #universeTour{bottom: max(12px,env(safe-area-inset-bottom)) !important;width:min(96%,560px)!important;padding:8px 12px!important;background:linear-gradient(0deg,rgba(5,10,24,.94),rgba(5,10,24,.48))!important;border:0!important;border-radius:12px!important}#universeTour h2{font-size:clamp(19px,4vw,25px);line-height:1.15}#universeTour #tourText{font-size:clamp(13px,3.5vw,16px);line-height:1.3;margin:4px 0!important}#universeTour #tourCount{font-size:11px}#universeTour #tourLink{font-size:14px;padding:4px 12px!important}#universeTour button{padding:4px 9px!important;font-size:12px!important;min-height:44px!important}#universeTour>div{gap:4px!important;margin-top:4px!important} .stage.guided #universeTour{box-shadow:none} 
 #universeTour[hidden]{display:none!important}#universeTour button{font:600 14px Mukta,sans-serif;color:white;background:#1c3058;border:1px solid #829bd0;border-radius:18px;padding:8px 12px;min-height:44px;cursor:pointer}.stage.guided .stage-ui,.stage.guided .hint{visibility:hidden}.stage.guided #universeTour{visibility:visible}
-</style>
+ .stage .stage-ui{top:50%;transform:translateY(-50%);padding:12px 20px}.stage .universe-invite{color:#f5d478;font-size:15px;font-weight:700;margin:16px auto 0}.stage .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;gap:8px;margin:18px auto 0}.stage .pills a{border-radius:14px;padding:8px 12px;background:#101d3bb0;box-shadow:none;border:1px solid #ffffff38}.stage .pills a:last-child{grid-column:1/-1}.stage .pills a:hover{background:#ffffff30}.app-featured-links .featured{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.app-featured-links .featured a{flex:1 1 140px}.stage .hint[hidden]{display:none!important}@media(max-height:620px){.stage .me{width:90px}.stage .stage-ui{top:46%}.stage .universe-invite{margin:8px auto}.stage .pills{margin-top:8px;gap:4px}.stage .pills a{padding:4px 8px}} </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 </head>
 <body>
@@ -349,19 +349,14 @@ html:not(.js) .stage{position:relative;height:100vh}
     </div>
     <h1>Prajapati Jaishi</h1>
     <p class="tagline">Technology · Finance · Innovation</p>
-    <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
-    <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
+    <p class="role">Building tools. Connecting possibilities.</p><p class="universe-invite">✦ Tap my photo to explore my universe</p>
     <nav class="pills" aria-label="Open a section">
       <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
-    <div class="featured" aria-label="Featured apps">
-      <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
-      <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
-      <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
-    </div>
+    
   </div>
   <div id="universeTour" hidden style="position:absolute;z-index:20;left:50%;bottom:5%;transform:translateX(-50%);width:min(90%,540px);padding:16px;background:#07132bea;color:white;border:1px solid #829bd0;border-radius:18px;text-align:center;box-sizing:border-box"><small id="tourCount"></small><h2 id="tourTitle" style="margin:4px 0;color:white"></h2><p id="tourText" style="margin:8px 0" aria-live="polite"></p><a id="tourLink" style="display:inline-block;color:#fff;background:#244e91;border-radius:20px;padding:8px 18px">Explore</a><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourVoice">Voice on</button><button type="button" id="tourExit">Skip tour</button></div></div><button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
-  <p class="hint"><b id="trip">Tap my photo to explore my universe</b><br><span class="jh">Explore each galaxy · skip or pause anytime</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
+  <p class="hint" hidden><b id="trip">Tap my photo to explore my universe</b></p>
 </div>
 <div class="sheet" id="sheet">
 <header class="top"><div class="wrap">
@@ -381,7 +376,9 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <main id="top">
 
-<section class="band" id="about"><div class="wrap"><div class="about-hero"><img src="img/portrait.jpg" alt="Prajapati Jaishi" width="112" height="112" loading="lazy" decoding="async"><div><h2>Prajapati Jaishi</h2><p class="about-role">Database Professional · Technology Enthusiast</p><p class="about-origin">From Nepal to the world</p></div></div><div class="about-story"><h3>My Story</h3><p class="lead">I am a technology professional from Nepal with over a decade of experience in database administration, banking technology and enterprise systems.</p><p>My interests extend beyond databases into artificial intelligence, financial technology and building digital tools that simplify everyday life.</p></div><div class="about-metrics"><div><b>10+</b><span>Years of experience</span></div><div><b>OCP</b><span>Oracle certified</span></div><div><b>24/7</b><span>Critical systems support</span></div><div><b>3</b><span>Organizations</span></div></div><div id="career" style="margin-top:40px">
+<section class="band" id="about"><div class="wrap"><div class="about-hero"><img src="img/portrait.jpg" alt="Prajapati Jaishi" width="112" height="112" loading="lazy" decoding="async"><div><h2>Prajapati Jaishi</h2><p class="about-role">Database Professional · Technology Enthusiast</p><p class="about-origin">From Nepal to the world</p></div></div><div class="about-story"><h3>My Story</h3><p class="role">Oracle Database Administrator and builder of small, useful apps</p>
+    <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
+    <p class="lead">I am a technology professional from Nepal with over a decade of experience in database administration, banking technology and enterprise systems.</p><p>My interests extend beyond databases into artificial intelligence, financial technology and building digital tools that simplify everyday life.</p></div><div class="about-metrics"><div><b>10+</b><span>Years of experience</span></div><div><b>OCP</b><span>Oracle certified</span></div><div><b>24/7</b><span>Critical systems support</span></div><div><b>3</b><span>Organizations</span></div></div><div id="career" style="margin-top:40px">
   <h2>My Professional Journey</h2>
   <div class="job" data-fold="book">
     <div><div class="when">2025</div><div class="org">Texas, USA</div></div>
@@ -451,7 +448,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 
 
-<section class="band apps" id="apps"><div class="wrap">
+<section class="band apps" id="apps"><div class="wrap"><div class="app-featured-links"><div class="featured" aria-label="Featured apps">
+      <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
+      <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
+      <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
+    </div></div>
   <h2>Apps for real-life problems</h2>
   <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
   <div class="app-groups" id="appgrid"></div>
