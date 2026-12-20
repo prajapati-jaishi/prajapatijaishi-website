@@ -1,0 +1,8 @@
+# Praz Central — schema foundation (not deployed)
+Five independent D1 databases: USERS, INVEST, CRICKET, APPS, AUDIT. Apply each 0001.sql only to its matching database. No credentials or production data belong in this repository.
+## Security contract
+Use a managed OpenID Connect identity provider. Validate issuer, audience, signature, expiry and nonce/state as applicable; derive the internal user ID server-side from issuer and subject. Never trust a client-supplied owner ID. Every read/write must enforce ownership, use bound SQL parameters, and validate payloads. Cross-database references are logical, not SQL foreign keys. Account deletion must be orchestrated across databases with retries. Do not store passwords, brokerage credentials or tokens in these tables. Audit events must exclude secrets and portfolio contents.
+## Integration
+Portfolio transactions are the source of truth; decimal strings require strict validation and decimal arithmetic in the API. Existing local data must be imported only after explicit user approval and ownership checks. Cricket scorecards may contain compact delivery history; client-generated results remain unverified and must not qualify for trusted competitive rankings. Use stable IDs for idempotent imports, revision checks for saves, and local retry queues. No application integration yet.
+## Next steps
+Choose identity provider, provision D1 databases, bind to a separate Worker, implement authenticated API and tests, then integrate clients. Test migrations on local D1, test authorization and cross-user isolation, backup/restore and deletion before production. Configure deployment secrets through GitHub or Cloudflare, never in chat or source. Existing website and Worker remain unchanged.

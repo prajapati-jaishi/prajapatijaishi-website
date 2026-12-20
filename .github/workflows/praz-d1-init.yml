@@ -1,0 +1,51 @@
+name: Initialize Praz D1 schemas
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: praz-d1-schema
+  cancel-in-progress: false
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply initial schemas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,sqlite3,pathlib
+          token=os.environ['CLOUDFLARE_API_TOKEN']
+          account=os.environ['CLOUDFLARE_ACCOUNT_ID']
+          if not token or not account: raise SystemExit('Configure both Cloudflare secrets first')
+          base=f'https://api.cloudflare.com/client/v4/accounts/{account}/d1/database'
+          def api(url,body=None):
+              req=urllib.request.Request(url,data=None if body is None else json.dumps(body).encode(),headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)
+              if not data.get('success'): raise RuntimeError('Cloudflare API operation failed')
+              return data['result']
+          plans=[]
+          for name in ['users','invest','cricket','apps','audit']:
+              sql=pathlib.Path(f'backend/central/migrations/{name}/0001.sql').read_text()
+              local=sqlite3.connect(':memory:')
+              local.executescript(sql)
+              expected={r[0] for r in local.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              dbs=api(base+'?name=praz-'+name)
+              matches=[d for d in dbs if d['name']=='praz-'+name]
+              if len(matches)!=1: raise RuntimeError('Missing or ambiguous database: '+name)
+              url=base+'/'+matches[0]['uuid']+'/query'
+              existing={r['name'] for result in api(url,{'sql':"SELECT name FROM sqlite_master WHERE type='table'"}) for r in result.get('results',[])}
+              existing={n for n in existing if not n.startswith(('sqlite_','_cf_'))}
+              if existing: raise RuntimeError('Database not empty; inspect before migration: '+name)
+              plans.append((name,url,sql,expected))
+          for name,url,sql,expected in plans:
+              api(url,{'sql':sql})
+              actual={r['name'] for result in api(url,{'sql':"SELECT name FROM sqlite_master WHERE type='table'"}) for r in result.get('results',[])}
+              if not expected.issubset(actual): raise RuntimeError('Verification failed: '+name)
+              print('Verified praz-'+name+': '+', '.join(sorted(expected)))
+          PY
