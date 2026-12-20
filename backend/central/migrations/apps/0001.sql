@@ -1,0 +1,1 @@
+CREATE TABLE app_records (user_id TEXT NOT NULL, app_id TEXT NOT NULL, record_id TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0 CHECK(revision>=0), data_json TEXT NOT NULL CHECK(json_valid(data_json)), updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,app_id,record_id));
