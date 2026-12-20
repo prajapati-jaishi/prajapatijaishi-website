@@ -40,7 +40,7 @@ export async function identity(token, audience) {
 }
 export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_ACCOUNT_DELETION==='true')await processDeletions(env);},async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
-  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
+  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Expected-Owner'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
   if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
@@ -101,11 +101,15 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     if(env.ENABLE_ACCOUNT_DELETION==='true'){
       if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(path==='/v1/account/delete'&&req.method==='POST'){
+        if(cookie&&req.headers.get('X-Expected-Owner')!==user.id)return reply({error:'account changed'},412);
         const status=await requestDeletion(env,user.id,req,t=>identity(t,GOOGLE_CLIENT_ID),(t,e)=>consumeGoogleToken(env.USERS,t,e));
         if(status===202)headers['Set-Cookie']=clearCookie();
         return reply(status===202?{accepted:true}:{error:'deletion rejected'},status);
       }
     }
+    const expected=req.headers.get('X-Expected-Owner');
+    // Browser data calls must bind to the account shown in the UI. Bearer clients remain compatible.
+    if((expected!==null&&expected!==user.id)||(cookie&&path!=='/v1/me'&&expected!==user.id))return reply({error:'account changed'},412);
     if(path==='/v1/me'&&req.method==='GET')return reply({user});
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
