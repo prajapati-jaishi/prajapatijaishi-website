@@ -1,4 +1,5 @@
 import { createSession, readSession, revokeSession } from './sessions.mjs';
+import { consumeGoogleToken } from './replay.mjs';
 import { GOOGLE_CLIENT_ID } from './config.mjs';
 // Private API foundation. Authentication uses Google-issued ID tokens.
 const origin = 'https://prajapatijaishi.com.np';
@@ -29,7 +30,7 @@ export async function identity(token, audience) {
   if(!jwk) throw Error('unauthorized');
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p))) throw Error('unauthorized');
-  return {sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
+  return {expires:claims.exp,sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
 }
 export default {async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
@@ -58,6 +59,7 @@ export default {async fetch(req,env){
     try{
       const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user)return reply({error:'unauthorized'},401);
+      if(!await consumeGoogleToken(env.USERS,token,principal.expires))return reply({error:'unauthorized'},401);
       const session=await createSession(env.USERS,user.id);
       return reply({session,user},201);
     }catch{return reply({error:'service unavailable'},503)}
