@@ -1,3 +1,4 @@
+import {registrationAllowed,provisionUser} from './registration.mjs';
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
@@ -40,7 +41,7 @@ export async function identity(token, audience) {
 }
 export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_ACCOUNT_DELETION==='true')await processDeletions(env);},async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
-  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Expected-Owner'});
+  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Expected-Owner, X-Registration-Consent'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
   if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
@@ -65,16 +66,18 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
   if(req.method==='POST'&&req.headers.get('Origin')!==origin)return reply({error:'forbidden'},403);
   const cookie=readCookie(req.headers.get('Cookie'));
   if(path==='/v1/session'&&req.method==='POST'){
-    // Existing accounts only. Registration remains disabled.
+    // New accounts require explicit consent and independent feature gates.
     if(req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
     let principal;
     try{principal=await identity(bearer,GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
     if(pilot&&principal.sub!==approvedSubject)return reply({error:'unauthorized'},401);
     try{
-      const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
-      if(!user)return reply({error:'unauthorized'},401);
-      if(env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
+      let user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
+      if(!user&&!registrationAllowed(env,req.headers.get('X-Registration-Consent')))return reply({error:'unauthorized'},401);
+      if(user&&env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(!await consumeGoogleToken(env.USERS,bearer,principal.expires))return reply({error:'unauthorized'},401);
+      if(!user)user=await provisionUser(env.USERS,principal);
+      if(env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       const session=await createSession(env.USERS,user.id);
       if(cookie)await revokeSession(env.USERS,cookie);
       headers['Set-Cookie']=sessionCookie(session.token,session.expires);
