@@ -1,3 +1,4 @@
+import { GOOGLE_CLIENT_ID } from './config.mjs';
 // Private API foundation. Authentication uses Google-issued ID tokens.
 const origin = 'https://prajapatijaishi.com.np';
 const issuer = 'https://accounts.google.com';
@@ -37,9 +38,9 @@ export default {async fetch(req,env){
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
   const path=new URL(req.url).pathname;
   if(path==='/health'&&req.method==='GET') return reply({service:'praz-central',version:1});
-  if(!env.GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
+  if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
   let principal;
-  try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],env.GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+  try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
   try{
     if(path==='/v1/me'&&req.method==='POST'){
       await env.USERS.prepare('INSERT INTO users(id,auth_issuer,auth_subject,display_name) VALUES(?,?,?,?) ON CONFLICT(auth_issuer,auth_subject) DO NOTHING').bind(crypto.randomUUID(),issuer,principal.sub,principal.name).run();
