@@ -872,7 +872,7 @@ var sky=(function(){
       g.globalAlpha=1}
     // warp flash
     if(warp>.05){var wf=g.createRadialGradient(ox,oy,0,ox,oy,Math.max(W,H)*.7);wf.addColorStop(0,'rgba(190,215,255,'+(warp*.22).toFixed(3)+')');wf.addColorStop(1,'rgba(190,215,255,0)');g.fillStyle=wf;g.fillRect(0,0,W,H)}
-    if(stage.classList.contains('guided'))cinematic(dt);
+    // Guided tour uses the original continuous perspective flight renderer.
     // caption and the traveller's rocket flame
     if(warp>.3&&!wasWarp)spaceSound.whoosh();wasWarp=warp>.3;
     var p=0;for(var j=0;j<PH.length;j++)if(t>=PH[j][0])p=j;
@@ -880,7 +880,7 @@ var sky=(function(){
     if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to explore my universe':PH[p][1]}
     if(me)me.classList.toggle('boost',climb>.3&&t<44.5);
   }
-  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}else if(!homing&&clock>=40)clock=34;if(journey&&clock>30&&clock<44)cruise+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
+  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}else if(!homing&&clock>=42)clock=33;if(journey&&clock>30&&clock<44)cruise+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
   function play(){if(document.hidden)return;if(running||calm){draw(0,0);return}running=true;last=0;raf=requestAnimationFrame(loop)}
   function pause(){running=false;cancelAnimationFrame(raf)}
   function par(){if(me){me.style.setProperty('--px',(-tx*14).toFixed(1)+'px');me.style.setProperty('--py',(-ty*14).toFixed(1)+'px')}}
@@ -1251,7 +1251,7 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 ['Break Time','Relax with cricket games, sports scores, videos and entertainment.','#breaktime',36],
 ['PrazBot','Meet your AI companion. Ask questions and explore new ideas.','apps/prazbot/index.html',37]];
 let active=false,paused=false,voice=true,i=0,timer=0;const speech=window.speechSynthesis;function cancel(){clearTimeout(timer);if(speech)speech.cancel()}function narrate(){if(!voice||!speech||typeof SpeechSynthesisUtterance==='undefined')return;try{const u=new SpeechSynthesisUtterance(stops[i][1]);u.lang='en-US';u.rate=.88;speech.speak(u)}catch(e){}}
-function show(){cancel();const s=stops[i];$('tourCount').textContent='GALAXY '+(i+1)+' / '+stops.length;$('tourTitle').textContent=s[0];$('tourText').textContent=s[1];$('tourLink').href=s[2];$('tourLink').textContent='Explore '+(i===0?'About Me':s[0]);sky.seek(s[3],i);if(!paused){narrate();timer=setTimeout(()=>i===stops.length-1?end():advance(1),14000)}}
+function show(){cancel();const s=stops[i];$('tourCount').textContent='GALAXY '+(i+1)+' / '+stops.length;$('tourTitle').textContent=s[0];$('tourText').textContent=s[1];$('tourLink').href=s[2];$('tourLink').textContent='Explore '+(i===0?'About Me':s[0]);if(i===0)sky.seek(9);if(!paused){narrate();timer=setTimeout(()=>i===stops.length-1?end():advance(1),14000)}}
 function advance(d){i=Math.max(0,Math.min(stops.length-1,i+d));show()}
 function end(){if(!active)return;active=false;cancel();panel.hidden=true;stage.classList.remove('guided');sky.stop();sky.play()}
 function begin(){if(active)return;active=true;paused=false;i=0;panel.hidden=false;stage.classList.add('guided');$('tourPause').textContent='Pause';sky.start();show();$('tourExit').focus()} $('me').addEventListener('click',begin);$('me').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}});
