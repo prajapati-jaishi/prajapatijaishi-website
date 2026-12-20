@@ -18,3 +18,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test backend/central/*.test.mjs
+      - run: python3 backend/central/verify-d1.test.py
