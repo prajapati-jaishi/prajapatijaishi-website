@@ -1,4 +1,4 @@
-import {registrationAllowed,provisionUser} from './registration.mjs';
+import {registrationAllowed,provisionUser,registrationLimit} from './registration.mjs';
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
@@ -74,6 +74,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     try{
       let user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user&&!registrationAllowed(env,req.headers.get('X-Registration-Consent')))return reply({error:'unauthorized'},401);
+      if(!user){const limit=await registrationLimit(env,ip);if(limit!==200){if(limit===429)headers['Retry-After']='60';return reply({error:limit===429?'too many requests':'service unavailable'},limit);}}
       if(user&&env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(!await consumeGoogleToken(env.USERS,bearer,principal.expires))return reply({error:'unauthorized'},401);
       if(!user)user=await provisionUser(env.USERS,principal);
