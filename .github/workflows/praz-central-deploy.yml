@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - name: Preliminary API tests
-        run: node --test backend/central/api.test.mjs
+        run: node --test backend/central/*.test.mjs
       - name: Resolve existing database bindings
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
