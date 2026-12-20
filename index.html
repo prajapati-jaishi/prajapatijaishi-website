@@ -333,6 +333,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 #breaktime .bk-description{color:inherit;opacity:.85;margin:8px 0 16px;max-width:65ch}#breaktime .bk-special{margin:16px 0}#breaktime .bk-feature{display:block;padding:20px;border:1px solid #9b87e9;border-radius:14px;color:inherit;text-decoration:none;background:#ffffff0c}#breaktime .bk-feature strong,#breaktime .bk-feature small{display:block}#breaktime .bk-feature small{margin-top:8px;opacity:.85}#breaktime .bk-card{animation:none;background:#ffffff0c;border-color:#ffffff30}#breaktime .bk-card .av{background:#5b479b}#breaktime .bk-card:hover,#breaktime .bk-card.on{border-color:#b9a8ff}#breaktime .bk-empty{grid-column:1/-1;padding:18px;border:1px dashed #ffffff40;border-radius:12px}#breaktime .bk-chips button{min-height:44px}#breaktime .bk-reel{overflow:hidden}#breaktime .bk-reel img{object-fit:cover}#breaktime .bk-card:focus-visible,#breaktime .bk-entry:focus-visible,#breaktime .bk-feature:focus-visible{outline:3px solid #b9a8ff;outline-offset:3px}@media(max-width:600px){#breaktime .bk-cards{grid-template-columns:1fr;gap:10px}#breaktime .bk-reels{grid-template-columns:repeat(2,minmax(0,1fr))}#breaktime .bk-paste input{min-width:0;width:100%;flex:1 1 100%}#breaktime .bk-paste button{flex:1 1 120px}}
 
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.app{min-width:0;overflow-wrap:anywhere}}
+#universeTour[hidden]{display:none!important}#universeTour button{font:600 14px Mukta,sans-serif;color:white;background:#1c3058;border:1px solid #829bd0;border-radius:18px;padding:8px 12px;min-height:44px;cursor:pointer}.stage.guided .stage-ui,.stage.guided .hint{visibility:hidden}.stage.guided #universeTour{visibility:visible}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 </head>
@@ -349,7 +350,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     <p class="tagline">Technology · Finance · Innovation</p>
     <p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
-    <nav class="pills" aria-label="Open a section">
+    <button type="button" id="tourStart" style="margin:12px auto;padding:12px 22px;border:1px solid #a9c7ff;border-radius:30px;background:#142c65;color:white;font:700 17px Mukta,sans-serif;cursor:pointer">✦ Start Universe Tour</button><nav class="pills" aria-label="Open a section">
       <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
     <div class="featured" aria-label="Featured apps">
@@ -358,7 +359,7 @@ html:not(.js) .stage{position:relative;height:100vh}
       <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
     </div>
   </div>
-  <button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
+  <div id="universeTour" hidden style="position:absolute;z-index:20;left:50%;bottom:5%;transform:translateX(-50%);width:min(90%,540px);padding:16px;background:#07132bea;color:white;border:1px solid #829bd0;border-radius:18px;text-align:center;box-sizing:border-box"><small id="tourCount"></small><h2 id="tourTitle" style="margin:4px 0;color:white"></h2><p id="tourText" style="margin:8px 0" aria-live="polite"></p><a id="tourLink" style="display:inline-block;color:#fff;background:#244e91;border-radius:20px;padding:8px 18px">Explore</a><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourVoice">Voice on</button><button type="button" id="tourExit">Skip tour</button></div></div><button class="snd" id="snd" type="button" aria-label="Turn sound off">🔊</button>
   <p class="hint"><b id="trip">Tap my photo to fly to the galaxies</b><br><span class="jh">Tap the sky to jump ahead · tap my photo to fly home</span><span class="nh">Move your finger or tilt your phone to steer</span></p>
 </div>
 <div class="sheet" id="sheet">
@@ -750,7 +751,7 @@ var sky=(function(){
     return s}
   function initFar(){if(sprites.length)return;var kinds=['s','e','s','s','e','s'],hues=[210,35,290,190,15,250];
     for(var i=0;i<6;i++)sprites.push(makeSprite(kinds[i],hues[i],.35+rnd()*.6));
-    var NM=['Andromeda','Triangulum','Whirlpool','Sombrero','Pinwheel','Large Magellanic Cloud','Cartwheel','Black Eye','Sunflower'];
+    var NM=['PrazInvest','Tech Hub','Everyday Apps','Break Time','PrazBot','About Me','PrazInvest','Tech Hub','Everyday Apps'];
     for(var k=0;k<9;k++)far.push({x:(rnd()*2-1)*(W<700?3.2:6),y:(rnd()*2-1)*(W<700?4.5:3.2),z0:5+k*3.2,s:sprites[k%6],r:rnd()*6.28,size:1.2+rnd()*1.6,name:NM[k]})}
 
   function size(){dpr=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;F=Math.min(W,H)*.9;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);if(!running)draw(0,0)}
@@ -810,7 +811,7 @@ var sky=(function(){
         if(Z<.2)continue;var s=F/Z,px=ox+x*s,py=oy+y*s;
         if(px<-4||px>W+4||py<-4||py>H+4)continue;var d=Math.min(3.2,Math.max(.9,s*.011));g.fillRect(px,py,d,d)}
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
-      if(D>3.2){g.globalAlpha=ga*Math.min(1,(D-3.2)/2);g.font='700 '+(small?15:18)+'px Mukta,system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff3cf';g.fillText('Milky Way',ox,oy+Math.min(H*.2,2.2*F/D)+16);g.font='600 12px Mukta,system-ui,sans-serif';g.fillStyle='#c9d6ff';g.fillText('our home galaxy',ox,oy+Math.min(H*.2,2.2*F/D)+32);g.globalAlpha=1}}
+      if(D>3.2){g.globalAlpha=ga*Math.min(1,(D-3.2)/2);g.font='700 '+(small?15:18)+'px Mukta,system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff3cf';g.fillText('Prajapati’s Universe',ox,oy+Math.min(H*.2,2.2*F/D)+16);g.font='600 12px Mukta,system-ui,sans-serif';g.fillStyle='#c9d6ff';g.fillText('Technology · Finance · Innovation',ox,oy+Math.min(H*.2,2.2*F/D)+32);g.globalAlpha=1}}
     // other galaxies drifting past
     var fa=bump(t,30.5,33,42.5,44.5),labels=[];
     if(fa>0){initFar();g.globalCompositeOperation='lighter';var u=cruise,PER=28.8;
@@ -849,7 +850,7 @@ var sky=(function(){
     var t=clock%L,n=PH[(phase+1)%PH.length][0];clock=clock-t+(n>t?n:L+n);if(!running)draw(0,0)});
   document.addEventListener('visibilitychange',function(){if(document.hidden)pause();else if(!document.getElementById('sheet').classList.contains('on'))play()});
   size();
-  return {play:play,pause:pause,start:start,stop:stop,seek:function(s){journey=s>=9;clock=s}};
+  return {play:play,pause:pause,start:start,stop:stop,seek:function(s){journey=s>=9;clock=s;draw(0,0)}};
 })();
 </script>
 <script>
@@ -1194,5 +1195,23 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
-</body>
+<script>
+(function(){const $=id=>document.getElementById(id),panel=$('universeTour'),stage=$('home');const stops=[
+['Welcome','Welcome to my digital universe. I am Prajapati Jaishi. Explore technology, finance and innovation.','#about',17],
+['PrazInvest','Explore financial markets, track IPOs and manage your investments.','#prazinvest',33],
+['Tech Hub','Discover databases, cloud computing, artificial intelligence and technology.','techhub/index.html',34],
+['Everyday Apps','Simplify everyday life with calculators, converters and practical digital tools.','#apps',35],
+['Break Time','Relax with cricket games, sports scores, videos and entertainment.','#breaktime',36],
+['PrazBot','Meet your AI companion. Ask questions and explore new ideas.','apps/prazbot/index.html',37]];
+let active=false,paused=false,voice=true,i=0,timer=0;const speech=window.speechSynthesis;function cancel(){clearTimeout(timer);if(speech)speech.cancel()}function narrate(){if(!voice||!speech||typeof SpeechSynthesisUtterance==='undefined')return;try{const u=new SpeechSynthesisUtterance(stops[i][1]);u.lang='en-US';u.rate=.88;speech.speak(u)}catch(e){}}
+function show(){cancel();const s=stops[i];$('tourCount').textContent='GALAXY '+(i+1)+' / '+stops.length;$('tourTitle').textContent=s[0];$('tourText').textContent=s[1];$('tourLink').href=s[2];$('tourLink').textContent='Explore '+(i===0?'About Me':s[0]);sky.seek(s[3]);if(!paused){narrate();timer=setTimeout(()=>i===stops.length-1?end():advance(1),10000)}}
+function advance(d){i=Math.max(0,Math.min(stops.length-1,i+d));show()}
+function end(){if(!active)return;active=false;cancel();panel.hidden=true;stage.classList.remove('guided');sky.stop();sky.play()}
+$('tourStart').onclick=()=>{active=true;paused=false;i=0;panel.hidden=false;stage.classList.add('guided');$('tourPause').textContent='Pause';sky.start();show();$('tourExit').focus()};
+$('tourPrev').onclick=()=>advance(-1);$('tourNext').onclick=()=>i===stops.length-1?end():advance(1);$('tourExit').onclick=()=>{end();$('tourStart').focus()};$('tourLink').addEventListener('click',end);
+$('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){cancel();sky.pause()}else{sky.play();show()}};
+$('tourVoice').onclick=()=>{voice=!voice;$('tourVoice').textContent=voice?'Voice on':'Voice off';if(speech)speech.cancel();if(voice&&!paused)narrate()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)end()});window.addEventListener('hashchange',end);document.addEventListener('keydown',e=>{if(active&&e.key==='Escape')end()});
+})();
+</script></body>
 </html>
