@@ -341,7 +341,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 body:has(.stage) #pj-analytics-toggle{top:max(12px,env(safe-area-inset-top));bottom:auto;right:12px;background:#101d3be6;color:white;border:1px solid #ffffff50;border-radius:50%;width:44px;height:44px;padding:0;margin:0;font-size:22px}
 body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui{top:12px;bottom:65px;padding:12px}.stage .hint{bottom:12px}}
-</style>
+ .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important} </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 </head>
 <body>
@@ -1202,7 +1202,7 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
-<script src="/js/analytics.js" defer></script>
+<script src="/js/analytics.js?v=185" defer></script>
 <script>
 (function(){const $=id=>document.getElementById(id),panel=$('universeTour'),stage=$('home');const stops=[
 ['Welcome','Welcome to my digital universe. I am Prajapati Jaishi. Explore technology, finance and innovation.','#about',17],
