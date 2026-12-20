@@ -572,7 +572,7 @@ function feed(no,head,body,cls,res){const el=$('feed');if(!el)return;const li=do
 function feedOver(){const el=$('feed');if(!el)return;const n=S.legal/6,r=S.overRuns||0;const li=document.createElement('li');li.className='ov';
   li.innerHTML=`<span></span><span></span>`;li.children[0].textContent=tx(`Over ${n} · ${r} run${r===1?'':'s'}`,`ओभर ${n} · ${r} रन`);li.children[1].textContent=`${S.you.code} ${S.runs}/${S.wk}`;el.prepend(li);S.overRuns=0}
 function logBall(t,c){S.over.push([t,c]);renderLog()}
-function renderLog(){$('log').innerHTML=`<em>This over</em>`+S.over.map(([t,c])=>`<i class="${c}">${t}</i>`).join('')}
+function renderLog(){const log=$('log'),head=document.createElement('em');head.textContent='This over';log.replaceChildren(head);for(const [t,c] of S.over){const item=document.createElement('i');item.className=String(c);item.textContent=String(t);log.append(item)}}
 function say(text,color='#fff',big=false,center=false){banner={text,color,big,center,t:performance.now()}}
 
 function runup(){
