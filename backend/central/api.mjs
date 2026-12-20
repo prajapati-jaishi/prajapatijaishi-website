@@ -1,0 +1,61 @@
+import { GOOGLE_CLIENT_ID } from './config.mjs';
+// Private API foundation. Authentication uses Google-issued ID tokens.
+const origin = 'https://prajapatijaishi.com.np';
+const issuer = 'https://accounts.google.com';
+const jwksUrl = 'https://www.googleapis.com/oauth2/v3/certs';
+const decode = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
+const parse = s => JSON.parse(new TextDecoder().decode(decode(s)));
+let keys, expires=0;
+export async function identity(token, audience) {
+  if (!audience || !token || token.length>8192) throw Error('unauthorized');
+  const parts=token.split('.');
+  if(parts.length!==3) throw Error('unauthorized');
+  const [h,p,s]=parts, header=parse(h), claims=parse(p);
+  const now=Math.floor(Date.now()/1000);
+  if(header.alg!=='RS256'||typeof header.kid!=='string'||
+     ![issuer,'accounts.google.com'].includes(claims.iss)||
+     claims.aud!==audience|| (claims.azp && claims.azp!==audience)||
+     !Number.isFinite(claims.exp)||claims.exp<=now||
+     !Number.isFinite(claims.iat)||claims.iat>now+60||
+     (claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now))||
+     typeof claims.sub!=='string'||!claims.sub||claims.sub.length>255) throw Error('unauthorized');
+  if(!keys||Date.now()>expires){
+    const res=await fetch(jwksUrl,{signal:AbortSignal.timeout(5000)});
+    if(!res.ok) throw Error('unauthorized');
+    keys=(await res.json()).keys;expires=Date.now()+300000;
+  }
+  const jwk=keys.find(k=>k.kid===header.kid&&k.kty==='RSA');
+  if(!jwk) throw Error('unauthorized');
+  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p))) throw Error('unauthorized');
+  return {sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
+}
+export default {async fetch(req,env){
+  const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
+  if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
+  const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
+  if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
+  if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
+  const path=new URL(req.url).pathname;
+  if(path==='/health'&&req.method==='GET') return reply({service:'praz-central',version:1});
+  if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
+  let principal;
+  try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+  try{
+    if(path==='/v1/me'&&req.method==='POST'){
+      await env.USERS.prepare('INSERT INTO users(id,auth_issuer,auth_subject,display_name) VALUES(?,?,?,?) ON CONFLICT(auth_issuer,auth_subject) DO NOTHING').bind(crypto.randomUUID(),issuer,principal.sub,principal.name).run();
+    }
+    const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
+    if(!user) return reply({error:'register first'},404);
+    if(path==='/v1/me'&&['GET','POST'].includes(req.method)) return reply({user});
+    if(path==='/v1/portfolios'&&req.method==='GET'){
+      const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
+      return reply({portfolios:rows.results});
+    }
+    if(path==='/v1/matches'&&req.method==='GET'){
+      const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
+      return reply({matches:rows.results});
+    }
+    return reply({error:'not found'},404);
+  }catch{return reply({error:'service unavailable'},503)}
+}};
