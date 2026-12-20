@@ -43,7 +43,12 @@ export default {async fetch(req,env){
   if(path==='/health'&&req.method==='GET') return reply({service:'praz-central',version:1});
   if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
   // Fail closed until authenticated integration and privacy tests are complete.
-  if(env.ENABLE_PRIVATE_API !== 'true') return reply({error:'private API not enabled'},503);
+  const pilot=env.ENABLE_ACCOUNT_PILOT==='true';
+  const privateEnabled=env.ENABLE_PRIVATE_API==='true';
+  const approvedSubject=env.PILOT_GOOGLE_SUBJECT;
+  if(pilot&&(!approvedSubject||typeof approvedSubject!=='string'||approvedSubject.length>255))return reply({error:'private API not enabled'},503);
+  if(!privateEnabled&&!pilot)return reply({error:'private API not enabled'},503);
+  if(pilot&&!(['/v1/session','/v1/me','/v1/logout'].includes(path)))return reply({error:'private API not enabled'},503);
   // Use Cloudflare-provided client IP, never caller-supplied forwarding headers.
   const ip=req.headers.get('CF-Connecting-IP');
   if(!ip || !env.AUTH_LIMITER) return reply({error:'service unavailable'},503);
@@ -59,6 +64,7 @@ export default {async fetch(req,env){
     if(req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
     let principal;
     try{principal=await identity(bearer,GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
+    if(pilot&&principal.sub!==approvedSubject)return reply({error:'unauthorized'},401);
     try{
       const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user)return reply({error:'unauthorized'},401);
@@ -75,6 +81,10 @@ export default {async fetch(req,env){
   try{
     const session=await readSession(env.USERS,token);
     if(!session){if(cookie)headers['Set-Cookie']=clearCookie();return reply({error:'unauthorized'},401);}
+    if(pilot){
+      const approved=await env.USERS.prepare('SELECT id FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,approvedSubject).first();
+      if(!approved||approved.id!==session.user_id)return reply({error:'unauthorized'},401);
+    }
     if(path==='/v1/logout'&&req.method==='POST'){
       await revokeSession(env.USERS,token);
       headers['Set-Cookie']=clearCookie();
