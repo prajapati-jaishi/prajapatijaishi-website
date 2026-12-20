@@ -1,3 +1,4 @@
+import {validateHoldings,snapshotId} from '../../js/guest-import.mjs';
 export const id=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(s);
 export const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 export const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -30,6 +31,8 @@ export async function ownedWrite(env,owner,path,req){
  const json=JSON.stringify(x.data);
  if(new TextEncoder().encode(json).length>32768)return bad();
  if(app){
+  if(p[3]==='guest-holdings'){try{if(x.revision!==null||await snapshotId(validateHoldings(x.data))!==p[4])return bad();}catch{return bad();}}
+
   const ok=x.revision===null?await change(env.APPS,'INSERT INTO app_records(user_id,app_id,record_id,revision,data_json) SELECT ?,?,?,0,? WHERE (SELECT COUNT(*) FROM app_records WHERE user_id=?)<100 ON CONFLICT(user_id,app_id,record_id) DO NOTHING',owner,p[3],p[4],json,owner):await change(env.APPS,'UPDATE app_records SET data_json=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND app_id=? AND record_id=? AND revision=?',json,owner,p[3],p[4],x.revision);
   return ok?{status:x.revision===null?201:200,data:{revision:x.revision===null?0:x.revision+1}}:conflict();
  }

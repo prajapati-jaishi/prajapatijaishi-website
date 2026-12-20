@@ -1,3 +1,4 @@
+import {guestImportUI} from './guest-import.mjs';
 import {investmentUI} from './investment.mjs';
 import {createDataSync} from '../js/data-sync.mjs';
 import {createAuthClient} from '../js/auth-client.mjs';
@@ -7,11 +8,11 @@ const client=createAuthClient('https://api.prajapatijaishi.com.np');
 const status=document.getElementById('status'),google=document.getElementById('google'),logout=document.getElementById('logout');
 let busy=false, initialized=false;
 const sync=createDataSync(),panel=document.getElementById('cloud-data'),cloudStatus=document.getElementById('cloud-status'),portfolios=document.getElementById('cloud-portfolios'),matches=document.getElementById('cloud-matches');
-const investment=investmentUI(sync);
+const investment=investmentUI(sync),guestImport=guestImportUI(sync);
 let activeUser=null,viewGeneration=0;
-function clearData(){investment.clear();viewGeneration++;activeUser=null;sync.clear();panel.hidden=true;portfolios.replaceChildren();matches.replaceChildren();cloudStatus.textContent='';}
+function clearData(){guestImport.clear();investment.clear();viewGeneration++;activeUser=null;sync.clear();panel.hidden=true;portfolios.replaceChildren();matches.replaceChildren();cloudStatus.textContent='';}
 function list(target,items,format){target.replaceChildren();for(const item of items){const li=document.createElement('li');li.textContent=format(item);target.append(li);}if(!items.length){const li=document.createElement('li');li.textContent='No saved records.';target.append(li);}}
-async function loadData(user){clearData();if(!user||typeof user.id!=='string')return;activeUser=user;const g=viewGeneration;panel.hidden=false;cloudStatus.textContent='Loading saved data…';try{const data=await sync.load(user.id);if(g!==viewGeneration)return;list(portfolios,data.portfolios,p=>String(p.name??'Portfolio')+' — '+String(p.currency??''));list(matches,data.matches,m=>String(m.game_version??'Cricket')+' — '+String(m.status??''));investment.show(user.id,data.portfolios);cloudStatus.textContent='Saved data loaded.';}catch(e){if(g!==viewGeneration)return;clearData();panel.hidden=false;cloudStatus.textContent='Saved data unavailable. Refresh your account to retry.';}}
+async function loadData(user){clearData();if(!user||typeof user.id!=='string')return;activeUser=user;const g=viewGeneration;panel.hidden=false;cloudStatus.textContent='Loading saved data…';try{const data=await sync.load(user.id);if(g!==viewGeneration)return;list(portfolios,data.portfolios,p=>String(p.name??'Portfolio')+' — '+String(p.currency??''));list(matches,data.matches,m=>String(m.game_version??'Cricket')+' — '+String(m.status??''));investment.show(user.id,data.portfolios);guestImport.show(user.id);cloudStatus.textContent='Saved data loaded.';}catch(e){if(g!==viewGeneration)return;clearData();panel.hidden=false;cloudStatus.textContent='Saved data unavailable. Refresh your account to retry.';}}
 document.getElementById('cloud-refresh').addEventListener('click',()=>refresh());
 window.addEventListener('pagehide',clearData);
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
@@ -21,7 +22,7 @@ function showLogin(){
  if(!initialized){globalThis.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:signIn,auto_select:false});globalThis.google.accounts.id.renderButton(google,{theme:'outline',size:'large'});initialized=true;}
  render(accountState(401));
 }
-async function refresh(){if(busy||investment.isBusy())return;busy=true;try{const data=await client.me();render(accountState(200,data.user));await loadData(data.user);}catch(e){if(e.status===401)showLogin();else render(accountState(e.status));}finally{busy=false;}}
+async function refresh(){if(busy||investment.isBusy()||guestImport.isBusy())return;busy=true;try{const data=await client.me();render(accountState(200,data.user));await loadData(data.user);}catch(e){if(e.status===401)showLogin();else render(accountState(e.status));}finally{busy=false;}}
 async function signIn(response){if(busy||typeof response.credential!=='string')return;busy=true;google.hidden=true;status.textContent='Signing in…';try{const data=await client.login(response.credential);render(accountState(200,data.user));await loadData(data.user);}catch(e){render({message:e.status===401?'Sign-in was not accepted. Only approved accounts are supported.':'Sign-in unavailable. Please try again later.',login:true});}finally{busy=false;}}
 logout.addEventListener('click',async()=>{if(busy)return;busy=true;clearData();logout.disabled=true;try{await client.logout();globalThis.google?.accounts?.id?.disableAutoSelect();showLogin();}catch(e){if(e.status===401)showLogin();else status.textContent='Sign-out could not be confirmed. Please retry.';}finally{busy=false;logout.disabled=false;}});
 await refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearData();else refresh();});
