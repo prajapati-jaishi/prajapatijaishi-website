@@ -1,3 +1,4 @@
+import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
@@ -35,9 +36,9 @@ export async function identity(token, audience) {
   if(!jwk) throw Error('unauthorized');
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p))) throw Error('unauthorized');
-  return {expires:claims.exp,sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
+  return {issued:claims.iat,expires:claims.exp,sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
 }
-export default {async scheduled(event,env){await expireAudit(env);},async fetch(req,env){
+export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_ACCOUNT_DELETION==='true')await processDeletions(env);},async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
   if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
@@ -72,6 +73,7 @@ export default {async scheduled(event,env){await expireAudit(env);},async fetch(
     try{
       const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user)return reply({error:'unauthorized'},401);
+      if(env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(!await consumeGoogleToken(env.USERS,bearer,principal.expires))return reply({error:'unauthorized'},401);
       const session=await createSession(env.USERS,user.id);
       if(cookie)await revokeSession(env.USERS,cookie);
@@ -96,6 +98,14 @@ export default {async scheduled(event,env){await expireAudit(env);},async fetch(
     }
     const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE id=?').bind(session.user_id).first();
     if(!user)return reply({error:'unauthorized'},401);
+    if(env.ENABLE_ACCOUNT_DELETION==='true'){
+      if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
+      if(path==='/v1/account/delete'&&req.method==='POST'){
+        const status=await requestDeletion(env,user.id,req,t=>identity(t,GOOGLE_CLIENT_ID),(t,e)=>consumeGoogleToken(env.USERS,t,e));
+        if(status===202)headers['Set-Cookie']=clearCookie();
+        return reply(status===202?{accepted:true}:{error:'deletion rejected'},status);
+      }
+    }
     if(path==='/v1/me'&&req.method==='GET')return reply({user});
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
