@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {previewHoldings,importHoldings} from '../../js/guest-import.mjs';
+const raw=JSON.stringify([{symbol:'NICA',qty:2,buy:100,price:110}]);
+const storage={getItem:k=>k==='sharehub-portfolio-v1'?raw:null};
+test('guest preview is read only and does not invent trade dates',()=>{const p=previewHoldings(storage,'NEPAL');assert.equal(p.holdings[0].currency,'NPR');assert.equal(p.holdings[0].quantity,2);assert.equal(p.holdings[0].trade_date,undefined);});
+test('invalid guest data fails closed',()=>{assert.throws(()=>previewHoldings({getItem:()=>JSON.stringify([{symbol:'<img>',qty:1,buy:1,price:1}])},'NEPAL'));assert.throws(()=>previewHoldings(storage,'other'));});
+test('consent and stable create-only snapshot identifier',async()=>{const p=previewHoldings(storage,'NEPAL');let saved;const sync={saveApp:async(owner,app,id,rev,data)=>{assert.equal(owner,'a');assert.equal(rev,null);if(saved)throw Object.assign(Error(),{status:409});saved={id,data};},readApp:async()=>({record:{data_json:JSON.stringify(saved.data)}})};await assert.rejects(importHoldings(sync,'a',p,false));const a=await importHoldings(sync,'a',p,true),b=await importHoldings(sync,'a',p,true);assert.equal(a.id,b.id);assert.equal(b.duplicate,true);});
