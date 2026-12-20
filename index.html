@@ -342,8 +342,8 @@ body:has(.stage) #pj-analytics-toggle{top:max(12px,env(safe-area-inset-top));bot
 body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui{top:12px;bottom:65px;padding:12px}.stage .hint{bottom:12px}}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
-.stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(64px,calc(100dvh - 440px),208px)} 
-@media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 440px),120px)}}
+.stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,7vh,64px)} 
+@media(max-height:620px){.stage .stage-ui .pills{margin-top:20px}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <meta name="description" content="Calculate NEPSE fees, compare remittances to Nepal, play Gully Cricket and practise Oracle DBA interviews. Free browser tools by Prajapati Jaishi.">
@@ -376,17 +376,9 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     </div>
     <h1>Prajapati Jaishi</h1>
     <p class="tagline">Technology · Finance · Innovation</p>
-    <p class="role">Free Nepal tools, cricket games and Oracle DBA guides.</p>
-    <nav class="featured" aria-label="Quick links">
-      <a href="/apps/nepse-calculator/">NEPSE calculator<span>Fees &amp; profit</span></a>
-      <a href="/apps/gully-cricket/">Gully Cricket<span>Daily super over</span></a>
-      <a href="/oracle/interview-pack/">Oracle DBA<span>Interview pack</span></a>
-      <a href="/apps/ipo-checker/">Bulk IPO tracker<span>Manual CDSC check</span></a>
-      <a href="/apps/remittance/">Remittance<span>रेमिट्यान्स तुलना</span></a>
-      <a href="/apps/nepal-time/">Nepal time<span>नेपालको समय</span></a>
-    </nav>
+    <p class="role">Building tools. Connecting possibilities.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Games &amp; Videos</a><a href="techhub/index.html">Tech Hub</a>
+      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
     
   </div>
@@ -487,6 +479,9 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
       <a href="apps/ipo-checker/index.html">Bulk IPO Tracker<span>Track allotments</span></a>
       <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
       <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
+      <a href="/oracle/interview-pack/">Oracle DBA<span>Interview pack</span></a>
+      <a href="/apps/remittance/">Remittance<span>Compare transfer quotes</span></a>
+      <a href="/apps/nepal-time/">Nepal time<span>Time and call planner</span></a>
     </div></div>
   <h2>Apps for real-life problems</h2>
   <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
