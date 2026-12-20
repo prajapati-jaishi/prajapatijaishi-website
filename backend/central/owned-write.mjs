@@ -28,6 +28,7 @@ export async function ownedWrite(env,owner,path,req){
  }
  if(!exact(x,['revision','data'])||!(x.revision===null||revision(x.revision))||!plain(x.data))return bad();
  const json=JSON.stringify(x.data);
+ if(new TextEncoder().encode(json).length>32768)return bad();
  if(app){
   const ok=x.revision===null?await change(env.APPS,'INSERT INTO app_records(user_id,app_id,record_id,revision,data_json) SELECT ?,?,?,0,? WHERE (SELECT COUNT(*) FROM app_records WHERE user_id=?)<100 ON CONFLICT(user_id,app_id,record_id) DO NOTHING',owner,p[3],p[4],json,owner):await change(env.APPS,'UPDATE app_records SET data_json=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND app_id=? AND record_id=? AND revision=?',json,owner,p[3],p[4],x.revision);
   return ok?{status:x.revision===null?201:200,data:{revision:x.revision===null?0:x.revision+1}}:conflict();

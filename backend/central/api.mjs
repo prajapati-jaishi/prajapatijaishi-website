@@ -1,3 +1,4 @@
+import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
 import { ownedDetail } from './owned-data.mjs';
@@ -36,7 +37,7 @@ export async function identity(token, audience) {
   if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p))) throw Error('unauthorized');
   return {expires:claims.exp,sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
 }
-export default {async fetch(req,env){
+export default {async scheduled(event,env){await expireAudit(env);},async fetch(req,env){
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
   if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
@@ -104,7 +105,7 @@ export default {async fetch(req,env){
       const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
       return reply({matches:rows.results});
     }
-    if(req.method==='POST'){const result=await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
+    if(req.method==='POST'){const result=await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
     if(req.method==='GET'){const detail=await ownedDetail(env,user.id,path);if(detail!==null)return reply(detail);}
     return reply({error:'not found'},404);
   }catch{return reply({error:'service unavailable'},503)}

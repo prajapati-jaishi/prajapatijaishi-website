@@ -14,11 +14,12 @@ export async function extraWrite(env,owner,path,req){
  if(!pref&&!match&&!tx&&!watch&&!rename&&!del)return null;
  let x;try{x=await body(req);}catch{return bad();}
  if(pref){
-  if(!exact(x,['data'])||!plain(x.data)||JSON.stringify(x.data).length>8192)return bad();
+  if(!exact(x,['data'])||!plain(x.data)||new TextEncoder().encode(JSON.stringify(x.data)).length>8192)return bad();
   return result(await change(env.USERS,'INSERT INTO preferences(user_id,settings_json) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET settings_json=excluded.settings_json',owner,JSON.stringify(x.data)),{ok:true});
  }
  if(match){
   if(!exact(x,['game_version','teams','settings'])||!['normal','3d'].includes(x.game_version)||!plain(x.teams)||!plain(x.settings))return bad();
+  if(new TextEncoder().encode(JSON.stringify(x.teams)+JSON.stringify(x.settings)).length>32768)return bad();
   const key=crypto.randomUUID();
   return result(await change(env.CRICKET,"INSERT INTO matches(id,user_id,game_version,started_at,status,teams_json,settings_json) SELECT ?,?,?,?,'started',?,? WHERE (SELECT COUNT(*) FROM matches WHERE user_id=?)<100",key,owner,x.game_version,new Date().toISOString(),JSON.stringify(x.teams),JSON.stringify(x.settings),owner),{id:key},201);
  }
@@ -35,9 +36,14 @@ export async function extraWrite(env,owner,path,req){
   if(!exact(x,['symbol'])||!symbol(x.symbol))return bad();
   return result(await change(env.INVEST,'INSERT INTO watchlist(portfolio_id,symbol) SELECT id,? FROM portfolios WHERE id=? AND user_id=? AND (SELECT COUNT(*) FROM watchlist WHERE portfolio_id=?)<100 ON CONFLICT(portfolio_id,symbol) DO NOTHING',x.symbol,p[3],owner,p[3]),{ok:true},201);
  }
- if(!exact(x,['symbol','kind','quantity_decimal','unit_price_decimal','fee_decimal','currency','trade_date'])||!symbol(x.symbol)||!['BUY','SELL'].includes(x.kind)||!positive(x.quantity_decimal)||!positive(x.unit_price_decimal)||!decimal(x.fee_decimal)||!['NPR','USD'].includes(x.currency)||!date(x.trade_date))return bad();
- const key=crypto.randomUUID();
- return result(await change(env.INVEST,'INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT ?,id,?,?,?,?,?,?,? FROM portfolios WHERE id=? AND user_id=? AND currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=?)<1000',key,x.symbol,x.kind,x.quantity_decimal,x.unit_price_decimal,x.fee_decimal,x.currency,x.trade_date,p[3],owner,x.currency,p[3]),{id:key},201);
+ const fields=['symbol','kind','quantity_decimal','unit_price_decimal','fee_decimal','currency','trade_date'];
+ const imported=Object.hasOwn(x??{},'import_id');
+ if(!exact(x,imported?[...fields,'import_id']:fields)||(imported&&!id(x.import_id))||!symbol(x.symbol)||!['BUY','SELL'].includes(x.kind)||!positive(x.quantity_decimal)||!positive(x.unit_price_decimal)||!decimal(x.fee_decimal)||!['NPR','USD'].includes(x.currency)||!date(x.trade_date))return bad();
+ const key=imported?'import-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([owner,p[3],x.import_id])))),b=>b.toString(16).padStart(2,'0')).join(''):crypto.randomUUID();
+ const inserted=await change(env.INVEST,'INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT ?,id,?,?,?,?,?,?,? FROM portfolios WHERE id=? AND user_id=? AND currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=?)<1000 ON CONFLICT(id) DO NOTHING',key,x.symbol,x.kind,x.quantity_decimal,x.unit_price_decimal,x.fee_decimal,x.currency,x.trade_date,p[3],owner,x.currency,p[3]);
+ if(inserted)return {status:201,data:{id:key}};
+ if(imported){const prior=await env.INVEST.prepare('SELECT t.symbol,t.kind,t.quantity_decimal,t.unit_price_decimal,t.fee_decimal,t.currency,t.trade_date FROM transactions t JOIN portfolios p ON p.id=t.portfolio_id WHERE t.id=? AND p.id=? AND p.user_id=?').bind(key,p[3],owner).first();if(prior&&fields.every(k=>prior[k]===x[k]))return {status:200,data:{id:key}};}
+ return conflict();
 }
 export async function auditWrite(env,owner,status){
  if(!env.AUDIT)return false;
