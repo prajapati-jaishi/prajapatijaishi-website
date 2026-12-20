@@ -1,6 +1,10 @@
 import {id,plain,exact,bad,conflict,body,change} from './owned-write.mjs';
 const decimal=s=>typeof s==='string'&&/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$/.test(s);
 const positive=s=>decimal(s)&&/[1-9]/.test(s);
+const quantity=s=>positive(s)&&s.split('.')[0].length<=7;
+// Exact fixed-point integer units (8 fractional digits); bounded sums fit int64.
+const units=s=>{const [a,b='']=s.split('.');return Number(BigInt(a)*100000000n+BigInt(b.padEnd(8,'0')));};
+const sqlUnits="(CAST(CASE WHEN instr(quantity_decimal,'.')=0 THEN quantity_decimal ELSE substr(quantity_decimal,1,instr(quantity_decimal,'.')-1) END AS INTEGER)*100000000 + CASE WHEN instr(quantity_decimal,'.')=0 THEN 0 ELSE CAST(substr(substr(quantity_decimal,instr(quantity_decimal,'.')+1)||'00000000',1,8) AS INTEGER) END)";
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const result=(ok,data,status=200)=>ok?{status,data}:conflict();
 export async function extraWrite(env,owner,path,req){
@@ -38,9 +42,11 @@ export async function extraWrite(env,owner,path,req){
  }
  const fields=['symbol','kind','quantity_decimal','unit_price_decimal','fee_decimal','currency','trade_date'];
  const imported=Object.hasOwn(x??{},'import_id');
- if(!exact(x,imported?[...fields,'import_id']:fields)||(imported&&!id(x.import_id))||!symbol(x.symbol)||!['BUY','SELL'].includes(x.kind)||!positive(x.quantity_decimal)||!positive(x.unit_price_decimal)||!decimal(x.fee_decimal)||!['NPR','USD'].includes(x.currency)||!date(x.trade_date))return bad();
+ if(!exact(x,imported?[...fields,'import_id']:fields)||(imported&&!id(x.import_id))||!symbol(x.symbol)||!['BUY','SELL'].includes(x.kind)||!quantity(x.quantity_decimal)||!positive(x.unit_price_decimal)||!decimal(x.fee_decimal)||!['NPR','USD'].includes(x.currency)||!date(x.trade_date)||x.trade_date>new Date().toISOString().slice(0,10))return bad();
  const key=imported?'import-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([owner,p[3],x.import_id])))),b=>b.toString(16).padStart(2,'0')).join(''):crypto.randomUUID();
- const inserted=await change(env.INVEST,'INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT ?,id,?,?,?,?,?,?,? FROM portfolios WHERE id=? AND user_id=? AND currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=?)<1000 ON CONFLICT(id) DO NOTHING',key,x.symbol,x.kind,x.quantity_decimal,x.unit_price_decimal,x.fee_decimal,x.currency,x.trade_date,p[3],owner,x.currency,p[3]);
+ const guard=x.kind==='SELL'?" AND NOT EXISTS(SELECT 1 FROM transactions WHERE portfolio_id=? AND symbol=? AND (kind NOT IN ('BUY','SELL') OR trade_date>? OR length(CASE WHEN instr(quantity_decimal,'.')=0 THEN quantity_decimal ELSE substr(quantity_decimal,1,instr(quantity_decimal,'.')-1) END)>7 OR quantity_decimal GLOB '*[^0-9.]*' OR length(quantity_decimal)>16)) AND (SELECT COALESCE(SUM(CASE kind WHEN 'BUY' THEN "+sqlUnits+" ELSE -"+sqlUnits+" END),0) FROM transactions WHERE portfolio_id=? AND symbol=?)>=?":"";
+ const args=x.kind==='SELL'?[p[3],x.symbol,x.trade_date,p[3],x.symbol,units(x.quantity_decimal)]:[];
+ const inserted=await change(env.INVEST,'INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT ?,id,?,?,?,?,?,?,? FROM portfolios WHERE id=? AND user_id=? AND currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=?)<1000'+guard+' ON CONFLICT(id) DO NOTHING',key,x.symbol,x.kind,x.quantity_decimal,x.unit_price_decimal,x.fee_decimal,x.currency,x.trade_date,p[3],owner,x.currency,p[3],...args);
  if(inserted)return {status:201,data:{id:key}};
  if(imported){const prior=await env.INVEST.prepare('SELECT t.symbol,t.kind,t.quantity_decimal,t.unit_price_decimal,t.fee_decimal,t.currency,t.trade_date FROM transactions t JOIN portfolios p ON p.id=t.portfolio_id WHERE t.id=? AND p.id=? AND p.user_id=?').bind(key,p[3],owner).first();if(prior&&fields.every(k=>prior[k]===x[k]))return {status:200,data:{id:key}};}
  return conflict();
