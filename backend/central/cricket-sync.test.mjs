@@ -33,3 +33,34 @@ test('foreign and wrong-version match cannot resume',async()=>{const {cloud}=awa
 test('account switch prevents checkpoint mutation',async()=>{const {cloud,switchAccount}=await clientSetup();await cloud.resume('a');switchAccount();await assert.rejects(cloud.save({score:99}),{status:412});await assert.rejects(cloud.save({score:99}));});
 test('completed cloud match remains unverified and cannot resume',async()=>{const {cloud,env}=await clientSetup();await cloud.resume('a');await cloud.finish('completed');assert.equal(env.CRICKET.db.prepare("SELECT verification FROM matches WHERE id='a'").get().verification,'unverified');await assert.rejects(cloud.resume('a'));});
 test('both games retain guest checkpoint functions and optional cloud controls',()=>{for(const dir of ['gully-cricket','gully-cricket-3d']){const html=readFileSync(new URL('../../apps/'+dir+'/index.html',import.meta.url),'utf8');assert.match(html,/function checkpoint\(/);assert.match(html,/function resumeSaved\(/);assert.match(html,/id="cloud-cricket"/);}});
+
+test('stale cloud completion cannot close a newer save',async()=>{
+ const {cloud,env}=await clientSetup();
+ await cloud.resume('a');
+ env.CRICKET.db.prepare("UPDATE saves SET revision=1 WHERE match_id='a'").run();
+ await assert.rejects(cloud.finish('completed'),{status:409});
+ assert.equal(env.CRICKET.db.prepare("SELECT status FROM matches WHERE id='a'").get().status,'started');
+ await cloud.resume('a');
+ await cloud.finish('completed');
+});
+test('disconnect discards a pending match read and invalidates writes',async()=>{
+ const rows={matches:[{id:'a',game_version:'normal',status:'started'}]};
+ const started=Promise.withResolvers(),pending=Promise.withResolvers();
+ const cloud=cricketCloud({clear(){},load:async()=>rows,listMatches:async()=>rows,
+   readMatch(){started.resolve();return pending.promise}},'normal');
+ await cloud.connect('a');
+ const read=cloud.resume('a');
+ await started.promise;
+ cloud.clear();
+ pending.resolve({save:{revision:0,state_json:'{}'}});
+ await assert.rejects(read,/Account changed/);
+ await assert.rejects(cloud.save({}),/Sign in first/);
+});
+test('malformed revision is never bound to the cloud client',async()=>{
+ const rows={matches:[{id:'a',game_version:'normal',status:'started'}]};
+ const cloud=cricketCloud({clear(){},load:async()=>rows,listMatches:async()=>rows,
+   readMatch:async()=>({save:{revision:'0',state_json:'{}'}})},'normal');
+ await cloud.connect('a');
+ await assert.rejects(cloud.resume('a'),/Invalid cloud save/);
+ await assert.rejects(cloud.save({}),/Select a match/);
+});

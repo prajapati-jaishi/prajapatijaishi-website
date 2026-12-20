@@ -6,8 +6,10 @@ export async function lifecycle(env,owner,path,req){
  if(!finish&&!remove)return null;
  let x;try{x=await body(req);}catch{return bad();}
  if(finish){
-  if(!exact(x,['status'])||!['completed','abandoned'].includes(x.status))return bad();
-  const ok=await change(env.CRICKET,"UPDATE matches SET status=?,finished_at=?,verification='unverified' WHERE id=? AND user_id=? AND status='started' AND verification='unverified'",x.status,new Date().toISOString(),p[3],owner);
+  const checked=exact(x,['status','revision']) && Number.isSafeInteger(x.revision) && x.revision>=0;
+  if((!checked && !exact(x,['status']))||!['completed','abandoned'].includes(x.status))return bad();
+  const guard=checked?' AND EXISTS (SELECT 1 FROM saves WHERE match_id=matches.id AND revision=?)':'';
+  const ok=await change(env.CRICKET,"UPDATE matches SET status=?,finished_at=?,verification='unverified' WHERE id=? AND user_id=? AND status='started' AND verification='unverified'"+guard,x.status,new Date().toISOString(),p[3],owner,...(checked?[x.revision]:[]));
   return ok?{status:200,data:{ok:true}}:conflict();
  }
  if(!exact(x,['symbol'])||typeof x.symbol!=='string'||!/^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(x.symbol))return bad();
