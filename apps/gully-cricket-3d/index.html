@@ -389,6 +389,7 @@ let banner=null,particles=[],lastCfg=null;
 let pausedAt=null;
 const MATCH_KEY='pj-gully-advanced-v1d-engine-match-v1';
 function savedMatch(){try{const x=JSON.parse(localStorage.getItem(MATCH_KEY)||'null');return x&&x.version===1&&x.state&&x.state.cfg&&Array.isArray(x.state.bat)&&Array.isArray(x.state.bowlers)?x:null}catch(e){return null}}
+window.pjCricketCheckpoint=()=>savedMatch();
 function clearMatch(){try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
 function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};localStorage.setItem(MATCH_KEY,JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)}));save();return true}catch(e){return false}}
 function resumeSaved(){const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of x.feed||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();hud();document.querySelector('.hud').scrollIntoView({behavior:'instant'});comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
@@ -1364,5 +1365,5 @@ requestAnimationFrame(frame);
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
-</body>
+<details id="cloud-cricket" data-version="3d"><summary>Optional cloud match backups</summary><p role="status">Connect your account to save a checkpoint. Guest gameplay is unchanged.</p><a href="/account/">My account</a> <button type="button" data-cloud="connect">Connect / refresh history</button> <button type="button" data-cloud="create">Back up current local match as new</button><label>Cloud match <select></select></label><button type="button" data-cloud="load">Load checkpoint</button><button type="button" data-cloud="save">Replace selected checkpoint with current local match</button><button type="button" data-cloud="finish">Mark selected match completed</button><label>Loaded checkpoint (read-only; gameplay restore pending)<textarea readonly rows="4"></textarea></label></details><script type="module" src="/js/cricket-cloud-panel.mjs"></script></body>
 </html>
