@@ -763,7 +763,7 @@ var sky=(function(){
   function initFar(){if(sprites.length)return;var kinds=['s','e','s','s','e','s'],hues=[210,35,290,190,15,250];
     for(var i=0;i<6;i++)sprites.push(makeSprite(kinds[i],hues[i],.35+rnd()*.6));
     var NM=['PrazInvest','Tech Hub','Everyday Apps','Break Time','PrazBot','About Me','PrazInvest','Tech Hub','Everyday Apps'];
-    for(var k=0;k<9;k++)far.push({x:(rnd()*2-1)*(W<700?3.2:6),y:(rnd()*2-1)*(W<700?4.5:3.2),z0:5+k*3.2,s:sprites[k%6],r:rnd()*6.28,size:1.2+rnd()*1.6,name:NM[k]})}
+    for(var k=0;k<9;k++)far.push({x:(k%2?1:-1)*(.65+ rnd()*(W<700?2.55:2.15)),y:(rnd()*2-1)*(W<700?4.5:1.8),z0:3+k*2.1,s:sprites[k%6],r:rnd()*6.28,size:1.2+rnd()*1.6,name:NM[k]})}
 
   // Cached, multi-arm nebula portraits for the guided tour.
   var portraits=[],destination=-1,arrival=0;
@@ -859,9 +859,9 @@ var sky=(function(){
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
       if(D>3.2){g.globalAlpha=ga*Math.min(1,(D-3.2)/2);g.font='700 '+(small?15:18)+'px Mukta,system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff3cf';g.fillText('Prajapati’s Universe',ox,oy+Math.min(H*.2,2.2*F/D)+16);g.font='600 12px Mukta,system-ui,sans-serif';g.fillStyle='#c9d6ff';g.fillText('Technology · Finance · Innovation',ox,oy+Math.min(H*.2,2.2*F/D)+32);g.globalAlpha=1}}
     // other galaxies drifting past
-    var fa=bump(t,30.5,33,42.5,44.5),labels=[];
-    if(fa>0){initFar();g.globalCompositeOperation='lighter';var u=cruise,PER=28.8;
-      for(var k=0;k<far.length;k++){var f=far[k],z=.4+(((f.z0-u*2)%PER)+PER)%PER;if(z<=.45)continue;var s=F/z,w=f.size*s,px=ox+f.x*s,py=oy+f.y*s;
+    var fa=bump(t,28.5,31,42.5,44.5),labels=[];
+    if(fa>0){initFar();g.globalCompositeOperation='lighter';var u=cruise,PER=18.9;
+      for(var k=0;k<far.length;k++){var f=far[k],z=.4+(((f.z0-u*(W>=700?2.8:2))%PER)+PER)%PER;if(z<=.45)continue;var s=F/z,w=f.size*s,px=ox+f.x*s,py=oy+f.y*s;
         if(px+w<0||px-w>W||py+w<0||py-w>H)continue;
         var al=fa*Math.min(1,(PER-z)/6,z/1.2);g.globalAlpha=al;g.save();g.translate(px,py);g.rotate(f.r+clock*.02);g.drawImage(f.s,-w,-w,w*2,w*2);g.restore();
         if(w>24&&w<W*.6)labels.push([f.name,px,py+w*.55+14,Math.min(1,al*1.3),w])}
@@ -880,7 +880,7 @@ var sky=(function(){
     if(p!==phase){phase=p;if(cap)cap.textContent=p<0?'Tap my photo to explore my universe':PH[p][1]}
     if(me)me.classList.toggle('boost',climb>.3&&t<44.5);
   }
-  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}else if(!homing&&clock>=42)clock=33;if(journey&&clock>30&&clock<44)cruise+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
+  function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;if(!journey)clock%=9;else if(clock>=L){stop()}else if(!homing&&clock>=42)clock=33;if(journey&&clock>28.5&&clock<44)cruise+=dt;travel+=dt*1.5*(1-seg(clock%L,9,13)*.6);draw(now,dt);if(running)raf=requestAnimationFrame(loop)}
   function play(){if(document.hidden)return;if(running||calm){draw(0,0);return}running=true;last=0;raf=requestAnimationFrame(loop)}
   function pause(){running=false;cancelAnimationFrame(raf)}
   function par(){if(me){me.style.setProperty('--px',(-tx*14).toFixed(1)+'px');me.style.setProperty('--py',(-ty*14).toFixed(1)+'px')}}
