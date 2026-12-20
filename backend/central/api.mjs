@@ -31,7 +31,7 @@ export async function identity(token, audience) {
   return {sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Praz member'};
 }
 export default {async fetch(req,env){
-  const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
+  const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'};
   if(req.headers.get('Origin')===origin) Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
   if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
@@ -39,6 +39,8 @@ export default {async fetch(req,env){
   const path=new URL(req.url).pathname;
   if(path==='/health'&&req.method==='GET') return reply({service:'praz-central',version:1});
   if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
+  // Fail closed until authenticated integration and privacy tests are complete.
+  if(env.ENABLE_PRIVATE_API !== 'true') return reply({error:'private API not enabled'},503);
   let principal;
   try {principal=await identity((req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1],GOOGLE_CLIENT_ID)}catch{return reply({error:'unauthorized'},401)}
   try{
