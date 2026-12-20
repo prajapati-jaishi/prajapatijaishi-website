@@ -1,16 +1,25 @@
+import {createDataSync} from '../js/data-sync.mjs';
 import {createAuthClient} from '../js/auth-client.mjs';
 const GOOGLE_CLIENT_ID='979781249795-pauc6qdcqtfan8sbdvqkbh6b9ve9tc6f.apps.googleusercontent.com';
 import {accountState} from './state.mjs';
 const client=createAuthClient('https://api.prajapatijaishi.com.np');
 const status=document.getElementById('status'),google=document.getElementById('google'),logout=document.getElementById('logout');
 let busy=false, initialized=false;
-function render(state){status.textContent=state.message;google.hidden=!state.login;logout.hidden=!state.logout;}
+const sync=createDataSync(),panel=document.getElementById('cloud-data'),cloudStatus=document.getElementById('cloud-status'),portfolios=document.getElementById('cloud-portfolios'),matches=document.getElementById('cloud-matches');
+let activeUser=null,viewGeneration=0;
+function clearData(){viewGeneration++;activeUser=null;sync.clear();panel.hidden=true;portfolios.replaceChildren();matches.replaceChildren();cloudStatus.textContent='';}
+function list(target,items,format){target.replaceChildren();for(const item of items){const li=document.createElement('li');li.textContent=format(item);target.append(li);}if(!items.length){const li=document.createElement('li');li.textContent='No saved records.';target.append(li);}}
+async function loadData(user){clearData();if(!user||typeof user.id!=='string')return;activeUser=user;const g=viewGeneration;panel.hidden=false;cloudStatus.textContent='Loading saved data…';try{const data=await sync.load(user.id);if(g!==viewGeneration)return;list(portfolios,data.portfolios,p=>String(p.name??'Portfolio')+' — '+String(p.currency??''));list(matches,data.matches,m=>String(m.game_version??'Cricket')+' — '+String(m.status??''));cloudStatus.textContent='Saved data loaded.';}catch(e){if(g!==viewGeneration)return;clearData();panel.hidden=false;cloudStatus.textContent='Saved data unavailable. Refresh your account to retry.';}}
+document.getElementById('cloud-refresh').addEventListener('click',()=>refresh());
+window.addEventListener('pagehide',clearData);
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+function render(state){if(!state.logout)clearData();status.textContent=state.message;google.hidden=!state.login;logout.hidden=!state.logout;}
 function showLogin(){
  if(!globalThis.google?.accounts?.id){render({message:'Google sign-in is unavailable. Guest access is still available.'});return;}
  if(!initialized){globalThis.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:signIn,auto_select:false});globalThis.google.accounts.id.renderButton(google,{theme:'outline',size:'large'});initialized=true;}
  render(accountState(401));
 }
-async function refresh(){if(busy)return;busy=true;try{const data=await client.me();render(accountState(200,data.user));}catch(e){if(e.status===401)showLogin();else render(accountState(e.status));}finally{busy=false;}}
-async function signIn(response){if(busy||typeof response.credential!=='string')return;busy=true;google.hidden=true;status.textContent='Signing in…';try{const data=await client.login(response.credential);render(accountState(200,data.user));}catch(e){render({message:e.status===401?'Sign-in was not accepted. Only approved accounts are supported.':'Sign-in unavailable. Please try again later.',login:true});}finally{busy=false;}}
-logout.addEventListener('click',async()=>{if(busy)return;busy=true;logout.disabled=true;try{await client.logout();globalThis.google?.accounts?.id?.disableAutoSelect();showLogin();}catch(e){if(e.status===401)showLogin();else status.textContent='Sign-out could not be confirmed. Please retry.';}finally{busy=false;logout.disabled=false;}});
-await refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+async function refresh(){if(busy)return;busy=true;try{const data=await client.me();render(accountState(200,data.user));await loadData(data.user);}catch(e){if(e.status===401)showLogin();else render(accountState(e.status));}finally{busy=false;}}
+async function signIn(response){if(busy||typeof response.credential!=='string')return;busy=true;google.hidden=true;status.textContent='Signing in…';try{const data=await client.login(response.credential);render(accountState(200,data.user));await loadData(data.user);}catch(e){render({message:e.status===401?'Sign-in was not accepted. Only approved accounts are supported.':'Sign-in unavailable. Please try again later.',login:true});}finally{busy=false;}}
+logout.addEventListener('click',async()=>{if(busy)return;busy=true;clearData();logout.disabled=true;try{await client.logout();globalThis.google?.accounts?.id?.disableAutoSelect();showLogin();}catch(e){if(e.status===401)showLogin();else status.textContent='Sign-out could not be confirmed. Please retry.';}finally{busy=false;logout.disabled=false;}});
+await refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearData();else refresh();});
