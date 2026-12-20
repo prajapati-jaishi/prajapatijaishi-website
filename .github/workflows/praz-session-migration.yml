@@ -1,0 +1,56 @@
+name: Initialize Praz Sessions
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: praz-d1-schema
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate and apply additive session schema
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,sqlite3,pathlib
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/d1/database'
+          def api(url,body=None):
+              req=urllib.request.Request(url,data=None if body is None else json.dumps(body).encode(),headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)
+              if not data.get('success'): raise RuntimeError('Cloudflare operation failed')
+              return data['result']
+          root=pathlib.Path('backend/central/migrations/users')
+          sql=(root/'0002.sql').read_text()
+          local=sqlite3.connect(':memory:')
+          local.execute('PRAGMA foreign_keys=ON')
+          local.executescript((root/'0001.sql').read_text())
+          local.executescript(sql)
+          assert local.execute("PRAGMA foreign_key_list(sessions)").fetchone()[2]=='users'
+          dbs=[d for d in api(base+'?name=praz-users') if d['name']=='praz-users']
+          if len(dbs)!=1: raise RuntimeError('Missing or ambiguous users database')
+          url=base+'/'+dbs[0]['uuid']+'/query'
+          def query(sql):
+              results=api(url,{'sql':sql})
+              if any(not r.get('success') for r in results): raise RuntimeError('SQL operation failed')
+              return [row for r in results for row in r.get('results',[])]
+          names={r['name'] for r in query("SELECT name FROM sqlite_master WHERE type='table'")}
+          if not {'users','preferences'}.issubset(names): raise RuntimeError('Base schema missing')
+          if 'sessions' in names: raise RuntimeError('Sessions already exists; inspect before retry')
+          query(sql)
+          cols=query('PRAGMA table_info(sessions)')
+          if [(r['name'],r['type']) for r in cols]!=[('token_hash','TEXT'),('user_id','TEXT'),('created_at','INTEGER'),('expires_at','INTEGER')]: raise RuntimeError('Column verification failed')
+          fk=query('PRAGMA foreign_key_list(sessions)')
+          if not any(r['table']=='users' and r['from']=='user_id' and r['to']=='id' and r['on_delete']=='CASCADE' for r in fk): raise RuntimeError('Foreign key verification failed')
+          indexes={r['name'] for r in query('PRAGMA index_list(sessions)')}
+          if not {'sessions_owner','sessions_expiry'}.issubset(indexes): raise RuntimeError('Index verification failed')
+          print('Verified praz-users sessions: four columns, user foreign key, owner and expiry indexes.')
+          PY
