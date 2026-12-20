@@ -1,0 +1,14 @@
+name: Verify Central API custom domain
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify HTTPS health and private API lock
+        run: |
+          curl --fail --silent --show-error --max-time 20 https://api.prajapatijaishi.com.np/health | python3 -c 'import json,sys; assert json.load(sys.stdin)=={"service":"praz-central","version":1}'
+          code=$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' https://api.prajapatijaishi.com.np/v1/me)
+          test "$code" = 503

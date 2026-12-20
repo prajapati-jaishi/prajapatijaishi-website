@@ -13,6 +13,7 @@ for name in ("users", "invest", "cricket", "apps", "audit"):
         raise RuntimeError(f"Cannot resolve praz-{name}")
     bindings.append({"binding": name.upper(), "database_name": f"praz-{name}", "database_id": matches[0]["uuid"]})
 config = {"name": "praz-central", "main": "api.mjs", "compatibility_date": "2026-12-01", "workers_dev": True, "d1_databases": bindings}
+config["routes"] = [{"pattern": "api.prajapatijaishi.com.np", "custom_domain": True}]
 config["ratelimits"] = [{"name": "AUTH_LIMITER", "namespace_id": "1001", "simple": {"limit": 30, "period": 60}}]
 Path(__file__).with_name("wrangler.generated.json").write_text(json.dumps(config, indent=2))
 print("Resolved five existing database bindings.")

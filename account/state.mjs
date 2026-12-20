@@ -1,0 +1,1 @@
+export function accountState(status,user){if(status===200&&user&&typeof user.id==='string')return {message:'Signed in as '+(user.display_name||'Praz member'),logout:true};if(status===401)return {message:'Sign in with an approved Google account.',login:true};return {message:'Account access is temporarily unavailable. You can continue as a guest.'};}
