@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nepal Time Now and Kathmandu Call Planner</title><link rel="canonical" href="https://prajapatijaishi.com.np/apps/nepal-time/"><meta property="og:url" content="https://prajapatijaishi.com.np/apps/nepal-time/"><meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#203968,transparent 65%),#071329;color:#f4f7ff;font:17px/1.55 system-ui,sans-serif;min-height:100vh}
+main{max-width:820px;margin:auto;padding:24px clamp(16px,4vw,42px)}nav,footer,.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}nav{margin-bottom:44px;justify-content:space-between}
+a{color:#99e9ed;text-underline-offset:4px}h1{font-size:clamp(32px,6vw,50px);line-height:1.12;margin:8px 0 18px;letter-spacing:-.035em}h2{font-size:21px;line-height:1.3}p,footer{color:#cddbf4}section,fieldset,aside{border:1px solid #40587e;background:#112343;border-radius:18px;padding:18px;margin:18px 0;min-width:0}
+.row>*{flex:1 1 220px;min-width:0}input,select,button,.cta{font:inherit;border-radius:10px;padding:10px 12px}input,select{width:100%;border:1px solid #7590b5;background:#071329;color:white;display:block;margin:6px 0 14px}
+button,.cta{background:#89ede1;color:#071329;text-decoration:none;display:inline-block;cursor:pointer;font-weight:700;border:0}output,strong,legend{color:#ffe09b;font-weight:700}output{display:block;font-size:21px}footer,aside{margin-top:32px;font-size:15px}summary{cursor:pointer}@media print{nav,aside,footer,button,.cta{display:none}*{background:white!important;color:black!important}section{break-inside:avoid}}
+</style><meta name="description" content="See the time in Nepal and compare a Kathmandu call with your local time, Dallas, New York, London, Sydney or Dubai.">
+<meta property="og:title" content="Nepal Time Now and Kathmandu Call Planner">
+<meta property="og:description" content="See the time in Nepal and compare a Kathmandu call with your local time, Dallas, New York, London, Sydney or Dubai.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
+<meta name="twitter:card" content="summary">
+</head>
+<body><main><nav><a href="/">Prajapati Jaishi</a><a href="/#apps">All apps</a><a href="/techhub/">Tech Hub</a></nav>
+
+<strong lang="ne">नेपालको समय</strong><h1>When can we talk?</h1>
+<p>Kathmandu now · काठमाडौंमा अहिले</p><output id="now" aria-live="off"></output>
+<section><h2>Plan a call from Nepal</h2><p lang="ne">नेपालको मिति र समय छान्नुहोस्। अर्को सहरमा त्यस बेला कति बज्छ हेर्नुहोस्।</p>
+<label>Kathmandu date and time (AD) · नेपाली समय<input type="datetime-local" id="when" min="2000-01-01T00:00" max="2099-12-31T23:59"></label>
+<label>Compare with · सहर<select id="zone"><option value="">My local time</option><option value="America/Chicago">Dallas / Chicago</option><option value="America/New_York">New York</option><option value="America/Los_Angeles">Los Angeles</option><option value="Europe/London">London</option><option value="Asia/Dubai">Dubai</option><option value="Australia/Sydney">Sydney</option><option value="Asia/Tokyo">Tokyo</option></select></label>
+<output id="there"></output></section>
+<h2>Will the date change?</h2><p>A morning call from Kathmandu can fall on the previous evening in America. Check the weekday as well as the time. The planner uses your browser’s time zone rules for the date selected.</p>
+<a href="/apps/nepali-date/">Convert a Nepali calendar date →</a>
+<script>
+const when=document.querySelector('#when'),zone=document.querySelector('#zone');
+const format=(date,timeZone)=>new Intl.DateTimeFormat('en-US',{timeZone,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
+function tick(){document.querySelector('#now').value=format(new Date(),'Asia/Kathmandu')}
+tick();setInterval(tick,10000);
+when.value=new Date(Date.now()+345*60000).toISOString().slice(0,16);
+function compare(){
+ document.querySelector('#there').value=when.value&&when.validity.valid?format(new Date(when.value+'+05:45'),zone.value||undefined):'Choose a date between 2000 and 2099.';
+}
+document.addEventListener('input',compare);compare();
+</script>
+<aside>Want to support free tools and guides? <a data-metric="sponsor_interest" href="mailto:prajapati.jaishi1990@gmail.com?subject=Website%20sponsorship%20inquiry">Ask about sponsorship</a></aside>
+<footer><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></footer></main><script src="/js/analytics.js" defer></script></body></html>

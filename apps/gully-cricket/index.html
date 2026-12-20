@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gully cricket chase</title>
-<meta name="claude:search" content="A cricket batting game played in the browser. Pick one of 18 cricket nations with made-up player names, chase a target in a 2-over, 5-over, T10 or super over match, or play a four-team tournament with a points table, net run rate and a final. Choose leg side, straight or off side shots, time the swing and go aerial for sixes against fast bowlers, bouncers, yorkers and spinners, with fielders that catch the ball. Shaded 3D players, sound, scorecards and saved records.">
+<title>Gully Cricket Chase | Play Nepal’s Daily Super Over</title>
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
@@ -144,7 +144,12 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 @media(max-width:600px){.stage{padding-inline:10px}.hud{gap:4px}.hud div{padding:6px}.hud span{font-size:11px}.shots button{min-height:62px;font-size:17px}.opts{gap:5px}.chip{font-size:13px;padding:5px 10px}.row{grid-template-columns:1fr 1fr;gap:6px}.row select{min-width:0;font-size:15px}}
 .careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}.timing-help{margin:8px 0 4px;padding:6px 10px;text-align:center;background:#102431;color:#c8d9df;border-radius:8px;font-size:14px}.timing-help.ready{background:#214b3e;color:#c9f9db}.shots button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.stage .chip{min-height:44px}.stage select{min-height:44px}.hud div{min-width:0;overflow-wrap:anywhere}.stage .careerbox{margin-top:20px}.stage .cv{overflow:hidden}.stage canvas{display:block;max-width:100%}@media(max-width:480px){.stage .hud b{font-size:23px}.stage .hud span{font-size:10px}.stage .shots button{font-size:14px;padding:8px 3px}.stage .shots small{font-size:11px}.stage .opts{justify-content:center}.stage .chip{flex:0 1 auto}.stage .sub{flex-wrap:wrap}.stage .panel .again button{min-height:48px}} 
 .cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}#shotFeedback{padding:8px 12px;background:#102431;color:#e4eef7;font-size:14px;line-height:1.4;overflow-wrap:anywhere;border-radius:8px 8px 0 0}#shotFeedback[hidden]{display:none}#matchNotice{min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:3px 8px;font-size:14px;font-weight:800;line-height:1.4;background:#102431;color:#fff;text-align:center} </style>
-<link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play a browser-based cricket chase game."></head>
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket/"><meta name="description" content="Play free cricket with English, Nepali or Hindi commentary. Chase a six-ball target for Nepal, challenge friends, or start a tournament.">
+<meta property="og:title" content="Gully Cricket Chase | Play Nepal’s Daily Super Over">
+<meta property="og:description" content="Play free cricket with English, Nepali or Hindi commentary. Chase a six-ball target for Nepal, challenge friends, or start a tournament.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
+<meta name="twitter:card" content="summary">
+</head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
@@ -760,6 +765,8 @@ function finish(won){
   for(const b of S.bat)if(b.in&&(!R.bestInn||b.r>R.bestInn.r))R.bestInn={r:b.r,b:b.b,name:b.short,team:S.you.code};
   let note='';
   if(S.cfg.mode==='tour')note=tourResult(won,tied,S.runs,allOut?S.L.overs*6:balls,S.oppScore.r);
+  if(S.cfg.daily)rankDaily(won);
+  window.pjEvent?.('match_complete');
   careerAward(won,tied);save();
   if(won){sfx.cheer(true);burst(90)}else sfx.groan();
   const left=S.L.overs*6-S.legal,wl=S.L.wk-S.wk;
@@ -786,7 +793,7 @@ function renderResult(head,sub,note){
   const bat=S.bat.filter(b=>b.in),bowl=S.bowlers.filter(b=>b.balls);
   const tour=S.cfg.mode==='tour',T=R.tour;
   const nextBtn=tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
-  $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.earnedXP?`<p class="xpaward">+${S.earnedXP} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
+  $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.cfg.daily?challengePanel(true):""}${S.earnedXP?`<p class="xpaward">+${S.earnedXP} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
   <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
   <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${b.face}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${b.r}</b></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="3"></td></tr></table></div>
   <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${b.r}</td><td>${b.w}</td></tr>`).join('')}</table></div>
@@ -883,13 +890,60 @@ function edSave(){
 function edReset(){delete R.custom[ED.code];delete SQUADS[ED.code];TEAM[ED.code].name=TEAM[ED.code].orig;save();renderEditor(ED.code)}
 function alertMsg(t){const p=document.createElement('p');p.className='note';p.style.color='#ff6b81';p.textContent=t;$('menu').prepend(p)}
 function shrinkPhoto(file,cb){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d'),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2*.6,m,m,0,0,112,112);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.78))};img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
+// Share only a challenge date and a numeric score. Never include player data.
+function challengeDate(){return new Date(Date.now()+345*60000).toISOString().slice(0,10)}
+function dailyTarget(day){return 10+Math.floor(Date.parse(day)/86400000)%7}
+function challengePanel(result){
+ const day=result?S.cfg.daily:challengeDate();
+ const target=dailyTarget(day);
+ const invite=/^#chase=(\d{4}-\d{2}-\d{2})-(\d{1,2})-([0-2])-([0-6])$/.exec(location.hash);
+ const rival=invite && invite[1]===day && +invite[2]<=target+6
+  ?'Friend’s score: '+invite[2]+'/'+invite[3]+' in '+invite[4]+' legal balls.':invite?'Old challenge. Try today’s target.':'';
+ const rows=R.dailyBoard?.day===day?R.dailyBoard.rows:[];
+ return `<section class="careerbox" style="margin:12px 0">
+ <h3>Daily super over · नेपालको चुनौती</h3>
+ <p>Nepal vs India · Chase ${target} in 6 balls · ${day} (Nepal)</p>
+ ${rival?'<p>'+rival+'</p>':''}
+ <button type="button" class="btn red" data-act="${result?'shareDaily':'daily'}">${result?'Share challenge':'Play daily chase'}</button>
+ <div role="status" id="shareStatus"></div>
+ <details ${result?'open':''}><summary>Leaderboard · this device</summary>
+ <p>Pass the phone. Wins rank first, then fewer balls for wins or more runs for losses. Fewer wickets break ties.</p>
+ ${rows.length?'<ol>'+rows.map(r=>'<li>Try '+Number(r.attempt)+' · '+Number(r.runs)+'/'+Number(r.wickets)+' in '+Number(r.balls)+' balls</li>').join('')+'</ol>':'No scores yet.'}</details></section>`;
+}
+function daily(){
+ if(savedMatch()&&!confirm('Replace your saved match with today’s chase?'))return;
+ const day=challengeDate();
+ window.pjEvent?.('challenge_start');
+ startMatch({daily:day,mode:'super',team:'NEP',opp:'IND',overs:1,diff:'normal',venue:'stadium',both:false,inn:1,oppScore:{r:dailyTarget(day)-1,w:1,b:6}});
+}
+function rankDaily(won){
+ const day=S.cfg.daily;
+ if(R.dailyBoard?.day!==day)R.dailyBoard={day,count:0,rows:[]};
+ const board=R.dailyBoard;
+ board.rows.push({attempt:++board.count,won,runs:S.runs,wickets:S.wk,balls:S.legal});
+ board.rows.sort((a,b)=>Number(b.won)-Number(a.won)||(a.won?a.balls-b.balls:b.runs-a.runs)||a.wickets-b.wickets);
+ board.rows.length=Math.min(board.rows.length,5);
+}
+async function shareDaily(){
+ const url=location.origin+'/apps/gully-cricket/#chase='+[S.cfg.daily,S.runs,S.wk,S.legal].join('-');
+ const text='I scored '+S.runs+'/'+S.wk+' for Nepal in '+S.legal+' balls. Can you beat me?';
+ const status=$('shareStatus');
+ try{
+  if(navigator.share)await navigator.share({title:'Gully Cricket',text,url});
+  else {await navigator.clipboard.writeText(text+' '+url);status.textContent='Challenge copied';}
+  window.pjEvent?.('challenge_share');
+ }catch(e){
+  if(e.name==='AbortError')return;
+  const input=document.createElement('input');input.value=url;input.readOnly=true;input.setAttribute('aria-label','Copy challenge URL');status.replaceChildren(input);input.select();
+ }
+}
 function renderSetup(){
   document.body.classList.remove('big');if($('big'))$('big').textContent='⛶ Big screen';
   const st=R.set,m=st.mode;
   if(m==='tour'&&![5,10].includes(st.fmt))st.fmt=5;
   const teamOpts=sel=>TEAMS.map(t=>`<option value="${t.code}" ${t.code===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   const T=R.tour,cont=T&&T.stage!=='done';
-  $('menu').innerHTML=`<h2>Match setup</h2>${resumeButton()}
+  $('menu').innerHTML=`${challengePanel(false)}<h2>Match setup</h2>${resumeButton()}
   ${seg('mode',[['quick','Quick match'],['tour','Tournament'],['super','Super over']],m)}
   <div class="row"><label>Your team<select id="selTeam">${teamOpts(st.team)}</select></label>
   ${m==='tour'?'':`<label>Opponent<select id="selOpp"><option value="rand">Random</option>${TEAMS.filter(t=>t.code!==st.team).map(t=>`<option value="${t.code}" ${t.code===st.opp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}</div>
@@ -1296,7 +1350,7 @@ $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
   if(b.dataset.rmface!==undefined)return;
-  ({resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({daily,shareDaily,resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>lastCfg.daily?daily():startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:renderSetup,tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.closest('.edit')){

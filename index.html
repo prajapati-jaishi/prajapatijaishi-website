@@ -4,12 +4,12 @@
 <script>document.documentElement.classList.add("js")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prajapati Jaishi</title>
-<meta name="claude:search" content="A personal website for an Oracle database administrator with a background in banking and cloud. It has an about section, career timeline, skills, an apps hub with a share calculator, live sports scores and a cricket game, career and contact information inside About. It opens on an illustrated Himalayan skyline whose ridge doubles as a stock price line, in Nepal flag crimson and blue. Similar to a developer portfolio or personal homepage.">
-<meta name="description" content="Prajapati Jaishi, Senior Oracle DBA: free NEPSE share-market calculators (IPO, commission, capital gains tax, SIP), Oracle DBA guides and SQL scripts, and small apps for everyday problems.">
+<title>Prajapati Jaishi | NEPSE Tools, Gully Cricket &amp; Oracle DBA Guides</title>
+
+
 <link rel="canonical" href="https://prajapatijaishi.com.np/">
-<meta property="og:title" content="Prajapati Jaishi">
-<meta property="og:description" content="Oracle DBA in Texas building small apps for real-life problems: NEPSE share calculator, live cricket and football scores, and a gully cricket game.">
+
+
 <meta property="og:url" content="https://prajapatijaishi.com.np/">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
@@ -346,7 +346,25 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 440px),120px)}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
-</head>
+<meta name="description" content="Calculate NEPSE fees, compare remittances to Nepal, play Gully Cricket and practise Oracle DBA interviews. Free browser tools by Prajapati Jaishi.">
+<meta property="og:title" content="Prajapati Jaishi | NEPSE Tools, Gully Cricket &amp; Oracle DBA Guides">
+<meta property="og:description" content="Calculate NEPSE fees, compare remittances to Nepal, play Gully Cricket and practise Oracle DBA interviews. Free browser tools by Prajapati Jaishi.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
+<meta name="twitter:card" content="summary">
+<style>
+#home .stage-ui{top:max(8px,env(safe-area-inset-top));bottom:64px;padding:12px;pointer-events:auto}
+#home.trip .stage-ui{pointer-events:none}
+#home .me{width:clamp(84px,14vh,146px)}
+#home h1{font-size:clamp(32px,min(8vw,8vh),76px);margin:10px auto 0}
+#home .tagline{margin:4px auto}
+#home .featured{width:min(100%,570px);margin:clamp(12px,3vh,28px) auto 0}
+#home .featured a{background:linear-gradient(120deg,#182c56f5,#0b1734ed);line-height:1.4;font-size:16px}
+#home .featured a:nth-child(2){border-color:#e9b75d}
+#home .featured a:hover,#home .featured a:focus-visible{background:#234580;border-color:white}
+#home .pills{display:flex;flex-wrap:wrap;width:100%;max-width:610px;margin:14px auto 0;gap:6px}
+#home .pills a{font-size:14px;padding:6px 12px;border-radius:24px}
+@media(max-width:540px){#home .featured{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#home .featured a{min-height:55px;font-size:14px;padding:5px}#home .pills a{padding:5px 10px}#home .role{font-size:16px;line-height:1.3}#home .tagline{font-size:10px}}
+</style></head>
 <body>
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
@@ -358,9 +376,17 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     </div>
     <h1>Prajapati Jaishi</h1>
     <p class="tagline">Technology · Finance · Innovation</p>
-    <p class="role">Building tools. Connecting possibilities.</p>
+    <p class="role">Free Nepal tools, cricket games and Oracle DBA guides.</p>
+    <nav class="featured" aria-label="Quick links">
+      <a href="/apps/nepse-calculator/">NEPSE calculator<span>Fees &amp; profit</span></a>
+      <a href="/apps/gully-cricket/">Gully Cricket<span>Daily super over</span></a>
+      <a href="/oracle/interview-pack/">Oracle DBA<span>Interview pack</span></a>
+      <a href="/apps/ipo-checker/">Bulk IPO tracker<span>Manual CDSC check</span></a>
+      <a href="/apps/remittance/">Remittance<span>रेमिट्यान्स तुलना</span></a>
+      <a href="/apps/nepal-time/">Nepal time<span>नेपालको समय</span></a>
+    </nav>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
+      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Games &amp; Videos</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
     
   </div>
@@ -375,7 +401,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     
     <a href="#apps">Apps</a>
     <a href="#prazinvest">PrazInvest</a>
-    <a href="#breaktime">Break time</a>
+    <a href="#breaktime">Games &amp; Videos</a>
     <a href="techhub/index.html">Tech Hub</a>
     
     
@@ -458,7 +484,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 
 <section class="band apps" id="apps"><div class="wrap"><div class="app-featured-links"><div class="featured" aria-label="Featured apps">
-      <a href="apps/ipo-checker/index.html">IPO Checker<span>Track allotments</span></a>
+      <a href="apps/ipo-checker/index.html">Bulk IPO Tracker<span>Track allotments</span></a>
       <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
       <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
     </div></div>
@@ -499,7 +525,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   </div>
 
   <div id="shv-issues" hidden>
-    <div class="sh-bar" style="flex-wrap:wrap"><div><strong>Bulk IPO Checker</strong><p class="sh-note">Manage multiple BOIDs, verify each result on CDSC and track allotments in one dashboard. No login required.</p></div><a class="btn red" href="apps/ipo-checker/index.html">Open Bulk IPO Checker</a></div>
+    <div class="sh-bar" style="flex-wrap:wrap"><div><strong>Bulk IPO Tracker</strong><p class="sh-note">Manage multiple BOIDs, verify each result on CDSC and track allotments in one dashboard. No login required.</p></div><a class="btn red" href="apps/ipo-checker/index.html">Open Bulk IPO Tracker</a></div>
     <div class="seg sm" role="group" aria-label="Issue type" id="shIssueTabs"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="IPO" aria-pressed="false">IPO</button><button type="button" data-f="FPO" aria-pressed="false">FPO</button><button type="button" data-f="Right share" aria-pressed="false">Right share</button><button type="button" data-f="Mutual fund" aria-pressed="false">Mutual fund</button><button type="button" data-f="Debenture" aria-pressed="false">Debenture</button></div>
     <p class="sh-note" id="shIssueMsg" role="status"></p>
     <div id="shIssues"></div>
@@ -600,7 +626,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     {name:'Global Markets',desc:'Explore international market quotes and charts.',href:'apps/global-markets/index.html',share:true,icon:'grow'},
     {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
     {name:'My Portfolio',desc:'Track NEPSE holdings with market price refresh and unrealized returns.',href:'apps/portfolio/index.html',share:true,icon:'chart'},
-    {name:'Bulk IPO Checker',desc:'Track allotments for multiple BOIDs with a guided manual CDSC checking queue and results dashboard.',href:'apps/ipo-checker/index.html',share:true,icon:'ipo'},
+    {name:'Bulk IPO Tracker',desc:'Track allotments for multiple BOIDs with a guided manual CDSC checking queue and results dashboard.',href:'apps/ipo-checker/index.html',share:true,icon:'ipo'},
     {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
     {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
     {name:'Capital gains tax',desc:'Add your purchases with dates and see the 5% or 3.75% tax on a sale, lot by lot.',href:'apps/capital-gains/index.html',share:true,icon:'tax'},
@@ -611,7 +637,8 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     {name:'Loan EMI planner',desc:'Monthly instalment, total interest, payoff date and how much an extra payment saves, for home, car or personal loans.',href:'apps/loan-emi/index.html',icon:'cal'},
     {name:'Nepali date converter',desc:'Convert between Bikram Sambat and English dates, with today in both calendars and a month view.',href:'apps/nepali-date/index.html',icon:'date'},
     {name:'PrazBot AI chat',desc:'One chatbot with 12+ free AI models: chat, compare answers side by side, merge them into one, make pictures and hear replies.',href:'apps/prazbot/index.html',icon:'bot'},
-    {name:'Remittance helper',desc:'Compare what your family receives in NPR across rates and fees before you send money home.',icon:'send',soon:true}
+    {name:'Remittance helper',desc:'Compare what your family receives in NPR across rates and fees before you send money home.',icon:'send',href:'apps/remittance/'},
+    {name:'Nepal meeting planner',desc:'Find a call time in Kathmandu and abroad.',icon:'date',href:'apps/nepal-time/'}
   ];
   const ic={
     chart:'<polyline points="4,18 10,12 14,15 20,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1241,7 +1268,7 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
-<script src="/js/analytics.js?v=185" defer></script>
+<script src="/js/analytics.js?v=192" defer></script>
 <script>
 (function(){const $=id=>document.getElementById(id),panel=$('universeTour'),stage=$('home');const stops=[
 ['Welcome','Welcome to my digital universe. I am Prajapati Jaishi. Explore technology, finance and innovation.','#about',17],
