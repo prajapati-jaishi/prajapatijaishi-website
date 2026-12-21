@@ -355,7 +355,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   <div class="stage-ui">
     <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
       <span class="ring" aria-hidden="true"></span>
-      <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.jpg" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high" decoding="async"></picture>
+      <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.webp" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high" decoding="async"></picture>
       <span class="wave" aria-hidden="true">👋</span>
     </div>
     <h1>Prajapati Jaishi</h1>
@@ -388,7 +388,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 <main id="top">
 
-<section class="band" id="about"><div class="wrap"><div class="about-hero"><img src="img/portrait.jpg" alt="Prajapati Jaishi" width="112" height="112" loading="lazy" decoding="async"><div><h2>Prajapati Jaishi</h2><p class="about-role">Database Professional · Technology Enthusiast</p><p class="about-origin">From Nepal to the world</p></div></div><div class="about-story"><h3>My Story</h3><p class="role">Oracle Database Administrator and builder of small, useful apps</p>
+<section class="band" id="about"><div class="wrap"><div class="about-hero"><img src="img/portrait.webp" alt="Prajapati Jaishi" width="112" height="112" loading="lazy" decoding="async"><div><h2>Prajapati Jaishi</h2><p class="about-role">Database Professional · Technology Enthusiast</p><p class="about-origin">From Nepal to the world</p></div></div><div class="about-story"><h3>My Story</h3><p class="role">Oracle Database Administrator and builder of small, useful apps</p>
     <p class="intro">Senior Oracle DBA in Texas, after a decade keeping core banking databases running around the clock at two of Nepal's largest commercial banks. On the side, I turn everyday problems into simple tools anyone can use.</p>
     <p class="lead">I am a technology professional from Nepal with over a decade of experience in database administration, banking technology and enterprise systems.</p><p>My interests extend beyond databases into artificial intelligence, financial technology and building digital tools that simplify everyday life.</p></div><div class="about-metrics"><div><b>10+</b><span>Years of experience</span></div><div><b>OCP</b><span>Oracle certified</span></div><div><b>24/7</b><span>Critical systems support</span></div><div><b>3</b><span>Organizations</span></div></div><div id="career" style="margin-top:40px">
   <h2>My Professional Journey</h2>
@@ -1208,14 +1208,14 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
-<script src="/js/analytics.js?v=185" defer></script>
+<script src="/js/analytics.js?v=186" defer></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),stage=$('home'),panel=$('universeTour'),photo=$('me'),speech=window.speechSynthesis;
 const stops=[['About Me','Our first destination is About Me. Discover my professional journey, database expertise, education and the projects I am building.','#about'],['PrazInvest','Explore markets, IPOs and investments.','#prazinvest'],['Tech Hub','Discover databases, cloud and artificial intelligence.','techhub/index.html'],['Everyday Apps','Explore practical tools for everyday life.','#apps'],['Break Time','Enjoy cricket, sports and entertainment.','#breaktime'],['PrazBot','Meet your AI companion.','apps/prazbot/index.html']];
 const prompt=document.createElement('div');prompt.id='launchChoice';prompt.hidden=true;prompt.innerHTML='<h2>Begin your cosmic journey</h2><p>Start from your location, or depart from Nepal. Your coordinates stay in this browser session.</p><button id="launchLocal">Use my location</button><button id="launchNepal">Continue from Nepal</button><button id="launchCancel">Cancel</button>';stage.append(prompt);
 const globe=document.createElement('canvas');globe.id='journeyEarth';globe.hidden=true;stage.append(globe);
-const flyer=document.createElement('button');flyer.id='journeyFlyer';flyer.hidden=true;flyer.setAttribute('aria-label','Return to homepage');flyer.innerHTML='<img src="img/portrait.jpg" alt="Prajapati Jaishi"><span>Tap to return</span>';stage.append(flyer); 
+const flyer=document.createElement('button');flyer.id='journeyFlyer';flyer.hidden=true;flyer.setAttribute('aria-label','Return to homepage');flyer.innerHTML='<img src="img/portrait.webp" alt="Prajapati Jaishi" loading="lazy" decoding="async"><span>Tap to return</span>';stage.append(flyer); 
 const topicObjects=[
 [['My Story','#about'],['Career','#about'],['Expertise','#about'],['Education','#about'],['Projects','#about']],
 [['Nepal Market','#prazinvest'],['US Market','apps/global-markets/index.html'],['IPO Checker','apps/ipo-checker/index.html'],['NEPSE Calculator','apps/nepse-calculator/index.html'],['Nepal Portfolio','apps/portfolio/index.html'],['Global Portfolio','apps/global-portfolio/index.html']],
