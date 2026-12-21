@@ -344,7 +344,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
 .stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 480px),168px)} 
 @media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(8px,calc(100dvh - 480px),80px)}}
-.stage .pills .account-entry{background:#a61035;color:#fff;border-color:#e75a79;min-height:44px;display:grid;place-items:center}
+.stage .account-top{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;border:1px solid #ffffff50;border-radius:999px;background:#101d3be6;color:white;font-size:14px;font-weight:700;text-decoration:none}.stage .account-top:hover{background:#a61035}.stage .account-top:focus-visible{outline:3px solid #f5d478;outline-offset:3px}.stage.guided .account-top{visibility:hidden}.stage .stage-ui{top:max(60px,calc(env(safe-area-inset-top) + 48px))}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
@@ -352,6 +352,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 <body>
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
+  <a href="/account/" class="account-top" aria-label="Sign in or open my account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Sign in</a>
   <div class="stage-ui">
     <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
       <span class="ring" aria-hidden="true"></span>
@@ -362,7 +363,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     <p class="tagline">Technology · Finance · Innovation</p>
     <p class="role">Building tools. Connecting possibilities.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a><a href="/account/" class="account-entry">My account / Sign in</a>
+      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
     </nav>
     
   </div>
