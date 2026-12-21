@@ -75,10 +75,10 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
       let user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE auth_issuer=? AND auth_subject=?').bind(issuer,principal.sub).first();
       if(!user&&!registrationAllowed(env,req.headers.get('X-Registration-Consent')))return reply({error:'unauthorized'},401);
       if(!user){const limit=await registrationLimit(env,ip);if(limit!==200){if(limit===429)headers['Retry-After']='60';return reply({error:limit===429?'too many requests':'service unavailable'},limit);}}
-      if(user&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
+      if(user&&env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(!await consumeGoogleToken(env.USERS,bearer,principal.expires))return reply({error:'unauthorized'},401);
       if(!user)user=await provisionUser(env.USERS,principal);
-      if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
+      if(env.ENABLE_ACCOUNT_DELETION==='true'&&await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       const session=await createSession(env.USERS,user.id);
       if(cookie)await revokeSession(env.USERS,cookie);
       headers['Set-Cookie']=sessionCookie(session.token,session.expires);
@@ -102,12 +102,12 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     }
     const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE id=?').bind(session.user_id).first();
     if(!user)return reply({error:'unauthorized'},401);
-    if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
     if(path==='/v1/account/deletion-status'&&req.method==='GET'){
       if(req.headers.get('X-Expected-Owner')!==user.id)return reply({error:'account changed'},412);
       return reply({enabled:env.ENABLE_ACCOUNT_DELETION==='true'&&!pilot});
     }
     if(env.ENABLE_ACCOUNT_DELETION==='true'){
+      if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(path==='/v1/account/delete'&&req.method==='POST'){
         if(cookie&&req.headers.get('X-Expected-Owner')!==user.id)return reply({error:'account changed'},412);
         const status=await requestDeletion(env,user.id,req,t=>identity(t,GOOGLE_CLIENT_ID),(t,e)=>consumeGoogleToken(env.USERS,t,e));
