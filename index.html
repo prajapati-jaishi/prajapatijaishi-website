@@ -344,6 +344,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
 .stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 480px),168px)} 
 @media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(8px,calc(100dvh - 480px),80px)}}
+.stage .pills .account-entry{background:#a61035;color:#fff;border-color:#e75a79;min-height:44px;display:grid;place-items:center}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 </head>
@@ -360,7 +361,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     <p class="tagline">Technology · Finance · Innovation</p>
     <p class="role">Building tools. Connecting possibilities.</p>
     <nav class="pills" aria-label="Open a section">
-      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a>
+      <a href="#about">About Me</a><a href="#apps" class="hot">Apps</a><a href="#prazinvest">PrazInvest</a><a href="#breaktime">Break time</a><a href="techhub/index.html">Tech Hub</a><a href="/account/" class="account-entry">My account / Sign in</a>
     </nav>
     
   </div>
@@ -371,6 +372,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 <header class="top"><div class="wrap">
   <a class="brand" href="#home" aria-label="Back to the home screen"><b>PJ</b>Prajapati Jaishi</a>
   <nav aria-label="Main">
+    <a href="/account/">My account</a>
     <a href="#about">About Me</a>
     
     <a href="#apps">Apps</a>
