@@ -13,6 +13,7 @@ for name in ("users", "invest", "cricket", "apps", "audit"):
         raise RuntimeError(f"Cannot resolve praz-{name}")
     bindings.append({"binding": name.upper(), "database_name": f"praz-{name}", "database_id": matches[0]["uuid"]})
 config = {"name": "praz-central", "main": "api.mjs", "compatibility_date": "2026-12-01", "workers_dev": True, "d1_databases": bindings}
+config["keep_vars"] = True  # Preserve dashboard-managed runtime flags, including emergency lockdown.
 config["triggers"] = {"crons": ["17 * * * *"]}
 config["routes"] = [{"pattern": "api.prajapatijaishi.com.np", "custom_domain": True}]
 config["ratelimits"] = [{"name": "AUTH_LIMITER", "namespace_id": "1001", "simple": {"limit": 30, "period": 60}}]
