@@ -1,0 +1,11 @@
+const options={market:['NEPAL','GLOBAL'],currency:['NPR','USD'],language:['en','ne']};
+export function normalizePreferences(value){const result={};for(const [key,allowed] of Object.entries(options))result[key]=allowed.includes(value?.[key])?value[key]:allowed[0];return result;}
+export function preferencesUI(sync,doc=document){
+ const el=id=>doc.getElementById(id),root=el('preferences'),form=el('preferences-form'),status=el('preferences-status'),name=el('profile-name');let owner=null,epoch=0,busy=false,dirty=false,base=null;
+ const lock=v=>{for(const c of form.querySelectorAll('button,select'))c.disabled=v;};
+ function clear(){epoch++;owner=null;busy=false;dirty=false;base=null;root.hidden=true;form.reset();lock(true);status.textContent='';name.textContent='';}
+ async function show(user){clear();const g=epoch;owner=user.id;root.hidden=false;name.textContent='Google profile: '+String(user.display_name||'Praz member');busy=true;status.textContent='Loading preferences…';try{const r=await sync.readPreferences(owner);if(g!==epoch)return;const value=r.preferences===null?{}:JSON.parse(r.preferences.settings_json);if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid preferences');base=value;const normalized=normalizePreferences(value);for(const k of Object.keys(options))form.elements.namedItem(k).value=normalized[k];status.textContent='Preferences loaded.';lock(false);}catch(e){if(g===epoch){if([401,412,503].includes(e.status))clear();else status.textContent='Preferences unavailable. Refresh to retry.';}}finally{if(g===epoch)busy=false;}}
+ form.addEventListener('change',()=>{if(owner&&base)dirty=true;});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(!owner||busy||!base)return;const g=epoch;const data={...base,...normalizePreferences(Object.fromEntries(new FormData(form)))};busy=true;lock(true);status.textContent='Saving…';try{await sync.savePreferences(owner,data);if(g!==epoch)return;base=data;dirty=false;status.textContent='Preferences saved.';}catch(e){if(g!==epoch)return;if([401,412,503].includes(e.status)){clear();return;}status.textContent='Save could not be confirmed. Try again.';}finally{if(g===epoch){busy=false;lock(false);}}});
+ return {show,clear,isBusy:()=>busy,isDirty:()=>dirty};
+}
