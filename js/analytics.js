@@ -4,13 +4,20 @@ const id='G-750T7BNLH4',key='pj-analytics-consent-v1',allowed=['about','apps','p
 let loaded=false,choice='';try{choice=localStorage.getItem(key)||''}catch(e){}
 function page(){if(!loaded||choice!=='yes')return;const hash=location.hash.slice(1);const path=location.pathname;gtag('event','page_view',{page_location:location.origin+path+(allowed.includes(hash)&&(/^\/(index\.html)?$/.test(path))?'#'+hash:''),page_title:document.title,page_referrer:''});}
 function start(){if(loaded)return;loaded=true;window['ga-disable-'+id]=false;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('js',new Date());gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:''});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(s);page();}
-const events=['match_complete','challenge_start','challenge_share','calculator_used','pack_request','sponsor_interest','sample_print'];
+const events=['app_open','match_complete','challenge_start','challenge_share','calculator_used','pack_request','sponsor_interest','sample_print'];
 window.pjEvent=function(event){
  if(loaded && choice==='yes' && events.includes(event)) gtag('event',event,{page_location:location.origin+location.pathname,page_referrer:''});
 };
 document.addEventListener('click',e=>{
  const link=e.target.closest('[data-metric]');
  if(link) window.pjEvent(link.dataset.metric);
+ const anchor=e.target.closest('a[href]');
+ if(anchor&&e.isTrusted&&loaded&&choice==='yes'){
+  const target=new URL(anchor.href,location.origin);
+  const match=target.origin===location.origin&&target.pathname.match(/^\/apps\/([a-z0-9-]+)\/(?:index\.html)?$/);
+  const allowedApps=['ipo-checker','portfolio','global-portfolio','global-markets','gully-cricket','gully-cricket-3d','nepse-calculator','ipo-calculator','broker-commission','capital-gains','sip-calculator','loan-emi','nepali-date','nepal-time','remittance','live-scores','prazbot'];
+  if(match&&allowedApps.includes(match[1]))gtag('event','app_open',{app_name:match[1],page_location:location.origin+location.pathname,page_referrer:''});
+ }
 });
 if(/^\/apps\/(nepse-calculator|remittance|nepal-time)\//.test(location.pathname)){
  document.addEventListener('change',e=>{
