@@ -102,6 +102,10 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     }
     const user=await env.USERS.prepare('SELECT id,display_name,created_at FROM users WHERE id=?').bind(session.user_id).first();
     if(!user)return reply({error:'unauthorized'},401);
+    if(path==='/v1/account/deletion-status'&&req.method==='GET'){
+      if(req.headers.get('X-Expected-Owner')!==user.id)return reply({error:'account changed'},412);
+      return reply({enabled:env.ENABLE_ACCOUNT_DELETION==='true'&&!pilot});
+    }
     if(env.ENABLE_ACCOUNT_DELETION==='true'){
       if(await pendingDeletion(env,user.id))return reply({error:'unauthorized'},401);
       if(path==='/v1/account/delete'&&req.method==='POST'){
