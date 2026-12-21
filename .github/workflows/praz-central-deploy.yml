@@ -26,4 +26,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
         working-directory: backend/central
-        run: npx --yes wrangler@4 deploy --config wrangler.generated.json
+        run: npx --yes wrangler@4 deploy --config wrangler.generated.json --keep-vars

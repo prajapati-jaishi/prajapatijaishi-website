@@ -23,4 +23,9 @@ class SchemaTests(unittest.TestCase):
     m.migrate(query);m.migrate(query)
     self.assertEqual(v.compare(v.expected("users"),v.schema(query)),[])
     self.assertEqual(tuple(db.execute("SELECT id,consent_version,consent_at FROM users").fetchone()),("a",None,None))
+ def test_deploy_preserves_dashboard_flags(self):
+  import ast
+  tree=ast.parse((v.ROOT/"prepare-config.py").read_text())
+  self.assertTrue(any(isinstance(n,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.value,ast.Name) and t.value.id=="config" and isinstance(t.slice,ast.Constant) and t.slice.value=="keep_vars" for t in n.targets) and isinstance(n.value,ast.Constant) and n.value.value is True for n in ast.walk(tree)))
+  self.assertIn("--keep-vars",(v.ROOT.parent.parent/".github/workflows/praz-central-deploy.yml").read_text())
 if __name__=="__main__":unittest.main()
