@@ -1,0 +1,22 @@
+name: Cloudflare backend connection test
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_BACKEND_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Verify read access without exposing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT"
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$base/workers/scripts" | jq -e 'select(.success == true) | any(.result[]; .id == "praz-central")' >/dev/null
+          echo "Worker praz-central found"
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$base/d1/database?name=praz-invest" | jq -e 'select(.success == true) | any(.result[]; .name == "praz-invest")' >/dev/null
+          echo "Database praz-invest found"
