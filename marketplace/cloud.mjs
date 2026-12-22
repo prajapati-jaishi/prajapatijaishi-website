@@ -38,7 +38,9 @@ async function refresh(message=''){
  root.append(cards);
  for(const item of market.listings){
   if(mine.has(item.id))continue;
+  const container=el('article','');
   const draft=document.createElement('form');
+  draft.className='offer';
   draft.style.minWidth='0';
   draft.style.overflowWrap='anywhere';
   const label=el('label','Your offer ('+item.currency+')');
@@ -51,7 +53,7 @@ async function refresh(message=''){
   const notice=el('p','');
   notice.setAttribute('role','status');
   draft.append(el('strong',item.title),el('p',item.platform+' · '+item.country+' · '+item.currency+' '+(item.price_minor/100).toFixed(2)),label,save,notice);
-  cards.append(draft);
+  container.append(draft);cards.append(container);
   draft.onsubmit=async event=>{
    event.preventDefault();
    if(g!==generation||save.disabled)return;
@@ -70,8 +72,112 @@ async function refresh(message=''){
   };
  }
  if(!cards.childElementCount)cards.append(el('p','No approved listings available for offers yet.'));
+ try{await addCommerce(g,cards,market.listings.filter(x=>!mine.has(x)))}
+ catch{if(g===generation)root.append(el('p','Messaging and checkout are temporarily unavailable.'))}
  }catch{if(g===generation)root.replaceChildren(el('h2','Private cloud workspace'),el('p',owner?'Cloud marketplace is not enabled or is temporarily unavailable.':'Sign in using your existing Account to access cloud drafts.'))}
 }
+async function addCommerce(g,cards,availableItems){
+ const activity=await api('activity');
+ if(g!==generation)return;
+ const {messages,orders,mode,chat,available}=activity;
+ const section=el('section','');
+ const note=el('p','');
+ note.setAttribute('role','status');
+ const button=(text,fn)=>{
+  const b=el('button',text);b.type='button';
+  b.onclick=async()=>{
+   if(g!==generation||b.disabled)return;
+   b.disabled=true;
+   try{await fn()}catch{
+    if(g===generation){
+     note.textContent='Could not confirm the request. Refresh messages and orders before retrying.';
+     note.scrollIntoView({block:'nearest'});
+    }
+   }finally{b.disabled=false}
+  };
+  return b;
+ };
+ const composer=target=>{
+  const box=el('div',''),label=el('label','Message'),input=el('textarea','');
+  input.maxLength=1000;input.rows=3;input.style.cssText='font:inherit;max-width:100%;min-width:0;padding:10px;border-radius:8px';
+  input.placeholder='Keep passwords and payment details private.';
+  label.append(input);
+  const send=button('Send message',async()=>{
+   if(!input.value.trim()){input.focus();return}
+   await api('messages','POST',{...target,body:input.value.trim()});
+   if(g===generation)await refresh('Message sent.');
+  });
+  box.append(label,send);
+  return box;
+ };
+ section.append(el('h3','Messages and orders'),button('Refresh messages and orders',()=>refresh()),note);
+ if(chat){
+  const groups=new Map();
+  for(const m of messages){
+   if(!groups.has(m.thread_id))groups.set(m.thread_id,[]);
+   groups.get(m.thread_id).push(m);
+  }
+  if(!groups.size)section.append(el('p','No messages yet. Start a conversation on an approved listing.'));
+  for(const [id,rows] of groups){
+   const card=el('details','');
+   card.append(el('summary',rows[0].title+' · '+(rows[0].seller?'Buyer':'Seller')+' · '+id.slice(0,8)));
+   for(const m of rows.reverse()){
+    const line=el('p',(m.mine?'You':m.seller?'Buyer':'Seller')+' · '+m.sent_at+' UTC — '+m.body);
+    line.style.overflowWrap='anywhere';card.append(line);
+   }
+   card.append(composer({thread_id:id}));section.append(card);
+  }
+ }
+ section.append(el('h3','Order history'));
+ if(!orders.length)section.append(el('p','No orders yet.'));
+ const returned=new URL(location.href).searchParams.get('order');
+ root.append(section);
+ for(const order of orders){
+  const card=el('article','');
+  const label=el('p',order.state);
+  card.append(el('strong',(order.mode==='sandbox'?'TEST · ':'')+(order.seller?'Sale · ':'Purchase · ')+order.title),
+   el('p','NPR '+(order.amount/100).toFixed(2)+' · '+order.created_at+' UTC'),el('small',order.id),label);
+  section.append(card);
+  if(order.mode!==mode||!['pending','paid'].includes(order.state))continue;
+  const verify=async()=>{
+   const response=await api('verify','POST',{order_id:order.id});
+   if(g!==generation)return;
+   label.textContent=response.state;
+   resume.replaceChildren();
+   if(response.url&&response.state==='pending'&&!order.seller){
+    resume.append(button('Continue Khalti checkout',()=>go(response.url)));
+   }
+  };
+  const resume=el('div','');
+  card.append(button('Check payment status',verify),resume);
+  if(returned===order.id&&!order.seller){
+   label.textContent='Checking payment with Khalti…';
+   try{await verify()}catch{label.textContent='Unconfirmed. Check status again before paying.'}
+   if(g!==generation)return;
+   history.replaceState(null,'',location.pathname+'#buyer');
+   card.scrollIntoView({block:'center'});
+  }
+ }
+ function go(url){
+  const u=new URL(url);
+  if(u.origin!==(mode==='live'?'https://pay.khalti.com':'https://test-pay.khalti.com'))throw Error();
+  location.assign(u.href);
+ }
+ if(g!==generation)return;
+ for(const [i,item] of availableItems.entries()){
+  const card=cards.children[i];
+  if(chat)card.append(composer({listing_id:item.id}));
+  if(!available.includes(item.id))continue;
+  const price='NPR '+(item.price_minor/100).toFixed(2);
+  const pay=button((mode==='live'?'Pay with Khalti · ':'Test checkout · ')+price,async()=>{
+   if(!confirm((mode==='live'?'Continue to Khalti to pay PrazMarket ':'Sandbox only. Test amount ')+price+' for '+item.title+'? This is the listing price.'))return;
+   const response=await api('checkout','POST',{listing_id:item.id,expected_amount:item.price_minor,mode});
+   if(g===generation)go(response.url);
+  });
+  pay.className='primary';card.append(el('p','Direct merchant checkout. No escrow or automatic transfer.'),pay);
+ }
+}
+
 function clearWorkspace(){
  generation++;
  owner=null;
