@@ -1,7 +1,114 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PrazMarket | Digital marketplace</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#14251c;font:16px system-ui}header,main{max-width:1120px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center}a{color:inherit}strong.brand{font-size:26px;color:#17643d}section.hero{background:#153c2b;color:white;padding:28px;border-radius:20px}h1{font-size:clamp(28px,5vw,46px);margin:8px 0}p{line-height:1.5}button,input,select{font:inherit;padding:12px;border:1px solid #cbd8ce;border-radius:10px;background:white;color:#14251c}button{cursor:pointer;font-weight:600}button.primary{background:#17643d;color:white}nav,.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.filters input{flex:1;min-width:160px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}article,form{background:white;border:1px solid #d8e2d9;border-radius:18px;padding:20px}article h2{font-size:20px;margin:8px 0}.tag{display:inline-block;background:#e4efe7;padding:5px 10px;border-radius:20px;font-size:13px}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f3f6f3;padding:14px;border-radius:12px}dt{font-size:12px;color:#53685a}dd{margin:4px 0;font-weight:600}.price{font-size:28px;font-weight:700;color:#17643d}.actions{display:flex;gap:8px;flex-wrap:wrap}label{display:grid;gap:5px;margin:12px 0}form{max-width:620px}small{color:#53685a} [hidden]{display:none!important}footer{padding:24px;text-align:center;color:#53685a}
-</style><header><strong class="brand">PrazMarket</strong><div><a href="/">Home</a> · <a id="accountLink" href="/account/">Sign in</a></div></header><main><section class="hero"><span>MARKETPLACE PREVIEW</span><h1>Discover digital businesses</h1><p>Explore digital assets and permitted business transfers. Nepal and beyond.</p></section><nav><button id="browse" class="primary">Browse</button><button id="sell">Seller draft</button><button id="offers">My offer drafts</button></nav><p><small>Prototype only. All sample listings are fictional. Drafts stay in this page session; no purchases, messages or account transfers occur.</small></p><section id="market"><div class="filters"><input id="search" placeholder="Search category or country" aria-label="Search"><select id="platform" aria-label="Platform"><option value="">All platforms</option><option>TikTok</option><option>YouTube</option><option>Website</option><option>Digital product</option></select><select id="country" aria-label="Country"><option value="">All countries</option><option>Nepal</option><option>USA</option><option>France</option></select><select id="sort" aria-label="Sort"><option value="default">Recommended</option><option value="low">Price: low to high (USD)</option><option value="high">Price: high to low (USD)</option></select></div><p id="count"></p><div class="cards" id="cards"></div></section><section id="seller" hidden><form id="draft"><h2>Create a listing draft</h2><label>Title<input name="title" required maxlength="100"></label><label>Platform<select name="platform"><option>TikTok</option><option>YouTube</option><option>Website</option><option>Digital product</option></select></label><label>Country<select name="country"><option>Nepal</option><option>USA</option><option>France</option></select></label><label>Category<input name="niche" required maxlength="60"></label><label>Audience size<input name="followers" type="number" min="0" max="1000000000" required></label><label>Asking price (USD)<input name="price" type="number" min="1" max="1000000" step=".01" required></label><label><span><input type="checkbox" required> I will verify ownership and platform permission before any real listing.</span></label><button class="primary">Preview draft</button></form></section><section id="offerlist" hidden><h2>My offer drafts</h2><div id="saved"></div></section><p id="status" role="status"></p><section id="cloudWorkspace" aria-live="polite"></section></main><footer>PrazMarket · No credentials, payments or escrow collected.</footer><script>
-const $=id=>document.getElementById(id),items=[{title:'Lifestyle creator business',platform:'TikTok',country:'France',niche:'Lifestyle',followers:10768,price:42.35},{title:'Entertainment creator business',platform:'YouTube',country:'USA',niche:'Entertainment',followers:25000,price:149},{title:'Nepal travel website',platform:'Website',country:'Nepal',niche:'Travel',followers:0,price:85}],drafts=[];const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}function show(id){for(const x of ['market','seller','offerlist'])$(x).hidden=x!==id;for(const [b,s] of [['browse','market'],['sell','seller'],['offers','offerlist']])$(b).classList.toggle('primary',s===id);$('status').textContent=''}function render(){let rows=items.filter(x=>(!$('platform').value||x.platform===$('platform').value)&&(!$('country').value||x.country===$('country').value)&&[x.title,x.niche,x.country,x.platform].join(' ').toLowerCase().includes($('search').value.toLowerCase()));if($('sort').value!=='default')rows.sort((a,b)=>($('sort').value==='low'?1:-1)*(a.price-b.price));$('count').textContent=rows.length+' preview listings';$('cards').replaceChildren();for(const x of rows){const a=node('article','');a.append(node('span','DEMO / DRAFT','tag'),node('h2',x.title),node('p',x.platform+' · '+x.niche));const dl=node('dl','');for(const [k,v] of [['Country',x.country],['Audience',Number(x.followers).toLocaleString()],['Monetization','Unverified'],['Transfer','Not enabled']]){const d=node('div','');d.append(node('dt',k),node('dd',v));dl.append(d)}a.append(dl,node('p',money(x.price),'price'));const b=node('button','Draft offer','primary');b.onclick=()=>{const val=prompt('Draft offer in USD (not sent)',String(x.price));if(val===null)return;const n=Number(val);if(!Number.isFinite(n)||n<=0||n>1000000){$('status').textContent='Enter a valid amount.';return}drafts.push({title:x.title,amount:n});$('status').textContent='Offer draft saved for this session only.'};a.append(b);$('cards').append(a)}}for(const id of ['search','platform','country','sort'])$(id).addEventListener('input',render);$('browse').onclick=()=>show('market');$('sell').onclick=()=>show('seller');$('offers').onclick=()=>{show('offerlist');$('saved').replaceChildren(...(drafts.length?drafts.map(x=>node('p',x.title+' — '+money(x.amount)+' · Not sent')):[node('p','No offer drafts yet.')]));};$('draft').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.price=Number(x.price);x.followers=Number(x.followers);items.push(x);e.target.reset();show('market');$('search').value='';$('platform').value='';$('country').value='';render();$('status').textContent='Listing draft added to this session only.'};render();
+
+article,form,label,input,select{min-width:0;overflow-wrap:anywhere}
+nav a{padding:12px 16px;background:white;border:1px solid #cbd8ce;border-radius:12px;text-decoration:none;font-weight:650;text-align:center}
+nav [aria-current]{background:#17643d;color:white}
+.stats{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}
+.stats div{flex:1;background:#e3efe7;padding:14px;border-radius:14px;min-width:120px}
+.stats strong{display:block;font-size:24px;color:#17643d}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#inventory article{margin-bottom:12px}
+#cloudWorkspace{border-top:1px solid #cbd8ce;margin-top:32px}
+#status:empty{display:none}
+#status{background:#e4efe7;padding:12px;border-radius:10px}
+.offer{padding:0;border:0;margin-top:12px}
+@media(max-width:650px){.split{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav a{padding:12px 4px;font-size:14px}nav a:first-child{grid-column:1/-1}main,header{padding:14px}.filters>*{flex:1 1 125px}}
+</style><header><strong class="brand">PrazMarket</strong><div><a href="/">Home</a> · <a id="accountLink" href="/account/">Sign in</a></div></header><main><section class="hero"><span>MARKETPLACE PREVIEW</span><h1>Discover digital businesses</h1><p>Explore digital assets and permitted business transfers. Nepal and beyond.</p></section><nav aria-label="Marketplace sections"><a href="#market">Marketplace</a><a href="#buyer">Buyer Dashboard</a><a href="#seller">Seller Dashboard</a></nav>
+<small>Guest preview · Fictional listings. Guest drafts and saved items clear on reload. No offers are sent or payments collected.</small>
+<p id="status" role="status"></p>
+<section id="buyer" hidden><h2>Buyer Dashboard</h2><div id="buyerStats" class="stats"></div>
+<h3>My offer drafts</h3><div id="offers" class="cards"></div>
+<h3>Saved listings</h3><div id="wishlist" class="cards"></div></section>
+<section id="market"><div class="filters"><input id="search" placeholder="Search category or country" aria-label="Search"><select id="platform" aria-label="Platform"><option value="">All platforms</option><option>TikTok</option><option>YouTube</option><option>Website</option><option>Digital product</option></select><select id="country" aria-label="Country"><option value="">All countries</option><option>Nepal</option><option>USA</option><option>France</option></select><select id="sort" aria-label="Sort"><option value="default">Recommended</option><option value="low">Price: low to high (USD)</option><option value="high">Price: high to low (USD)</option></select></div><p id="count"></p><div class="cards" id="cards"></div></section><section id="seller" hidden><h2>Seller Dashboard</h2><div id="sellerStats" class="stats"></div>
+<div class="split"><div><h3>My listings</h3><div id="inventory"></div></div>
+<form id="draft"><h2>Create a listing draft</h2><label>Title<input name="title" required maxlength="100"></label><label>Platform<select name="platform"><option>TikTok</option><option>YouTube</option><option>Website</option><option>Digital product</option></select></label><label>Country<select name="country"><option>Nepal</option><option>USA</option><option>France</option></select></label><label>Category<input name="niche" required maxlength="60"></label><label>Audience size<input name="followers" type="number" min="0" max="1000000000" required></label><label>Asking price (USD)<input name="price" type="number" min="1" max="1000000" step=".01" required></label><label><span><input type="checkbox" required> I will verify ownership and platform permission before any real listing.</span></label><button class="primary">Save listing draft</button><button type="reset">Clear</button></form></div></section><section id="cloudWorkspace" aria-live="polite"></section></main><footer>PrazMarket · No credentials, payments or escrow collected.</footer><script>
+const $=id=>document.getElementById(id),items=[{title:'Lifestyle creator business',platform:'TikTok',country:'France',niche:'Lifestyle',followers:10768,price:42.35},{title:'Entertainment creator business',platform:'YouTube',country:'USA',niche:'Entertainment',followers:25000,price:149},{title:'Nepal travel website',platform:'Website',country:'Nepal',niche:'Travel',followers:0,price:85}],drafts=new Map(),saved=new Set(),inventory=[];const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function action(label,fn,primary=false){
+ const b=node('button',label,primary?'primary':'');b.type='button';b.onclick=fn;return b
+}
+function stats(id,values){
+ $(id).replaceChildren(...values.map(([label,n])=>{
+  const box=node('div',label);box.append(node('strong',n));return box
+ }))
+}
+function offerCard(x,editing){
+ const card=node('article','');
+ card.append(node('span',editing?'UNSENT DRAFT':'PREVIEW','tag'),node('h3',x.title),
+ node('p',x.platform+' · '+x.country+' · '+Number(x.followers).toLocaleString()+' audience'),
+ node('p','Asking '+money(x.price)));
+ const f=node('form','','offer'),label=node('label','Your offer (USD)'),input=node('input','');
+ Object.assign(input,{type:'number',min:'0.01',max:'1000000',step:'0.01',required:true,value:drafts.get(x)??x.price,inputMode:'decimal'});
+ label.append(input);
+ const actions=node('div','','actions');
+ actions.append(node('button',drafts.has(x)?'Update draft':'Save offer draft','primary'));
+ if(editing)actions.append(action('Remove draft',()=>{drafts.delete(x);render()}));
+ else actions.append(action(saved.has(x)?'Unsave':'Save listing',()=>{saved.has(x)?saved.delete(x):saved.add(x);render()}));
+ f.append(label,actions);
+ f.onsubmit=e=>{
+  e.preventDefault();if(!f.reportValidity())return;
+  drafts.set(x,input.valueAsNumber);render();
+  if(location.hash!=='#buyer')location.hash='buyer';
+  else $('status').textContent='Offer draft saved. Nothing was sent.';
+ };
+ card.append(f);return card
+}
+let editing=null;
+const form=$('draft');
+form.onreset=()=>{editing=null;form.querySelector('h2').textContent='Create a listing draft'};
+function edit(x){
+ form.reset();editing=x;
+ for(const [key,value] of Object.entries(x))form.elements.namedItem(key).value=value;
+ form.querySelector('h2').textContent='Edit listing draft';
+ form.elements.namedItem('title').focus()
+}
+function render(){
+ $('status').textContent='';
+ let rows=items.filter(x=>(!$('platform').value||x.platform===$('platform').value)&&(!$('country').value||x.country===$('country').value)&&[x.title,x.niche,x.country,x.platform].join(' ').toLowerCase().includes($('search').value.toLowerCase()));
+ if($('sort').value!=='default')rows.sort((a,b)=>($('sort').value==='low'?1:-1)*(a.price-b.price));
+ $('count').textContent=rows.length+' preview listings';
+ $('cards').replaceChildren(...rows.map(x=>offerCard(x,false)));
+ stats('buyerStats',[['Saved listings',saved.size],['Offer drafts',drafts.size]]);
+ $('offers').replaceChildren(...Array.from(drafts.keys(),x=>offerCard(x,true)));
+ $('wishlist').replaceChildren(...Array.from(saved,x=>offerCard(x,false)));
+ for(const [id,msg] of [['offers','No offers yet. Enter your offer on a listing.'],['wishlist','Save listings to compare them here.']]){
+  if(!$(id).childElementCount)$(id).append(node('p',msg),action('Browse listings',()=>location.hash='market'))
+ }
+ stats('sellerStats',[['Listing drafts',inventory.length],['Total asking price',money(inventory.reduce((sum,x)=>sum+x.price,0))]]);
+ $('inventory').replaceChildren();
+ if(!inventory.length)$('inventory').append(node('p','Your private listing drafts will appear here.'));
+ for(const x of inventory){
+  const card=node('article',''),actions=node('div','','actions');
+  actions.append(action('Edit',()=>edit(x),true),action('Remove',()=>{
+   if(editing===x)form.reset();
+   inventory.splice(inventory.indexOf(x),1);render()
+  }));
+  card.append(node('span','PRIVATE DRAFT','tag'),node('h3',x.title),node('p',x.platform+' · '+x.niche+' · '+x.country),node('p',x.followers.toLocaleString()+' audience · '+money(x.price)),actions);
+  $('inventory').append(card)
+ }
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const x=Object.fromEntries(new FormData(form));
+ x.title=x.title.trim();x.niche=x.niche.trim();
+ if(!x.title||!x.niche){$('status').textContent='Enter a title and category.';return}
+ x.price=Number(x.price);x.followers=Number(x.followers);
+ if(editing)Object.assign(editing,x);else inventory.push(x);
+ form.reset();render();$('status').textContent='Private listing draft saved for this session.';
+ $('inventory').scrollIntoView({block:'nearest'})
+};
+function route(){
+ const pages=['market','buyer','seller'],page=pages.includes(location.hash.slice(1))?location.hash.slice(1):'market';
+ for(const id of pages){
+  $(id).hidden=id!==page;
+  const tab=document.querySelector('nav a[href="#'+id+'"]');
+  if(id===page)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')
+ }
+ $('status').textContent='';
+ if(location.hash)document.querySelector('nav').scrollIntoView()
+}
+for(const id of ['search','platform','country','sort'])$(id).addEventListener('input',render);
+window.addEventListener('hashchange',route);render();route();
 </script><script type="module">
 import {createAuthClient} from '/js/auth-client.mjs';
 const auth=createAuthClient('https://api.prajapatijaishi.com.np');
