@@ -1,6 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux health checks for database servers | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/linux-health-checks.html"><meta name="description" content="Start with uptime, memory, filesystem usage and process activity. A single snapshot is not enough to diagnose sustained load. Compare observations with a known baseline."></head><body><main><a href="index.html">← Tech Hub</a><h1>Linux health checks for database servers</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="linux"><p>Beginner</p><h3>Concept</h3><p>Start with uptime, memory, filesystem usage and process activity. A single snapshot is not enough to diagnose sustained load. Compare observations with a known baseline.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>uptime
-free -h
-df -h
-vmstat 1 5
-ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head</code></pre><h3>Practice and troubleshooting</h3><p>Run on a Linux test host. Identify the busiest processes and filesystems; interpret available memory rather than free memory alone. Do not kill processes solely because CPU usage is high.</p><h3>Interview question</h3><p>What does load average represent? Runnable and uninterruptible tasks averaged over time on Linux.</p><p><a href="https://www.kernel.org/doc/html/latest/">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="generative-ai-prompts.html">Generative AI: build a reliable prompt</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux health checks for database servers | Prajapati Jaishi</title>
+<meta name="description" content="Start with uptime, memory, filesystem usage and process activity. A single snapshot is not enough to diagnose sustained load. Compare observations with a known baseline.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/linux-health-checks.html">
+<meta property="og:title" content="Linux health checks for database servers | Prajapati Jaishi">
+<meta property="og:description" content="Start with uptime, memory, filesystem usage and process activity. A single snapshot is not enough to diagnose sustained load. Compare observations with a known baseline.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/linux-health-checks.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><b>PJ</b>Prajapati Jaishi</a>
+  <nav aria-label="Main"><a href="../index.html#apps">Apps</a><a href="../oracle/index.html">Oracle guides</a></nav>
+</div></header>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>Linux health checks for database servers</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>When a database is slow, a few minutes on the server tells you whether to keep looking there or move on to the SQL. These are read-only commands, in an order that narrows the problem down quickly.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#1-load-and-uptime">Load and uptime</a></li><li><a href="#2-cpu-swapping-and-waiting">CPU, swapping and waiting</a></li><li><a href="#3-memory">Memory</a></li><li><a href="#4-disk-space-and-inodes">Disk space and inodes</a></li><li><a href="#5-disk-speed">Disk speed</a></li><li><a href="#6-which-process-is-responsible">Which process is responsible?</a></li><li><a href="#7-recent-errors">Recent errors</a></li><li><a href="#keep-a-baseline">Keep a baseline</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="1-load-and-uptime">1. Load and uptime</h2>
+<pre><code>uptime
+nproc</code></pre>
+<p><code>uptime</code> shows the load average over 1, 5 and 15 minutes. Compare it with the number of CPUs from <code>nproc</code>: a load of 8 is busy on 4 CPUs and quiet on 32. A 1-minute figure well above the 15-minute one means the problem is recent. On Linux the load also counts tasks stuck waiting for disk, so a high load does not always mean a busy CPU.</p>
+<p>Uptime itself is a clue. If the server restarted last night and nobody told you, start there.</p>
+<h2 id="2-cpu-swapping-and-waiting">2. CPU, swapping and waiting</h2>
+<pre><code>vmstat 1 5</code></pre>
+<p>Ignore the first line, which is an average since boot. Then read these columns:</p>
+<ul>
+<li><code>r</code>: tasks running or waiting for a CPU. Staying above the CPU count means a CPU shortage.</li>
+<li><code>b</code>: tasks blocked, usually on disk.</li>
+<li><code>si</code> and <code>so</code>: memory swapped in and out. On a database server these should stay at or near zero.</li>
+<li><code>wa</code>: time the CPU was idle while waiting for disk.</li>
+<li><code>st</code>: time taken by the hypervisor. On a virtual machine, a high value means the host is overloaded.</li>
+</ul>
+<h2 id="3-memory">3. Memory</h2>
+<pre><code>free -h
+grep -i hugepages /proc/meminfo</code></pre>
+<p>Read the <strong>available</strong> column, not <strong>free</strong>. Linux uses spare memory for file cache and gives it back when needed, so a low free number is normal. If the Oracle SGA should use HugePages, compare <code>HugePages_Total</code> with <code>HugePages_Free</code>. A large free count while the instance is running can mean it did not get them.</p>
+<h2 id="4-disk-space-and-inodes">4. Disk space and inodes</h2>
+<pre><code>df -h
+df -i</code></pre>
+<p>Check the file systems that hold archived logs, backups and trace files first, because those grow by themselves. <code>df -i</code> catches the odd case where there is free space but no free inodes, often caused by millions of small audit or trace files.</p>
+<p>If <code>df</code> says a disk is full but <code>du</code> cannot find the files, a process may still hold a deleted file open:</p>
+<pre><code>lsof +L1</code></pre>
+<h2 id="5-disk-speed">5. Disk speed</h2>
+<pre><code>iostat -xz 1 5</code></pre>
+<p>This is part of the <code>sysstat</code> package. <code>r_await</code> and <code>w_await</code> are the average milliseconds per read and write. Compare them with a normal day for that server. <code>%util</code> near 100 matters on a single disk, but means less on SSD or SAN storage, which handles many requests at once.</p>
+<h2 id="6-which-process-is-responsible">6. Which process is responsible?</h2>
+<pre><code>ps -eo pid,user,etime,comm,%cpu,%mem --sort=-%cpu | head</code></pre>
+<p>Oracle server processes show up as <code>oracleSID</code> or similar. Match the process ID with <code>v$process.spid</code> to find the session and its SQL. Do not kill a process only because it is at the top of the list. It may be a backup or a batch job that is supposed to be busy.</p>
+<h2 id="7-recent-errors">7. Recent errors</h2>
+<pre><code>journalctl -p err --since "1 hour ago"
+dmesg -T | tail -50</code></pre>
+<p>Look for disk errors, file systems that became read-only, and messages from the out-of-memory killer. You may need root access.</p>
+<h2 id="keep-a-baseline">Keep a baseline</h2>
+<p>One snapshot shows what the server is doing, not whether that is unusual. Save the same output on a normal busy day, and the next incident becomes a comparison instead of a guess.</p>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>Load average is 40 on a 16-CPU server, but the CPU is mostly idle. Why?</strong> Many tasks are probably waiting for disk or network storage, because Linux includes them in the load. Confirm it with the <code>b</code> and <code>wa</code> columns in <code>vmstat</code>, then look at <code>iostat</code>.</p>
+<p>Official reference: <a href="https://www.kernel.org/doc/html/latest/">kernel.org</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="slow-database-interview.html">DBA scenario interview: slow database</a><a href="oracle-daily-health-check.html">Oracle daily health check: read-only SQL</a><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
+</body>
+</html>
