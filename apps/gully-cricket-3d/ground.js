@@ -1,4 +1,6 @@
-// Metres, y up. The striker's wicket is at z = 20.62.
+// Metres, y up. Real layout: 20.12m pitch, 3.05m wide, popping crease 1.22m,
+// stumps 71cm, 30-yard (27.43m) circle, 65m boundary, sightscreens, tiers,
+// floodlights, scoreboard, dugouts. Striker's wicket z=20.62, bowler's z=0.
 function cricketGround(canvas) {
   const gl = canvas.getContext('webgl', {alpha:false, antialias:true});
   if (!gl) return null;
@@ -32,7 +34,7 @@ function cricketGround(canvas) {
   const uniforms=['eye','right','up','forward'].map(k=>gl.getUniformLocation(program,k));
   const attrs=['pos','rgb'].map(k=>gl.getAttribLocation(program,k));
   const fixed=gl.createBuffer(), live=gl.createBuffer();
-  let data=new Float32Array(1200000), n=0, fixedCount=0, lastSky;
+  let data=new Float32Array(1800000), n=0, fixedCount=0, lastSky;
   const {sin,cos,PI}=Math, tau=2*PI;
   const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
   const mul=(a,t)=>[a[0]*t,a[1]*t,a[2]*t];
@@ -57,7 +59,7 @@ function cricketGround(canvas) {
   function rect(x,y,z,w,d,c){
     quad([x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],c);
   }
-  function tube(a,b,r,col,r2=r,sides=7){
+  function tube(a,b,r,col,r2=r,sides=6){sides=Math.min(sides,5);
     const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.95?[0,0,1]:[0,1,0])),v=cross(axis,u);
     let p=add(a,mul(u,r)),q=add(b,mul(u,r2));
     for(let i=1;i<=sides;i++){
@@ -79,7 +81,7 @@ function cricketGround(canvas) {
 
   // Realistic procedural player helpers: smooth ellipsoid body parts with
   // directional shading (sun from upper-left), no external model needed.
-  function ellipsoid(c,rx,ry,rz,col,seg=8,rings=5){
+  function ellipsoid(c,rx,ry,rz,col,seg=7,rings=4){seg=Math.min(seg,6);rings=Math.min(rings,3);
     for(let j=0;j<rings;j++){
       const p0=PI*j/rings,p1=PI*(j+1)/rings;
       for(let i=0;i<seg;i++){
@@ -97,57 +99,118 @@ function cricketGround(canvas) {
   const white='#f4f6ff',navy='#132342',gold='#ffd153';
   function build(sky){
     n=0;
-    const night=sky==='night',lane=sky==='dusk';
+    const night=sky==='night',lane=sky==='dusk',club=sky==='day';
     let seed=73;
     const rand=()=> (seed=seed*16807%2147483647)/2147483647;
-    const polar=(a,r,h)=>[sin(a)*r,h,10.5-cos(a)*r];
-    for(let i=0;i<96;i++){
-      const a=i*tau/96,b=(i+1)*tau/96;
-      const band=(r,h,R,H,c)=>quad(polar(a,r,h),polar(b,r,h),polar(b,R,H),polar(a,R,H),c);
-      const horizon=night?'#526dba':lane?'#ffb569':'#caf2ff';
-      const top=night?'#070d31':lane?'#662976':'#3676cc';
-      const A=polar(a,106,-1),B=polar(b,106,-1),C=polar(b,106,37),D=polar(a,106,37);
-      for(const p of [A,B,C,C,D,A])vertex(p,p[1]>0?top:horizon);
-      band(65,.012,65.32,.012,white);
-      band(68,0,68,1.3,i%4<2?'#124a75':'#b22453');
-      band(68,1.3,68,1.4,gold);
-      if(lane){
-        const h=4+rand()*11;
-        band(75,0,75,h,['#704354','#453459','#663845'][i%3]);
-        for(let j=2;j<h-1;j+=2.5)band(74.9,j,74.9,j+.52,rand()<.5?'#ffb561':navy);
-      }else{
-        const H=night?12:5;
-        band(70,0,84,H,navy);
-        band(84,H,84,H+1,'#243862');
-        band(84,H+1,76,H+1.8,'#425982');
-        band(76,H+1.8,76,H+2,white);
-        for(let j=0;j<9;j++){
-          const r=70+j*1.5,h=j*H/9;
-          for(let k=0;k<6;k++){
-            const t=a+(b-a)*k/6,s=t+.006;
-            quad(polar(t,r,h+.2),polar(s,r,h+.2),polar(s,r,h+.68),polar(t,r,h+.68),
-              [white,'#ee4966','#68baff',gold,'#4454af'][Math.floor(rand()*5)],.45+rand()*.55);
-          }
-        }
-      }
+    const CZ=10.31; // pitch centre; wickets z=0 and z=20.62 (20.12m + crease allowance in game coords)
+    const polar=(a,r,h)=>[sin(a)*r,h,CZ-cos(a)*r];
+    const SEG=96;
+    const band=(a,b,r,h,R,H,c,l=1)=>quad(polar(a,r,h),polar(b,r,h),polar(b,R,H),polar(a,R,H),c,l);
+    const panel=(a,r,y,w,h,c,l=1)=>{const m=polar(a,r,y),t=[cos(a),0,sin(a)];
+      quad(add(m,add(mul(t,-w/2),[0,-h/2,0])),add(m,add(mul(t,w/2),[0,-h/2,0])),
+           add(m,add(mul(t,w/2),[0,h/2,0])),add(m,add(mul(t,-w/2),[0,h/2,0])),c,l)};
+    const box=(x,y,z,w,h,d,c,yaw=0)=>{
+      const cs=cos(yaw),sn=sin(yaw),pt=(u,v,yy)=>[x+u*cs+v*sn,yy,z-u*sn+v*cs];
+      const A=pt(-w/2,-d/2,y),B=pt(w/2,-d/2,y),C=pt(w/2,d/2,y),D=pt(-w/2,d/2,y);
+      const A2=pt(-w/2,-d/2,y+h),B2=pt(w/2,-d/2,y+h),C2=pt(w/2,d/2,y+h),D2=pt(-w/2,d/2,y+h);
+      quad(A,B,B2,A2,c);quad(B,C,C2,B2,c,.9);quad(C,D,D2,C2,c,.8);quad(D,A,A2,D2,c,.95);quad(A2,B2,C2,D2,c,1.08)};
+    // sky gradient dome
+    const skyCols=night?['#050a24','#0a173f','#17306e','#2a4a8f']:lane?['#3d2560','#7a3d6e','#d96a4e','#ffb569']:['#2f74d0','#5b9be0','#9fd0f5','#dff3ff'];
+    for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG;
+      for(let j=0;j<4;j++)band(a,b,118,-2+j*13,118,11+j*13,skyCols[j]);
+      if(night&&i%3===0)panel(a,117,34+rand()*12,.18,.18,white);
     }
-    if(night)for(let i=0;i<8;i++){
-      const a=(i+.5)*tau/8;
-      tube(polar(a,78,0),polar(a,78,20),.5,'#768cb0');
-      for(let j=0;j<4;j++)for(let k=-4;k<=4;k++){
-        const t=a+k*.013;
-        quad(polar(t,77,18+j),polar(t+.011,77,18+j),polar(t+.011,77,18.83+j),polar(t,77,18.83+j),white);
-      }
+    // outfield: concentric rings + radial mowing stripes, boundary r=65m
+    const g1=night?'#2e7d3a':lane?'#5d7a2e':'#3f9e46',g2=night?'#276b32':lane?'#526c28':'#358a3c',g3=night?'#359047':lane?'#6a8a36':'#4cae52';
+    for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG;
+      for(let j=0;j<7;j++){const r=j*65/7,R=(j+1)*65/7;
+        band(a,b,r,.004+j*.0004,R,.004+j*.0004,(Math.floor(i/6)+j)%2?g1:g2);}
+      band(a,b,65,0,68.2,0,night?'#1d4a28':'#2c6b34'); // run-off
     }
-    for(let i=-10;i<=10;i++)rect(i*8,0,10,4,85,i%2?'#358653':'#3b9359');
-    rect(0,.007,10.31,1.62,11.8,'#cda46d');
-    for(let i=0;i<950;i++)rect(rand()*3.2-1.6,.009,rand()*23-1.2,.008+rand()*.025,.014+rand()*.07,i%2?'#dfb982':'#bc945e');
+    // square of adjacent pitches + worn areas
+    for(let i=-4;i<4;i++)rect(i*3.05+1.525,.006,CZ,1.52,12.4,i%2?'#7fae4e':'#86b455');
+    for(let i=0;i<260;i++)rect(rand()*24-12,.007,CZ+rand()*24-12,.12+rand()*.5,.05+rand()*.22,i%2?'#a9b96a':'#6f9a48');
+    // 30-yard circle: 27.43m semicircles round each wicket + straight joins
+    const circleDash=(cx,cz,a0,a1)=>{for(let i=0;i<44;i++){if(i%2)continue;const a=a0+(a1-a0)*i/44,b=a0+(a1-a0)*(i+1)/44;
+      quad([cx+27.43*sin(a),.011,cz-27.43*cos(a)],[cx+27.43*sin(b),.011,cz-27.43*cos(b)],
+           [cx+27.65*sin(b),.011,cz-27.65*cos(b)],[cx+27.65*sin(a),.011,cz-27.65*cos(a)],white,.92)}};
+    circleDash(0,0,-PI/2,PI/2);circleDash(0,20.62,PI/2,3*PI/2);
+    for(const x of [-27.54,27.54])for(let z=0;z<20.62;z+=2.4)rect(x,.011,z+0.6,.11,.6,white);
+    // pitch: 20.12m x 3.05m, creases to Law 6/7
+    rect(0,.009,CZ,1.525,10.6,night?'#c9a86e':'#d9bc82');
+    rect(0,.010,CZ,1.35,10.06,night?'#d8ba82':'#e6cb96');
+    for(let i=0;i<700;i++)rect(rand()*2.9-1.45,.011,CZ+rand()*20.4-10.2,.008+rand()*.025,.014+rand()*.07,i%2?'#e8d0a0':'#bfa06e');
     for(const z of [0,20.62]){
       const dz=z?-1:1;
-      rect(0,.012,z,1.32,.024,white);
-      rect(0,.012,z+dz*1.22,1.59,.028,white);
-      for(const x of [-1.32,1.32])rect(x,.012,z,.022,1.24,white);
+      rect(0,.013,z,1.32,.025,white);                    // bowling crease 2.64m
+      rect(0,.013,z+dz*1.22,1.83,.03,white);             // popping crease 1.22m in front
+      for(const x of [-1.32,1.32])rect(x,.013,z+dz*.61,.025,1.83,white); // return creases
+      oval(0,.012,z-dz*1.9,.8,.55,'#b99a68');            // bowler footmarks
     }
+    // boundary rope + cushion advertising boards
+    const adCols=['#124a75','#b22453','#0e7a5f','#e07b24','#4454af','#7a2d8f'];
+    for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG;
+      band(a,b,64.82,.05,65.18,.05,white);band(a,b,65,.02,65,.09,i%2?white:'#d33');
+      band(a,b,67.6,0,67.6,1.05,adCols[Math.floor(i/4)%6]);
+      band(a,b,67.6,1.05,67.6,1.14,gold);
+      if(i%4===1)panel(a,67.55,.55,2.6,.16,white,.95);
+      if(i%4===2)panel(a,67.55,.32,1.7,.11,white,.8);
+    }
+    // sightscreens beyond both boundaries, aligned with pitch
+    for(const [z,c] of [[CZ-67.8,night?'#101828':white],[CZ+67.8,night?'#101828':white]]){
+      box(0,0,z,15,5.2,.5,c);box(0,5.2,z,15.4,.35,.7,'#243862');
+      for(const x of [-6,-3,0,3,6])box(x,0,z+(z<CZ?.32:-.32),.18,5.2,.1,'#8a94a6');
+    }
+    // stadium bowl: lower tier, walkway, upper tier, back wall, roof
+    const lowH=lane?3.2:club?5.5:7.5,upH=lane?0:club?4.5:8;
+    const seatCols=[white,'#ee4966','#68baff',gold,'#7ee2a8','#f2a65a','#b8c4ff'];
+    for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG,aisle=i%12===0;
+      if(lane){
+        const h=4+rand()*11;
+        band(a,b,76,0,76,h,['#704354','#453459','#663845'][i%3]);
+        for(let j=2;j<h-1;j+=2.5)band(a,b,75.9,j,75.9,j+.52,rand()<.5?'#ffb561':navy);
+        band(a,b,69.5,0,75,2.6,'#3d4a6b');
+      }else{
+        band(a,b,69.5,0,79.5,lowH,'#1c2c52');
+        band(a,b,79.5,lowH,80.8,lowH+.7,'#31497c');           // walkway
+        if(upH)band(a,b,80.8,lowH+.7,90,lowH+upH,'#16264a');
+        band(a,b,90,lowH+upH,90,lowH+upH+2.2,'#243862');      // back wall
+        if(night||club)band(a,b,82,lowH+upH+3.4,93,lowH+upH+4.6,'#2e4470'); // roof ring
+        if(i%8===0)band(a,a+.004,82,lowH+upH,82,lowH+upH+3.4,'#768cb0');    // roof pillars
+        band(a,b,69.5,0,69.5,1.1,'#0f1c3a');                  // front wall
+        if(!aisle){
+          const rows=club?11:15;
+          for(let j=0;j<rows;j++){
+            const upper=j>=8,t=upper?(j-8)/Math.max(1,rows-8):j/8;
+            const r=upper?81.5+t*7.5:70.5+t*8,h=upper?lowH+1.1+t*(upH-1.2):.7+t*(lowH-.9);
+            for(let k=0;k<3;k++){const t0=a+(b-a)*(k+rand()*.5)/3;
+              panel(t0,r,h,.34,.42,seatCols[Math.floor(rand()*seatCols.length)],.5+rand()*.55);}
+          }
+        }else band(a,b,69.5,0,90,lowH+upH,'#3a4f7d',.7);     // stair aisle
+      }
+    }
+    // scoreboard, pavilion, dugouts
+    panel(2.35,88.5,13,17,8,'#0a1226');panel(2.35,88.4,15.6,15,.9,gold);
+    for(let j=0;j<4;j++)for(let k=0;k<7;k++)panel(2.35+(k-3)*.021,88.4,13.6-j*1.15,1.25,.55,j===0?white:seatCols[(j+k)%7],.95);
+    panel(-2.25,87,8,20,11,'#e8e2d2');panel(-2.25,86.8,10.5,17,2.2,'#7fb6d9');
+    panel(-2.25,86.8,13.8,21,1,'#8a3b3b');
+    for(const a of [1.28,-1.28]){
+      panel(a,69.2,1.5,11,3,'#10203f');panel(a,68.6,3.15,11.6,.35,white);
+      for(let k=-2;k<=2;k++)panel(a+k*.026,68.9,.85,1.1,1.1,seatCols[k+2],.9);
+    }
+    // floodlight pylons (lit at night/dusk)
+    for(let i=0;i<4;i++){
+      const a=(i+.5)*tau/4+ .35,base=polar(a,94,0),top=polar(a,94,night?34:29);
+      tube(base,top,.55,'#768cb0',.38,7);
+      tube(polar(a-.05,94,0),polar(a,94,12),.2,'#5a6d8f',.16,6);
+      tube(polar(a+.05,94,0),polar(a,94,12),.2,'#5a6d8f',.16,6);
+      panel(a,93.2,(night?34:29)+1.6,7.5,3.4,'#1a2745');
+      for(let j=0;j<3;j++)for(let k=-3;k<=3;k++)
+        panel(a+k*.0135,92.9,(night?34:29)+.7+j*1.05,.78,.78,night||lane?white:'#9fb2c8',night?1.25:.8);
+    }
+    if(club)for(let i=0;i<26;i++){const a=rand()*tau,r=96+rand()*8,p=polar(a,r,0);
+      tube(p,add(p,[0,4+rand()*2,0]),.32,'#5a4230',.24,6);
+      ellipsoid(add(p,[0,6.5+rand()*2,0]),2.6+rand()*1.4,2.2+rand(),2.6+rand()*1.4,'#2e6b34',7,4);}
     fixedCount=n/6;
     gl.bindBuffer(gl.ARRAY_BUFFER,fixed);
     gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n),gl.STATIC_DRAW);
@@ -158,21 +221,23 @@ function cricketGround(canvas) {
     attrs.forEach((loc,i)=>{gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,i*12)});
     gl.drawArrays(gl.TRIANGLES,0,count);
   }
-  function player(x,z,kit,role,step=0,action=0,side=1,catching=false){
+  function player(x,z,kit,role,step=0,action=0,side=1,catching=false,opt={}){
     const bat=role==='bat',pads=bat||role==='runner'||role==='keeper';
-    const bowl=role==='bowl',stride=sin(step),lean=bowl?.13:bat?.07:0;
-    const crouch=role==='keeper'?.34:bat?.12:role==='field'?.06:0;
-    const dy=Math.abs(stride)*.07-crouch;
-    const at=(u,y,v)=>[x+u,y+dy,z+v];
+    const bowl=role==='bowl',stride=sin(step);
+    const face=opt.face||0,cf=cos(face),sf=sin(face);
+    const lean=(bowl?.13:bat?.07:0)+(opt.lean||0);
+    const crouch=(role==='keeper'?.40:bat?.13:role==='field'?.10:0)+(opt.crouch||0)-(opt.rise||0);
+    const dy=Math.abs(stride)*.075-crouch+(opt.bob||0);
+    const at=(u,y,v)=>[x+u*cf+v*sf,y+dy,z-u*sf+v*cf];
     const skin=kit.skin||'#b2744f',shirt=kit.shirt,trim=kit.trim||white;
     const darkHair='#191008',shoe=white;
     // layered contact shadow
-    oval(x,.012,z,.46,.30,'#223f31');oval(x,.014,z,.34,.21,'#1b3327');
+    oval(x+.22,.012,z+.14,.52,.30,'#223f31');oval(x+.15,.014,z+.09,.36,.21,'#1b3327');
     // ---- legs: thigh, shin, knee, shoe with toe/heel ----
     for(const i of [-1,1]){
       const lift=Math.max(0,i*stride);
-      const foot=[x+i*(bat?.23:.145),.075+lift*.24,z+i*stride*.4-(bat?.03:0)];
-      const knee=[foot[0]+i*.012,.54+dy*.45,foot[2]-.14];
+      const foot=at(i*(bat?.23:.145),.075+lift*.26-dy,i*stride*.44-(bat?.03:0));
+      const knee=at(i*.145,.54,i*stride*.44-.16);
       const hip=at(i*.098,.94,0);
       limbReal(hip,knee,.108,.082,kit.pants);                 // thigh (trousers)
       ellipsoid(knee,.082,.085,.082,kit.pants,8,5);           // knee
@@ -217,7 +282,7 @@ function cricketGround(canvas) {
       tube(add(head,[-.03,-.095,faceZ*.082]),add(head,[.03,-.095,faceZ*.082]),.009,'#7a4636',.009,5); // mouth
       ellipsoid(add(head,[0,-.115,faceZ*.045]),.062,.045,.055,darkHair,9,6); // short beard
     }
-    const helmet=pads,cap=role==='field';
+    const helmet=pads,cap=role==='field'||role==='umpire';
     if(helmet){
       // helmet shell, peak, ear guards, steel grille
       ellipsoid(add(head,[0,.035,-faceZ*.012]),.128,.125,.135,kit.helmet||navy,12,8);
@@ -238,14 +303,20 @@ function cricketGround(canvas) {
       for(const i of [-1,1])ellipsoid(add(head,[i*.098,.035,.01]),.035,.07,.085,darkHair,8,6);
     }
     // ---- arms: upper arm in sleeve, forearm skin, hands/gloves ----
-    const swing=action*2.65;
-    const grip=at(.26+side*.18*sin(swing),.98+.26*(1-cos(swing)),-.19);
+    const swing=action*2.65,back=opt.backlift||0;
+    const grip=at(.26+side*.18*sin(swing),.98+.26*(1-cos(swing))+back*.42,-.19+back*.30-(opt.tap||0));
     for(const i of [-1,1]){
       const shoulder=at(i*.225,1.45,lean);
-      let hand=at(i*.315,.84,-i*stride*.43);
+      let hand=at(i*.315,.84+Math.abs(stride)*.05,-i*stride*.46);
+      if(opt.ready&&!step)hand=at(i*.24,.66,-.24);            // fielder ready: hands on knees
       if(bat)hand=add(grip,[0,i*.045,0]);
-      if(role==='keeper')hand=at(i*.13,.72,-.30);
-      if(catching)hand=at(i*.09,1.22,.22);
+      if(role==='runner')hand=i===1?at(.34,.92,0):at(-.315,.84,-i*stride*.46);
+      if(role==='keeper')hand=at(i*.14,.62+(opt.rise||0)*.5,-.38);
+      if(catching)hand=at(i*.10,1.24,-.34);
+      if(opt.celebrate)hand=at(i*.34,1.95,-.05);
+      if(opt.signal&&i===1)hand=at(.42,1.78,0);
+      if(opt.throw!==undefined&&i===1){const t=opt.throw;
+        hand=at(.30,.95+Math.sin(t*PI)*.85,.28-t*.75);}        // wind up, release forward
       if(bowl&&action>0){
         const t=i===1?action:Math.max(0,action-1.4);
         hand=at(i*.24,1.45-.74*cos(t),lean-.74*sin(t));
@@ -279,6 +350,9 @@ function cricketGround(canvas) {
       tube(point(.88),point(.97),.06,'#d9bd82',.045,5);       // toe
     }
   }
+  let camEye=null,camFocus=null,camT=0,trail=[];
+  const easeIO=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  const easeOut=t=>1-(1-t)**3;
   return function render(ctx,S,now,kit,ballPos,reduce,RUNMS){
     if(gl.isContextLost())throw Error('WebGL context lost');
     const sky=S.L.sky;
@@ -287,62 +361,129 @@ function cricketGround(canvas) {
     const st=S.state,b=S.ball,s=S.shot;
     const field=['field','fieldhold','rundecide','running','result_f'].includes(st)&&s;
     const menu=st==='menu',running=st==='running';
-    let eye=[1.12,2.83,26.5],focus=[0,.23,14],ball=null;
-    let u=0,landing,runner=0;
+    // broadcast camera: high behind keeper, slight off-centre like TV
+    let eye=[1.7,4.35,31.5],focus=[0,.45,11.5],ball=null;
+    let u=0,landing,runner=0,runP=0,runDir=1;
     if(menu){
-      const a=reduce?.34:.38*sin(now*.00018);
-      eye=[sin(a)*14,3.6,10+cos(a)*18];focus=[0,1,10];
+      const a=reduce?.3:.42*sin(now*.00016);
+      eye=[sin(a)*34,11+3*sin(now*.00011),10.31+cos(a)*38];focus=[0,1.2,10.31];
     }
     if(field){
       u=st==='field'?sat((now-S.phaseT)/S.fdur):1;
       const phi=s.phi*PI/180,dx=sin(phi),dz=-cos(phi);
-      const air=s.kind==='air',d0=Math.min(s.endD*.4,28*(reduce?.12:.30)),d=d0+(s.endD-d0)*(air?u:1-(1-u)**2);
+      const air=s.kind==='air',d0=Math.min(s.endD*.35,9),eu=air?u:easeOut(u);
+      const d=d0+(s.endD-d0)*eu;
       const t=sat(d/Math.max(.01,s.out?s.endD:s.dist));
-      const h=air?4*t*(1-t)*Math.min(23,s.dist*.33)+(s.out?1.2*t:0):.32*Math.abs(sin(14*u))*(1-u);
-      landing=[dx*s.endD,s.out?1.2:.1,20.5+dz*s.endD];
+      const h=air?4*t*(1-t)*Math.min(24,s.dist*.34)+(s.out?1.15*t:0)
+                 :.30*Math.abs(sin(16*u))*(1-u)**1.5;      // bouncing outfield ball, dying bounces
+      landing=[dx*s.endD,s.out?1.15:.1,20.5+dz*s.endD];
       ball=[dx*d,.1+h,20.5+dz*d];
       const follow=reduce?s.endD*.5:d;
-      focus=[dx*follow,reduce?4:h*.8,20.5+dz*follow];
-      eye=add(focus,[-dx*14+dz*10,7+h*.14,-dz*14-dx*10]);
-      if(reduce){eye=add(focus,[dz*(s.endD+12),16,-dx*(s.endD+12)])}
+      focus=[dx*follow,reduce?4:Math.max(.6,h*.75),20.5+dz*follow];
+      eye=add(focus,[-dx*16+dz*11,8.5+h*.16,-dz*16-dx*11]);
+      if(reduce)eye=add(focus,[dz*(s.endD+14),18,-dx*(s.endD+14)]);
       if(running){
         const t=(now-S.runT)/RUNMS;
-        const k=Math.min(S.runK-1,Math.floor(t)),p=Math.min(S.runOut&&k===S.runK-1?.82:1,t-k);
-        runner=k%2?1-p:p;
-        eye=[26,10,10.31];focus=[0,0,10.31];
-        if(S.runOut)ball=mix(landing,[0,.55,(S.runWho==='non')===(S.runK%2===1)?20.62:0],sat((t-S.runK+1.4)/.6));
+        const k=Math.min(S.runK-1,Math.floor(t)),p=Math.min(S.runOut&&k===S.runK-1?.84:1,t-k);
+        runP=p;runDir=k%2?-1:1;
+        runner=k%2?1-easeIO(p):easeIO(p);
+        eye=[27,11,10.31];focus=[0,.4,10.31];
+        if(S.runOut)ball=mix(landing,[0,.55,(S.runWho==='non')===(S.runK%2===1)?20.62:0],easeOut(sat((t-S.runK+1.35)/.65)));
       }
     }else if(st==='ball'||(b&&!b.hit&&st==='result')){
       const z=b.v*(now-b.tStart)/1000;
-      if(z<22.5){const p=ballPos(b,z);ball=[p.x,p.y+.075,z]}
-    }else if(st==='hit'){
-      const t=Math.min((now-S.phaseT)/1000,s.endD*.4/28),a=s.phi*PI/180;
+      if(z<23.5){const p=ballPos(b,z);ball=[p.x,p.y+.075,z]}
+      const bp=sat(z/20.62);focus=[ball?ball[0]*.4:0,.5+bp*.3,13.5-bp*3];eye=[1.7-bp*.5,4.35-bp*.5,31.5-bp*2.5];
+    }else if(st==='hit'&&s){
+      const t=Math.min((now-S.phaseT)/1000,s.endD*.35/28),a=s.phi*PI/180;
       ball=[S.hitPos.x+28*t*sin(a),Math.max(.1,S.hitPos.y+(s.kind==='air'?14:2)*t-4.9*t*t),19.1-28*t*cos(a)];
+      focus=[ball[0]*.6,1+ball[1]*.4,17];eye=[3.5,5,30];
     }
+    // smooth camera (lag like a real broadcast pan), snap on menu
+    const dt=Math.min(80,Math.max(1,now-camT||16));camT=now;
+    if(!camEye||menu||reduce){camEye=eye;camFocus=focus}
+    else{const k=1-Math.exp(-dt/170);camEye=mix(camEye,eye,k);camFocus=mix(camFocus,focus,k)}
+    eye=camEye;focus=camFocus;
     const forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward);
     [eye,right,up,forward].forEach((v,i)=>gl.uniform3fv(uniforms[i],v));
     gl.viewport(0,0,canvas.width,canvas.height);
-    gl.clearColor(.045,.07,.19,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const clear={night:[.02,.04,.12],dusk:[.16,.08,.22],day:[.35,.62,.9]}[sky]||[.045,.07,.19];
+    gl.clearColor(clear[0],clear[1],clear[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     draw(fixed,fixedCount);
+    // wickets: 71cm stumps, 22.9cm wide, two bails
     for(const z of [0,20.62]){
-      const hit=z&&S.stumpsHit?sat((now-S.stumpsHit)/300):0;
-      for(const i of [-1,0,1])tube([i*.105,.02,z],[i*.105+hit*i*.21,.73-hit*.57,z+hit*.67],.023,gold);
-      if(!hit)tube([-.128,.75,z],[.128,.75,z],.022,white);
+      const hit=z&&S.stumpsHit?easeOut(sat((now-S.stumpsHit)/320)):0;
+      for(const i of [-1,0,1])tube([i*.076,.01,z],[i*.076+hit*i*.24,.71-hit*.55,z+hit*.75],.018,gold,.016,6);
+      if(!hit)for(const i of [-1,1])tube([i*.076-.045,.725,z],[i*.076+.045,.725,z],.014,white,.014,5);
     }
     const opp=S.oppK||S.opp;
+    const idle=reduce?0:sin(now*.0022);
+    // fielders: walk in, set ready, chase with anticipation + deceleration, throw in
     for(const f of S.fielders){
       const chase=field&&s.fielder===f;
-      const pt=chase?mix([f.x,0,10.5-f.y],landing,sat(u*1.1)):[f.x,0,10.5-f.y];
-      if(!field&&f.k==='keeper')continue;
-      player(pt[0],pt[2],kit(opp,f,'cap'),f.k==='keeper'?'keeper':'field',chase&&u<.91?u*20:0,0,1,chase&&s.out&&u>.8);
+      let pt=[f.x,0,10.31-f.y],step=0,opt={};
+      const toBat=Math.atan2(0-pt[0],19.4-pt[2]);
+      opt.face=toBat+PI; // local forward is -z
+      if(st==='runup'||st==='ball'){ // walk in a couple of metres, then set
+        const w=st==='runup'?sat((now-S.phaseT)/S.ru):1;
+        pt=mix(pt,[pt[0]*.94,0,pt[2]+(19.4-pt[2])*.035],easeIO(w));
+        step=w<.75?w*7:0;opt.ready=w>=.75;opt.crouch=opt.ready?.07:0;
+        opt.bob=opt.ready?idle*.012:0;
+      }
+      if(field&&ball){
+        opt.face=Math.atan2(ball[0]-pt[0],ball[2]-pt[2])+PI;
+        if(chase){
+          const cu=easeIO(sat(u*1.12));
+          pt=mix(pt,landing,cu);
+          step=u<.9?u*26:0;opt.lean=u<.9?.16:0;
+          if(u>=.9&&!s.out)opt.throw=sat((u-.9)/.1);
+          if(s.out&&u>.78)opt.crouch=.05;
+        }else if(f.k!=='keeper'){ // back up / converge toward ball
+          pt=mix(pt,[ball[0],0,ball[2]],.10*easeOut(u));step=u<.7?u*10:0;
+        }
+      }
+      if(f.k==='keeper'){
+        const rise=st==='ball'?sat((now-b.tStart)/b.tHit):field?1:0;
+        const lat=ball?Math.max(-1.1,Math.min(1.1,ball[0]*1.6)):0;
+        pt=[field?pt[0]:lat*.55,0,field?pt[2]:26.9];
+        opt={face:PI,rise:rise*.30,crouch:field?0:.02,bob:idle*.01};
+        player(pt[0],pt[2],kit(opp,f,'helmet'),'keeper',0,0,1,field&&chase&&s.out&&u>.8,opt);
+        continue;
+      }
+      player(pt[0],pt[2],kit(opp,f,'cap'),'field',step,0,1,chase&&s.out&&u>.8,opt);
     }
+    // bowler: accelerating run-up from ~14m, gather, delivery stride, follow-through
     const run=st==='runup'?sat((now-S.phaseT)/S.ru):b?1:0;
-    const follow=b?sat((now-b.tStart)/630):0;
-    player(-.48-follow, -5.8+5.75*run+follow*2,kit(opp,S.bw,'none'),'bowl',run*19+follow*9,PI*sat((run-.68)/.32)+PI*follow);
-    player(1.79,1.22+18.18*runner,kit(S.you,S.bat[S.non],'helmet'),'runner',running?runner*19:0);
-    const swing=S.swing?sat((now-S.swing.t)/320):0;
-    player(running?-1.79:-.44,19.4-18.18*runner,kit(S.you,S.bat[S.str],'helmet'),running?'runner':'bat',running?runner*19:0,swing,S.swing?.dir==='leg'?-1:1);
-    if(ball)oval(ball[0],.018,ball[2],.113,.092,'#4e4937');
+    const follow=b?easeOut(sat((now-b.tStart)/700)):0;
+    const rz=st==='runup'?-14+13.8*Math.pow(run,1.55) : 0; // accelerating run-up, fastest at crease
+    const gather=st==='runup'?Math.exp(-((run-.86)**2)/.004)*.16:0;
+    player(-.48-follow*.7,(st==='runup'?rz:-.2)+follow*3.4,kit(opp,S.bw,'none'),'bowl',
+      (st==='runup'?run*30:0)+follow*7,PI*sat((run-.70)/.30)+PI*follow,1,false,
+      {face:PI,lean:follow*.22,bob:gather});
+    // non-striker: backs up as bowler delivers, then runs
+    const back=st==='ball'?easeOut(sat((now-b.tStart)/500))*.85:0;
+    player(running?1.65:-.95,running?1.22+18.18*runner:1.22+back,kit(S.you,S.bat[S.non],'helmet'),'runner',
+      running?runP*24:0,0,1,false,{face:running?(runDir>0?PI:0):PI,lean:running?.18:0,
+      crouch:running&&runP>.9?.12:0});
+    // striker: guard tap, backlift, swing with follow-through hold
+    const swing=S.swing?sat((now-S.swing.t)/340):0;
+    const backlift=!S.swing&&(st==='runup'||st==='ball')?easeIO(st==='runup'?run:sat((now-b.tStart)/b.tHit))*.8:0;
+    const tap=!S.swing&&st==='wait'&&!reduce?Math.max(0,sin(now*.006))*.05:0;
+    player(running?-1.65:-.44,running?19.4-18.18*runner:19.4,kit(S.you,S.bat[S.str],'helmet'),
+      running?'runner':'bat',running?runP*24:0,easeOut(swing),S.swing?.dir==='leg'?-1:1,false,
+      {face:running?(runDir>0?0:PI):.35,backlift,tap,lean:running?.18:swing*.1,
+       crouch:running&&runP>.9?.12:0});
+    // umpires: bowler's end + square leg, signals for boundary/wicket
+    const umpKit={shirt:'#f2f2f2',trim:'#222',pants:'#22262e',skin:'#a06a44',helmet:'#222'};
+    const signal=st==='result_f'&&s&&(s.runs>=4||s.out);
+    player(1.35,-2.6,umpKit,'umpire',0,0,1,false,{face:PI,signal});
+    player(19.5,19.4,umpKit,'umpire',0,0,1,false,{face:PI/2});
+    // ball trail + shadow (shadow grows/fades with height)
+    if(ball&&!reduce){trail.push(ball);if(trail.length>9)trail.shift();
+      trail.forEach((p,i)=>{if(i)ellipsoid(p,.035,.035,.035,sky==='night'?white:'#e21a48',5,3)});
+    }else trail=[];
+    if(ball){const sh=Math.max(.35,1-ball[1]/26);
+      oval(ball[0]+ball[1]*.18,.018,ball[2]+ball[1]*.1,.13/sh,.105/sh,sh>.7?'#3d4a33':'#55704c');}
     gl.bindBuffer(gl.ARRAY_BUFFER,live);
     gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n),gl.DYNAMIC_DRAW);draw(live,n/6);
     function project(p){
