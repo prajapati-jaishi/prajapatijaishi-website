@@ -13,7 +13,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{widt
 .stage{display:flex;flex-direction:column;gap:14px}canvas{width:100%;height:auto;background:#111;border-radius:18px;border:1px solid #ffffff2b}canvas.portrait{max-width:430px;margin:auto}
 .controls{display:flex;flex-wrap:wrap;gap:9px}.controls button{flex:1;min-width:118px}.status{color:#a5f3fc;min-height:22px}.scenes{display:grid;gap:12px}.scene{background:#0b1226;border:1px solid #ffffff1c;border-radius:16px;padding:13px}.scene.active{outline:2px solid #22d3ee}.scene h3{margin:0 0 8px}.scene textarea{min-height:64px}.scene .row{grid-template-columns:70px 1fr}.scene .tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .small{color:#aebadd;font-size:13px;line-height:1.5}.pill{display:inline-block;background:#1e2b52;border:1px solid #ffffff22;border-radius:999px;padding:4px 9px;margin:2px;font-size:12px}.analysis{background:#0a1022;border:1px solid #ffffff1f;border-radius:14px;padding:12px;margin-top:12px}
-.volRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.volRow button{min-width:86px}
+.factsBox{background:#0a1022;border:1px solid #22d3ee55;border-radius:14px;padding:12px;margin-top:12px}.factsBox textarea{min-height:120px;font-size:13px}.warn{background:#451a03;border:1px solid #f59e0b;color:#fde68a;border-radius:12px;padding:10px;margin-top:10px;font-size:13px}.src{font-size:12px;margin:4px 0;word-break:break-all}.volRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.volRow button{min-width:86px}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}header{padding:14px}}@media(max-width:430px){.row{grid-template-columns:1fr}.controls button{min-width:44%}.scene .row{grid-template-columns:64px 1fr}}
 </style></head><body>
 <header><div><h1>🎬 Explainer Video Studio</h1><p>One prompt → smart script, scenes, narrator tone, music or song, downloadable video. No cost, no API key.</p></div><a class="back" href="../../#apps">← Apps</a></header>
@@ -24,6 +24,12 @@ label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{widt
 <label for="prompt">Prompt / topic / song idea</label>
 <textarea id="prompt">Explain how Nepal can qualify for the Cricket World Cup, with points table and simple examples</textarea>
 <div class="analysis" id="analysis"><b>🧠 Prompt understanding</b><div class="small">Generate to see intent, category, keywords and outline.</div></div>
+<div class="controls" style="margin-top:12px"><button id="researchBtn" type="button">🔎 Research first (web + facts)</button></div>
+<div class="checks"><label><input type="checkbox" id="autoResearch" checked> Auto-research before generating (explainer / news / lesson)</label></div>
+<div class="factsBox" id="factsBox"><b>📌 Researched facts (editable — script must use these)</b>
+<div class="small" id="researchStatus">Not researched yet. Click Research first, or Generate will research automatically.</div>
+<label>Facts, one per line</label><textarea id="facts" placeholder="Facts will appear here. You can edit, delete or add your own facts before generating."></textarea>
+<div id="sources"></div><div id="researchWarn"></div></div>
 <div class="row"><div><label>Mode</label><select id="mode"><option value="auto">Auto detect</option><option value="explainer">Explainer</option><option value="song">🎵 Song / rhyme</option><option value="story">Story</option><option value="news">News report</option><option value="lesson">Lesson / tutorial</option><option value="promo">Promo / advertisement</option></select></div>
 <div><label>Category</label><select id="category"><option value="auto">Auto detect</option><option value="kids">Kids learning</option><option value="sports">Sports</option><option value="nepse">NEPSE / shares</option><option value="crypto">Crypto</option><option value="ai">AI technology</option><option value="oracle">Oracle / database</option><option value="news">News</option><option value="story">Story</option><option value="song">Song</option><option value="business">Business</option><option value="health">Health</option><option value="travel">Travel</option><option value="history">History</option><option value="science">Science</option><option value="motivation">Motivation</option><option value="general">General</option></select></div></div>
 <div class="row"><div><label>Audience</label><select id="audience"><option value="auto">Auto detect</option><option>Beginner</option><option>Kids</option><option>General</option><option>Expert</option></select></div>
@@ -62,6 +68,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 const styles={vox:{bg:'#f4d35e',ink:'#111827',a:'#ee6c4d',b:'#293241',c:'#98c1d9',font:'Arial Black,Arial'},kurz:{bg:'#0b1026',ink:'#ffffff',a:'#ffcc00',b:'#4cc9f0',c:'#f72585',font:'Arial'},fern:{bg:'#101820',ink:'#f8fafc',a:'#f2aa4c',b:'#5eead4',c:'#94a3b8',font:'Georgia'},blue:{bg:'#0b1220',ink:'#ffffff',a:'#58c4dd',b:'#83c167',c:'#ffff00',font:'Georgia'},kids:{bg:'#fff7d6',ink:'#263238',a:'#ff6b6b',b:'#4ecdc4',c:'#ffd93d',font:'Comic Sans MS,Arial'},sports:{bg:'#062e1f',ink:'#ffffff',a:'#22c55e',b:'#facc15',c:'#38bdf8',font:'Arial Black,Arial'},nepse:{bg:'#071526',ink:'#ffffff',a:'#22c55e',b:'#ef4444',c:'#38bdf8',font:'Arial'},cinema:{bg:'#090909',ink:'#fff7e6',a:'#d4af37',b:'#8b5e34',c:'#f5f0e1',font:'Georgia'},neon:{bg:'#12001f',ink:'#ffffff',a:'#ff2fb3',b:'#00e5ff',c:'#b6ff00',font:'Arial Black,Arial'}};
 const tones={energetic:{rate:1.12,pitch:1.08,open:'Let us go! ',close:'That is the power move!'},calm:{rate:.88,pitch:.92,open:'Take a breath. ',close:'Slowly, clearly, it all makes sense.'},teacher:{rate:.96,pitch:1,open:'Let us learn step by step. ',close:'Remember this main point.'},kids:{rate:.94,pitch:1.35,open:'Hello friends! ',close:'Great job, superstar!'},storyteller:{rate:.9,pitch:.95,open:'Once, there was a question everyone asked. ',close:'And that is how the story changed.'},news:{rate:1.02,pitch:.9,open:'Breaking it down clearly. ',close:'That is the latest picture.'},sports:{rate:1.18,pitch:1.05,open:'What a moment this is! ',close:'The crowd can feel it!'},funny:{rate:1.05,pitch:1.15,open:'Okay, no boring lecture, promise. ',close:'See? Brain did not fall asleep.'},serious:{rate:.86,pitch:.78,open:'This matters more than it first appears. ',close:'The conclusion is clear.'},motivational:{rate:1.02,pitch:1.02,open:'You can understand this. You can do this. ',close:'Start today, one brave step.'},singer:{rate:.98,pitch:1.18,open:'Sing with me. ',close:'One more time, together!'}};
 const visuals=['chart','timeline','map','steps','comparison','character','lyrics','diagram'];
+let research={facts:[],sources:[],pack:'',warning:'',query:'',at:''};
 let scenes=[],scene=0,playing=false,startAt=0,pausedAt=0,raf=0,lastSpoken=-1,analysis=null,seed=7,muted=false,previewing=false;
 let audio=null,master=null,recordDest=null,recorder=null,chunks=[],musicTimer=null,nextNoteTime=0,step16=0,noiseBuf=null;
 const examples=[
@@ -103,6 +110,124 @@ function analyzePrompt(){
  $('analysis').innerHTML='<b>🧠 Prompt understanding</b><div>'+[['Mode',mode],['Category',category],['Intent',intent],['Audience',audience],['Goal',goal]].map(x=>`<span class="pill">${x[0]}: ${esc(x[1])}</span>`).join('')+'</div><div class="small"><b>Keywords:</b> '+esc(keywords.join(', ')||'—')+'<br><b>Entities/numbers:</b> '+esc(entities.join(', ')||'—')+'<br><b>Outline:</b> '+esc(outline.join(' → '))+'</div>';
  return analysis;
 }
+
+// ===== Research engine: curated verified packs + live Wikipedia (CORS-friendly) =====
+const knowledgePacks=[
+{id:'nepal-cricket-wc',match:/nepal.*(cricket|world cup|qualif)|cricket world cup.*nepal|world cup qualif/,updated:'2026-12-23',
+ facts:[
+ 'Nepal already qualified for the ICC Men\'s Cricket World Cup 2027 Global Qualifier by topping the Qualifier Play-off in Nepal with 12 points from 7 matches (6 wins), beating Kuwait by 210 runs in the final match.',
+ 'The Global Qualifier has 10 teams: West Indies, Ireland, USA, Scotland, Netherlands, Oman, Nepal, UAE, Namibia and Jersey.',
+ 'Format: two groups of five, each team plays 4 group matches, top two from each group reach the semi-finals, then a final; 23 matches total, no Super Six.',
+ 'The top four teams (the four semi-finalists) take the final four World Cup places; the Qualifier winner goes straight to the World Cup group stage, the other three play the Super Series for the last group-stage spot.',
+ 'Nepal\'s expected group is Group B with Ireland, USA, Oman and Jersey, based on the seeding pattern (Play-off 1st and 4th go to Group B); ICC has not officially announced the groups yet, so this is expected, not confirmed.',
+ 'Expected Group A is West Indies, Scotland, Netherlands, UAE and Namibia.',
+ 'Scenario: 4 wins = 8 points, Nepal top the group. 3 wins = 6 points, very strong for top two, but a three-way tie on 6 points is possible, then head-to-head and net run rate decide.',
+ 'Scenario: 2 wins = 4 points is borderline; Nepal would need other results to go their way and a better net run rate than rivals on 4 points. 1 win or 0 wins means Nepal are almost certainly out.',
+ 'Key matches: beating Jersey and Oman is the minimum target; one upset win over Ireland or USA probably makes top two safe. Big wins matter because net run rate can decide a tie.',
+ 'The Global Qualifier is in South Africa and Namibia, reported 26 February to 21 March 2027; the World Cup itself is 2 October to 21 November 2027 in South Africa, Zimbabwe and Namibia.'],
+ sources:[
+  {title:'ICC: Nepal, UAE, Namibia and Jersey make Global Qualifier',url:'https://www.icc-cricket.com/media-releases/nepal-uae-namibia-and-jersey-make-it-to-icc-men-s-cricket-world-cup-global-qualifier'},
+  {title:'ICC: Path to 2027 World Cup, Qualifier format confirmed',url:'https://www.icc-cricket.com/news/path-to-2027-world-cup-qualifier-format-confirmed'},
+  {title:'ESPNcricinfo: Nepal, UAE, Namibia, Jersey progress',url:'https://www.cricinfo.com/story/icc-world-cup-qualifier-playoff-nepal-uae-namibia-jersey-progress-to-2027-world-cup-qualifier-1567912'},
+  {title:'ESPNcricinfo: ICC scraps Super Six',url:'https://www.cricinfo.com/story/icc-scraps-super-six-from-2027-world-cup-qualifier-1562804'}]},
+{id:'nepse',match:/nepse|nepal stock|share market.*nepal|ipo.*nepal/,updated:'2026-12-23',
+ facts:['NEPSE is the Nepal Stock Exchange, where shares of listed Nepali companies are bought and sold through brokers and the TMS online system.',
+ 'A share is part ownership of a company; price rises or falls with company profit, sector news, liquidity and investor sentiment.',
+ 'In an IPO a company sells shares to the public for the first time; allotment is by lottery when oversubscribed, so applying does not guarantee shares.',
+ 'Key checks before buying: company profit and EPS, book value, sector, promoter holding, dividend history and overall market trend.',
+ 'Risk rule: never invest borrowed money or money needed soon; diversify instead of putting everything in one share.'],
+ sources:[{title:'NEPSE official site',url:'https://www.nepalstock.com.np/'}]},
+{id:'ai-tech',match:/\bai\b|artificial intelligence|chatgpt|machine learning/,updated:'2026-12-23',
+ facts:['Artificial intelligence systems learn patterns from large amounts of data, then predict words, images, sounds or decisions.',
+ 'Large language models predict the next word based on context, which is why they can write, summarise, translate and code.',
+ 'AI can be confidently wrong, called hallucination, so important facts, money and health decisions must be checked from real sources.',
+ 'Practical uses: drafting, translation, coding help, image and video creation, customer support and data analysis.',
+ 'Jobs change rather than simply disappear: people who combine domain skill with AI tools usually work faster.'],
+ sources:[{title:'Wikipedia: Artificial intelligence',url:'https://en.wikipedia.org/wiki/Artificial_intelligence'}]},
+{id:'crypto',match:/crypto|bitcoin|ethereum|blockchain/,updated:'2026-12-23',
+ facts:['Bitcoin is a digital currency with a fixed maximum supply of 21 million coins, recorded on a public blockchain.',
+ 'A blockchain is a shared ledger copied across many computers, making old transactions very hard to change.',
+ 'Whoever controls the private key or seed phrase controls the coins; losing it usually means losing the money forever.',
+ 'Crypto prices are highly volatile and scams are common; guaranteed-profit promises are a red flag.'],
+ sources:[{title:'Wikipedia: Bitcoin',url:'https://en.wikipedia.org/wiki/Bitcoin'}]}
+];
+function matchPack(prompt){const low=prompt.toLowerCase();return knowledgePacks.find(k=>k.match.test(low))||null}
+function factEntities(facts){const txt=facts.join(' ');return[...new Set((txt.match(/\b[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)*/g)||[]).concat(txt.match(/\b\d+(?:\.\d+)?%?\b/g)||[]))].slice(0,14)}
+async function wikiResearch(query){
+ const out={facts:[],sources:[]};
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),7000);
+ try{
+  const searchUrl='https://en.wikipedia.org/w/api.php?action=opensearch&limit=3&namespace=0&format=json&origin=*&search='+encodeURIComponent(query);
+  const r=await fetch(searchUrl,{signal:ctrl.signal});if(!r.ok)throw new Error('search '+r.status);
+  const j=await r.json(),titles=(j&&j[1])||[];
+  for(const title of titles.slice(0,2)){
+   try{
+    const sr=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title),{signal:ctrl.signal});
+    if(!sr.ok)continue;const sj=await sr.json();
+    const extract=clean(sj.extract||'');
+    extract.split(/(?<=[.!?])\s+/).filter(x=>x.length>45).slice(0,4).forEach(x=>out.facts.push(x));
+    const url=(sj.content_urls&&sj.content_urls.desktop&&sj.content_urls.desktop.page)||('https://en.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')));
+    out.sources.push({title:'Wikipedia: '+title,url});
+   }catch(e){}
+  }
+ }finally{clearTimeout(timer)}
+ return out;
+}
+function renderResearch(){
+ $('facts').value=research.facts.join('\n');
+ $('researchStatus').textContent=research.facts.length?('Researched '+research.at+' • '+research.facts.length+' facts'+(research.pack?' • verified pack: '+research.pack:'')):'No facts yet.';
+ $('sources').innerHTML=research.sources.length?'<b class="small">Sources</b>'+research.sources.map(x=>'<div class="src">🔗 <a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></div>').join(''):'';
+ $('researchWarn').innerHTML=research.warning?'<div class="warn">⚠️ '+esc(research.warning)+'</div>':'';
+}
+function readEditedFacts(){const lines=$('facts').value.split('\n').map(clean).filter(x=>x.length>12);if(lines.length)research.facts=lines;return research.facts}
+async function researchPrompt(force=false){
+ const prompt=clean($('prompt').value);
+ if(!force&&research.query===prompt&&research.facts.length){readEditedFacts();return research}
+ $('researchStatus').textContent='🔎 Researching: '+prompt.slice(0,80)+'…';
+ const pack=matchPack(prompt);
+ let facts=pack?pack.facts.slice():[],sources=pack?pack.sources.slice():[],warning='';
+ // live web context via Wikipedia, in addition to curated pack
+ try{
+  const q=prompt.replace(/^(please\s+)?(explain|make|create|teach|write|tell me|how will|how can|how does|how do|why)\s+/i,'').slice(0,90);
+  const wiki=await wikiResearch(q);
+  wiki.facts.forEach(f=>{if(!facts.some(x=>x.toLowerCase().includes(f.slice(0,40).toLowerCase())))facts.push(f)});
+  wiki.sources.forEach(x=>{if(!sources.some(y=>y.url===x.url))sources.push(x)});
+ }catch(e){warning='Live web research could not be reached (offline or blocked). '+(pack?'Using verified knowledge pack updated '+pack.updated+'.':'No verified pack for this topic.')}
+ if(!pack&&facts.length<3)warning=(warning?warning+' ':'')+'Not enough specific facts found for this topic. Script may be generic — add your own facts in the box above, or make the prompt more specific (names, place, year, numbers).';
+ if(pack&&/expected|not officially/.test(facts.join(' ')))warning=(warning?warning+' ':'')+'Note: some details (like groups) are expected from seeding, not officially announced yet. The script says this clearly.';
+ research={facts,sources,pack:pack?pack.id:'',warning,query:prompt,at:new Date().toLocaleString()};
+ renderResearch();
+ return research;
+}
+function nepalCricketScenes(n){
+ const all=[
+  {title:'Nepal Already Qualified!',icon:'🇳🇵',visual:'character',role:'Hook',data:['12 points','6 wins','1st place'],narration:'Big news first: Nepal have already qualified for the 2027 World Cup Global Qualifier. They topped the Play-off in Nepal with 12 points from 7 matches, and beat Kuwait by 210 runs in the final game.'},
+  {title:'Expected Group B',icon:'🏏',visual:'comparison',role:'The group',data:['Ireland','USA','Oman','Jersey'],narration:'Nepal are expected in Group B with Ireland, USA, Oman and Jersey. This is based on the seeding pattern, because the ICC has not officially announced the groups yet.'},
+  {title:'Format: Top Two Only',icon:'🏆',visual:'steps',role:'Format',data:['10 teams','2 groups','Top 2','Semi-final'],narration:'Ten teams, two groups of five. Nepal play only four group matches. The top two from each group reach the semi-finals, and those four semi-finalists take the final four World Cup places.'},
+  {title:'The Four Opponents',icon:'⚔️',visual:'chart',role:'Opponents',data:['Ireland','USA','Oman','Jersey'],narration:'Ireland and USA are the strongest tests. Oman is a familiar Asian rival. Jersey is the must-win game. Nepal realistically need to beat Jersey and Oman, plus one big win against Ireland or USA.'},
+  {title:'Scenario: 3 Wins',icon:'✅',visual:'chart',role:'Scenario',data:['4 wins = 8 pts','3 wins = 6 pts','2 wins = 4 pts'],narration:'Now the scenarios. Four wins means 8 points and top of the group. Three wins means 6 points, very strong for top two, unless three teams tie on 6 points, then head-to-head and net run rate decide.'},
+  {title:'Scenario: 2 Wins or Less',icon:'⚠️',visual:'chart',role:'Danger',data:['2 wins = 4 pts','1 win = out','NRR decides'],narration:'Two wins is only 4 points, borderline. Nepal would need other results and a better net run rate. One win or zero wins, and Nepal are almost certainly out. So every big margin matters.'},
+  {title:'Semi-final, Then World Cup',icon:'🌍',visual:'timeline',role:'Final path',data:['Semi-final','Final','Super Series'],narration:'Reach the semi-final and Nepal are in the World Cup pathway. Win the Qualifier and they go straight to the group stage. Finish second, third or fourth, and they play the Super Series for the last group-stage spot.'},
+  {title:'When and Where',icon:'📅',visual:'map',role:'Dates',data:['Feb-Mar 2027','South Africa','Namibia'],narration:'The Global Qualifier is reported from 26 February to 21 March 2027 in South Africa and Namibia. The World Cup follows from 2 October to 21 November 2027. Nepal need three wins. That is the mission.'}];
+ if(n>=all.length)return all.slice(0,n).concat(all.slice(0,Math.max(0,n-all.length)));
+ // keep hook, group, format, scenarios, final path first
+ const order=[0,1,2,4,5,6,3,7];return order.slice(0,n).map(i=>all[i]);
+}
+function factScenes(a,n){
+ const facts=research.facts;if(facts.length<3)return null;
+ if(research.pack==='nepal-cricket-wc')return nepalCricketScenes(n);
+ const roles=['Hook','Key fact','Evidence','What it means','Example','Risk / caution','Scenario','Takeaway','Detail','Comparison','Next step','Summary'];
+ const vis=['character','chart','timeline','steps','comparison','diagram','chart','character','map','comparison','steps','character'];
+ let out=[];
+ for(let i=0;i<n;i++){
+  const fact=facts[i%facts.length];
+  const nums=fact.match(/\b\d+(?:\.\d+)?%?\b/g)||[];
+  const names=fact.match(/\b[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)*/g)||[];
+  out.push({title:(names[0]||a.keywords[i%a.keywords.length]||'Key Point').slice(0,42),icon:['📌','📊','🔎','💡','👀','⚠️','🧭','✅'][i%8],visual:vis[i%vis.length],role:roles[i%roles.length],data:(names.concat(nums)).slice(0,4),narration:fact});
+ }
+ return out;
+}
+
 const banks={
 kids:[['Let Us Learn!','Hello friends! Today we learn with colors, sounds and happy movement.','🌈'],['Look and Say','Look carefully, say it loudly, and clap when you get it right.','👀'],['Count Together','One, two, three, four, five. Counting becomes easy when we sing.','🔢'],['Colors Everywhere','Red apple, blue sky, green leaf, yellow sun. Which color do you see?','🎨'],['Animals Join','The cat says meow, the dog says woof, and everyone dances.','🐶'],['You Did It!','Great job superstar. Practice a little every day and smile.','⭐']],
 sports:[['The Big Moment','One match can change the whole table. Fans feel every ball and every point.','🏏'],['Points Decide','Wins give points, margin changes net run rate, and pressure grows near the top.','🏆'],['Key Players','A calm batter, brave bowler and sharp fielder can turn the game in minutes.','🦸'],['Turning Point','One wicket, one boundary, one catch — suddenly momentum changes sides.','🔥'],['Fans Make Power','When the crowd roars, players find extra energy and belief.','🇳🇵'],['Final Whistle','Stay focused till the end. Champions finish the job.','🌍']],
@@ -150,6 +275,9 @@ function songScenes(a,n){
 function makeScenes(){
  const a=analyzePrompt(),dur=+$('duration').value,n=dur<=30?5:dur<=60?7:dur<=90?9:12;
  if(a.mode==='song'){scenes=songScenes(a,n)}
+ else if((scenes=factScenes(a,n))){
+  scenes=scenes.map((sc,i)=>({...sc,narration:toneWrap(langWrap(sc.narration),i,n)}));
+ }
  else{
   let base=(banks[a.category]||banks.general).slice();
   // rotate by prompt hash for variety
@@ -197,7 +325,7 @@ function wrap(text,x,y,maxW,lh,maxLines=4){let words=String(text).split(/\s+/),l
 function drawVisual(st,s,prog,W,H,portrait,cx){
  const y=portrait?600:485,t=performance.now()/1000;
  ctx.save();ctx.lineWidth=7;ctx.strokeStyle=st.b;ctx.fillStyle=st.a;ctx.textAlign='center';
- if(s.visual==='chart'){let labels=(analysis&&analysis.keywords.length?analysis.keywords:['A','B','C','D','E','F']);for(let i=0;i<6;i++){let h=(65+((i*47+scene*31)%135))*(.3+.7*Math.min(1,prog*1.7)),bw=portrait?70:105,x=cx-3*bw+i*bw+8;ctx.fillStyle=[st.a,st.b,st.c][i%3];ctx.fillRect(x,y-h,bw-16,h);ctx.fillStyle=st.ink;ctx.font='700 17px Arial';ctx.fillText(String(labels[i%labels.length]).slice(0,8),x+(bw-16)/2,y+24)}}
+ if(s.visual==='chart'){let labels=(s.data&&s.data.length?s.data:(analysis&&analysis.keywords.length?analysis.keywords:['A','B','C','D','E','F']));for(let i=0;i<6;i++){let h=(65+((i*47+scene*31)%135))*(.3+.7*Math.min(1,prog*1.7)),bw=portrait?70:105,x=cx-3*bw+i*bw+8;ctx.fillStyle=[st.a,st.b,st.c][i%3];ctx.fillRect(x,y-h,bw-16,h);ctx.fillStyle=st.ink;ctx.font='700 17px Arial';ctx.fillText(String(labels[i%labels.length]).slice(0,11),x+(bw-16)/2,y+24)}}
  else if(s.visual==='timeline'){ctx.beginPath();ctx.moveTo(cx-W*.36,y-45);ctx.lineTo(cx+W*.36,y-45);ctx.stroke();for(let i=0;i<5;i++){let x=cx-W*.32+i*W*.16;ctx.fillStyle=[st.a,st.b,st.c][i%3];ctx.beginPath();ctx.arc(x,y-45,24+Math.sin(t*3+i)*3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 22px Arial';ctx.fillText(i+1,x,y-37)}}
  else if(s.visual==='map'){ctx.globalAlpha=.28;ctx.fillStyle=st.b;ctx.beginPath();ctx.ellipse(cx,y-55,W*.34,105,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.setLineDash([12,10]);ctx.beginPath();for(let i=0;i<=40;i++){let x=cx-W*.3+i*W*.015,yy=y-35-Math.sin(i/6)*55;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)}ctx.stroke();ctx.setLineDash([]);[.12,.5,.88].forEach((p,i)=>{let x=cx-W*.3+p*W*.6,yy=y-35-Math.sin(p*40/6)*55;ctx.font='42px Arial';ctx.fillText(['📍','🏔️','🏁'][i],x,yy-18)})}
  else if(s.visual==='steps'){for(let i=0;i<4;i++){let x=cx-190+i*127;ctx.fillStyle=[st.a,st.b,st.c,st.a][i];ctx.beginPath();ctx.arc(x,y-45,38+Math.sin(t*4+i)*4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 34px Arial';ctx.fillText(i+1,x,y-33);if(i<3){ctx.fillStyle=st.ink;ctx.font='800 34px Arial';ctx.fillText('›',x+63,y-33)}}}
@@ -338,17 +466,22 @@ function loop(){
 }
 function play(){if(!scenes.length)generate();stopMusic();playing=true;startAt=performance.now()-pausedAt*1000;lastSpoken=-1;speak();startMusic();cancelAnimationFrame(raf);loop();$('status').textContent='Playing… '+(analysis&&analysis.mode==='song'?'🎵 Karaoke song mode':'')}
 function pause(done=false){if(playing)pausedAt=done?0:(performance.now()-startAt)/1000;playing=false;cancelAnimationFrame(raf);if(window.speechSynthesis)speechSynthesis.cancel();stopMusic();draw(currentProgress())}
-function generate(){
+async function generate(){
  pause();
  let a=analyzePrompt();
+ if(a.mode!=='song'&&a.mode!=='story'&&$('autoResearch').checked){
+  $('status').textContent='🔎 Researching facts first…';
+  try{await researchPrompt(false)}catch(e){}
+  readEditedFacts();
+ }
  // smart defaults from prompt (only when user left auto-ish choices)
  if(a.category==='kids'&&$('style').value!=='kids')$('style').value='kids';
  if(a.mode==='song'){$('style').value=$('style').value==='kids'?'kids':'neon';if($('tone').value==='teacher'){$('tone').value=a.category==='kids'?'kids':'singer';applyTone()}}
  if($('genre').value==='auto')$('tempo').value=(genres[currentGenre()]||genres.pop).bpm;
  syncLabels();makeScenes();
- $('status').textContent='Script ready: '+a.mode+' • '+a.category+' • music '+currentGenre()+'. Edit scenes, then Play or Record.';
+ $('status').textContent='Script ready: '+a.mode+' • '+a.category+' • music '+currentGenre()+(research.facts.length?' • built from '+research.facts.length+' researched facts':' • ⚠️ no facts, generic script')+'. Edit facts/scenes, then Play or Record.';
 }
-$('generate').onclick=generate;$('play').onclick=play;$('pause').onclick=()=>pause();
+$('generate').onclick=()=>generate();$('researchBtn').onclick=async()=>{analyzePrompt();await researchPrompt(true);$('status').textContent='Research done: '+research.facts.length+' facts, '+research.sources.length+' sources. Now Generate.'};$('play').onclick=play;$('pause').onclick=()=>pause();
 $('restart').onclick=()=>{pause();scene=0;pausedAt=0;renderScenes();play()};
 $('prev').onclick=()=>{scene=Math.max(0,scene-1);pausedAt=scene*sceneDur();renderScenes();draw(0)};
 $('next').onclick=()=>{scene=Math.min(scenes.length-1,scene+1);pausedAt=scene*sceneDur();renderScenes();draw(0)};
@@ -367,7 +500,8 @@ $('previewMusic').onclick=()=>{
  analysis=analysis||analyzePrompt();$('music').checked=true;previewing=true;$('previewMusic').textContent='⏹ Stop preview';startMusic();previewing=true;$('previewMusic').textContent='⏹ Stop preview';
  setTimeout(()=>{if(previewing&&!playing)stopMusic()},12000);
 };
-function scriptText(){return $('prompt').value+'\nMode: '+(analysis?analysis.mode:'')+' | Category: '+(analysis?analysis.category:'')+' | Tone: '+$('tone').value+' | Music: '+currentGenre()+'\n\n'+scenes.map((s,i)=>`Scene ${i+1} (${s.role||''} / ${s.visual}): ${s.title}\n${s.narration}`).join('\n\n')}
+window.__studioTest={matchPack,nepalCricketScenes,knowledgePacks,getResearch:()=>research};
+function scriptText(){return $('prompt').value+'\nFacts used:\n'+research.facts.map(f=>'- '+f).join('\n')+'\nSources:\n'+research.sources.map(x=>'- '+x.title+': '+x.url).join('\n')+'\n\nMode: '+(analysis?analysis.mode:'')+' | Category: '+(analysis?analysis.category:'')+' | Tone: '+$('tone').value+' | Music: '+currentGenre()+'\n\n'+scenes.map((s,i)=>`Scene ${i+1} (${s.role||''} / ${s.visual}): ${s.title}\n${s.narration}`).join('\n\n')}
 $('scriptDl').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scriptText()],{type:'text/plain'}));a.download=analysis&&analysis.mode==='song'?'song-lyrics.txt':'explainer-script.txt';a.click()};
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(scriptText());$('status').textContent='Script / lyrics copied.'};
 $('record').onclick=()=>{
