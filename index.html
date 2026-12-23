@@ -352,6 +352,27 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-width:700px){#breaktime .bk-kids{gap:18px}#breaktime .bk-thumb{aspect-ratio:16/11;max-height:280px;object-position:center 25%}#breaktime .bk-actions .primary{flex:1 1 100%}#breaktime .bk-panel{padding:16px}.bk-dir-head span{display:none}}
 @media(max-width:350px){#breaktime .bk-directory{grid-template-columns:repeat(2,minmax(0,1fr))}#breaktime .bk-entry strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#breaktime *{animation:none!important;transition:none!important}#breaktime .bk-entry:hover,#breaktime .bk-card:hover,#breaktime .bk-reel:hover,#breaktime .bk-actions a:hover{transform:none}}
+
+/* Break Time inside categories: proper contents for everyone */
+#breaktime .bk-entry:nth-child(9){--acc:#f472b6}
+#breaktime .bk-entry em{font-style:normal;display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff33;font-size:12px;font-weight:800;color:#fff}
+.bk-cat-hero{display:flex;gap:16px;align-items:center;margin:18px 0 14px;padding:18px;border-radius:20px;border:1px solid #ffffff33;background:linear-gradient(140deg,#ffffff1e,#ffffff08);box-shadow:0 14px 30px #0005}
+.bk-cat-hero .ic{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:18px;font-size:32px;background:linear-gradient(145deg,var(--acc,#5b479b),#00000055);box-shadow:0 10px 20px #0006}
+.bk-cat-hero h3{margin:0!important}
+.bk-cat-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.bk-cat-meta span{padding:4px 11px;border-radius:999px;background:#ffffff17;border:1px solid #ffffff33;font-size:13px;font-weight:700}
+#breaktime .bk-special{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+#breaktime .bk-special[hidden]{display:none}
+#breaktime .bk-feature{padding:16px;border-radius:18px;background:linear-gradient(150deg,#ffffff1d,#ffffff08);border:1px solid #ffffff33;color:#fff;text-decoration:none;box-shadow:0 10px 24px #0004}
+#breaktime .bk-feature:hover{border-color:#ffd34d}
+#breaktime .bk-feature strong{font-size:18px}
+#breaktime .bk-feature small{color:#d3dcf7;margin-top:4px;line-height:1.45}
+#breaktime .bk-card{position:relative;text-align:left;color:#fff;width:100%}
+#breaktime .bk-card .badge{margin-left:auto;flex:none;padding:4px 10px;border-radius:999px;background:#dc143c;color:#fff;font-size:12px;font-weight:900;letter-spacing:.02em}
+#breaktime .bk-card .badge.latest{background:#2563eb}#breaktime .bk-card .badge.shorts{background:#db2777}#breaktime .bk-card .badge.video{background:#7c3aed}#breaktime .bk-card .badge.mine{background:#b45309}
+#breaktime .bk-empty{grid-column:1/-1;padding:22px;border-radius:18px;border:1px dashed #ffffff55;background:#ffffff0d;color:#e6ecff;text-align:center;line-height:1.55}
+#breaktime .bk-empty button{min-height:44px;padding:8px 18px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:560px){.bk-cat-hero{align-items:flex-start;padding:15px}.bk-cat-hero .ic{width:52px;height:52px;font-size:26px;border-radius:15px}#breaktime .bk-card .badge{display:none}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
@@ -500,7 +521,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   <div class="bk-engage" id="bkEngage">
     <div class="bk-panel bk-search-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="news">News</option><option value="entertainment">Entertainment</option><option value="sports">Sports</option><option value="kids">Kids &amp; Family</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" class="bk-searchmsg" role="status"></p><div class="bk-actions"><button type="button" id="bkClearSearch" hidden>Clear search</button></div></div>
   </div>
-<div class="bk-dir-head"><h3>Browse categories</h3><span>Tap a card to start</span></div><div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live" data-search="live tv channels streaming now"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Owner-curated live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news" data-search="nepali nepal television kantipur news"><span aria-hidden="true">▤</span><div><strong>News &amp; TV</strong><small>Kantipur TV HD · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="music" data-search="music songs lofi relax"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Lofi Girl · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="latest" data-search="entertainment latest videos nasa space kids hero team family"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos from 6 channels</small></div></button><button type="button" class="bk-entry" data-bk-category="sports" data-search="sports cricket football live scores icc"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>3 cricket channels + live scores</small></div></button><button type="button" class="bk-entry" data-bk-category="games" data-search="games gully cricket play"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>2 games: Normal &amp; 3D</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts" data-search="shorts quick reels swipe"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Trending topics + your Liked</small></div></button><button type="button" class="bk-entry" data-bk-category="mine" data-search="my list saved videos favorites"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div>
+<div class="bk-dir-head"><h3>Browse categories</h3><span>Tap a card to start</span></div><div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live" data-search="live tv channels streaming now"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Owner-curated live channels</small><em>● Live now</small></div></button><button type="button" class="bk-entry" data-bk-category="news" data-search="nepali nepal television kantipur news"><span aria-hidden="true">▤</span><div><strong>News &amp; TV</strong><small>Kantipur TV HD · live &amp; latest</small><em>1 channel</small></div></button><button type="button" class="bk-entry" data-bk-category="music" data-search="music songs lofi relax"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Lofi Girl · live &amp; latest</small><em>1 channel</small></div></button><button type="button" class="bk-entry" data-bk-category="latest" data-search="entertainment latest videos nasa space music news sport"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos from 6 channels</small><em>6 channels</small></div></button><button type="button" class="bk-entry" data-bk-category="sports" data-search="sports cricket football live scores icc"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>3 cricket channels + live scores</small><em>3 channels + scores</small></div></button><button type="button" class="bk-entry" data-bk-category="games" data-search="games gully cricket play"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>2 games: Normal &amp; 3D</small><em>Play in browser</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts" data-search="shorts quick reels swipe"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Trending topics + your Liked</small><em>7 topics</small></div></button><button type="button" class="bk-entry" data-bk-category="kids" data-search="kids family children kids hero team superhero nepal family"><span aria-hidden="true">⭐</span><div><strong>Kids &amp; Family</strong><small>Kids Hero Team movie &amp; parts</small><em>7 videos + channel</em></div></button><button type="button" class="bk-entry" data-bk-category="mine" data-search="my list saved videos favorites"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small><em>Owner curated</small></div></button></div>
   <div class="bk-featured-wrap"><div class="bk-dir-head"><h3>Featured for everyone</h3><span>Today’s picks</span></div>
   <div class="bk-featured">
     <article class="bk-feat"><span class="bk-kicker">Live TV &amp; News</span><h3>Watch live now</h3><p>Live channels and Nepali television, including Kantipur TV HD.</p><div class="bk-actions"><button type="button" class="primary" data-open-category="live">▶ Live TV</button><button type="button" data-open-category="news">News &amp; TV</button></div></article>
@@ -516,7 +537,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
       <div class="bk-panel"><h3>Quick poll</h3><p>What do you enjoy most in Break Time?</p><div class="bk-poll" id="bkPoll"><button type="button" aria-pressed="false" data-vote="Live TV &amp; News">Live TV &amp; News</button><button type="button" aria-pressed="false" data-vote="Sports &amp; Cricket">Sports &amp; Cricket</button><button type="button" aria-pressed="false" data-vote="Music">Music</button><button type="button" aria-pressed="false" data-vote="Shorts &amp; Games">Shorts &amp; Games</button><button type="button" aria-pressed="false" data-vote="Kids &amp; Family">Kids &amp; Family</button></div><p id="bkPollMsg" role="status"></p></div>
     </div>
   </div>
-<div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
+<div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><div class="bk-cat-hero" id="bkCatHero"><span class="ic" id="bkCatIcon" aria-hidden="true">▶</span><div><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div class="bk-cat-meta" id="bkCatMeta"></div></div></div><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
     <button type="button" data-k="live" aria-pressed="true">Live now</button>
     <button type="button" data-k="latest" aria-pressed="false">Latest videos</button>
     <button type="button" data-k="shorts" aria-pressed="false">Shorts</button>
@@ -828,6 +849,26 @@ var sky=(function(){
     {n:'NASA',id:'UCLA_DiR1FfKNvjuUpBHmylQ',t:'Space'},
     {n:'Lofi Girl',id:'UCSJ4gkVC6NrvII8umztf0Ow',t:'Music'}
   ];
+  var KIDS=[
+    {k:'video',v:'1ZfWgweHSyI',tall:true,n:'Kids Hero Team — Complete Movie',t:'Kids & Family · 60 seconds · All 6 missions'},
+    {k:'video',v:'RIfDc-cG76w',tall:true,n:'Part 1 — The Team Assembles',t:'Kids & Family · Short'},
+    {k:'video',v:'i60FIL7F2fs',tall:true,n:'Part 2 — Balloon Rescue',t:'Kids & Family · Short'},
+    {k:'video',v:'tgryGzia0kA',tall:true,n:'Part 3 — Festival Parade',t:'Kids & Family · Short'},
+    {k:'video',v:'jj693trDyC0',tall:true,n:'Part 4 — Flower Bridge',t:'Kids & Family · Short'},
+    {k:'video',v:'sLPusTE1qp0',tall:true,n:'Part 5 — Temple Steps',t:'Kids & Family · Short'},
+    {k:'video',v:'z_Q4QOdlZ-k',tall:true,n:'Part 6 — Final Sky Lantern',t:'Kids & Family · Short'}
+  ];
+  var CATMETA={
+    live:{i:'◉',a:'#ff4d5e',m:['Live now','Owner curated','Tap to play']},
+    news:{i:'▤',a:'#3b82f6',m:['1 channel','Kantipur TV HD','Live + Latest']},
+    music:{i:'♫',a:'#a855f7',m:['1 channel','Lofi Girl','Live + Latest']},
+    latest:{i:'▶',a:'#f59e0b',m:['6 channels','News · Sport · Space · Music','Latest uploads']},
+    sports:{i:'🏆',a:'#22c55e',m:['3 cricket channels','Live scores','Live + Latest']},
+    games:{i:'🎮',a:'#06b6d4',m:['2 games','Normal + 3D Beta','No install']},
+    shorts:{i:'▯',a:'#ec4899',m:['7 topics','Swipe viewer','Liked saved']},
+    kids:{i:'⭐',a:'#f472b6',m:['7 videos','Complete Movie + Parts 1–6','Family friendly']},
+    mine:{i:'☆',a:'#eab308',m:['Shared list','Owner curated','Paste link to add']}
+  };
   var KEY='pj-break-mine',YT='https://www.youtube.com/',NC='https://www.youtube-nocookie.com/embed/';
   var $=function(i){return document.getElementById(i)};
   var player=$('bkPlayer'),idle=player.innerHTML,cards=$('bkCards'),now=$('bkNow'),open=$('bkOpen'),stop=$('bkStop'),msg=$('bkMsg'),url=$('bkUrl');
@@ -920,12 +961,19 @@ var sky=(function(){
   var sub={live:'Live stream',latest:'Latest uploads',shorts:'Latest Shorts'};
   function render(){
     if(category==='games')return;
+    if(category==='kids'&&tab!=='mine'){
+      if(tab==='live'){cards.innerHTML='<p class="bk-empty">No Kids &amp; Family live stream right now.<br>Watch the Complete Movie in Latest videos, or visit the channel for new uploads.<br><a href="https://www.youtube.com/@KidsHeroTeam" target="_blank" rel="noopener" style="color:#ffd34d;font-weight:800">Open Kids Hero Team on YouTube →</a></p>';cards._list=[];return}
+      var kl=tab==='shorts'?KIDS.slice(1):KIDS;
+      cards.innerHTML=kl.map(function(it,i){return '<button type="button" class="bk-card" data-i="'+i+'" aria-label="Play '+esc(it.n)+'"><span class="av">▶</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span><span class="badge '+(tab==='shorts'?'shorts':'video')+'">'+(tab==='shorts'?'SHORT':'WATCH')+'</span></button>'}).join('');
+      cards._list=kl;return;
+    }
     if(tab==='shorts')return reelsTab();
     if(tab==='live'&&!categoryFilter)return liveTab();
     var list=tab==='mine'?mine():CH.filter(function(c){return !categoryFilter||c.t===categoryFilter}).map(function(c){return{k:tab,id:c.id,n:c.n,t:c.t+' · '+sub[tab]}});
     if(!list.length){if(tab!=='mine'){cards.innerHTML='<p class="bk-empty">No channels in this category yet.</p>';return}cards.innerHTML=savedError?'<p class="bk-empty">Couldn\u2019t load My List. <button type="button" data-retry-saved>Retry</button></p>':savedList?'<p class="bk-empty">No saved videos yet. The website owner can add videos using the form below.</p>':'<p class="bk-empty">Loading…</p>';return}
     cards.innerHTML=list.map(function(it,i){
-      var card='<button type="button" class="bk-card" data-i="'+i+'"><span class="av">'+esc(initials(it.n))+'</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span></button>';return tab==='mine'&&owner()?'<div class="bk-cardwrap">'+card+'<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove '+esc(it.n)+' from My List">×</button></div>':card;
+      var bd=tab==='live'?'<span class="badge">● LIVE</span>':tab==='latest'?'<span class="badge latest">LATEST</span>':tab==='mine'?'<span class="badge mine">SAVED</span>':'';
+      var card='<button type="button" class="bk-card" data-i="'+i+'" aria-label="Play '+esc(it.n)+'"><span class="av">'+esc(initials(it.n))+'</span><span><b>'+esc(it.n)+'</b><small>'+esc(it.t)+'</small></span>'+bd+'</button>';return tab==='mine'&&owner()?'<div class="bk-cardwrap">'+card+'<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove '+esc(it.n)+' from My List">×</button></div>':card;
     }).join('');
     cards._list=list;
   }
@@ -946,9 +994,24 @@ var sky=(function(){
     var b=e.target.closest('button');if(!b)return;tab=b.dataset.k;updateMode();
     this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render();
   });
-  var descriptions={live:'Owner-curated live channels. Live availability depends on the broadcaster.',news:'Kantipur TV HD — choose Live now or Latest videos below.',music:'Lofi Girl — live stream or latest uploads.',latest:'Latest uploads from 6 channels for everyone — news, sport, space, music and family.',sports:'3 cricket channels (ICC, Sky Sports Cricket, cricket.com.au), live or latest, plus live scores.',games:'2 browser games: Gully Cricket Normal and 3D (Beta).',shorts:'Trending Shorts by topic, plus Liked and saved TikTok/Facebook videos.',mine:'Shared saved videos curated by the website owner. Saving and removing require the owner passcode.'};
+  var descriptions={live:'Owner-curated live channels. Live availability depends on the broadcaster.',news:'Kantipur TV HD — choose Live now or Latest videos below.',music:'Lofi Girl — live stream or latest uploads.',latest:'Latest uploads from 6 channels for everyone — news, sport, space, music and family.',sports:'3 cricket channels (ICC, Sky Sports Cricket, cricket.com.au), live or latest, plus live scores.',games:'2 browser games: Gully Cricket Normal and 3D (Beta).',shorts:'Trending Shorts by topic, plus Liked and saved TikTok/Facebook videos.',mine:'Shared saved videos curated by the website owner. Saving and removing require the owner passcode.',kids:'Kids Hero Team for the whole family — Complete Movie and Parts 1–6. One section of Break Time, alongside Live TV, News, Music and Sports.'};
   function updateMode(){var names={live:'Live now',latest:'Latest videos',shorts:'Shorts',mine:'My list'};$('bkDescription').textContent=(descriptions[category]||'')+(category!=='games'?' Showing: '+names[tab]+'.':'')}
-  function openCategory(k,title){halt();category=k;categoryFilter=k==='news'?'Nepali TV':k==='music'?'Music':k==='sports'?'Cricket':'';$('bkDirectory').hidden=true;$('bkBrowse').hidden=false;$('bkHeading').textContent=title;$('bkTabs').hidden=k==='games';var special=$('bkSpecial');special.hidden=!['sports','games','latest'].includes(k);special.innerHTML=k==='latest'?'<a class="bk-feature" href="https://www.youtube.com/@KidsHeroTeam" target="_blank" rel="noopener"><strong>Kids Hero Team on YouTube</strong><small>Nepal kids superhero missions — watch &amp; subscribe →</small></a>':k==='sports'?'<a class="bk-feature" href="apps/live-scores/index.html"><strong>Live cricket &amp; football scores</strong><small>Fixtures, scores and legal viewing links →</small></a>':k==='games'?'<a class="bk-feature" href="apps/gully-cricket/index.html"><strong>Gully Cricket — Normal</strong><small>Play the original game →</small></a><a class="bk-feature" href="apps/gully-cricket-3d/index.html"><strong>Gully Cricket — 3D (Beta)</strong><small>Try the experimental 3D game →</small></a>':'';cards.hidden=k==='games';if(k==='games'){cards.innerHTML='';return}tab=k==='music'?'live':['news','sports'].includes(k)?'latest':k;updateMode();$('bkTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.k===tab))});render()}
+  function openCategory(k,title){halt();category=k;categoryFilter=k==='news'?'Nepali TV':k==='music'?'Music':k==='sports'?'Cricket':'';$('bkDirectory').hidden=true;$('bkBrowse').hidden=false;$('bkHeading').textContent=title;$('bkTabs').hidden=k==='games';
+    var cm=CATMETA[k]||CATMETA.latest;$('bkCatHero').style.setProperty('--acc',cm.a);$('bkCatIcon').textContent=cm.i;$('bkCatMeta').innerHTML=cm.m.map(function(x){return '<span>'+esc(x)+'</span>'}).join('');
+    var special=$('bkSpecial');special.hidden=false;
+    special.innerHTML=
+      k==='kids'?'<a class="bk-feature" href="https://www.youtube.com/playlist?list=PLWtEEwtZEN48" target="_blank" rel="noopener"><strong>▶ Complete Series playlist</strong><small>Complete Movie, Parts 1–6 and more on YouTube →</small></a><a class="bk-feature" href="https://www.youtube.com/@KidsHeroTeam?sub_confirmation=1" target="_blank" rel="noopener"><strong>Subscribe @KidsHeroTeam</strong><small>New family missions and Christmas Santa Mission →</small></a>':
+      k==='sports'?'<a class="bk-feature" href="apps/live-scores/index.html"><strong>🏆 Live cricket &amp; football scores</strong><small>Fixtures, scores and legal viewing links →</small></a><a class="bk-feature" href="apps/gully-cricket/index.html"><strong>🎮 Play Gully Cricket</strong><small>Quick browser game, no install →</small></a>':
+      k==='games'?'<a class="bk-feature" href="apps/gully-cricket/index.html"><strong>🎮 Gully Cricket — Normal</strong><small>The original game. Tap, time your shot, chase the target →</small></a><a class="bk-feature" href="apps/gully-cricket-3d/index.html"><strong>🧊 Gully Cricket — 3D (Beta)</strong><small>Experimental 3D version — try it and compare →</small></a>':
+      k==='news'?'<a class="bk-feature" href="https://www.youtube.com/channel/UC3yDoaqQzOd1bNP74ZrGPTA/live" target="_blank" rel="noopener"><strong>▤ Kantipur TV HD on YouTube</strong><small>Official channel — live and latest Nepali television →</small></a>':
+      k==='music'?'<a class="bk-feature" href="https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/live" target="_blank" rel="noopener"><strong>♫ Lofi Girl live radio</strong><small>Relax, study and focus — plays here or on YouTube →</small></a>':
+      k==='live'?'<div class="bk-feature"><strong>◉ Live availability</strong><small>Only channels the owner adds appear here. If a stream is offline, use “Not live? Play newest video” in the player.</small></div>':
+      k==='shorts'?'<div class="bk-feature"><strong>▯ How Shorts work</strong><small>Pick a topic, tap Watch, then swipe or use next/previous. Tap ♡ to save to Liked on this device.</small></div>':
+      k==='mine'?'<div class="bk-feature"><strong>☆ Your shared list</strong><small>Everyone sees these saved videos. Paste a YouTube, TikTok or Facebook link below — saving needs the owner passcode.</small></div>':
+      '<div class="bk-feature"><strong>▶ Latest from everyone’s channels</strong><small>Cricket, Nepali TV, NASA space and Lofi music — newest uploads first. Kids videos live in Kids &amp; Family.</small></div>';
+    cards.hidden=k==='games';if(k==='games'){cards.innerHTML='';updateMode();return}
+    tab=k==='music'||k==='live'?'live':k==='shorts'?'shorts':k==='mine'?'mine':'latest';updateMode();
+    $('bkTabs').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.k===tab))});render()}
   $('bkDirectory').addEventListener('click',function(e){var b=e.target.closest('[data-bk-category]');if(!b)return;openCategory(b.dataset.bkCategory,b.querySelector('strong').textContent);$('bkHeading').focus({preventScroll:true})});
   $('bkBack').addEventListener('click',function(){halt();categoryFilter='';$('bkBrowse').hidden=true;$('bkDirectory').hidden=false;$('bkDirectory').querySelector('button').focus({preventScroll:true})});
   function fromBox(){var it=parse(url.value);if(it&&it.bad){msg.textContent='For TikTok, open the video in the TikTok app or site, tap Share, Copy link, then open that link in a browser and copy the full tiktok.com/@name/video/… address.';return null}if(!it){msg.textContent='Paste a YouTube, TikTok or Facebook video link.';return null}msg.textContent='';return it}
