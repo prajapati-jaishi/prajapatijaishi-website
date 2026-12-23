@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PrazBot: free AI chat with many models</title>
+<title>PrazBot Advanced: smart AI chat, research, code, images</title>
 <meta name="description" content="PrazBot: chat with 12 or more free AI models, compare their answers side by side, merge them into one best answer, make pictures and listen to replies.">
 <meta name="claude:search" content="PrazBot, a free AI chatbot that combines many open AI models such as Llama, GPT-OSS, Gemma, Mistral, Qwen and GLM. Chat with one model that switches automatically when its free quota runs out, compare several answers side by side and merge them into one best answer, generate images from a description, dictate by voice and hear replies read aloud. Chat app look in crimson and deep blue. Similar to a multi-model AI chat or chatbot arena.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
@@ -87,6 +87,19 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .info p{margin:0;color:var(--soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #model,#imodel{flex:1 1 120px}
+
+.toolsbar,.panel{padding:10px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 65%,var(--bg));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolsbar select,.toolsbar input{flex:0 1 auto}.toolsbar .search{flex:1 1 160px;min-height:44px;padding:6px 10px}
+.panel{display:block}.panel[hidden]{display:none}.panel textarea{width:100%;min-height:76px;padding:10px}.panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.smallbtn{font:inherit;font-size:14px;font-weight:650;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.smallbtn:hover,.smallbtn[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+#routeInfo{width:100%;font-size:14px;color:var(--soft)}#routeInfo b{color:var(--ink)}
+.acts{flex-wrap:wrap}.follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.follow button{font:inherit;font-size:14px;min-height:36px;padding:3px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.codewrap{position:relative}.codebar{display:flex;justify-content:space-between;gap:8px;background:#0b245c;color:#dbe6ff;border-radius:10px 10px 0 0;padding:5px 10px;font-size:13px}.codebar button{background:none;border:0;color:#fff;cursor:pointer;font:inherit}.bubble .codewrap pre{border-radius:0 0 10px 10px;margin:0 0 .6em}
+.bubble blockquote{border-left:4px solid var(--gold);margin:.5em 0;padding:.2em .8em;color:var(--soft)}.bubble hr{border:0;border-top:1px solid var(--line)}
+.starred{outline:2px solid #f5b70088}.msg.user .acts button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+.preset{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
 @media(max-width:640px){.bar .grow{display:none}.bar{padding:10px 12px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script>
@@ -121,12 +134,36 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
   <div class="picks" id="picks" hidden>
     <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Fastest 5</button><button type="button" data-pick="none">Clear</button></div>
   </div>
+
+  <div class="toolsbar" aria-label="Advanced tools">
+    <label class="sr" for="smartMode">Smart mode</label><select id="smartMode" title="Smart mode">
+      <option value="auto">✨ Smart auto</option><option value="research">🔎 Research</option><option value="explain">🎓 Explain</option><option value="code">💻 Code</option><option value="write">✍️ Write</option><option value="translate">🌐 Translate</option><option value="math">➗ Math</option><option value="plan">🗓️ Plan</option><option value="business">💼 Business</option><option value="kids">🧒 Kids learning</option>
+    </select>
+    <label class="sr" for="lang">Language</label><select id="lang" title="Answer language"><option value="auto">Language: Auto</option><option value="English">English</option><option value="Nepali (Devanagari)">नेपाली</option><option value="Roman Nepali + English mix">Roman Nepali mix</option><option value="Hindi">Hindi</option></select>
+    <label class="sr" for="lengthSel">Answer length</label><select id="lengthSel" title="Answer length"><option value="short">Short</option><option value="balanced" selected>Balanced</option><option value="detailed">Detailed</option><option value="deep">Deep research</option></select>
+    <button type="button" class="smallbtn" id="enhanceBtn" title="Improve my prompt with AI">✨ Enhance prompt</button>
+    <button type="button" class="smallbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file">📎 File</button>
+    <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.xml,.log,text/*">
+    <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">🧠 Memory</button>
+    <button type="button" class="smallbtn" id="starFilter" aria-pressed="false">⭐ Starred</button>
+    <input class="search" id="historySearch" type="text" placeholder="Search this chat…" aria-label="Search this chat">
+    <button type="button" class="smallbtn" id="exportBtn">⬇ Export</button>
+    <button type="button" class="smallbtn" id="importBtn">⬆ Import</button>
+    <input type="file" id="importInput" hidden accept=".json,application/json">
+    <div class="preset" id="imagePresets" hidden><span style="align-self:center;color:var(--soft)">Style:</span></div>
+    <div id="routeInfo" role="status">Smart routing ready. Ask anything — PrazBot picks mode and model, explains why, and can fact-check answers.</div>
+  </div>
+  <div class="panel" id="memoryPanel" hidden>
+    <b>Conversation memory summary</b> <span style="color:var(--soft)">Saved only in this browser. Included as context so PrazBot remembers goals and preferences.</span>
+    <textarea id="memoryText" placeholder="Example: User is Nepali, likes short practical answers, works on Kids Hero Team and NEPSE…"></textarea>
+    <div class="row"><button type="button" class="smallbtn" id="memorySave">Save memory</button><button type="button" class="smallbtn" id="memoryAuto">✨ Summarize chat into memory</button><button type="button" class="smallbtn" id="memoryClear">Clear</button></div>
+  </div>
   <p class="notice" id="notice" hidden></p>
   <div id="log" aria-live="polite"></div>
   <form class="composer" id="form">
     <button type="button" class="iconbtn" id="mic" aria-pressed="false" title="Speak your question" hidden>🎤<span class="sr">Speak your question</span></button>
     <label class="sr" for="q">Message</label>
-    <textarea id="q" rows="1" placeholder="Ask PrazBot anything…" maxlength="4000"></textarea>
+    <textarea id="q" rows="1" placeholder="Ask PrazBot anything…" maxlength="12000"></textarea>
     <button class="btn red send" id="send" type="submit">Send</button>
   </form>
 </div>
@@ -138,7 +175,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
   <div><h3>Wisdom of many</h3><p>Compare asks several models at once. Merge reads every answer, keeps what they agree on and marks the single best one.</p></div>
   <div><h3>Pictures and voice</h3><p>Make an image from a description, speak your question with the mic, and turn on 🔊 to hear replies.</p></div>
   <div><h3>Private and free</h3><p>No sign-up. Your chat stays in this browser and is not stored on any server. Don't share passwords or personal details.</p></div>
-  <div><h3>Music and video</h3><p>Explore external music and video demos in Hugging Face Spaces. Availability and usage limits vary.</p></div>
+  <div><h3>Smart tools</h3><p>Research, code, translate, math, planning, prompt enhancer, file analysis, memory summary, starred answers, search, export and fact-check.</p></div><div><h3>Music and video</h3><p>Explore external music and video demos in Hugging Face Spaces. Availability and usage limits vary.</p></div>
 </section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
@@ -177,6 +214,12 @@ let history = store.get('history', []);     // [{role, content}] sent to the mod
 let view = store.get('view', []).map(v => v.type === 'compare' ? { ...v, results: v.results.filter(r => !r.pending) } : v);  // what is drawn in the log
 let speakOn = store.get('speak', false);
 let busy = false;
+let settings = store.get('settings', {smart:'auto',lang:'auto',length:'balanced',citations:true});
+let memorySummary = store.get('memorySummary','');
+let starOnly=false, searchTerm='';
+view.forEach((v,i)=>{ if(!v.id) v.id='m'+Date.now()+'-'+i; });
+const $id=id=>document.getElementById(id);
+
 
 // ---------- tiny safe Markdown ----------
 function esc(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -187,10 +230,11 @@ function inline(s) {
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
 }
 function md(src) {
-  const parts = String(src).split(/```[^\n]*\n?/);
+  const chunks=[]; let rest=String(src);
+  while(true){ const m=rest.match(/```([^\n]*)\n([\s\S]*?)```/); if(!m){chunks.push({t:rest});break;} chunks.push({t:rest.slice(0,m.index)}); chunks.push({code:m[2],lang:(m[1]||'code').trim()||'code'}); rest=rest.slice(m.index+m[0].length); }
   let out = '';
-  parts.forEach((part, i) => {
-    if (i % 2) { out += '<pre><code>' + esc(part.replace(/\n$/, '')) + '</code></pre>'; return; }
+  chunks.forEach(chunk => { const part=chunk.t||'';
+    if (chunk.code!==undefined) { out += `<div class="codewrap"><div class="codebar"><span>${esc(chunk.lang)}</span><span><button type="button" data-code="copy">Copy code</button> <button type="button" data-code="download">Download</button></span></div><pre><code>${esc(chunk.code.replace(/\n$/,''))}</code></pre></div>`; return; }
     const lines = esc(part).split('\n');
     let list = null, para = [], table = [];
     const flushP = () => { if (para.length) { out += '<p>' + inline(para.join('<br>')) + '</p>'; para = []; } };
@@ -204,7 +248,10 @@ function md(src) {
     for (const line of lines) {
       let m;
       if (/^\s*\|.*\|\s*$/.test(line)) { flushP(); flushL(); table.push(line); continue; } else flushT();
-      if ((m = line.match(/^\s*#{1,6}\s+(.*)/))) { flushP(); flushL(); out += '<h4>' + inline(m[1]) + '</h4>'; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flushP(); flushL(); out += '<hr>'; }
+      else if ((m = line.match(/^\s*&gt;\s?(.*)/))) { flushP(); flushL(); out += '<blockquote>' + inline(m[1]) + '</blockquote>'; }
+      else if ((m = line.match(/^\s*#{1,6}\s+(.*)/))) { flushP(); flushL(); out += '<h4>' + inline(m[1]) + '</h4>'; }
+      else if ((m = line.match(/^\s*[-*•]\s+\[([ xX])\]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ul') { flushL(); list = {t:'ul', items:[]}; } list.items.push((m[1].toLowerCase()==='x'?'☑ ':'☐ ')+m[2]); }
       else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ul') { flushL(); list = {t:'ul', items:[]}; } list.items.push(m[1]); }
       else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ol') { flushL(); list = {t:'ol', items:[]}; } list.items.push(m[1]); }
       else if (!line.trim()) { flushP(); flushL(); }
@@ -218,9 +265,19 @@ function md(src) {
 // ---------- drawing ----------
 function save() { store.set('history', history.slice(-24)); store.set('view', view.slice(-40)); }
 function scroll() { log.scrollTop = log.scrollHeight; }
-function acts(text) {
-  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">Listen</button></div>`;
+function acts(text, v) {
+  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">🔊 Listen</button><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
 }
+function lastUserText(){ const u=[...view].reverse().find(v=>v.type==='user'); return u?u.text:''; }
+function followUps(){
+  const t=lastUserText().toLowerCase();
+  if(/nepse|share|ipo|stock/.test(t)) return ['Explain with a simple example','What are the risks?','Make a beginner checklist'];
+  if(/cricket|nepal|world cup/.test(t)) return ['Explain the scenarios','What happens if Nepal loses?','Make a short social post'];
+  if(/code|sql|javascript|python|bug/.test(t)) return ['Explain this code step by step','Add error handling','Give a test example'];
+  if(/translate|nepali|नेपाली/.test(t)) return ['Translate to Roman Nepali','Make it more natural','Give word meanings'];
+  return ['Explain simpler','Give a real example','What should I do next?'];
+}
+
 function whoLine(r) {
   let s = `<b>${esc(nameOf(r.id))}</b>`;
   if (r.tried && r.tried.length) s += `<span class="sw">switched from ${r.tried.map(t => esc(nameOf(t.id))).join(', ')} (free limit reached or busy)</span>`;
@@ -229,11 +286,11 @@ function whoLine(r) {
 }
 function renderItem(v) {
   const d = document.createElement('div');
-  if (v.type === 'user') { d.className = 'msg user'; d.textContent = v.text; }
+  if (v.type === 'user') { d.className = 'msg user'+(v.star?' starred':''); d.innerHTML=esc(v.text)+`<div class="acts"><button type="button" data-act="star">${v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="copy">Copy</button></div>`; d.querySelector('.acts').dataset.raw=v.text; }
   else if (v.type === 'bot') {
-    d.className = 'msg bot';
+    d.className = 'msg bot'+(v.star?' starred':''); d.dataset.id=v.id;
     d.innerHTML = `<div class="who">${whoLine(v.r)}</div>` + (v.r.ok
-      ? `<div class="bubble" data-text>${md(v.r.text)}</div>${acts()}`
+      ? `<div class="bubble" data-text>${md(v.r.text)}</div>${acts(v.r.text,v)}`
       : `<div class="bubble" style="color:var(--down)">${esc(v.r.error || 'Something went wrong.')}</div>`);
     if (v.r.ok) d.querySelector('[data-text]').dataset.raw = v.r.text;
   } else if (v.type === 'compare') {
@@ -244,9 +301,9 @@ function renderItem(v) {
       <div class="ans${r.ok ? '' : ' err'}${v.best === r.id ? ' best' : ''}">
         <div class="who"><span>${whoLine({id: r.id, ms: r.ms})}</span>${v.best === r.id ? '<span class="badge">Best answer</span>' : ''}</div>
         <div class="bubble" ${r.ok ? 'data-text' : ''}>${r.ok ? md(r.text) : esc(r.error)}</div>
-        ${r.ok ? acts() : ''}
+        ${r.ok ? acts(r.text,v) : ''}
       </div>`).join('')}</div>` +
-      (v.merged ? `<div class="merge"><div class="who"><b>Merged best answer</b><span>by ${esc(nameOf(v.mergedBy))} from ${v.results.filter(r => r.ok).length} answers</span></div><div class="bubble" data-text style="background:none;padding:0">${md(v.merged)}</div>${acts()}</div>`
+      (v.merged ? `<div class="merge"><div class="who"><b>Merged best answer</b><span>by ${esc(nameOf(v.mergedBy))} from ${v.results.filter(r => r.ok).length} answers</span></div><div class="bubble" data-text style="background:none;padding:0">${md(v.merged)}</div>${acts(v.merged,v)}</div>`
         : (!waiting && v.results.filter(r => r.ok).length >= 2 ? `<button type="button" class="btn ghost mergebtn" data-act="merge">Merge into one best answer</button>` : ''));
     const texts = [...d.querySelectorAll('[data-text]')];
     const raws = v.results.filter(r => r.ok).map(r => r.text).concat(v.merged ? [v.merged] : []);
@@ -271,8 +328,8 @@ function emptyState() {
 }
 function redraw() {
   log.innerHTML = '';
-  const items = view.filter(v => mode === 'image' ? v.type === 'image' || (v.type === 'user' && v.img) : v.type !== 'image' && !(v.type === 'user' && v.img));
-  if (!items.length) return emptyState();
+  let items = view.filter(v => mode === 'image' ? v.type === 'image' || (v.type === 'user' && v.img) : v.type !== 'image' && !(v.type === 'user' && v.img)); if(starOnly) items=items.filter(v=>v.star); if(searchTerm) items=items.filter(v=>JSON.stringify(v).toLowerCase().includes(searchTerm));
+  if (!items.length && (starOnly||searchTerm)) { log.innerHTML='<div class="empty"><h2>No matches</h2><p>Try another search or clear Starred.</p></div>'; return; } if (!items.length) return emptyState();
   items.forEach(v => log.appendChild(renderItem(v)));
   scroll();
 }
@@ -284,6 +341,47 @@ function pending(label) {
   return d;
 }
 
+
+// ---------- smart routing / prompt logic ----------
+function classify(text){
+  const t=' '+text.toLowerCase()+' ';
+  if(/```|function|bug|error|sql|javascript|python|java\b|oracle|pl\/sql|code|api|html|css/.test(t)) return 'code';
+  if(/translate|translation|अनुवाद|meaning in nepali|in english|roman nepali/.test(t)) return 'translate';
+  if(/calculate|percent|percentage|interest|equation|math|how much is \d|[\d]+\s*[-+*/x]\s*[\d]+/.test(t)) return 'math';
+  if(/plan|schedule|itinerary|roadmap|routine|study plan|trip/.test(t)) return 'plan';
+  if(/write|essay|letter|email|caption|post|story|poem|song|script/.test(t)) return 'write';
+  if(/business|marketing|startup|sell|customers|profit|nepse|ipo|investment/.test(t)) return 'business';
+  if(/kids|children|class \d|school|counting|abc/.test(t)) return 'kids';
+  if(/latest|news|today|current|research|compare|why|how does|what happened|source/.test(t)) return 'research';
+  return 'explain';
+}
+function routeModel(text, task){
+  const has=id=>MODELS.some(m=>m.id===id);
+  const pick=(id,why)=>({id:has(id)?id:(MODELS[0]&&MODELS[0].id),why});
+  if(task==='code') return pick('qwen-coder','coding specialist');
+  if(task==='math') return pick('qwen3.8','strong reasoning for math');
+  if(task==='translate') return pick('sea-lion','regional language strength');
+  if(task==='research') return pick('llama-3.3-70b','strong general reasoning');
+  if(task==='kids') return pick('mistral-small','clear simple writing');
+  if(text.length<90) return pick('gpt-oss-20b','fast for a short question');
+  return pick('llama-3.3-70b','balanced quality');
+}
+function currentTask(text){ return settings.smart==='auto'?classify(text):settings.smart; }
+function updateRoute(text){
+  const task=currentTask(text||q.value||'hello'); const r=routeModel(text||q.value||'',task);
+  const manual=modelSel.value && modelSel.value!=='__auto';
+  $id('routeInfo').innerHTML=`Mode: <b>${esc(task)}</b> · Model: <b>${esc(manual?nameOf(modelSel.value):nameOf(r.id))}</b> ${manual?'(your choice)':'— '+esc(r.why)} · ${esc(settings.length)} · ${esc(settings.lang==='auto'?'auto language':settings.lang)}`;
+  return {task,route:r};
+}
+function systemPrompt(task){
+  const len={short:'Answer briefly, ideally under 120 words unless code/table needs more.',balanced:'Answer clearly in a balanced length, with headings/bullets when useful.',detailed:'Answer in detail with steps, examples and caveats.',deep:'Do deep structured analysis: summary, evidence, scenarios, risks, conclusion. Clearly mark uncertainty.'}[settings.length];
+  const lang=settings.lang==='auto'?'Reply in the same language as the user. If Roman Nepali, reply natural Roman Nepali + English mix.':'Reply in '+settings.lang+'.';
+  const taskGuide={research:'Research style: direct answer first, key facts, dates/numbers, scenarios, uncertainty. Ask for sources/citations: name likely authoritative sources and say if live verification is needed; never invent URLs.',explain:'Teach simply: intuition first, step-by-step, one real example, common mistake, quick recap.',code:'Code carefully: working code first, explain key parts, edge cases, test example. Use fenced code blocks with language.',write:'Write naturally, human, specific. Offer one strong version, not generic filler.',translate:'Translate naturally, preserve meaning/tone, then brief word notes if helpful.',math:'Solve step by step, show formula, units, final answer clearly. Double-check arithmetic.',plan:'Make practical plan: goal, timeline, steps, checklist, risks, next action today.',business:'Business practical: customer, offer, numbers/assumptions, risks, next steps. No guaranteed profit claims.',kids:'Kids learning: very simple words, fun example, question at end, safe and encouraging.'}[task]||'';
+  return `You are PrazBot Advanced, a helpful AI assistant for Prajapati Jaishi website. ${lang} ${len} ${taskGuide} Be specific and natural, avoid filler like "as an AI". Use markdown tables/code when useful. If facts may be current or uncertain, say what needs verification and suggest authoritative sources; do not fabricate citations, prices, dates or links. For medical/legal/financial topics give general information and risks, not personal professional advice.${memorySummary?'\nConversation memory summary: '+memorySummary:''}`;
+}
+function apiMessages(task){ return [{role:'system',content:systemPrompt(task)},...history.slice(-20)]; }
+function downloadText(name,text,type='text/plain'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+
 // ---------- API ----------
 async function post(path, body, raw) {
   if (!API) throw new Error('PrazBot is still being set up. Please check back soon.');
@@ -294,38 +392,38 @@ async function post(path, body, raw) {
   return data;
 }
 
-async function ask(text) {
+async function ask(text, displayText) { const task=currentTask(text); const routed=updateRoute(text);
   history.push({ role: 'user', content: text });
-  view.push({ type: 'user', text });
+  view.push({ id:'m'+Date.now(), type: 'user', text: displayText||text });
   if (log.querySelector('.empty')) log.innerHTML = '';
   log.appendChild(renderItem(view[view.length - 1]));
   save();
   if (mode === 'chat') {
-    const id = modelSel.value;
+    const id = modelSel.value==='__auto' ? routed.route.id : modelSel.value;
     const p = pending(nameOf(id));
     try {
-      const { results: [r] } = await post('/chat', { messages: history, models: [id], auto: true });
+      const { results: [r] } = await post('/chat', { messages: apiMessages(task), models: [id], auto: true });
       if (r.ok) history.push({ role: 'assistant', content: r.text });
       else history.pop();
-      view.push({ type: 'bot', r });
+      view.push({ id:'m'+Date.now()+'b', type: 'bot', r, task });
       p.replaceWith(renderItem(view[view.length - 1]));
       if (r.ok) speakAuto(r.text);
     } catch (e) {
       history.pop();
-      view.push({ type: 'bot', r: { id, ok: false, error: e.message } });
+      view.push({ id:'m'+Date.now()+'b', type: 'bot', r: { id, ok: false, error: e.message }, task });
       p.replaceWith(renderItem(view[view.length - 1]));
     }
   } else {
     // One request per model, so each answer shows up as soon as it is ready.
     const ids = chosen();
-    const v = { type: 'compare', q: text, results: ids.map(id => ({ id, pending: true })) };
+    const v = { id:'m'+Date.now()+'c', type: 'compare', q: text, task, results: ids.map(id => ({ id, pending: true })) };
     view.push(v);
     let el = renderItem(v);
     log.appendChild(el); scroll();
     const redrawCompare = () => { const n = renderItem(v); el.replaceWith(n); el = n; };
     await Promise.all(ids.map(async (id, i) => {
       try {
-        const { results: [r] } = await post('/chat', { messages: history, models: [id] });
+        const { results: [r] } = await post('/chat', { messages: apiMessages(task), models: [id] });
         v.results[i] = r;
       } catch (e) { v.results[i] = { id, ok: false, error: e.message }; }
       redrawCompare();
@@ -352,7 +450,7 @@ async function merge(btn, v) {
 }
 
 async function makeImage(prompt) {
-  view.push({ type: 'user', text: prompt, img: true });
+  prompt = applyImagePreset(prompt); view.push({ id:'m'+Date.now(), type: 'user', text: prompt, img: true });
   if (log.querySelector('.empty')) log.innerHTML = '';
   log.appendChild(renderItem(view[view.length - 1]));
   const p = pending(imodelSel.selectedOptions[0]?.textContent || 'Image');
@@ -363,8 +461,8 @@ async function makeImage(prompt) {
     const blob = await res.blob();
     const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
     const used = IMAGES.find(m => m.id === res.headers.get('X-Model'));
-    item = { type: 'image', prompt, src, model: used ? used.name : 'PrazBot' };
-  } catch (e) { item = { type: 'image', prompt, error: e.message, model: 'PrazBot' }; }
+    item = { id:'m'+Date.now()+'i', type: 'image', prompt, src, model: used ? used.name : 'PrazBot' };
+  } catch (e) { item = { id:'m'+Date.now()+'i', type: 'image', prompt, error: e.message, model: 'PrazBot' }; }
   view.push(item);
   p.replaceWith(renderItem(item));
   // Keep only the 4 newest pictures in storage so the browser doesn't fill up.
@@ -386,7 +484,7 @@ async function speak(text, btn) {
     await audio.play();
   } catch {
     // Fall back to the phone or computer's own voice.
-    if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(plain));
+    if ('speechSynthesis' in window) { const u=new SpeechSynthesisUtterance(plain); u.lang=settings.lang.includes('Nepali')?'ne-NP':settings.lang==='Hindi'?'hi-IN':'en-US'; u.rate=0.98; speechSynthesis.speak(u); }
   } finally { if (btn) btn.textContent = 'Listen'; }
 }
 function speakAuto(text) { if (speakOn) speak(text); }
@@ -396,7 +494,7 @@ if (Rec) {
   let rec = null;
   mic.onclick = () => {
     if (rec) { rec.stop(); return; }
-    rec = new Rec(); rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+    rec = new Rec(); rec.interimResults = true; rec.lang = settings.lang.includes('Nepali')?'ne-NP':settings.lang==='Hindi'?'hi-IN':(navigator.language||'en-US');
     const base = q.value ? q.value + ' ' : '';
     rec.onresult = e => { q.value = base + [...e.results].map(r => r[0].transcript).join(''); grow(); };
     rec.onend = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); };
@@ -412,9 +510,9 @@ function updateCount() {
   $('#pickCount').textContent = `${n} of ${MODELS.length} models picked`;
 }
 function buildPickers() {
-  const cur = modelSel.value || store.get('model', 'llama-3.3-70b');
-  modelSel.innerHTML = bySpeed(MODELS).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}${speedTag(m.id)}</option>`).join('');
-  modelSel.value = MODELS.some(m => m.id === cur) ? cur : MODELS[0].id;
+  const cur = modelSel.value || store.get('model', '__auto');
+  modelSel.innerHTML = '<option value="__auto">✨ Auto smart routing</option>' + bySpeed(MODELS).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}${speedTag(m.id)}</option>`).join('');
+  modelSel.value = (cur==='__auto'||MODELS.some(m => m.id === cur)) ? cur : '__auto';
   imodelSel.innerHTML = IMAGES.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
   const saved = store.get('picks2', bySpeed(MODELS).slice(0, 5).map(m => m.id));
   picks.querySelectorAll('label').forEach(l => l.remove());
@@ -431,14 +529,14 @@ picks.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
   picks.querySelectorAll('input').forEach((i, n) => i.checked = k === 'all' || (k === '5' && n < 5));
   store.set('picks2', chosen()); updateCount();
 });
-modelSel.onchange = () => store.set('model', modelSel.value);
+modelSel.onchange = () => { store.set('model', modelSel.value); updateRoute(); };
 
 function setMode(m) {
   mode = m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   modelSel.hidden = m !== 'chat';
   imodelSel.hidden = m !== 'image';
-  picks.hidden = m !== 'compare';
+  picks.hidden = m !== 'compare'; $id('imagePresets').hidden=m!=='image'; updateRoute();
   q.placeholder = m === 'image' ? 'Describe the picture you want…' : m === 'compare' ? 'Ask all picked models…' : 'Ask PrazBot anything…';
   redraw();
 }
@@ -453,16 +551,23 @@ const st = $('#speakToggle');
 st.setAttribute('aria-pressed', String(speakOn));
 st.onclick = () => { speakOn = !speakOn; store.set('speak', speakOn); st.setAttribute('aria-pressed', String(speakOn)); if (!speakOn) { try { speechSynthesis.cancel(); } catch {} audio && audio.pause(); } };
 
-log.addEventListener('click', e => {
+log.addEventListener('click', async e => {
+  const codeBtn=e.target.closest('[data-code]');
+  if(codeBtn){ const code=codeBtn.closest('.codewrap').querySelector('code').textContent; const lang=codeBtn.closest('.codewrap').querySelector('.codebar span').textContent; if(codeBtn.dataset.code==='copy'){navigator.clipboard?.writeText(code);codeBtn.textContent='Copied';setTimeout(()=>codeBtn.textContent='Copy code',1200);} else downloadText('prazbot-code.'+({javascript:'js',python:'py',sql:'sql',html:'html',css:'css'}[lang]||'txt'),code); return; }
+  const fb=e.target.closest('[data-follow]'); if(fb){ q.value=fb.dataset.follow; form.requestSubmit(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const raw = b.closest('.ans, .merge, .msg')?.querySelector('[data-text]')?.dataset.raw || '';
-  if (b.dataset.act === 'copy') { navigator.clipboard?.writeText(raw); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }
+  const msg=b.closest('.msg'); const raw = msg?.querySelector('[data-text]')?.dataset.raw || b.closest('.acts')?.dataset.raw || '';
+  if (b.dataset.act === 'copy') { navigator.clipboard?.writeText(raw); const o=b.textContent;b.textContent='Copied'; setTimeout(() => b.textContent=o, 1200); }
   if (b.dataset.act === 'listen') speak(raw, b);
-  if (b.dataset.act === 'merge') merge(b, b.closest('.msg')._v);
+  if (b.dataset.act === 'download') downloadText('prazbot-answer.md',raw,'text/markdown');
+  if (b.dataset.act === 'star') { const item=view.find(v=>v.id===msg?.dataset.id) || [...view].reverse().find(v=>JSON.stringify(v).includes(raw.slice(0,40))); if(item){item.star=!item.star;save();redraw();} }
+  if (b.dataset.act === 'merge') merge(b, msg._v);
+  const quick={fact:'Fact-check the previous answer. List claims, mark verified / uncertain / possibly wrong, explain corrections, and name authoritative sources to check. Do not invent URLs.',shorter:'Rewrite the previous answer much shorter, keeping only key points.',longer:'Expand the previous answer with more detail, examples and steps.',examples:'Give clear real-life examples for the previous answer.',rewrite:'Rewrite the previous answer more naturally and clearly, same meaning.'};
+  if(quick[b.dataset.act] && !busy){ busy=true;sendBtn.disabled=true; try{await ask(quick[b.dataset.act]+'\n\nPrevious answer:\n'+raw.slice(0,5000), '✨ '+b.textContent);}finally{busy=false;sendBtn.disabled=false;} }
 });
 
 function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 200) + 'px'; }
-q.addEventListener('input', grow);
+q.addEventListener('input', ()=>{grow();updateRoute();});
 q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 form.addEventListener('submit', async e => {
   e.preventDefault();
@@ -474,10 +579,39 @@ form.addEventListener('submit', async e => {
   finally { busy = false; sendBtn.disabled = false; q.focus(); }
 });
 
+
+// ---------- advanced controls ----------
+function saveSettings(){ store.set('settings',settings); }
+$id('smartMode').value=settings.smart; $id('lang').value=settings.lang; $id('lengthSel').value=settings.length;
+$id('smartMode').onchange=e=>{settings.smart=e.target.value;saveSettings();updateRoute();};
+$id('lang').onchange=e=>{settings.lang=e.target.value;saveSettings();updateRoute();};
+$id('lengthSel').onchange=e=>{settings.length=e.target.value;saveSettings();updateRoute();};
+$id('historySearch').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();redraw();});
+$id('starFilter').onclick=e=>{starOnly=!starOnly;e.currentTarget.setAttribute('aria-pressed',String(starOnly));redraw();};
+$id('memoryText').value=memorySummary;
+$id('memoryBtn').onclick=e=>{const p=$id('memoryPanel');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));};
+$id('memorySave').onclick=()=>{memorySummary=$id('memoryText').value.trim();store.set('memorySummary',memorySummary);$id('routeInfo').textContent='Memory saved in this browser.';};
+$id('memoryClear').onclick=()=>{memorySummary='';$id('memoryText').value='';store.set('memorySummary','');};
+$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; try{ const r=await post('/chat',{messages:[{role:'system',content:'Summarize this conversation into compact memory: user goals, preferences, facts, ongoing projects, decisions. Max 180 words. No passwords/secrets.'},{role:'user',content:history.map(h=>h.role+': '+h.content).join('\n').slice(0,9000)}],models:[routeModel('', 'research').id],auto:true}); const txt=r.results[0].text; memorySummary=txt;$id('memoryText').value=txt;store.set('memorySummary',txt);}catch(err){alert(err.message);}finally{e.target.disabled=false;e.target.textContent='✨ Summarize chat into memory';} };
+$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const r=await post('/chat',{messages:[{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Add context, desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+'\nPrompt: '+text}],models:[routeModel(text,task).id],auto:true}); if(r.results[0].ok){q.value=r.results[0].text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
+function analyzeLocalFile(name,text){ const lines=text.split(/\n/).length, words=text.trim()?text.trim().split(/\s+/).length:0; const nums=(text.match(/-?\d+(?:\.\d+)?/g)||[]).length; return `File: ${name}\nLocal analysis: ${text.length} characters, ${words} words, ${lines} lines, ${nums} numbers found.`; }
+async function handleFile(file){ if(!file)return; const text=(await file.text()).slice(0,30000); q.value=(q.value?q.value+'\n\n':'Analyze this file and summarize key points, important numbers, risks and next actions.\n\n')+analyzeLocalFile(file.name,text)+'\n\n--- FILE CONTENT ---\n'+text; grow();updateRoute();q.focus(); }
+$id('attachBtn').onclick=()=>{ if(mode==='image'){alert('Switch to Chat to analyze a file.');return;} $id('fileInput').click(); };
+$id('fileInput').onchange=e=>handleFile(e.target.files[0]);
+q.addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])][0]; if(f){e.preventDefault();handleFile(f);} });
+form.addEventListener('dragover',e=>e.preventDefault()); form.addEventListener('drop',e=>{e.preventDefault();handleFile(e.dataTransfer.files[0]);});
+$id('exportBtn').onclick=()=>{ downloadText('prazbot-chat.json',JSON.stringify({exportedAt:new Date().toISOString(),history,view:view.map(v=>v.type==='image'?{...v,src:''}:v),memorySummary,settings},null,2),'application/json'); downloadText('prazbot-chat.md','# PrazBot chat\n\n'+view.map(v=>v.type==='user'?'## You\n'+v.text:v.type==='bot'&&v.r.ok?'## PrazBot\n'+v.r.text:v.type==='compare'?'## Compare\n'+v.results.filter(r=>r.ok).map(r=>'### '+nameOf(r.id)+'\n'+r.text).join('\n\n'):'').filter(Boolean).join('\n\n'),'text/markdown'); };
+$id('importBtn').onclick=()=>$id('importInput').click();
+$id('importInput').onchange=async e=>{ try{ const d=JSON.parse(await e.target.files[0].text()); if(Array.isArray(d.history))history=d.history; if(Array.isArray(d.view))view=d.view; memorySummary=d.memorySummary||memorySummary; $id('memoryText').value=memorySummary; save();store.set('memorySummary',memorySummary);redraw(); }catch{alert('Could not import that file.');} };
+// image presets
+let imagePreset='';
+['Photorealistic','Cinematic','Watercolour','Kids cartoon','Nepali village','Poster','3D render','Minimal logo'].forEach(name=>{ const b=document.createElement('button');b.type='button';b.className='smallbtn';b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{imagePreset=imagePreset===name?'':name;[...$id('imagePresets').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===imagePreset)));};$id('imagePresets').appendChild(b); });
+function applyImagePreset(prompt){ return imagePreset?prompt+', '+imagePreset.toLowerCase()+' style, high quality, detailed':prompt; }
+
 // ---------- start ----------
 $('#yr').textContent = new Date().getFullYear();
 buildPickers();
-setMode('chat');
+setMode('chat'); updateRoute();
 if (!API) { notice.hidden = false; notice.textContent = 'PrazBot is being set up and will start answering soon.'; }
 else fetch(API + '/models').then(r => r.json()).then(d => {
   if (d.models?.length) MODELS = d.models;
