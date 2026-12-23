@@ -1,8 +1,98 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Core banking: transaction integrity and reconciliation | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/banking-reconciliation.html"><meta name="description" content="Core banking systems maintain account balances and transaction records. Atomic posting, unique transaction identifiers, authorization and reconciliation help prevent inconsistent or duplicate financial entries."><link rel="stylesheet" href="/css/site-menu.css?v=2"></head><body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/#about">About Me</a></nav></details></div><main><a href="index.html">← Tech Hub</a><h1>Core banking: transaction integrity and reconciliation</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="bank"><p>Beginner</p><h3>Concept</h3><p>Core banking systems maintain account balances and transaction records. Atomic posting, unique transaction identifiers, authorization and reconciliation help prevent inconsistent or duplicate financial entries.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>Example test case (fictional):
-Debit account A: 100
-Credit account B: 100
-Total debits = total credits
-Retry same transaction ID: reject duplicate posting</code></pre><h3>Practice and troubleshooting</h3><p>Design a fictional transfer test with success, insufficient funds, timeout and retry cases. Verify ledger balance and audit trail. Do not use customer records or assume vendor-specific Finacle internals.</p><h3>Interview question</h3><p>Why use idempotency? A retry should not create a second financial posting.</p><p><a href="https://www.bis.org/bcbs/publ/d516.htm">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core banking: transaction integrity and reconciliation | Prajapati Jaishi</title>
+<meta name="description" content="Core banking systems maintain account balances and transaction records. Atomic posting, unique transaction identifiers, authorization and reconciliation help prevent inconsistent or duplicate financial entries.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/banking-reconciliation.html">
+<meta property="og:title" content="Core banking: transaction integrity and reconciliation | Prajapati Jaishi">
+<meta property="og:description" content="Core banking systems maintain account balances and transaction records. Atomic posting, unique transaction identifiers, authorization and reconciliation help prevent inconsistent or duplicate financial entries.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/banking-reconciliation.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/site-menu.css?v=2"></head>
+<body>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/#about">About Me</a></nav></details></div>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>Core banking: transaction integrity and reconciliation</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>A bank transfer looks simple: take money from one account and add it to another. The hard part is staying correct when a server stops halfway, a message arrives twice or two people act at the same moment. This guide shows the main ideas with small, fictional examples. It does not describe any bank's or vendor's system.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#every-posting-has-two-sides">Every posting has two sides</a></li><li><a href="#all-or-nothing">All or nothing</a></li><li><a href="#the-same-request-can-arrive-twice">The same request can arrive twice</a></li><li><a href="#find-transactions-that-do-not-balance">Find transactions that do not balance</a></li><li><a href="#reconcile-two-systems">Reconcile two systems</a></li><li><a href="#correct-with-a-new-entry">Correct with a new entry</a></li><li><a href="#test-cases-worth-writing">Test cases worth writing</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="every-posting-has-two-sides">Every posting has two sides</h2>
+<p>In double-entry bookkeeping, each transaction has debits and credits of equal value. If they do not match, something is wrong, and you can detect it without knowing what the transaction was for.</p>
+<pre><code>CREATE TABLE posting (
+  txn_ref    VARCHAR(30)   NOT NULL,
+  line_no    INTEGER       NOT NULL,
+  account_no VARCHAR(20)   NOT NULL,
+  dr_cr      CHAR(1)       NOT NULL CHECK (dr_cr IN ('D','C')),
+  amount     DECIMAL(18,2) NOT NULL CHECK (amount &gt; 0),
+  PRIMARY KEY (txn_ref, line_no)
+);</code></pre>
+<h2 id="all-or-nothing">All or nothing</h2>
+<p>Both sides must be saved in one database transaction:</p>
+<pre><code>BEGIN;
+INSERT INTO posting VALUES ('TXN-1001', 1, 'ACC-A', 'D', 100.00);
+INSERT INTO posting VALUES ('TXN-1001', 2, 'ACC-B', 'C', 100.00);
+COMMIT;</code></pre>
+<p>If the server fails before the commit, neither line exists. In Oracle a transaction starts with the first change, so you leave out <code>BEGIN;</code>.</p>
+<h2 id="the-same-request-can-arrive-twice">The same request can arrive twice</h2>
+<p>Suppose the transfer succeeds, but the reply is lost. The caller sees a timeout and tries again. Without protection, the customer pays twice.</p>
+<p>The answer is <strong>idempotency</strong>: the same request, sent again, has no second effect. The caller sends the same unique reference with each retry, and the primary key above refuses to store it twice. The application should then look up the first result and return it, instead of showing an error. The reference must be created once, before the first attempt. A new one for each retry protects nothing.</p>
+<h2 id="find-transactions-that-do-not-balance">Find transactions that do not balance</h2>
+<pre><code>SELECT txn_ref,
+       SUM(CASE WHEN dr_cr = 'D' THEN amount ELSE 0 END) AS debits,
+       SUM(CASE WHEN dr_cr = 'C' THEN amount ELSE 0 END) AS credits
+FROM   posting
+GROUP  BY txn_ref
+HAVING SUM(CASE WHEN dr_cr = 'D' THEN amount ELSE -amount END) &lt;&gt; 0;</code></pre>
+<p>A healthy ledger returns no rows.</p>
+<h2 id="reconcile-two-systems">Reconcile two systems</h2>
+<p>Your ledger can be perfect and still disagree with the card network, another bank or the ATM switch. Reconciliation compares both records and explains each difference. With their file loaded into an <code>external_txn</code> table that has one row for each reference:</p>
+<pre><code>SELECT COALESCE(l.txn_ref, e.txn_ref) AS txn_ref,
+       l.amount AS ledger_amount,
+       e.amount AS external_amount,
+       CASE WHEN e.txn_ref IS NULL THEN 'only in ledger'
+            WHEN l.txn_ref IS NULL THEN 'only in external file'
+            ELSE 'amount differs' END AS problem
+FROM   (SELECT txn_ref, SUM(amount) AS amount
+        FROM   posting WHERE dr_cr = 'D' GROUP BY txn_ref) l
+FULL   OUTER JOIN external_txn e ON e.txn_ref = l.txn_ref
+WHERE  l.txn_ref IS NULL OR e.txn_ref IS NULL OR l.amount &lt;&gt; e.amount;</code></pre>
+<p>Not every row is a fault. A payment made just before the cut-off time may appear in the other file tomorrow. Good reports therefore show the age of each open item, and the old ones get attention first.</p>
+<h2 id="correct-with-a-new-entry">Correct with a new entry</h2>
+<p>When a posting is wrong, do not update or delete it. Post a reversal that points to the original, then post the right one. The history stays complete, and an auditor can see what happened, when and who approved it.</p>
+<h2 id="test-cases-worth-writing">Test cases worth writing</h2>
+<ul>
+<li>A normal transfer, and one with insufficient funds.</li>
+<li>The same reference sent twice, one after the other and at the same moment.</li>
+<li>A failure between the debit and the credit.</li>
+<li>A reversal, and an attempt to reverse the same transaction twice.</li>
+<li>A transaction just before and just after the end of the business day.</li>
+</ul>
+<p>Use invented accounts for these. Real customer records do not belong in a test system.</p>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>A transfer timed out. Should you retry it?</strong> Only if the operation is idempotent. A timeout means the result is unknown, not that it failed. Retry with the same reference, or first ask for the status of that reference.</p>
+<p>Official reference: <a href="https://www.bis.org/bcbs/publ/d516.htm">bis.org</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="database-least-privilege.html">Database security: least privilege</a><a href="python-csv.html">Python: summarize a CSV file</a><a href="oracle-daily-health-check.html">Oracle daily health check: read-only SQL</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
 <script src="/js/site-menu.js?v=1" defer></script>
 </body>
 </html>

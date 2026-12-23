@@ -1,5 +1,89 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oracle memory architecture: SGA and PGA | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/oracle-sga-pga.html"><meta name="description" content="The SGA is shared by an instance and contains structures such as the buffer cache and shared pool. The PGA is private process memory used for operations such as sorts and hashes."><link rel="stylesheet" href="/css/site-menu.css?v=2"></head><body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/#about">About Me</a></nav></details></div><main><a href="index.html">← Tech Hub</a><h1>Oracle memory architecture: SGA and PGA</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="oracle"><p>Beginner</p><h3>Concept</h3><p>The SGA is shared by an instance and contains structures such as the buffer cache and shared pool. The PGA is private process memory used for operations such as sorts and hashes.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>SELECT name, value FROM v$parameter WHERE name IN ('sga_target','pga_aggregate_target','memory_target');
-SELECT component, current_size FROM v$sga_dynamic_components;</code></pre><h3>Practice and troubleshooting</h3><p>Inspect memory targets and current allocations in a test instance. A target is not necessarily a hard limit. Check workload and operating-system memory before changing settings.</p><h3>Interview question</h3><p>What is the difference between SGA and PGA? Shared instance memory versus private process memory.</p><p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/">Further reading</a></p></section><h2>Related guides</h2><p><a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a> · <a href="generative-ai-prompts.html">Generative AI: build a reliable prompt</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle memory architecture: SGA and PGA | Prajapati Jaishi</title>
+<meta name="description" content="The SGA is shared by an instance and contains structures such as the buffer cache and shared pool. The PGA is private process memory used for operations such as sorts and hashes.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/oracle-sga-pga.html">
+<meta property="og:title" content="Oracle memory architecture: SGA and PGA | Prajapati Jaishi">
+<meta property="og:description" content="The SGA is shared by an instance and contains structures such as the buffer cache and shared pool. The PGA is private process memory used for operations such as sorts and hashes.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/oracle-sga-pga.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/site-menu.css?v=2"></head>
+<body>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/#about">About Me</a></nav></details></div>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>Oracle memory architecture: SGA and PGA</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>Oracle uses two kinds of memory. The <strong>SGA</strong> (System Global Area) is one shared block used by the whole instance. The <strong>PGA</strong> (Program Global Area) is private memory, one piece for each server process. Most memory problems become easier once you know which of the two is under pressure.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#what-lives-in-the-sga">What lives in the SGA</a></li><li><a href="#what-lives-in-the-pga">What lives in the PGA</a></li><li><a href="#see-the-current-settings">See the current settings</a></li><li><a href="#check-whether-the-pga-is-too-small">Check whether the PGA is too small</a></li><li><a href="#ask-the-advisors-before-changing-anything">Ask the advisors before changing anything</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="what-lives-in-the-sga">What lives in the SGA</h2>
+<ul>
+<li><strong>Buffer cache:</strong> copies of data blocks read from disk. A block found here saves a disk read.</li>
+<li><strong>Shared pool:</strong> parsed SQL, execution plans and the data dictionary cache. Bind variables matter because they let sessions share this work.</li>
+<li><strong>Redo log buffer:</strong> change records waiting for LGWR to write them to the online redo logs.</li>
+<li><strong>Large pool:</strong> used by RMAN, parallel query and shared server, so they do not compete with the shared pool.</li>
+</ul>
+<h2 id="what-lives-in-the-pga">What lives in the PGA</h2>
+<p>The PGA holds session state and private work areas for sorts, hash joins and bitmap operations. If a sort does not fit, Oracle writes the rest to the temporary tablespace. The query still finishes, but slower. That is why a full TEMP tablespace and an undersized PGA often appear together.</p>
+<h2 id="see-the-current-settings">See the current settings</h2>
+<pre><code>SELECT name, display_value
+FROM   v$parameter
+WHERE  name IN ('memory_target','sga_target','sga_max_size',
+                'pga_aggregate_target','pga_aggregate_limit');
+
+SELECT component, ROUND(current_size/1024/1024) AS mb
+FROM   v$sga_dynamic_components
+WHERE  current_size &gt; 0
+ORDER  BY current_size DESC;</code></pre>
+<p>If <code>memory_target</code> is above zero, Oracle is moving memory between SGA and PGA for you. If it is zero and <code>sga_target</code> is set, Oracle only balances the pools inside the SGA. On Linux, automatic memory management cannot be used with HugePages, so larger servers usually set <code>sga_target</code> and <code>pga_aggregate_target</code> separately.</p>
+<h2 id="check-whether-the-pga-is-too-small">Check whether the PGA is too small</h2>
+<pre><code>SELECT name, value, unit
+FROM   v$pgastat
+WHERE  name IN ('total PGA allocated','maximum PGA allocated',
+                'over allocation count','cache hit percentage');</code></pre>
+<p>An <code>over allocation count</code> that keeps rising means Oracle had to go past the target because the work did not fit. Remember that <code>pga_aggregate_target</code> is a goal, not a ceiling. The ceiling is <code>pga_aggregate_limit</code>, added in 12c. When it is exceeded, Oracle can end calls with <strong>ORA-04036</strong>.</p>
+<h2 id="ask-the-advisors-before-changing-anything">Ask the advisors before changing anything</h2>
+<pre><code>SELECT sga_size, sga_size_factor, estd_db_time
+FROM   v$sga_target_advice
+ORDER  BY sga_size;
+
+SELECT ROUND(pga_target_for_estimate/1024/1024) AS target_mb,
+       estd_pga_cache_hit_percentage, estd_overalloc_count
+FROM   v$pga_target_advice
+ORDER  BY pga_target_for_estimate;</code></pre>
+<p>Look for the point where more memory stops helping. If doubling the SGA barely changes <code>estd_db_time</code>, the bottleneck is somewhere else, often in the SQL itself.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li><strong>Giving the database all the server memory.</strong> The operating system, backups and every connection need room too. Swapping hurts far more than a slightly smaller cache.</li>
+<li><strong>Raising memory to hide a bad plan.</strong> A full scan of a huge table is better fixed in the query or its indexes.</li>
+<li><strong>Treating every ORA-04031 as a small shared pool.</strong> Literal SQL without bind variables can fragment any size of pool.</li>
+<li><strong>Forgetting the standby.</strong> After a failover it needs enough memory to carry the production load.</li>
+</ul>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>A report is slow and you see heavy temp reads and writes. SGA or PGA?</strong> Start with the PGA, because sorts and hash joins spill to temp when their work area is too small. Then check the plan. A wrong row estimate can make Oracle sort far more data than it should, and more memory will not fix that.</p>
+<p>Official reference: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/">docs.oracle.com</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="oracle-daily-health-check.html">Oracle daily health check: read-only SQL</a><a href="slow-database-interview.html">DBA scenario interview: slow database</a><a href="linux-health-checks.html">Linux health checks for database servers</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
 <script src="/js/site-menu.js?v=1" defer></script>
 </body>
 </html>
