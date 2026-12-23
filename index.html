@@ -584,6 +584,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     {name:'Loan EMI planner',desc:'Monthly instalment, total interest, payoff date and how much an extra payment saves, for home, car or personal loans.',href:'apps/loan-emi/index.html',icon:'cal'},
     {name:'Nepali date converter',desc:'Convert between Bikram Sambat and English dates, with today in both calendars and a month view.',href:'apps/nepali-date/index.html',icon:'date'},
     {name:'PrazBot AI chat',desc:'One chatbot with 12+ free AI models: chat, compare answers side by side, merge them into one, make pictures and hear replies.',href:'apps/prazbot/index.html',icon:'bot'},
+    {name:'Explainer Video Studio',desc:'Type one prompt to create script, animated scenes, voice, music and downloadable explainer video — free in your browser.',href:'apps/explainer-video/index.html',icon:'video'},
     {name:'Remittance helper',desc:'Compare what your family receives in NPR across rates and fees before you send money home.',icon:'send',soon:true}
   ];
   const ic={
@@ -597,7 +598,8 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
     pct:'<path d="M6 18L18 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="#fff" stroke-width="2"/>',
     tax:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
     grow:'<path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
-    send:'<path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+    send:'<path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+    video:'<rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="#fff"/><path d="M8 9.5l4 2.5-4 2.5z" fill="#fff"/>'
   };
   const card=a=>{
     const inner=`<span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[a.icon]}</svg></span><h3>${a.name}</h3><p>${a.desc}</p><span class="tag">${a.soon?'Coming next':'Open app →'}</span>`;
@@ -606,7 +608,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   const groups=[
     ['Investment & Trading',a=>a.share&&a.name!=='SIP calculator'],
     ['Personal Finance',a=>['SIP calculator','Loan EMI planner','Remittance helper'].includes(a.name)],
-    ['AI & Technology',a=>a.icon==='bot'],
+    ['AI & Technology',a=>['bot','video'].includes(a.icon)],
     ['Sports & Entertainment',a=>['live','bat'].includes(a.icon)],
     ['Everyday Utilities',a=>a.icon==='date']
   ];
