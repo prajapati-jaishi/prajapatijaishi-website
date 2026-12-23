@@ -1320,7 +1320,7 @@ function frame(now){
       else finishBall({runs:0,clip:sw?'beaten':'left',textNe:sw?`${bw} को ${lbl(b.label)}, ब्याट घुमाए तर बल छोएन!`:`${bw} को ${lbl(b.label)}, बल छोडिदिए। डट बल।`,text:sw?`${b.label} from ${bw}, swung and missed. Beaten!`:`${b.label} from ${bw}. Well left.`});
     }
   }
-  if(S.state==='hit'&&now-S.phaseT>(reduce?120:300)){S.state='field';S.phaseT=now;S.fdur=reduce?500:clamp(S.shot.endD*24,800,1700);if(!reduce&&S.live&&S.live!=='hr'&&voiceOn&&!R.muted)S.fdur=Math.max(S.fdur,clamp(liveLeft()-450,S.fdur,2600));if(S.shot.runs>=4||S.shot.kind==='air')sfx.whoosh()}
+  if(S.state==='hit'&&now-S.phaseT>(reduce?120:420)){S.state='field';S.phaseT=now;S.fdur=reduce?500:clamp(S.shot.endD*24,800,1700);if(!reduce&&S.live&&S.live!=='hr'&&voiceOn&&!R.muted)S.fdur=Math.max(S.fdur,clamp(liveLeft()-450,S.fdur,2600));if(S.shot.runs>=4||S.shot.kind==='air')sfx.whoosh()}
   if(S.state==='field'&&now-S.phaseT>S.fdur){
     const s=S.shot;S.shots.push({phi:s.phi,d:s.endD,runs:s.out?0:s.runs,out:!!s.out});
     if(s.out){const f=s.fielder,bw=S.bw.short;finishBall({out:'caught',clip:s.clip,how:f&&f.k==='keeper'?`c †${f.player} b ${bw}`:`c ${f?f.player:'sub'} b ${bw}`,title:'CAUGHT!',titleNe:'क्याच आउट!',text:`${s.name}... ${s.note}`,textNe:`${NES[s.name]||s.name}... ${s.ne}`})}
@@ -1346,7 +1346,7 @@ function menuScene(now){
   ctx.fillText(`${you.name}  v  ${R.set.opp==='rand'&&R.set.mode!=='tour'?'?':R.set.mode==='tour'?'the world':opp.name}`,480,H/2+8);
   ctx.font='600 18px Mukta,sans-serif';ctx.fillStyle='#d6def5';ctx.fillText(R.set.mode==='tour'?'Tournament mode':'Pick your teams below and press Start',480,H/2+38);
 }
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d);if(w&&w!==cv.width){cv.width=w;cv.height=Math.round(w*H/W);buildBG()}}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(1.5,devicePixelRatio||1),w=Math.round(r.width*d);if(w&&w!==cv.width){cv.width=w;cv.height=Math.round(w*H/W);buildBG()}}
 new ResizeObserver(size).observe(cv);
 
 /* ---------- input ---------- */

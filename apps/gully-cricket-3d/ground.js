@@ -225,32 +225,45 @@ function cricketGround(canvas) {
   }
   function player(x,z,kit,role,step=0,action=0,side=1,catching=false,opt={}){
     const bat=role==='bat',pads=bat||role==='runner'||role==='keeper';
-    const bowl=role==='bowl',stride=sin(step);
+    const bowl=role==='bowl',shotStride=sin(step);
     const face=opt.face||0,cf=cos(face),sf=sin(face);
     const lean=(bowl?.13:bat?.07:0)+(opt.lean||0);
-    const crouch=(role==='keeper'?.42:bat?.17:role==='field'?.13:0)+(opt.crouch||0)-(opt.rise||0);
-    const dy=Math.abs(stride)*.075-crouch+(opt.bob||0);
+    const crouch=(role==='keeper'?.34:bat?.06:role==='field'?.10:0)+(opt.crouch||0)-(opt.rise||0);
+    const dy=Math.abs(shotStride)*.075-crouch+(opt.bob||0);
     const at=(u,y,v)=>[x+u*cf+v*sf,y+dy,z-u*sf+v*cf];
     const skin=kit.skin||'#b2744f',shirt=kit.shirt,trim=kit.trim||white;
+    // Real batting model (RH): chest to cover (+u), front shoulder to bowler (-v),
+    // feet ~0.48m apart either side of crease, head level, bat toe behind back foot.
+    const shot=opt.shot||'drive',backShot=shot==='cut'||shot==='pull';
+    const ph0=sat(action),down0=sat(ph0/.45),fol0=sat((ph0-.45)/.55);
+    const footMove=Math.max(opt.prep||0,down0*down0*(3-2*down0));
+    const shift=bat?(backShot?[.02*footMove,.17*footMove]:[.07*footMove,-.27*footMove]):[0,0];
+    const local=(u,v)=>[u*cf+v*sf,-u*sf+v*cf];
     const darkHair='#191008',shoe=white;
     // layered contact shadow
     oval(x+.22,.012,z+.14,.52,.30,'#223f31');oval(x+.15,.014,z+.09,.36,.21,'#1b3327');
     // ---- legs: thigh, shin, knee, shoe with toe/heel ----
     for(const i of [-1,1]){
-      const lift=Math.max(0,i*stride);
-      let foot=at(i*.145,.075+lift*.26-dy,i*stride*.44);
-      let knee=at(i*.145,.54,i*stride*.44-.16);
+      const lift=Math.max(0,i*footMove);
+      let foot=at(i*.145,.075+lift*.26-dy,i*footMove*.44);
+      let knee=at(i*.145,.54,i*footMove*.44-.16);
       let hip=at(i*.098,.94,0);
-      if(bat){ // side-on stance: front foot toward bowler, back foot across, knees bent
+      if(bat){
         const trig=opt.trigger||0;
-        foot=i>0?at(.10,.075-dy,-.50+trig*.10):at(-.17,.075-dy,.30-trig*.06);
-        knee=i>0?at(.11,.48,-.36+trig*.06):at(-.14,.50,.10);
-        hip=i>0?at(.07,.90,-.06):at(-.08,.90,.07);
+        // stance -> trigger (front press / back-and-across) -> shot footMove
+        let F=[.06,-.24-.05*trig],B=[-.04+.05*trig,.24+.04*trig],fLift=0,bLift=.02*trig;
+        if(backShot){F=[F[0]-.08*footMove,F[1]+.14*footMove];B=[B[0]+.18*footMove,B[1]+.18*footMove];fLift=.05*footMove}
+        else{const tgt=shot==='defend'?[.12,-.58]:shot==='flick'?[.02,-.55]:[.16,-.68];
+          F=[F[0]+(tgt[0]-F[0])*footMove,F[1]+(tgt[1]-F[1])*footMove];B=[B[0],B[1]+.06*footMove];bLift=.09*footMove}
+        const P=i>0?F:B;
+        foot=at(P[0],.075+(i>0?fLift:bLift)-dy,P[1]);
+        knee=i>0?at(P[0]+.10,.50,P[1]-.07):at(P[0]+.08,.52,P[1]+.01);
+        hip=at(shift[0],.94,shift[1]-(i>0?.11:-.11));
       }else if(role==='keeper'){ // wide crouch, knees out, weight forward
         foot=at(i*.30,.075-dy,-.05);knee=at(i*.35,.46,-.22);hip=at(i*.12,.88,0);
       }else if(opt.ready){ // fielder ready: wide base, low hips
         foot=at(i*.28,.075-dy,-.02);knee=at(i*.30,.50,-.18);hip=at(i*.11,.90,0);
-      }else if(bowl&&(opt.bowlPhase||0)>.55){ // delivery stride: braced front leg, trailing back leg
+      }else if(bowl&&(opt.bowlPhase||0)>.55){ // delivery footMove: braced front leg, trailing back leg
         foot=i>0?at(.10,.075-dy,-.58):at(-.12,.16-dy,.52);
         knee=i>0?at(.10,.52,-.34):at(-.11,.58,.28);
         hip=i>0?at(.07,.94,-.08):at(-.08,.94,.08);
@@ -259,33 +272,37 @@ function cricketGround(canvas) {
       ellipsoid(knee,.082,.085,.082,kit.pants,8,5);           // knee
       if(pads){
         // batting pad: rounded front shell + knee roll + straps
-        const shinTop=add(knee,[0,.10,-.055]),shinBot=add(foot,[0,.10,-.055]);
+        const pf=local(bat?.05:0,bat?-.045:-.055),shinTop=add(knee,[pf[0],.10,pf[1]]),shinBot=add(foot,[pf[0],.10,pf[1]]);
         tube(shinTop,shinBot,.096,white,.082,9);
-        ellipsoid(add(knee,[0,.07,-.06]),.105,.075,.075,white,9,6); // knee roll
+        ellipsoid(add(knee,[pf[0],.07,pf[1]]),.105,.075,.075,white,9,6); // knee roll
         for(const t of [.28,.55,.82]){const q=mix(shinTop,shinBot,t);tube(add(q,[-.085,0,-.01]),add(q,[.085,0,-.01]),.018,'#c8ccd4',.018,5)}
         tube(knee,foot,.07,kit.pants,.058);                   // behind pad
       }else{
         limbReal(knee,foot,.078,.056,kit.pants);              // shin
         tube(add(foot,[0,.10,0]),add(foot,[0,.035,0]),.058,trim,.052,8); // sock
       }
-      // shoe: sole, upper, toe cap, heel
-      tube(add(foot,[0,-.035,.075]),add(foot,[0,-.035,-.185]),.062,'#2b2f36',.052,7);
-      ellipsoid(add(foot,[0,.005,-.045]),.062,.052,.135,shoe,9,6);
-      ellipsoid(add(foot,[0,-.012,-.165]),.055,.04,.06,trim,8,5);
+      // shoe toe direction: batter's toes point to cover/point, front toe angled to bowler
+      const toeL=bat?(i>0?[.82,-.52]:shot==='pull'&&footMove>.4?[.68,-.72]:[.98,.10]):[0,-1];
+      const toe=local(toeL[0],toeL[1]),tv=[toe[0],0,toe[1]];
+      tube(add(foot,add(mul(tv,-.075),[0,-.035,0])),add(foot,add(mul(tv,.185),[0,-.035,0])),.062,'#2b2f36',.052,7);
+      ellipsoid(add(foot,add(mul(tv,.045),[0,.005,0])),.062,.052,.135,shoe,9,6);
+      ellipsoid(add(foot,add(mul(tv,.165),[0,-.012,0])),.055,.04,.06,trim,8,5);
     }
     // ---- hips / pelvis in trousers ----
-    ellipsoid(at(0,.96,0),.185,.145,.125,kit.pants,11,7);
-    tube(at(0,1.02,0),at(0,1.10,lean*.3),.165,kit.pants,.155,10); // waistband
-    // ---- torso: tapered jersey, chest, shoulders, side panels, collar ----
-    tube(at(0,1.06,lean*.3),at(0,1.34,lean*.75),.165,shirt,.205,12);
-    ellipsoid(at(0,1.36,lean*.8),.215,.17,.135,shirt,12,8);   // chest
-    ellipsoid(at(0,1.47,lean),.235,.095,.125,shirt,12,7);     // shoulders
-    tube(at(0,1.22,lean*.55),at(0,1.27,lean*.6),.20,trim,.21,12); // chest stripe
-    for(const i of [-1,1])ellipsoid(at(i*.20,1.46,lean),.085,.085,.085,shirt,9,6); // deltoids/sleeve caps
-    tube(at(0,1.50,lean),at(0,1.555,lean),.085,trim,.075,10); // collar
+    const rot=bat?(shot==='pull'?fol0*.9:shot==='cut'?-fol0*.45:fol0*.25):0;
+    const shF=bat?at(shift[0]+.23*sin(rot),1.51,shift[1]-.23*cos(rot)):at(.225,1.45,lean);
+    const shB=bat?at(shift[0]-.23*sin(rot),1.51,shift[1]+.23*cos(rot)):at(-.225,1.45,lean);
+    ellipsoid(at(shift[0],1.00,shift[1]),bat?.125:.185,.145,bat?.185:.125,kit.pants,11,7);
+    tube(at(shift[0],1.06,shift[1]),at(shift[0],1.14,shift[1]+lean*.3),.155,kit.pants,.15,10);
+    tube(at(shift[0],1.10,shift[1]+lean*.3),at(shift[0],1.38,shift[1]+lean*.75),.155,shirt,.19,12);
+    ellipsoid(at(shift[0],1.40,shift[1]+lean*.8),bat?.14:.215,.17,bat?.24:.135,shirt,12,8);
+    ellipsoid(at(shift[0],1.51,shift[1]+lean),bat?.125:.235,.095,bat?.24:.125,shirt,12,7);
+    tube(at(shift[0],1.26,shift[1]+lean*.55),at(shift[0],1.31,shift[1]+lean*.6),.19,trim,.20,12);
+    ellipsoid(shF,.085,.085,.085,shirt,9,6);ellipsoid(shB,.085,.085,.085,shirt,9,6);
+    tube(at(shift[0],1.54,shift[1]+lean),at(shift[0],1.595,shift[1]+lean),.085,trim,.075,10);
     // ---- neck + head: skull, jaw, ears, nose, eyes/brows, hair/beard ----
-    tube(at(0,1.50,lean),at(0,1.62,lean),.058,skin,.052,9);
-    const head=at(bat?.03:0,1.70,lean-(bat?.05:0)),faceZ=bowl?1:-1; // bowler seen from behind-ish, batter faces bowler (-z)
+    tube(at(shift[0],1.54,shift[1]+lean),at(shift[0],1.66,shift[1]+lean),.058,skin,.052,9);
+    const head=at(shift[0]+(bat?.03:0),1.74,shift[1]+lean-(bat?.10:0)),faceZ=bowl?1:-1; // eyes level, head over front knee on shotStride // bowler seen from behind-ish, batter faces bowler (-z)
     ellipsoid(head,.105,.128,.112,skin,12,9);                 // skull
     ellipsoid(add(head,[0,-.085,faceZ*.028]),.078,.07,.082,skin,10,7); // jaw/cheeks
     for(const i of [-1,1])ellipsoid(add(head,[i*.104,-.01,0]),.022,.036,.03,skin,7,5); // ears
@@ -323,23 +340,26 @@ function cricketGround(canvas) {
     // Swing phases: stance -> backlift -> downswing (contact at 45%) -> follow-through
     const ph=sat(action),down=sat(ph/.45),fol=sat((ph-.45)/.55);
     const easeIn=t=>t*t;
-    const gripStance=at(.20,.79,-.30-(opt.tap||0)),gripBack=at(.15,1.04,-.02);
-    const gripContact=at(.24,.97,-.44),gripFollow=at(.28+side*.30,1.38,-.28);
+    const GC={drive:[.22,.96,-.42],defend:[.20,.84,-.34],flick:[.16,.98,-.36],cut:[.34,1.22,-.18],pull:[.05,1.24,-.30]}[shot];
+    const GF={drive:[.24,1.48,-.20],defend:[.20,.92,-.40],flick:[-.05,1.41,-.15],cut:[.42,1.34,.18],pull:[-.28,1.36,.05]}[shot];
+    const DC={drive:[.04,-.66,-.75],defend:[.02,-.88,-.47],flick:[-.42,-.55,-.72],cut:[.88,-.12,-.45],pull:[-.92,.02,-.38]}[shot];
+    const DF={drive:[.10,.78,-.55],defend:[.02,-.75,-.66],flick:[-.55,.70,-.35],cut:[.75,.25,.55],pull:[-.65,.45,.55]}[shot];
+    const gripStance=at(.20,.90,-.16-(opt.tap||0)),gripBack=at(.17,1.09,-.02);
+    const gripContact=at(GC[0],GC[1],GC[2]),gripFollow=at(GF[0],GF[1],GF[2]);
     let grip=mix(gripStance,gripBack,back);
     if(ph>0)grip=ph<.45?mix(gripBack,gripContact,easeIn(down)):mix(gripContact,gripFollow,easeOut(fol));
-    const dirStance=unit([.06,-.88,.42]),dirBack=unit([.02,-.58,.78]);
-    const dirContact=unit([.16+side*.58,-.52,-.80]);
-    const dirFollow=unit([.10+side*.85,.62,-.42]);
+    const dirStance=unit([-.08,-.82,.55]),dirBack=unit([.20,.58,.79]); // toe behind back foot -> up toward slip
+    const dirContact=unit(DC),dirFollow=unit(DF);
     let batDir=mix(dirStance,dirBack,back);
     if(ph>0)batDir=ph<.45?mix(dirBack,dirContact,easeIn(down)):mix(dirContact,dirFollow,easeOut(fol));
     batDir=unit(batDir);
     for(const i of [-1,1]){
-      const shoulder=at(i*.225,1.45,lean+(bat?-i*.17:bowl?i*.10:0)); // side-on shoulders
-      let hand=at(i*.315,.84+Math.abs(stride)*.05,-i*stride*.46);
+      const shoulder=bat?(i>0?shF:shB):at(i*.225,1.45,lean+(bowl?i*.10:0));
+      let hand=at(i*.315,.84+Math.abs(shotStride)*.05,-i*shotStride*.46);
       if(opt.ready&&!step)hand=at(i*.27,.58,-.26);            // fielder ready: hands on knees
-      if(bat)hand=add(grip,[0,i*.038,i*.022]); // hands together on handle
-      if(role==='runner')hand=i===1?at(.34,.92,0):at(-.315,.84,-i*stride*.46);
-      if(role==='keeper')hand=at(i*.15,.48+(opt.rise||0)*.55,-.42);
+      if(bat)hand=add(grip,mul(batDir,i>0?-.045:.06)); // top hand above bottom, together on handle
+      if(role==='runner')hand=i===1?at(.34,.92,0):at(-.315,.84,-i*shotStride*.46);
+      if(role==='keeper')hand=at(i*.09,.50+(opt.rise||0)*.55,-.38); // gloves together, low
       if(catching)hand=at(i*.10,1.24,-.34);
       if(opt.celebrate)hand=at(i*.34,1.95,-.05);
       if(opt.signal&&i===1)hand=at(.42,1.78,0);
@@ -349,7 +369,7 @@ function cricketGround(canvas) {
         const t=i===1?action:Math.max(0,action-1.4);
         hand=at(i*.24,1.45-.74*cos(t),lean-.74*sin(t));
       }
-      const elbow=add(mix(shoulder,hand,.48),[i*.085,bat?(i>0?-.14:.02):-.02,bat?.10:.03]);
+      const elbow=add(mix(shoulder,hand,.48),bat?(i>0?[.17,.11,-.04]:[.06,-.13,.09]):[i*.085,-.02,.03]); // high front elbow, tucked bottom elbow
       limbReal(shoulder,elbow,.082,.064,shirt);               // sleeved upper arm
       tube(mix(shoulder,elbow,.72),elbow,.07,trim,.064,8);    // sleeve cuff
       limbReal(elbow,hand,.058,.042,skin);                    // forearm
@@ -389,8 +409,13 @@ function cricketGround(canvas) {
     const st=S.state,b=S.ball,s=S.shot;
     const field=['field','fieldhold','rundecide','running','result_f'].includes(st)&&s;
     const menu=st==='menu',running=st==='running';
+    const shotDir=S.swing?S.swing.dir:s?s.dir:null;
+    const shotName=!shotDir?(b&&b.zb<11?'pull':b&&b.type==='yorker'?'defend':'drive')
+      :shotDir==='leg'?(b&&b.type==='bouncer'?'pull':'flick')
+      :shotDir==='off'?(b&&b.zb<12?'cut':'drive')
+      :(b&&b.type==='yorker'?'defend':'drive');
     // broadcast camera: high behind keeper, slight off-centre like TV
-    let eye=[2.4,3.4,29.8],focus=[0,.75,15.5],zoom=1.18,ball=null;
+    let eye=[5.0,2.8,28.6],focus=[-.1,.85,17.8],zoom=1.28,ball=null; // off-side broadcast: side-on stance readable
     let u=0,landing,runner=0,runP=0,runDir=1;
     if(menu){
       const a=reduce?.3:.42*sin(now*.00016);
@@ -424,25 +449,25 @@ function cricketGround(canvas) {
       if(z<23.5){const p=ballPos(b,z);ball=[p.x,p.y+.075,z]}
       const bp=sat(z/20.62),ez=easeIO(bp);
       focus=[ball?ball[0]*.25:0,.72,15.5+ez*2.3];
-      eye=[2.4-ez*1.3,3.4-ez*.75,29.8-ez*1.9];zoom=1.18+ez*.37; // batter fills frame at contact
+      eye=[5.0-ez*.8,2.8-ez*.35,28.6-ez*1.1];zoom=1.28+ez*.30;focus=[-.15,.85,17.8+ez*.7];
     }else if(st==='hit'&&s){
       const ht=(now-S.phaseT)/1000,a=s.phi*PI/180;
-      const contact=[-.05,.60,18.78]; // bat sweet spot in stance coords
-      if(ht<.234){ // ball travels into the bat face
-        const k=easeIO(sat(ht/.234));
+      const contact={drive:[-.16,.52,18.69],defend:[-.19,.27,18.94],flick:[-.48,.60,18.77],cut:[.45,1.09,19.11],pull:[-.88,1.19,19.03]}[shotName]||[-.16,.52,18.69];
+      if(ht<.30){ // slow-mo approach into bat face, contact at swing 45%
+        const k=easeIO(sat(ht/.30));
         ball=mix([S.hitPos.x,S.hitPos.y+.075,S.hitPos.z||19.1],contact,k);
-      }else{ // launch: speed/height by shot, real gravity, slight spin curve
-        const t=ht-.234,air=s.kind==='air';
+      }else{
+        const t=ht-.30,air=s.kind==='air';
         const sp=air?30+Math.min(10,s.endD*.14):23+Math.min(8,s.endD*.11);
         const vy=air?10.5+Math.min(6,s.endD*.09):1.6;
         ball=[contact[0]+sp*t*sin(a)+Math.sin(t*7)*.12*t,
               Math.max(.1,contact[1]+vy*t-4.9*t*t),
               contact[2]-sp*t*cos(a)];
       }
-      focus=[ball[0]*.5,.8+ball[1]*.35,17.2];eye=[1.7,2.9,28.4];zoom=1.45;
+      focus=[ball[0]*.5,.8+ball[1]*.35,17.6];eye=[4.2,2.5,27.8];zoom=1.55;
     }
     if(st==='runup'){const rp=sat((now-S.phaseT)/S.ru),ez=easeIO(rp);
-      eye=[2.4-ez*.8,3.4-ez*.4,29.8-ez*1.2];focus=[0,.75,15.5+ez*1.2];zoom=1.18+ez*.14;}
+      eye=[5.0-ez*.5,2.8-ez*.2,28.6-ez*.7];focus=[-.1,.85,17.8+ez*.4];zoom=1.28+ez*.12;}
     // smooth camera (lag like a real broadcast pan), snap on menu
     const dt=Math.min(80,Math.max(1,now-camT||16));camT=now;
     if(!camEye||menu||reduce){camEye=eye;camFocus=focus;camZoom=zoom}
@@ -497,7 +522,7 @@ function cricketGround(canvas) {
       }
       player(pt[0],pt[2],kit(opp,f,'cap'),'field',step,0,1,chase&&s.out&&u>.8,opt);
     }
-    // bowler: accelerating run-up from ~14m, gather, delivery stride, follow-through
+    // bowler: accelerating run-up from ~14m, gather, delivery shotStride, follow-through
     const run=st==='runup'?sat((now-S.phaseT)/S.ru):b?1:0;
     const follow=b?easeOut(sat((now-b.tStart)/700)):0;
     const rz=st==='runup'?-14+13.8*Math.pow(run,1.55) : 0; // accelerating run-up, fastest at crease
@@ -511,14 +536,14 @@ function cricketGround(canvas) {
       running?runP*24:0,0,1,false,{face:running?(runDir>0?PI:0):PI,lean:running?.18:0,
       crouch:running&&runP>.9?.12:0});
     // striker: guard tap, backlift, swing with follow-through hold
-    const swing=S.swing?sat((now-S.swing.t)/520):0;
+    const swing=S.swing?sat((now-S.swing.t)/620):0;
     const backlift=!S.swing&&(st==='runup'||st==='ball')?easeIO(st==='runup'?run:sat((now-b.tStart)/b.tHit))*.85:0;
     const tap=!S.swing&&st==='wait'&&!reduce?Math.max(0,sin(now*.006))*.05:0;
     const trigger=st==='runup'?easeIO(sat(run*1.4)):st==='ball'?1:0;
     const shotSide=S.swing?(S.swing.dir==='leg'?-1:S.swing.dir==='off'?1:0):0;
     player(running?-1.65:-.40,running?19.4-18.18*runner:19.55,kit(S.you,S.bat[S.str],'helmet'),
       running?'runner':'bat',running?runP*24:0,swing,shotSide,false,
-      {face:running?(runDir>0?0:PI):0,backlift,tap,trigger,lean:running?.18:swing*.12,
+      {face:running?(runDir>0?0:PI):0,backlift,tap,trigger,shot:shotName,prep:st==='ball'?.35*sat((now-b.tStart)/b.tHit):0,lean:running?.18:swing*.12,
        crouch:running&&runP>.9?.12:0});
     // umpires: bowler's end + square leg, signals for boundary/wicket
     const umpKit={shirt:'#f2f2f2',trim:'#222',pants:'#22262e',skin:'#a06a44',helmet:'#222'};
@@ -557,8 +582,8 @@ function cricketGround(canvas) {
         ctx.fillStyle=white;ctx.fillRect(655,501,5,18);
       }
     }
-    if(st==='hit'&&now-S.phaseT>210&&now-S.phaseT<420&&!reduce){
-      const [cx,cy]=project([-.05,.60,18.78]),k=(now-S.phaseT-210)/210;
+    if(st==='hit'&&now-S.phaseT>270&&now-S.phaseT<500&&!reduce){
+      const [cx,cy]=project({drive:[-.16,.52,18.69],defend:[-.19,.27,18.94],flick:[-.48,.60,18.77],cut:[.45,1.09,19.11],pull:[-.88,1.19,19.03]}[shotName]||[-.16,.52,18.69]),k=(now-S.phaseT-270)/230;
       ctx.strokeStyle=`rgba(255,230,150,${1-k})`;ctx.lineWidth=3;
       for(let i=0;i<8;i++){const a=i*tau/8+.4;
         ctx.beginPath();ctx.moveTo(cx+cos(a)*8,cy+sin(a)*8);
