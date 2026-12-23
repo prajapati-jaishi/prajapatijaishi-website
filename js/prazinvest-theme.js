@@ -6,6 +6,8 @@
   body.classList.toggle('light', light);
   document.addEventListener('DOMContentLoaded', apply);
   document.addEventListener('click', function (e) {
+    var menu = document.querySelector('.menu[open]'); // The phone menu closes after a choice or a tap outside it.
+    if (menu && e.target.closest && !e.target.closest('.menu summary') && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
     if (!e.target.closest || !e.target.closest('#theme')) return;
     light = !light; apply(); try { localStorage.setItem(KEY, light ? 'light' : 'dark'); } catch (x) {}
     dispatchEvent(new Event('prazinvest-theme'));

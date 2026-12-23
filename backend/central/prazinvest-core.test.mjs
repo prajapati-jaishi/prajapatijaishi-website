@@ -42,8 +42,8 @@ test('sector moves use the last two sessions across a month change', () => {
 });
 test('every PrazInvest page has the same menu, styles, logo and light/dark script', () => {
   const pages = ['prazinvest', 'global-portfolio', 'global-markets', 'ipo-checker'].map(p => readFileSync(new URL('../../apps/' + p + '/index.html', import.meta.url), 'utf8'));
-  const menu = s => [s.match(/<div class="side">[\s\S]*?<\/div>/)[0], s.match(/<nav class="mobile"[\s\S]*?<\/nav>/)[0]].join('').replaceAll(' aria-current="page"', '');
-  for (const s of pages) { assert.equal(menu(s), menu(pages[0])); assert.match(s, /href="\/css\/prazinvest\.css\?v=\d+"/); assert.match(s, /<body><script src="\/js\/prazinvest-theme\.js">/); assert.doesNotMatch(s, /<style/); assert.match(s, /\| PrazInvest<\/title>/); }
+  const menu = s => [s.match(/<div class="side">[\s\S]*?<\/div>/)[0], s.match(/<div class="topbar">[\s\S]*?<\/details><\/div>/)[0], s.match(/<nav class="mobile"[\s\S]*?<\/nav>/)[0]].join('').replaceAll(' aria-current="page"', '');
+  for (const s of pages) { assert.equal(menu(s), menu(pages[0])); assert.match(s, /href="\/css\/prazinvest\.css\?v=\d+"/); assert.match(s, /<body><script src="\/js\/prazinvest-theme\.js\?v=\d+">/); assert.doesNotMatch(s, /<style/); assert.match(menu(s), /class="topbar">[\s\S]*?href="\/">⌂ Home/); assert.match(s, /\| PrazInvest<\/title>/); }
 });
 test('summary: today, partial costs and after-tax profit', () => {
   const {quotes} = C.readQuotes([{symbol: 'AAA', ltp: 110, change: 10, percent_change: 10, last_updated: '2026-12-23T12:00'}, {symbol: 'BBB', ltp: 50, change: 5, percent_change: 11, last_updated: '2026-12-21'}]);
