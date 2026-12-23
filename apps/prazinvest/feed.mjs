@@ -17,6 +17,8 @@ export async function quotes() {
   return r;
 }
 export const isOpen = () => get('market/status.json', true).then(s => s.is_open === true);
+export const market = async () => { const [indices, summary] = await Promise.all([get('market/indices.json', true), get('market/summary.json', true)]); return {indices, summary}; };
+export const turnover = () => once('turnover', () => get('market/history.json', true));
 export const sectors = () => once('sectors', async () => new Map((await get('other/securities.json')).map(s => [s.symbol, {sector: s.sectorName || 'Unclassified', face: s.instrumentType === 'Mutual Funds' ? 10 : 100, type: s.instrumentType}])));
 export const reports = () => once('reports', async () => new Map((await get('company/financials.json')).map(c => [c.symbol, latestReport(c.reports)])));
 export const dividends = () => once('dividends', async () => latestDividends(await get('dividend/history.json')));

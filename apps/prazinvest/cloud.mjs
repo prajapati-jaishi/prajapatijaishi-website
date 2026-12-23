@@ -27,7 +27,7 @@ function holdings(box, p, rows) {
   if (!list.length) { node('p', 'No open holdings.', box); return; }
   const {quotes = new Map()} = p.currency === 'NPR' ? market() : {}, priced = list.filter(h => quotes.has(h.symbol)), s = summarize(priced, {quotes});
   const wrap = document.createElement('div'), table = document.createElement('table'), head = table.createTHead().insertRow(), body = table.createTBody(); wrap.className = 'tablewrap';
-  for (const t of ['Stock', 'Qty', 'Average cost', 'Price', 'Value', 'Profit / loss']) node('th', t, head);
+  for (const t of ['Stock', 'Qty', 'Cost per share', 'Price', 'Value', 'Unrealized profit']) node('th', t, head);
   const by = new Map(s.rows.map(r => [r.symbol, r]));
   for (const h of list) { const r = by.get(h.symbol), tr = body.insertRow(); for (const v of [h.symbol, h.qty, money(h.cost, p.currency), r ? money(r.price, p.currency) : '–', r ? money(r.value, p.currency) : '–', r ? money(r.gain, p.currency) : '–']) tr.insertCell().textContent = v; if (r) tr.cells[5].className = r.gain >= 0 ? 'green' : 'red'; }
   wrap.append(table); box.append(wrap);

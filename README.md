@@ -30,14 +30,19 @@ Every push goes live in about a minute.
   share-market tools; fee and tax rates live in `apps/shared/nepse-fees.js` (update there, and in
   `apps/nepse-calculator`, when rates change)
 
-## ShareHub (`#sharehub` on the home page)
-Live NEPSE market, IPO/FPO/right-share issues, SEBON pipeline, price history and charts with
-technical analysis. Code: `js/sharehub.js`.
+## PrazInvest
+The home page section (`#prazinvest`) only links to the pages; each feature lives in one place.
+- `apps/prazinvest`: dashboard, holdings, market, charts, dividends, tools, import and cloud portfolios
+  (pages by `#hash`). `apps/global-portfolio`, `apps/global-markets` and `apps/ipo-checker` are the rest.
+  `apps/portfolio` and `apps/prazinvest-beta` only forward old links.
+- Design: every page uses `css/prazinvest.css`, `js/prazinvest-theme.js` (light/dark) and the same menu.
+  The menu is plain HTML in each page, and a test checks that the copies match.
+- Saved data: NEPSE holdings are one list on the device, read and written through
+  `apps/prazinvest/holdings.mjs`, which also moves over the older separate Mero Share list.
 - Market data and history: the open [yonepse](https://github.com/Shubhamnpk/yonepse) feed (MIT),
   read straight from raw.githubusercontent.com; it refreshes from NEPSE every few minutes.
 - Share issues and SEBON pipeline: the PrazBot Worker's `/nepse/issues` (`workers/prazbot/src/nepse.js`),
   which reads ShareSansar and sebon.gov.np and caches for 30 minutes.
-- Charts: TradingView Lightweight Charts, bundled in `js/vendor` with its Apache-2.0 licence.
 
 ## Oracle guides
 `oracle/<slug>/index.html`, styled by `css/article.css`. Add a new guide's link to `oracle/index.html`

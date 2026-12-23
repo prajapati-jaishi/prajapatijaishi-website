@@ -1,34 +1,56 @@
 // PrazInvest dashboard: pages, holdings, screener, alerts, dividends and planning tools.
 import * as C from './core.mjs';
+import * as H from './holdings.mjs';
 import * as feed from './feed.mjs';
 import {plot, clearPlot, formatDay} from './plot.mjs';
-import {openChart} from './chart.mjs';
+import {openChart, useQuotes} from './chart.mjs';
+import {INDICES, renderSummary, renderSectors} from './market.mjs';
+import {validAction, sharesFromPercent} from '../../js/share-lots.mjs';
 import {useMarket} from './cloud.mjs';
 const $ = id => document.getElementById(id), FEES = window.NEPSE;
-const KEY = {mero: 'prazinvest-imported-v1', device: 'sharehub-portfolio-v1', watch: 'prazinvest-watch-v1', alerts: 'prazinvest-alerts-v1', theme: 'prazinvest-theme'};
+const KEY = {watch: 'prazinvest-watch-v1', alerts: 'prazinvest-alerts-v1'};
 const n2 = n => n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}), npr = n => 'NPR ' + n2(n), signed = n => (n > 0 ? '+' : '') + n2(n), pct = n => (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 const tone = n => n > 0 ? 'green' : n < 0 ? 'red' : '';
 const h = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const k in props) k in n ? n[k] = props[k] : n.setAttribute(k, props[k]); n.append(...kids.filter(x => x != null)); return n; };
 const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, drop(k) { try { localStorage.removeItem(k); } catch {} }};
 const SAMPLE = [['NABIL', 100, 495], ['CHCL', 150, 380], ['SHIVM', 60, 510], ['NICA', 200, 320]].map(([symbol, qty, cost]) => ({symbol, qty, cost, price: cost}));
 
-let mero = [], meroSaved = false, device = [], quotes = new Map(), marketDay = '', sectorMap = new Map(), facts = null, payouts = null, events = null;
+let rows = [], undo = null, managed = '', quotes = new Map(), marketDay = '', sectorMap = new Map(), facts = null, payouts = null, events = null;
 let watch = new Set(C.readList(store.get(KEY.watch), C.validSymbol)), alerts = C.readList(store.get(KEY.alerts), C.validAlert), months = 3, order = {key: 'value', dir: -1}, sortBy = {key: 'turnover', dir: -1}, shown = 50, historyJob = 0;
-const source = () => $('portfolio').value, holdings = () => source() === 'mero' ? mero : source() === 'device' ? device : SAMPLE;
+const sample = () => !rows.length, holdings = () => sample() ? SAMPLE : rows.map(r => ({symbol: r.symbol, qty: r.qty, cost: r.buy, price: r.price}));
 const summary = () => C.summarize(holdings(), {quotes, sectors: sectorMap, fees: FEES, taxRate: FEES.CGT_SHORT});
 
-// ---------- Portfolios ----------
-function loadDevice() { try { device = C.readDevicePortfolio(store.get(KEY.device)); } catch { device = []; } }
-function fillPortfolios(pick) {
-  const s = $('portfolio'), keep = pick || s.value, list = [...(mero.length ? [['mero', 'My Mero Share holdings']] : []), ...(device.length ? [['device', 'My Nepal Portfolio']] : []), ['sample', 'Sample portfolio']];
-  s.replaceChildren(...list.map(([value, textContent]) => h('option', {value, textContent}))); s.value = list.some(x => x[0] === keep) ? keep : list[0][0];
+// ---------- Saved holdings ----------
+function tell(text, canUndo = false) { $('notice').hidden = !text; $('notice-text').textContent = text; $('undo').hidden = !canUndo; }
+function save() { return store.set(H.KEY, JSON.stringify(rows)); }
+// Every change goes through here, so it is saved and can be undone once.
+function change(next, text) {
+  undo = rows; rows = next; if (managed && !rows.some(r => r.symbol === managed)) managed = '';
+  tell(text + (save() ? '' : ' This browser did not allow saving, so export a CSV before you close the page.'), true); refreshAll();
 }
-function saveMero() { return store.set(KEY.mero, C.writeSaved(mero, new Date().toISOString())); }
-function touched() { if (meroSaved) saveMero(); renderPortfolio(); }
+const replace = (row, text) => change(rows.map(r => r.symbol === row.symbol ? row : r), text);
+$('undo').onclick = () => { if (!undo) return; rows = undo; undo = null; save(); tell('The last change was undone.'); refreshAll(); };
+$('notice-close').onclick = () => tell('');
+const differences = () => { try { const v = JSON.parse(store.get(H.MERGED)); return Array.isArray(v?.different) ? v.different : []; } catch { return []; } };
+const setDifferences = different => store.set(H.MERGED, JSON.stringify({different}));
+function load() {
+  const raw = store.get(H.KEY); let dropped = 0;
+  try { ({rows, dropped} = H.readRows(raw)); } catch { rows = []; dropped = -1; }
+  if (dropped) { if (!store.get(H.BACKUP)) store.set(H.BACKUP, raw); tell((dropped < 0 ? 'Your saved holdings' : dropped + ' saved rows') + ' could not be read. A copy of the original is kept in this browser.'); }
+  if (store.get(H.MERGED)) return;
+  // Once: bring in the older separate Mero Share list. Its own copy is left as it was.
+  let old; try { old = C.readSaved(store.get(H.OLD_KEY)); } catch { tell('Your older Mero Share list could not be read. Import the Mero Share file again to add it.'); return; }
+  if (!old) return;
+  const m = H.mergeOld(rows, old.holdings), had = rows.length;
+  if (raw && !store.get(H.BACKUP)) store.set(H.BACKUP, raw);
+  rows = m.rows; if (!save()) return;
+  setDifferences(m.different);
+  if (had && (m.added.length || m.different.length)) tell('Your Nepal Portfolio and Mero Share lists are now one list with ' + rows.length + ' stocks.' + (m.different.length ? ' ' + m.different.length + ' had different share counts. See Holdings to choose.' : ''));
+}
 
 function renderPortfolio() {
-  const s = summary(), sample = source() === 'sample';
-  $('source-label').textContent = sample ? 'SAMPLE PORTFOLIO VALUE' : 'PORTFOLIO VALUE'; $('sample-note').hidden = !sample;
+  const s = summary(), demo = sample();
+  $('source-label').textContent = demo ? 'SAMPLE PORTFOLIO VALUE' : 'PORTFOLIO VALUE'; $('sample-note').hidden = !demo;
   $('value').textContent = npr(s.value);
   $('gain').replaceChildren(...(s.today == null ? ['Waiting for market prices…'] : [h('span', {className: tone(s.today), textContent: (s.today > 0 ? '▲ ' : s.today < 0 ? '▼ ' : '') + signed(s.today) + ' (' + pct(s.todayPct) + ')'}), ' on ' + formatDay(marketDay) + (s.quoted < s.rows.length ? ' · ' + (s.rows.length - s.quoted) + ' without a market price' : '')]));
   const part = s.costed && s.costed < s.rows.length ? 'for ' + s.costed + ' of ' + s.rows.length + ' stocks' : '', none = 'Add purchase costs in Holdings';
@@ -44,17 +66,63 @@ function renderPortfolio() {
   renderHoldings(s); fillPlanner(); renderIncome();
 }
 
+function renderDifferences() {
+  const list = differences().filter(d => rows.some(r => r.symbol === d.symbol)); $('differences').hidden = !list.length;
+  $('difference-list').replaceChildren(...list.map(d => { const r = rows.find(x => x.symbol === d.symbol); return h('li', {}, h('span', {}, h('b', {textContent: d.symbol}), h('small', {textContent: 'Using ' + r.qty.toLocaleString('en-IN') + ' from Nepal Portfolio. Mero Share list had ' + d.qty.toLocaleString('en-IN') + '.'})), h('button', {type: 'button', textContent: 'Use ' + d.qty.toLocaleString('en-IN'), onclick: () => { setDifferences(differences().filter(x => x.symbol !== d.symbol)); replace({symbol: d.symbol, qty: d.qty, buy: d.buy ?? r.buy, price: r.price}, d.symbol + ' now has ' + d.qty.toLocaleString('en-IN') + ' shares. Check that its cost is still right.'); }})); }));
+}
+$('difference-done').onclick = () => { setDifferences([]); renderDifferences(); };
 function renderHoldings(s = summary()) {
-  const find = $('search').value.trim().toUpperCase(), {key, dir} = order, editable = source() === 'mero';
-  $('holdings-hint').textContent = source() === 'sample' ? 'Sample positions. Import your Mero Share file to see your own.' : editable ? 'Type your average purchase cost (WACC) for each stock to see its profit.' : 'Costs come from your Nepal Portfolio, including bonus and rights shares.';
-  $('holdings-manage').hidden = source() !== 'device';
+  const find = $('search').value.trim().toUpperCase(), {key, dir} = order, demo = sample();
+  $('holdings-hint').textContent = demo ? 'These are sample stocks. Add a stock below or import your Mero Share file to see your own.' : rows.some(r => r.buy === null) ? 'Type the cost per share of each stock to see its profit.' : rows.length + (rows.length === 1 ? ' stock' : ' stocks') + ' saved on this device';
+  renderDifferences(); renderManage();
   const list = s.rows.filter(r => r.symbol.includes(find)).sort((a, b) => { const x = a[key], y = b[key]; if (x == null || y == null) return (x == null) - (y == null); return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
   $('rows').replaceChildren(...list.map(r => {
-    const cost = editable ? h('input', {type: 'number', min: '0.01', step: 'any', inputMode: 'decimal', value: r.cost ?? '', placeholder: 'Add', className: 'cost', ariaLabel: 'Purchase cost per share for ' + r.symbol, onchange: e => { const v = Number(e.target.value), item = mero.find(x => x.symbol === r.symbol); if (e.target.value !== '' && !(v > 0 && v <= 1e9)) { e.target.value = item.cost ?? ''; return; } item.cost = e.target.value === '' ? null : v; $('holdings-status').textContent = meroSaved ? 'Saved on this device.' : 'Cost added. Tap "Save on this device" to keep it.'; touched(); }}) : r.cost == null ? '–' : n2(r.cost);
-    return h('tr', {}, h('td', {}, h('button', {type: 'button', className: 'link', textContent: r.symbol, onclick: () => goChart(r.symbol), ariaLabel: 'Open ' + r.symbol + ' chart'}), h('small', {textContent: r.sector})), h('td', {textContent: r.qty.toLocaleString('en-IN')}), h('td', {}, cost), h('td', {textContent: n2(r.price)}), h('td', {className: tone(r.today || 0), textContent: r.today == null ? '–' : pct(r.pct)}), h('td', {textContent: n2(r.value)}), h('td', {className: tone(r.gain || 0)}, r.gain == null ? '–' : signed(r.gain), r.gainPct == null ? null : h('small', {textContent: pct(r.gainPct)})), h('td', {textContent: r.weight.toFixed(1) + '%'}), h('td', {}, h('button', {type: 'button', textContent: 'Plan sale', onclick: () => { location.hash = 'tools'; $('sell-pick').value = r.symbol; pickSell(); }})));
+    const own = demo ? null : rows.find(x => x.symbol === r.symbol), more = own ? H.extra(own) : 0;
+    const cost = own && !own.actions ? h('input', {type: 'number', min: '0.0001', step: 'any', inputMode: 'decimal', value: r.cost == null ? '' : +r.cost.toFixed(4), placeholder: 'Add', className: 'cost', ariaLabel: 'Cost per share for ' + r.symbol, onchange: e => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== null && !(v > 0 && v <= 1e9)) { e.target.value = own.buy ?? ''; return; } replace(H.setCost(own, v), 'Cost saved for ' + r.symbol + '.'); }}) : r.cost == null ? '–' : n2(r.cost);
+    return h('tr', {}, h('td', {}, h('button', {type: 'button', className: 'link', textContent: r.symbol, onclick: () => goChart(r.symbol), ariaLabel: 'Open ' + r.symbol + ' chart'}), h('small', {textContent: r.sector})), own ? h('td', {}, h('button', {type: 'button', textContent: 'Edit', ariaLabel: 'Edit ' + r.symbol, onclick: () => { managed = r.symbol; fillManage(); $('manage').scrollIntoView({block: 'start'}); $('manage-title').focus({preventScroll: true}); }})) : h('td'), h('td', {}, r.qty.toLocaleString('en-IN'), more ? h('small', {textContent: 'with ' + more.toLocaleString('en-IN') + ' bonus/rights'}) : null), h('td', {}, cost), h('td', {textContent: n2(r.price)}), h('td', {className: tone(r.today || 0), textContent: r.today == null ? '–' : pct(r.pct)}), h('td', {textContent: n2(r.value)}), h('td', {className: tone(r.gain || 0)}, r.gain == null ? '–' : signed(r.gain), r.gainPct == null ? null : h('small', {textContent: pct(r.gainPct)})), h('td', {textContent: r.weight.toFixed(1) + '%'}));
   }));
   if (!list.length) $('rows').append(h('tr', {}, h('td', {colSpan: 9, textContent: 'No matching holdings.'})));
 }
+
+// ---------- One stock ----------
+const current = () => rows.find(r => r.symbol === managed);
+function fillManage() {
+  const r = current(); if (!r) { renderManage(); return; }
+  const b = H.baseOf(r); $('edit-qty').value = b.qty; $('edit-cost').value = b.buy == null ? '' : +b.buy.toFixed(4); $('edit-price').value = r.price; $('action-form').reset(); renderManage();
+}
+const readAction = () => { const kind = $('action-kind').value; return {kind, qty: +$('action-qty').value, price: kind === 'BONUS' ? 0 : +$('action-price').value, fee: +$('action-fee').value}; };
+function renderManage() {
+  const r = current(); $('manage').hidden = !r; if (!r) return;
+  const a = readAction(), n = validAction(a) ? H.build(r.symbol, H.baseOf(r), r.price, [...(r.actions || []), a]) : null;
+  $('manage-title').textContent = r.symbol + ' · ' + r.qty.toLocaleString('en-IN') + ' shares'; $('edit-price-box').hidden = quotes.has(r.symbol); $('action-price-box').hidden = a.kind === 'BONUS';
+  $('action-preview').textContent = n ? 'After this: ' + n.qty.toLocaleString('en-IN') + ' shares' + (n.buy == null ? '' : ', cost per share ' + npr(n.buy) + ' (now ' + npr(r.buy) + ')') + '.' : '';
+  $('action-list').replaceChildren(...(r.actions || []).map((x, i) => h('li', {}, h('span', {textContent: (x.kind === 'BONUS' ? 'Bonus: ' : 'Rights: ') + x.qty.toLocaleString('en-IN') + ' shares' + (x.kind === 'RIGHTS' ? ' at ' + npr(x.price) : '') + (x.fee ? ', ' + npr(x.fee) + ' tax or fee' : '')}), h('button', {type: 'button', textContent: 'Remove', onclick: () => { replace(H.build(r.symbol, H.baseOf(r), r.price, r.actions.filter((_, k) => k !== i)), 'Removed those shares from ' + r.symbol + '.'); fillManage(); }}))));
+}
+$('edit-form').onsubmit = e => {
+  e.preventDefault(); const r = current(), cost = $('edit-cost').value === '' ? null : +$('edit-cost').value; if (!r) return;
+  const next = H.build(r.symbol, {qty: +$('edit-qty').value, buy: cost}, quotes.has(r.symbol) ? r.price : +$('edit-price').value, r.actions || []);
+  if (!H.validRow(next)) { tell('Check the number of shares, the cost and the price.'); return; }
+  replace(next, r.symbol + ' saved.'); fillManage();
+};
+$('action-form').oninput = e => { const r = current(), p = +$('action-pct').value; if (e.target.id === 'action-qty') $('action-pct').value = ''; else if (e.target.id === 'action-pct' && r && p > 0) $('action-qty').value = sharesFromPercent(r.qty, p) || ''; renderManage(); };
+$('action-form').onsubmit = e => {
+  e.preventDefault(); const r = current(), a = readAction(); if (!r) return;
+  const next = validAction(a) && H.build(r.symbol, H.baseOf(r), r.price, [...(r.actions || []), a]);
+  if (!next || !H.validRow(next)) { tell('Check the number of new shares and the price.'); return; }
+  replace(next, a.qty.toLocaleString('en-IN') + ' shares added to ' + r.symbol + '.'); fillManage();
+};
+$('manage-close').onclick = () => { managed = ''; renderManage(); };
+$('manage-chart').onclick = () => goChart(managed);
+$('manage-sell').onclick = () => { location.hash = 'tools'; $('sell-pick').value = managed; pickSell(); };
+$('manage-delete').onclick = () => { const symbol = managed; change(rows.filter(r => r.symbol !== symbol), symbol + ' deleted.'); };
+$('add-form').onsubmit = e => {
+  e.preventDefault(); const symbol = $('add-symbol').value.trim().toUpperCase(), cost = $('add-cost').value === '' ? null : +$('add-cost').value, q = quotes.get(symbol), had = rows.find(r => r.symbol === symbol);
+  const row = {symbol, qty: +$('add-qty').value, buy: cost, price: q ? q.price : had ? had.price : cost ?? 0};
+  if (!H.validRow(row)) { tell('Check the stock symbol, the number of shares and the cost.'); return; }
+  const next = had ? H.join(had, row) : row; if (!H.validRow(next)) { tell('That would make the holding too large.'); return; }
+  change(had ? rows.map(r => r === had ? next : r) : [...rows, next], had ? 'Added to your ' + symbol + ' shares. You now have ' + next.qty.toLocaleString('en-IN') + (next.buy == null ? ', and the cost needs both purchases.' : ' at an average cost of ' + npr(next.buy) + '.') : symbol + ' added.' + (quotes.size && !q ? ' It has no market price, so set one with Edit.' : ''));
+  $('add-form').reset();
+};
 
 async function renderHistory() {
   const g = ++historyJob, list = holdings(), box = $('value-plot'), n = months;
@@ -75,42 +143,30 @@ async function renderHistory() {
 function refreshAll() { renderPortfolio(); renderHistory(); }
 
 // ---------- Import and export ----------
-function say(text) { $('mero-status').textContent = text; }
-$('mero-file').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
+const list = v => v.slice(0, 8).join(', ') + (v.length > 8 ? ' and ' + (v.length - 8) + ' more' : '');
+$('holdings-file').onchange = async e => {
+  const f = e.target.files[0], say = t => { $('import-status').textContent = t; }; if (!f) return;
   try {
     if (f.size > 2e6) throw Error('The file is larger than 2 MB.');
-    const next = C.parseMeroShare(await f.text()), old = new Map(mero.map(x => [x.symbol, x.cost])); let kept = 0;
-    for (const x of next) if (old.get(x.symbol) != null) { x.cost = old.get(x.symbol); kept++; }
-    mero = next; fillPortfolios('mero'); if (meroSaved) saveMero(); refreshAll();
-    say(next.length + ' holdings imported' + (kept ? ', and ' + kept + ' purchase costs kept' : '') + '. ' + (meroSaved ? 'Your saved copy is updated.' : 'Tap "Save on this device" to keep them after you close the page.'));
+    const file = C.parseHoldings(await f.text());
+    if (file.costs) {
+      if (!rows.length) throw Error('This file only has purchase costs. Import your holdings first.');
+      const match = rows.filter(r => file.costs.has(r.symbol)); if (!match.length) throw Error('None of the stocks in this file match your holdings.');
+      // A file cost is the average over all shares held, so it replaces any bonus and rights breakdown.
+      const text = 'Purchase cost added for ' + match.length + ' of ' + rows.length + ' stocks.'; change(rows.map(r => file.costs.has(r.symbol) ? {symbol: r.symbol, qty: r.qty, buy: file.costs.get(r.symbol), price: r.price} : r), text); say(text); return;
+    }
+    const m = H.applyImport(rows, file.holdings), text = file.holdings.length + ' stocks imported and saved on this device.' + (m.changed.length ? ' Share count changed for ' + list(m.changed) + ', so check the cost.' : '') + (m.missing.length ? ' Not in the file but kept: ' + list(m.missing) + '. Delete any you have sold.' : '');
+    change(m.rows, text); say(text);
   } catch (err) { say(err.message); } finally { e.target.value = ''; }
 };
-$('cost-file').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    if (!mero.length) throw Error('Import your holdings first, then the costs.');
-    if (f.size > 2e6) throw Error('The file is larger than 2 MB.');
-    const costs = C.parseCosts(await f.text()); let n = 0; for (const x of mero) if (costs.has(x.symbol)) { x.cost = costs.get(x.symbol); n++; }
-    if (!n) throw Error('None of the stocks in this file match your holdings.');
-    fillPortfolios('mero'); touched(); say('Purchase cost added for ' + n + ' of ' + mero.length + ' holdings.');
-  } catch (err) { say(err.message); } finally { e.target.value = ''; }
-};
-$('save-local').onclick = $('save-holdings').onclick = () => { if (!mero.length) { say('Import holdings first.'); return; } meroSaved = saveMero(); const t = meroSaved ? 'Holdings saved on this device.' : 'This browser did not allow saving. Export a CSV instead.'; say(t); $('holdings-status').textContent = t; };
-$('forget-local').onclick = () => { store.drop(KEY.mero); meroSaved = false; say('Saved copy removed. The holdings stay open until you close this page.'); };
-$('export-local').onclick = () => {
-  const list = summary().rows; if (source() === 'sample') { say('Import your holdings first.'); return; }
-  const csv = ['Scrip,Current Balance,Last Transaction Price (LTP),WACC Rate', ...list.map(r => [r.symbol, r.qty, r.price, r.cost == null ? '' : +r.cost.toFixed(4)].join(','))].join('\n'), url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+$('export-holdings').onclick = () => {
+  if (sample()) { $('import-status').textContent = ''; tell('There are no holdings to export yet.'); return; }
+  const csv = ['Scrip,Current Balance,Last Transaction Price (LTP),WACC Rate', ...summary().rows.map(r => [r.symbol, r.qty, r.price, r.cost == null ? '' : +r.cost.toFixed(4)].join(','))].join('\n'), url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
   h('a', {href: url, download: 'prazinvest-holdings.csv'}).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-$('copy-device').onclick = () => {
-  loadDevice(); const have = new Set(device.map(x => x.symbol)), add = mero.filter(x => x.cost != null && !have.has(x.symbol) && Number.isInteger(x.qty)), left = mero.length - add.length;
-  if (!add.length) { say(mero.length ? 'Nothing to copy. Stocks need a purchase cost and must not already be in your Nepal Portfolio.' : 'Import holdings first.'); return; }
-  if (!confirm('Copy ' + add.length + ' holdings to your Nepal Portfolio on this device?')) return;
-  let list; try { list = JSON.parse(store.get(KEY.device) || '[]'); if (!Array.isArray(list)) throw 0; } catch { say('Your Nepal Portfolio could not be read, so nothing was copied.'); return; }
-  list.push(...add.map(x => ({symbol: x.symbol, qty: x.qty, buy: x.cost, price: quotes.get(x.symbol)?.price ?? x.price})));
-  if (!store.set(KEY.device, JSON.stringify(list))) { say('This browser did not allow saving, so nothing was copied.'); return; }
-  loadDevice(); fillPortfolios(); say(add.length + ' holdings copied.' + (left ? ' ' + left + ' left out because they have no cost or are already there.' : ''));
+$('delete-holdings').onclick = () => {
+  if (!confirm('Delete every saved holding from this device, including older copies? This cannot be undone.')) return;
+  for (const k of [H.KEY, H.OLD_KEY, H.BACKUP, H.MERGED]) store.drop(k); rows = []; undo = null; managed = ''; $('import-status').textContent = ''; tell('All holdings were deleted from this device.'); refreshAll();
 };
 
 // ---------- Market ----------
@@ -126,8 +182,8 @@ function renderMarket() {
   const list = C.screen(marketRows, {text: $('market-search').value, sector: $('market-sector').value, preset: $('market-preset').value, maxPe: Number($('market-pe').value) || 0, sort: sortBy.key, dir: sortBy.dir, watch});
   const num = (v, d = 1) => v == null ? '–' : v.toFixed(d);
   $('market-rows').replaceChildren(...list.slice(0, shown).map(r => h('tr', {}, h('td', {}, h('button', {type: 'button', className: 'star', textContent: watch.has(r.symbol) ? '★' : '☆', ariaLabel: (watch.has(r.symbol) ? 'Remove ' : 'Add ') + r.symbol + (watch.has(r.symbol) ? ' from' : ' to') + ' watchlist', onclick: () => { watch.has(r.symbol) ? watch.delete(r.symbol) : watch.add(r.symbol); $('watch-status').textContent = store.set(KEY.watch, JSON.stringify([...watch])) ? '' : 'This browser did not allow saving your watchlist.'; renderMarket(); }}), h('button', {type: 'button', className: 'link', textContent: r.symbol, title: r.name, ariaLabel: 'Open ' + r.symbol + ' chart', onclick: () => goChart(r.symbol)}), h('small', {textContent: r.sector})),
-    h('td', {textContent: n2(r.price)}), h('td', {className: r.fresh ? tone(r.pct) : '', textContent: r.fresh ? pct(r.pct) : 'No trade'}), h('td', {textContent: r.fresh ? big(r.turnover) : '–'}), h('td', {textContent: num(r.pe), title: r.period || ''}), h('td', {textContent: num(r.eps)}), h('td', {textContent: num(r.pbv, 2)}), h('td', {textContent: r.yield == null ? '–' : r.yield.toFixed(1) + '%'}), h('td', {textContent: r.bonus ? r.bonus + '%' : '–'}), h('td', {textContent: big(r.cap)}), h('td', {}, h('button', {type: 'button', textContent: 'Alert', ariaLabel: 'Set a price alert for ' + r.symbol, onclick: () => { $('alert-symbol').value = r.symbol; $('alert-price').value = ''; $('alerts').scrollIntoView({block: 'start'}); $('alert-price').focus(); }})))));
-  if (!list.length) $('market-rows').append(h('tr', {}, h('td', {colSpan: 11, textContent: $('market-preset').value === 'watch' && !watch.size ? 'Your watchlist is empty. Tap ☆ beside a stock to add it.' : 'No stocks match these filters.'})));
+    h('td', {textContent: n2(r.price)}), h('td', {className: r.fresh ? tone(r.pct) : '', textContent: r.fresh ? pct(r.pct) : 'No trade'}), h('td', {textContent: r.fresh ? big(r.turnover) : '–'}), h('td', {textContent: r.fresh ? big(r.volume) : '–'}), h('td', {textContent: r.fresh && r.low > 0 ? n2(r.low) + ' – ' + n2(r.high) : '–'}), h('td', {textContent: num(r.pe), title: r.period || ''}), h('td', {textContent: num(r.eps)}), h('td', {textContent: num(r.pbv, 2)}), h('td', {textContent: r.yield == null ? '–' : r.yield.toFixed(1) + '%'}), h('td', {textContent: r.bonus ? r.bonus + '%' : '–'}), h('td', {textContent: big(r.cap)}), h('td', {}, h('button', {type: 'button', textContent: 'Alert', ariaLabel: 'Set a price alert for ' + r.symbol, onclick: () => { $('alert-symbol').value = r.symbol; $('alert-price').value = ''; $('alerts').scrollIntoView({block: 'start'}); $('alert-price').focus(); }})))));
+  if (!list.length) $('market-rows').append(h('tr', {}, h('td', {colSpan: 13, textContent: $('market-preset').value === 'watch' && !watch.size ? 'Your watchlist is empty. Tap ☆ beside a stock to add it.' : 'No stocks match these filters.'})));
   $('market-count').textContent = list.length + ' stocks'; $('market-more').hidden = list.length <= shown;
   document.querySelectorAll('[data-market-sort]').forEach(b => b.closest('th').setAttribute('aria-sort', b.dataset.marketSort === sortBy.key ? (sortBy.dir > 0 ? 'ascending' : 'descending') : 'none'));
 }
@@ -136,6 +192,8 @@ async function loadFacts() {
   $('facts-status').textContent = 'Loading company results and dividends…';
   try { [facts, payouts] = await Promise.all([feed.reports(), feed.dividends()]); $('facts-status').textContent = ''; buildMarket(); renderMarket(); } catch { $('facts-status').textContent = 'Company results could not be loaded, so P/E and dividend columns are empty.'; }
 }
+// Remember the latest price with each holding, for the times when the feed is unavailable.
+function keepPrices() { let moved = false; rows = rows.map(r => { const q = quotes.get(r.symbol); if (!q || q.price === r.price) return r; moved = true; return {...r, price: q.price}; }); if (moved) save(); }
 async function refreshQuotes() {
   const b = $('quotes-refresh'); b.disabled = true;
   try {
@@ -144,6 +202,8 @@ async function refreshQuotes() {
     $('quote-status').textContent = (open ? 'Market open' : open === false ? 'Market closed' : 'Market prices') + ' · ' + formatDay(marketDay) + (latest.length > 15 ? ', ' + latest.slice(11, 16) + ' Nepal time' : '') + ' · prices may be delayed';
     $('header-status').textContent = $('quote-status').textContent;
     const symbols = [...quotes.keys()].sort(); $('stock-list').replaceChildren(...symbols.map(value => h('option', {value, label: quotes.get(value).name})));
+    $('chart-list').replaceChildren(...Object.entries(INDICES).map(([value, label]) => h('option', {value, label: label.replace(/ Index$/, '') + ' index'})), ...symbols.map(value => h('option', {value, label: quotes.get(value).name})));
+    keepPrices(); renderSummary(quotes, goChart);
     const hits = C.checkAlerts(alerts, quotes, new Date().toISOString());
     if (hits.length) { store.set(KEY.alerts, JSON.stringify(alerts)); for (const a of hits) notify(a); }
     // Do not rebuild a table while someone is typing a cost into it.
@@ -216,30 +276,31 @@ $('sell-pick').onchange = pickSell; $('sell-form').oninput = e => { if (e.target
 $('sell-form').onsubmit = $('avg-form').onsubmit = e => e.preventDefault();
 
 // ---------- Pages ----------
-const PAGES = {overview: 'Portfolio overview', holdings: 'My holdings', 'market-workspace': 'Market screener', technical: 'Stock charts', income: 'Dividends', tools: 'Tools and more', import: 'Import and export', 'cloud-workspace': 'Cloud portfolios'};
+const PAGES = {overview: 'Overview', holdings: 'Holdings', 'market-workspace': 'Market', technical: 'Charts', income: 'Dividends', tools: 'Tools', import: 'Import / Export', 'cloud-workspace': 'Cloud portfolios'};
 function goChart(symbol) { location.hash = 'technical'; openChart(symbol); }
 function route() {
   let page = location.hash.slice(1); if (!Object.hasOwn(PAGES, page)) page = 'overview';
   document.querySelectorAll('[data-page]').forEach(n => { n.hidden = n.dataset.page !== page; }); $('page-title').textContent = PAGES[page];
-  document.querySelectorAll('aside a[href^="#"],.mobile a').forEach(a => { const on = a.getAttribute('href') === '#' + page || (a.closest('.mobile') && a.hash === '#tools' && ['import', 'cloud-workspace'].includes(page)); a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  if (page === 'market-workspace') loadFacts(); if (page === 'income') loadIncome();
+  document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === page || (a.closest('.mobile') && a.dataset.nav === 'tools' && ['import', 'cloud-workspace'].includes(page)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  document.title = PAGES[page] + ' | PrazInvest';
+  if (page === 'market-workspace') { loadFacts(); renderSectors(goChart); } if (page === 'income') loadIncome();
   if (page === 'technical' && !$('chart-symbol').value) openChart([...holdings()].sort((a, b) => b.qty * b.price - a.qty * a.price)[0]?.symbol || 'NABIL');
   scrollTo(0, 0);
 }
-function theme(light) { document.body.classList.toggle('light', light); $('theme').textContent = light ? '☾ Dark' : '☀ Light'; }
-$('theme').onclick = () => { const light = !document.body.classList.contains('light'); theme(light); store.set(KEY.theme, light ? 'light' : 'dark'); };
-$('portfolio').onchange = refreshAll; $('search').oninput = () => renderHoldings();
+$('search').oninput = () => renderHoldings();
 $('ranges').onclick = e => { const m = +e.target.dataset.months; if (m) { months = m; renderHistory(); } };
 document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; order = {key: k, dir: order.key === k ? -order.dir : k === 'symbol' ? 1 : -1}; renderHoldings(); });
 document.querySelectorAll('[data-market-sort]').forEach(b => b.onclick = () => { const k = b.dataset.marketSort; sortBy = {key: k, dir: sortBy.key === k ? -sortBy.dir : ['symbol', 'pe', 'pbv'].includes(k) ? 1 : -1}; renderMarket(); });
 for (const id of ['market-search', 'market-pe']) $(id).oninput = () => { shown = 50; renderMarket(); };
+$('market-preset').addEventListener('change', e => { if (e.target.value === 'active') sortBy = {key: 'volume', dir: -1}; });
 for (const id of ['market-sector', 'market-preset']) $(id).onchange = () => { shown = 50; renderMarket(); };
 $('market-more').onclick = () => { shown += 100; renderMarket(); }; $('quotes-refresh').onclick = refreshQuotes; $('events-mine').onchange = renderIncome;
 
-theme(store.get(KEY.theme) === 'light');
-useMarket(() => ({quotes}));
-try { const saved = C.readSaved(store.get(KEY.mero)); if (saved) { mero = saved.holdings; meroSaved = true; say('Your saved holdings are open.'); } } catch { say('Saved holdings could not be opened. Import your CSV again.'); }
-loadDevice(); fillPortfolios(); addEventListener('hashchange', route); renderAlerts(); renderMarket(); refreshAll(); route(); planSell(); planAverage();
+useMarket(() => ({quotes})); useQuotes(symbol => quotes.get(symbol));
+load(); addEventListener('hashchange', route);
+// Another tab changed the list, so show the same one here.
+addEventListener('storage', e => { if (e.key === H.KEY || e.key === null) { undo = null; load(); refreshAll(); } });
+ renderAlerts(); renderMarket(); refreshAll(); route(); planSell(); planAverage();
 feed.sectors().then(m => { sectorMap = m; renderPortfolio(); buildMarket(); renderMarket(); }).catch(() => {});
 refreshQuotes(); setInterval(() => { if (!document.hidden) refreshQuotes(); }, 6e4);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadDevice(); if (!document.activeElement?.classList.contains('cost')) fillPortfolios(); refreshQuotes(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshQuotes(); });

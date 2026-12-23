@@ -4,31 +4,44 @@
   const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const today = new Date(Date.now() + 345 * 6e4).toISOString().slice(0, 10), left = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
   const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(); return r.json(); };
-  function card(i) {
-    const c = make('article', '', $('issue-list')); c.className = 'issue';
-    make('small', i.type, c); make('h3', i.company, c);
-    let when = 'Dates not announced yet';
-    if (i.phase === 'open') { const n = left(i.last || i.closes); when = 'Open now · ' + (n <= 0 ? 'last day today' : n + (n === 1 ? ' day left' : ' days left')); }
-    else if (i.opens) { const n = left(i.opens); when = day(i.opens) + ' to ' + day(i.closes) + ' · opens ' + (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'); }
-    else if (i.dates) when = i.dates;
-    make('p', when, c).className = i.phase === 'open' ? 'open' : '';
-    make('p', [i.units && Math.round(i.units).toLocaleString('en-IN') + ' units', i.price && 'Rs ' + i.price + ' each', i.ratio && 'Ratio ' + i.ratio].filter(Boolean).join(' · '), c);
+  const GROUPS = [['open', 'Open now'], ['upcoming', 'Upcoming'], ['approved', 'Approved, waiting for dates'], ['closed', 'Closed in the last 30 days']];
+  let data = null, type = '';
+  const link = (text, href, parent) => { if (!/^https?:\/\//.test(href || '')) return; const a = make('a', text, parent); a.href = href; a.target = '_blank'; a.rel = 'noopener'; };
+  function card(i, box) {
+    const c = make('article', '', box); c.className = 'card ' + i.phase;
+    make('small', i.type, c); make('h4', i.company + (i.symbol ? ' (' + i.symbol + ')' : ''), c);
+    let when = i.dates || (i.opens ? day(i.opens) + ' to ' + day(i.closes) : '');
+    if (i.phase === 'open') { const n = left(i.last || i.closes); when = (n <= 0 ? 'Last day today' : n + (n === 1 ? ' day left' : ' days left')) + (i.closes ? ' · closes ' + day(i.closes) + (i.last && i.last !== i.closes ? ', may stay open until ' + day(i.last) : '') : ''); }
+    else if (i.phase === 'upcoming') { const n = left(i.opens); when += ' · opens ' + (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'); }
+    if (when) make('p', when, c).className = i.phase === 'open' ? 'green' : '';
+    make('p', [i.units && Math.round(i.units).toLocaleString('en-IN') + ' units', i.price && 'NPR ' + i.price + ' each', i.ratio && 'Ratio ' + i.ratio].filter(Boolean).join(' · '), c);
+    if (i.manager) make('small', 'Issue manager: ' + i.manager, c);
+    const row = make('div', '', c); row.className = 'actions';
     if (/^(IPO|FPO|Mutual fund)/.test(i.type)) {
-      make('button', 'Plan applications', c).onclick = () => { $('apply-company').value = i.company; if (i.price) $('apply-price').value = i.price; location.hash = 'apply'; $('apply-company').dispatchEvent(new Event('input')); };
-      if (i.phase !== 'approved') make('button', 'Track results', c).onclick = () => { $('company').value = i.company; location.hash = 'check'; $('save').click(); };
+      if (i.phase === 'open' || i.phase === 'upcoming') make('button', 'Plan applications', row).onclick = () => { $('apply-company').value = i.company; if (i.price) $('apply-price').value = i.price; location.hash = 'apply'; $('apply-company').dispatchEvent(new Event('input')); };
+      if (i.phase === 'open' || i.phase === 'closed') make('button', 'Check results', row).onclick = () => { $('company').value = i.company; location.hash = 'check'; $('save').click(); };
     }
+    if (i.phase === 'open') link('Mero Share', 'https://meroshare.cdsc.com.np/', row);
+    link('Announcement', i.link, row);
   }
+  function group(title, list, box) { make('h3', title + ' (' + list.length + ')', box).className = 'gap'; if (!list.length) { make('p', 'Nothing here right now.', box).className = 'muted'; return; } const cards = make('div', '', box); cards.className = 'cards'; list.forEach(i => card(i, cards)); }
+  function draw() {
+    if (!data) return; const box = $('issue-list'); box.replaceChildren();
+    for (const [phase, title] of GROUPS) group(title, data.issues.filter(i => i.phase === phase && (!type || String(i.type).startsWith(type))).sort((a, b) => phase === 'closed' ? String(b.closes).localeCompare(String(a.closes)) : String(a.opens).localeCompare(String(b.opens))), box);
+    const wait = (data.pipeline || []).filter(p => !type || p.kind === type); if (!wait.length) return;
+    make('h3', 'Waiting for SEBON approval', box).className = 'gap'; make('p', "SEBON's latest lists of applications under review, as PDF files.", box).className = 'muted small';
+    const row = make('div', '', box); row.className = 'links'; for (const p of wait) link(p.title + ' (' + day(p.date) + ')', p.pdf || 'https://www.sebon.gov.np/', row);
+  }
+  $('issue-types').onclick = e => { const b = e.target.closest('[data-type]'); if (!b) return; type = b.dataset.type; document.querySelectorAll('[data-type]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); };
   async function issues() {
     try {
-      const d = await get('https://prazbot.prajapatijaishi.workers.dev/nepse/issues'), rank = { open: 0, upcoming: 1, closed: 2, approved: 3 };
-      const list = d.issues.filter(i => i.phase in rank).sort((a, b) => rank[a.phase] - rank[b.phase] || String(a.opens).localeCompare(String(b.opens))), open = list.filter(i => i.phase === 'open' || i.phase === 'upcoming');
-      open.forEach(card);
-      $('issue-status').textContent = open.length ? list.filter(i => i.phase === 'approved').length + ' more are approved and waiting for dates.' : 'Nothing is open or scheduled right now. ' + list.filter(i => i.phase === 'approved').length + ' issues are approved and waiting for dates.';
-      const names = new Set(list.map(i => i.company)); for (const value of names) { const o = document.createElement('option'); o.value = value; $('issue-names').append(o); }
+      const d = await get('https://prazbot.prajapatijaishi.workers.dev/nepse/issues'); if (!Array.isArray(d.issues)) throw Error(); data = d;
+      $('issue-status').textContent = d.updated ? 'Checked ' + new Date(d.updated).toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' Nepal time' : ''; draw();
+      for (const value of new Set(d.issues.map(i => i.company))) { const o = document.createElement('option'); o.value = value; $('issue-names').append(o); }
     } catch {
       try {
         const u = await get('https://raw.githubusercontent.com/Shubhamnpk/yonepse/main/data/ipo/upcoming.json');
-        for (const x of u) card({ type: 'IPO', company: x.company, units: Number(String(x.units).replace(/,/g, '')), dates: x.date_range, phase: 'announced' });
+        group('IPO announcements', u.map(x => ({ type: 'IPO', company: x.company, units: Number(String(x.units).replace(/,/g, '')), dates: x.date_range, link: x.url, phase: 'announced' })), $('issue-list')); $('issue-types').hidden = true;
         $('issue-status').textContent = 'The full list is unavailable, so this shows IPO announcements only.';
       } catch { $('issue-status').textContent = 'Issues could not be loaded right now. Try again later.'; }
     }

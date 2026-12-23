@@ -5,7 +5,7 @@ export function previewHoldings(storage,market){
  if(!Object.hasOwn(keys,market))throw Error('Unknown market');
  const raw=storage.getItem(keys[market]);if(raw===null)return null;
  if(raw.length>65536)throw Error('Guest data too large');
- const parsed=JSON.parse(raw),rows=market==='NEPAL'?parsed:parsed?.rows;
+ const parsed=JSON.parse(raw),rows=market==='NEPAL'?!Array.isArray(parsed)?null:parsed.filter(r=>r?.buy!==null):parsed?.rows; // Holdings without a purchase cost yet cannot be imported.
  if(!Array.isArray(rows)||rows.length>100)throw Error('Invalid holdings');
  const holdings=rows.map(r=>{
   if(!r||typeof r.symbol!=='string'||!r.symbol.trim()||r.symbol.length>40||/[<>\x00-\x1f]/.test(r.symbol)||![r.qty,r.buy,r.price].every(number)||r.qty<=0||r.buy<=0)throw Error('Invalid holding');
