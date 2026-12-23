@@ -1,35 +1,43 @@
-import {createAuthClient} from '/js/auth-client.mjs';
+// Listings, messages and orders kept in the signed-in account. The page stays honest when the server side is off.
+import {createAuthClient} from '../js/auth-client.mjs';
 const origin='https://api.prajapatijaishi.com.np',auth=createAuthClient(origin);
 const root=document.getElementById('cloudWorkspace');
-let owner=null,generation=0;
+let owner=null,generation=0,drafts=()=>[],money=(n,c)=>c+' '+n.toFixed(2);
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
 async function api(path,method='GET',data){
  const id=owner,g=generation;if(!id)throw Error('Sign in required');
  const r=await fetch(origin+'/v1/market/'+path,{method,credentials:'include',cache:'no-store',redirect:'error',headers:{'X-Expected-Owner':id,...(method==='POST'?{'Content-Type':'application/json'}:{})},...(method==='POST'?{body:JSON.stringify(data)}:{})});
  if(g!==generation||id!==owner)throw Error('Account changed');
  if(r.status===401||r.status===412){if(method==='POST')await refresh();throw Error('Account changed')}
- if(!r.ok)throw Error('Cloud marketplace unavailable or request rejected');
+ if(!r.ok)throw Error('The account service is unavailable or refused the request.');
  const payload=await r.json();
  if(g!==generation||id!==owner)throw Error('Account changed');
  return payload;
 }
 async function refresh(message=''){
- const g=++generation;owner=null;root.replaceChildren(el('h2','Private cloud workspace'),el('p','Checking session…'));
+ const g=++generation;owner=null;root.replaceChildren(el('p','Checking session…'));
  try{const {user}=await auth.me();if(g!==generation)return;owner=user.id;
  const [profile,listings,offers,market]=await Promise.all(['profile','my-listings','my-offers','listings'].map(p=>api(p)));
  if(g!==generation)return;
- root.replaceChildren(el('h2','Private cloud workspace'));
+ root.replaceChildren();
  const status=el('p',message);root.append(status);
- const form=document.createElement('form');
- const fields=[['display_name','Seller name'],['title','Listing title'],['platform','Platform'],['country','Country'],['category','Category'],['audience','Audience'],['price','Price'],['currency','Currency']];
- for(const [name,label] of fields){const l=el('label',label);let input;if(name==='platform'||name==='currency'){input=document.createElement('select');for(const v of name==='platform'?['Website','Digital product','TikTok','YouTube']:['NPR','USD']){const o=el('option',v);o.value=v;input.append(o)}}else{input=document.createElement('input');input.required=true;input.maxLength=100;if(name==='audience'||name==='price'){input.type='number';input.min=name==='price'?'0.01':'0';input.step=name==='price'?'0.01':'1';input.value=name==='audience'?'0':'';}}input.name=name;l.append(input);form.append(l)}
- form.elements.display_name.value=profile.profile?.display_name||user.display_name||'';
- const consent=document.createElement('input');consent.type='checkbox';consent.required=true;const l=el('label','I will verify ownership and transfer permission before publication.');l.append(consent);form.append(l);
- const b=el('button','Save private cloud draft');b.className='primary';form.append(b);root.append(form);
- form.onsubmit=async e=>{e.preventDefault();if(g!==generation||b.disabled)return;b.disabled=true;try{const x=Object.fromEntries(new FormData(form));const price=Number(x.price);if(!Number.isFinite(price)||price<=0||price>1000000)throw Error('Invalid price');await api('profile','POST',{display_name:x.display_name});if(g!==generation)return;await api('listings','POST',{title:x.title,platform:x.platform,country:x.country,category:x.category,audience:Number(x.audience),price_minor:Math.round(price*100),currency:x.currency});await refresh()}catch(err){status.textContent=err.message}finally{b.disabled=false}};
- root.append(el('h3','My cloud listings'));for(const x of listings.listings)root.append(el('p',x.title+' · '+x.currency+' '+(x.price_minor/100).toFixed(2)+' · '+x.status));
+ // Listings are written once, on the Sell page. This only copies a finished draft to the account.
+ root.append(el('h3','Copy a draft to my account'));
+ const mineLocal=drafts();
+ if(!mineLocal.length){const p=el('p','Write a draft first. '),a=el('a','Open Sell');a.href='#sell';p.append(a);root.append(p)}
+ else{
+  const form=document.createElement('form'),pick=document.createElement('select'),name=document.createElement('input'),consent=document.createElement('input');
+  for(const d of mineLocal){const o=el('option',d.title+' · '+money(d.price,d.currency));o.value=d.id;pick.append(o)}
+  name.required=true;name.maxLength=100;name.value=profile.profile?.display_name||user.display_name||'';
+  consent.type='checkbox';consent.required=true;
+  const l1=el('label','Draft'),l2=el('label','Seller name'),l3=el('label',''),b=el('button','Copy to my account');
+  l1.append(pick);l2.append(name);l3.className='check';l3.style.display='flex';l3.append(consent,'I own this and am allowed to transfer it.');b.className='primary';
+  form.append(l1,l2,l3,b);root.append(form);
+  form.onsubmit=async e=>{e.preventDefault();if(g!==generation||b.disabled)return;const x=mineLocal.find(d=>d.id===pick.value);if(!x||!name.value.trim())return;b.disabled=true;try{await api('profile','POST',{display_name:name.value.trim()});if(g!==generation)return;await api('listings','POST',{title:x.title,platform:x.platform,country:x.country,category:x.category,audience:x.audience,price_minor:Math.round(x.price*100),currency:x.currency});await refresh('Draft copied to your account.')}catch(err){status.textContent=err.message}finally{b.disabled=false}};
+ }
+ root.append(el('h3','My account listings'));for(const x of listings.listings)root.append(el('p',x.title+' · '+x.currency+' '+(x.price_minor/100).toFixed(2)+' · '+x.status));
  const titles=new Map(market.listings.map(x=>[x.id,x.title]));
- root.append(el('h3','My cloud offers'));
+ root.append(el('h3','My account offers'));
  for(const x of offers.offers)root.append(el('p',(titles.get(x.listing_id)||'Unavailable listing')+' · '+x.currency+' '+(x.amount_minor/100).toFixed(2)+' · '+x.status));
  root.append(el('h3','Approved listings'),el('p','Offer drafts are private. Saving one does not contact the seller or make a payment.'));
  const mine=new Set(listings.listings.map(x=>x.id));
@@ -65,16 +73,16 @@ async function refresh(message=''){
    notice.textContent='Saving…';
    try{
     await api('offers','POST',{listing_id:item.id,amount_minor:Math.round(input.valueAsNumber*100),currency:item.currency});
-    if(g===generation)await refresh('Offer saved to My cloud offers.');
+    if(g===generation)await refresh('Offer saved to My account offers.');
    }catch{
-    notice.textContent='Could not confirm the save. Check My cloud offers before trying again.';
+    notice.textContent='Could not confirm the save. Check My account offers before trying again.';
    }finally{save.disabled=false}
   };
  }
  if(!cards.childElementCount)cards.append(el('p','No approved listings available for offers yet.'));
- try{await addCommerce(g,cards,market.listings.filter(x=>!mine.has(x)))}
+ try{await addCommerce(g,cards,market.listings.filter(x=>!mine.has(x.id)))}
  catch{if(g===generation)root.append(el('p','Messaging and checkout are temporarily unavailable.'))}
- }catch{if(g===generation)root.replaceChildren(el('h2','Private cloud workspace'),el('p',owner?'Cloud marketplace is not enabled or is temporarily unavailable.':'Sign in using your existing Account to access cloud drafts.'))}
+ }catch{if(g===generation)root.replaceChildren(el('p',owner?'Account listings are not switched on yet. Your drafts, saved items and offers are safe in this browser.':'Sign in to check for listings saved in your account. Everything else on PrazMarket works without signing in.'))}
 }
 async function addCommerce(g,cards,availableItems){
  const activity=await api('activity');
@@ -154,7 +162,7 @@ async function addCommerce(g,cards,availableItems){
    label.textContent='Checking payment with Khalti…';
    try{await verify()}catch{label.textContent='Unconfirmed. Check status again before paying.'}
    if(g!==generation)return;
-   history.replaceState(null,'',location.pathname+'#buyer');
+   history.replaceState(null,'',location.pathname+'#account');
    card.scrollIntoView({block:'center'});
   }
  }
@@ -183,10 +191,14 @@ function clearWorkspace(){
  owner=null;
  root.replaceChildren();
 }
-window.addEventListener('pagehide',clearWorkspace);
-window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden)clearWorkspace();
- else refresh();
-});
-refresh();
+export function start(getDrafts,format){
+ drafts=getDrafts;money=format;
+ window.addEventListener('pagehide',clearWorkspace);
+ window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+ window.addEventListener('hashchange',()=>{if(location.hash==='#account')refresh()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)clearWorkspace();
+  else refresh();
+ });
+ return refresh();
+}
