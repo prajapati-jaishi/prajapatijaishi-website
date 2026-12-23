@@ -50,6 +50,7 @@ input[type=range]{padding:0;min-height:32px;accent-color:var(--red);background:n
 .yr .bb i{display:block;height:100%}
 .yr .r{text-align:right;font-variant-numeric:tabular-nums}
 .yr.h{font-weight:700;color:var(--soft);font-size:14px}
+.notes{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 56px;color:var(--soft);font-size:16px}.notes h2{font-size:24px;color:var(--ink);margin-top:28px}.notes h3{font-size:19px;margin-top:20px}.notes table{width:100%;border-collapse:collapse}.notes td{padding:9px 0;border-bottom:1px solid var(--line)}.notes p,.notes li{max-width:72ch}.notes ul{padding-left:1.3em}.eg{overflow-x:auto;max-width:720px;margin:12px 0 16px;color:var(--ink)}.notes h3{color:var(--ink)}.eg th{font-size:14px;vertical-align:bottom;padding:9px 0;border-bottom:1px solid var(--line)}.eg :is(td,th):first-child{text-align:left}.eg :is(td,th){padding-right:14px}.eg :is(td,th):last-child{padding-right:0}.eg td:not(:first-child){white-space:nowrap}.eg :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="/css/site-menu.css?v=2"></head>
 <body>
@@ -103,8 +104,38 @@ input[type=range]{padding:0;min-height:32px;accent-color:var(--red);background:n
   <div id="years"></div>
 </section>
 
+<section class="notes">
+  <h2 id="what-an-emi-is">What an EMI is</h2>
+<p>EMI means equated monthly instalment. You pay the same amount each month, but the mix changes. Interest is charged on what you still owe, so the first payments are mostly interest and the last ones are mostly principal.</p>
+<h2 id="example-rs-50-lakh-home-loan">Example: Rs 50 lakh home loan</h2>
+<p>You borrow Rs 50,00,000 at 9.5% for 20 years. The EMI is Rs 46,607.</p>
+<p>In the first month, about Rs 39,583 of that is interest and only Rs 7,024 reduces the loan. After a full year of payments you still owe Rs 49,11,953. Over 20 years you pay Rs 61,85,574 in interest, which is more than you borrowed.</p>
+<h2 id="three-ways-to-change-the-cost">Three ways to change the cost</h2>
+<div class="eg"><table><thead><tr><th>Plan</th><th>Monthly payment</th><th>Total interest</th></tr></thead><tbody><tr><td>20 years</td><td>Rs 46,607</td><td>Rs 61,85,574</td></tr><tr><td>20 years, plus Rs 5,000 extra</td><td>Rs 51,607</td><td>Rs 45,34,111</td></tr><tr><td>15 years</td><td>Rs 52,211</td><td>Rs 43,98,022</td></tr></tbody></table></div>
+<p>Paying Rs 5,000 extra saves Rs 16,51,463 in interest and clears the loan 4 years and 7 months sooner. A 15-year loan saves a little more, but the higher payment is a promise to the bank. With the extra payment, you can usually stop in a difficult month.</p>
+<h2 id="if-the-interest-rate-goes-up">If the interest rate goes up</h2>
+<p>Many home loans in Nepal have a rate that can change. If the same 20-year loan cost 10.5% instead of 9.5%, the EMI would be Rs 49,919, which is Rs 3,312 more each month. Try a rate one or two points higher before you decide how much to borrow.</p>
+<h2 id="questions-to-ask-the-bank">Questions to ask the bank</h2>
+<ul>
+<li>Is the rate fixed or can it change, and how often?</li>
+<li>When the rate rises, does the EMI go up or does the loan run longer?</li>
+<li>Is there a charge for paying early, in part or in full?</li>
+<li>What are the processing, valuation and insurance costs? They are not included here.</li>
+</ul>
+<h2 id="common-questions">Common questions</h2>
+<h3>Is it better to keep a longer loan and pay extra?</h3>
+<p>It gives you more freedom, because the required payment stays low. It only works if you really make the extra payments and the bank applies them to the principal. Ask for that in writing.</p>
+<h3>Why is the bank's EMI slightly different?</h3>
+<p>Banks may count interest by day, round the instalment or start on a different date. Small differences are normal. Ask for the repayment schedule if the gap is large.</p>
+<h3>How long can a home loan be in Nepal?</h3>
+<p>It depends on the bank, your age and your income. In December 2026, Nepal Rastra Bank <a href="https://www.sharesansar.com/newsdetail/nrb-allows-up-to-40-year-home-loans-for-first-time-buyers-and-builders-2026-12-17">allowed terms of up to 40 years</a> for some first-time buyers. A longer term lowers the EMI but raises the total interest.</p>
+<h3>Can I use this for a car or personal loan?</h3>
+<p>Yes. Use the buttons above for an example, then enter your own amount, rate and term. It works in Nepali rupees, US dollars and Indian rupees.</p>
+<p>These results are estimates, not a loan offer or financial advice.</p>
+</section>
+
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+  <span>Built by Prajapati Jaishi</span><span><a href="../../index.html#apps">More apps</a> · <a href="../../about/index.html">About</a> · <a href="../../contact/index.html">Contact</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
 </div></footer>
 
 <script>
