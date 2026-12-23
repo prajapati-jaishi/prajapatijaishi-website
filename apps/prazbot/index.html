@@ -99,7 +99,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .bubble blockquote{border-left:4px solid var(--gold);margin:.5em 0;padding:.2em .8em;color:var(--soft)}.bubble hr{border:0;border-top:1px solid var(--line)}
 .starred{outline:2px solid #f5b70088}.msg.user .acts button{background:#ffffff22;color:#fff;border-color:#ffffff55}
 .preset{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
+.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
 @media(max-width:640px){.bar .grow{display:none}.bar{padding:10px 12px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script>
@@ -112,7 +112,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 
 <section class="band head"><div class="wrap" style="max-width:1180px">
   <h1><span class="bot" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="#fff"/><circle cx="14.5" cy="13" r="1.6" fill="#fff"/><path d="M12 7V4M10 4h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>PrazBot</h1>
-  <p>One fast PrazBot Agent. Many AI engines work silently behind it — you just ask, and it answers.</p>
+  <p>One fast PrazBot Agent with conversation context. It uses PrazBot’s own unified AI engines — not Muse/Mate, which cannot be embedded here without separate API access and a key.</p>
 </div></section>
 
 <main class="shell">
@@ -128,7 +128,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <select id="imodel" aria-label="Internal image engine" hidden></select><span class="agentstatus" title="Unified agent ready"><span class="pulse"></span><b>PrazBot Agent</b></span>
     <span class="grow"></span>
     <button type="button" class="iconbtn" id="speakToggle" aria-pressed="false" title="Read replies aloud">🔊<span class="sr">Read replies aloud</span></button>
-    <button type="button" class="iconbtn" id="newChat" title="Start a new chat">＋ New</button>
+    <button type="button" class="iconbtn" id="continueChat" title="Continue this conversation with context">↩ Continue</button><button type="button" class="iconbtn" id="newChat" title="Start a new chat; profile memory stays">＋ New chat</button>
   </div>
   <div class="picks" id="picks" hidden>
     <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Fastest 5</button><button type="button" data-pick="none">Clear</button></div>
@@ -151,11 +151,16 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <input type="file" id="importInput" hidden accept=".json,application/json">
     <div class="preset" id="imagePresets" hidden><span style="align-self:center;color:var(--soft)">Style:</span></div>
     <div id="routeInfo" role="status">⚡ Agent ready — instant response, internal fast-lane routing, cache and Hugging Face tools combined.</div>
+    <div class="contextmeter" id="contextMeter" role="status" aria-live="polite"></div>
+    <div class="modelnote">Model note: PrazBot uses its own unified engines. Muse/Mate is a separate assistant and is not embedded in this website without API access/a key, so PrazBot will not pretend to be Muse.</div>
   </div>
   <div class="panel" id="memoryPanel" hidden>
-    <b>Conversation memory summary</b> <span style="color:var(--soft)">Saved only in this browser. Included as context so PrazBot remembers goals and preferences.</span>
-    <textarea id="memoryText" placeholder="Example: User is Nepali, likes short practical answers, works on Kids Hero Team and NEPSE…"></textarea>
-    <div class="row"><button type="button" class="smallbtn" id="memorySave">Save memory</button><button type="button" class="smallbtn" id="memoryAuto">✨ Summarize chat into memory</button><button type="button" class="smallbtn" id="memoryClear">Clear</button></div>
+    <b>Context & memory</b> <span style="color:var(--soft)">Saved only in this browser and sent with each chat request: profile memory + rolling summary of older messages + the last 16 messages.</span>
+    <label for="profileText"><b>Your profile / preferences</b> <span style="color:var(--soft)">Kept across New chat</span></label>
+    <textarea id="profileText" placeholder="Example: I am Prajapati, Nepali, prefer short practical Roman Nepali + English answers, working on Kids Hero Team and NEPSE…"></textarea>
+    <label for="memoryText"><b>Rolling conversation summary</b> <span style="color:var(--soft)">Auto-updated for older messages; you can edit it</span></label>
+    <textarea id="memoryText" placeholder="Older conversation summary will appear here automatically…"></textarea>
+    <div class="row"><button type="button" class="smallbtn" id="memorySave">Save profile + summary</button><button type="button" class="smallbtn" id="memoryAuto">✨ AI summarize older chat</button><button type="button" class="smallbtn" id="memoryClear">Clear summary</button><button type="button" class="smallbtn" id="profileClear">Clear profile</button></div>
   </div>
   <div class="panel" id="hfPanel" hidden>
     <b>🤗 Hugging Face combined</b> <span style="color:var(--soft)">Search live public Models & Spaces. PrazBot chat/image/voice stays inside this page; external Spaces open separately and never receive your chat.</span>
@@ -178,7 +183,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
   <div><h3>One agent, instant start</h3><p>PrazBot replies immediately, races internal engines in the background, cancels slow lanes, and caches repeat answers. No model picker, no waiting room.</p></div>
   <div><h3>Why it was slow</h3><p>The free API returns the full answer at once, not word-by-word. Some engines queue or hang, and old compare/merge waited for every answer. The agent now uses staggered racing, timeouts and cache.</p></div>
   <div><h3>Pictures and voice</h3><p>Make an image from a description, speak your question with the mic, and turn on 🔊 to hear replies.</p></div>
-  <div><h3>Private and free</h3><p>No sign-up. Your chat stays in this browser and is not stored on any server. Don't share passwords or personal details.</p></div>
+  <div><h3>Context that follows you</h3><p>Each request includes your editable profile, a rolling summary of older messages, and the last 16 messages, so follow-ups like “make it shorter” or “what about Nepal?” keep the topic. New chat clears the conversation summary; profile memory stays until you clear it.</p></div><div><h3>Private and free</h3><p>No sign-up. Chat history and memory are saved in this browser; messages are sent to PrazBot’s AI engines to answer. Don't share passwords or personal details.</p></div>
   <div><h3>Smart tools</h3><p>Research, code, translate, math, planning, prompt enhancer, file analysis, memory summary, starred answers, search, export and fact-check.</p></div><div><h3>Hugging Face inside</h3><p>Search live Hugging Face Models and Spaces for image, voice, translation and video tools without leaving PrazBot.</p></div>
 </section>
 
@@ -220,6 +225,9 @@ let speakOn = store.get('speak', false);
 let busy = false;
 let settings = store.get('settings', {smart:'auto',lang:'auto',length:'balanced',citations:true});
 let memorySummary = store.get('memorySummary','');
+let profileMemory = store.get('profileMemory','');
+let rollingSummaryHash = store.get('rollingSummaryHash','');
+let summaryBusy=false;
 let starOnly=false, searchTerm='';
 view.forEach((v,i)=>{ if(!v.id) v.id='m'+Date.now()+'-'+i; });
 const $id=id=>document.getElementById(id);
@@ -267,7 +275,7 @@ function md(src) {
 }
 
 // ---------- drawing ----------
-function save() { store.set('history', history.slice(-24)); store.set('view', view.slice(-40)); }
+function save() { store.set('history', history.slice(-80)); store.set('view', view.slice(-80)); store.set('memorySummary',memorySummary); store.set('profileMemory',profileMemory); store.set('rollingSummaryHash',rollingSummaryHash); updateContextMeter(); }
 function scroll() { log.scrollTop = log.scrollHeight; }
 function acts(text, v) {
   return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">🔊 Listen</button><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
@@ -329,7 +337,9 @@ function redraw() {
   scroll();
 }
 function starterFor(text,task){
- const topic=text.replace(/\s+/g,' ').slice(0,90);
+ const prior=[...history].reverse().find(m=>m.role==='user'&&m.content!==text);
+ const follow=/^(it|that|this|they|them|he|she|more|shorter|longer|why|how|what about|and|also|continue|yes|ok)\b/i.test(text.trim())||text.trim().split(/\s+/).length<=5;
+ const topic=(follow&&prior?prior.content:text).replace(/\s+/g,' ').slice(0,90);
  const map={research:`Got it. I’ll separate confirmed facts, scenarios and uncertainty for “${topic}”.`,code:'Got it. I’ll give working code first, then the key explanation and a test.',math:'Got it. I’ll show the formula, steps and final answer.',translate:'Got it. I’ll translate naturally and add useful word notes.',plan:'Got it. I’ll turn this into a practical step-by-step plan.',business:'Got it. I’ll focus on customers, numbers, risks and next action.',kids:'Got it. I’ll explain it simply with a fun example.',write:'Got it. I’ll write a natural, ready-to-use version.',explain:`Got it. I’ll explain “${topic}” simply, with an example.`};
  return map[task]||map.explain;
 }
@@ -349,6 +359,60 @@ async function reveal(el,text){
  await new Promise(done=>{const tick=()=>{i=Math.min(words.length,i+step);el.innerHTML=md(words.slice(0,i).join(''));scroll();if(i<words.length)setTimeout(tick,16);else done();};tick();});
 }
 
+
+// ---------- conversation context ----------
+const CONTEXT_RECENT=16;
+function cleanContextText(t,max=260){return String(t||'').replace(/\s+/g,' ').trim().slice(0,max);}
+function localRollingSummary(older){
+  if(!older.length)return '';
+  // Extractive, instant and deterministic: preserve the user's asks/decisions and key assistant outcomes.
+  const lines=[];
+  for(const m of older){
+    const txt=cleanContextText(m.content, m.role==='user'?220:180);
+    if(!txt)continue;
+    if(m.role==='user')lines.push('User asked/decided: '+txt);
+    else if(lines.length<14)lines.push('PrazBot answered: '+txt);
+    if(lines.length>=14)break;
+  }
+  return lines.join('\n').slice(0,2400);
+}
+function ensureRollingSummary(){
+  const older=history.slice(0,-CONTEXT_RECENT);
+  if(!older.length)return false;
+  const h=hashText(older.map(m=>m.role+':'+m.content).join('\n'));
+  if(h===rollingSummaryHash&&memorySummary)return false;
+  // Do not silently overwrite a hand-edited summary unless older context has materially grown.
+  const previousCount=Number(store.get('rollingSummaryCount',0));
+  if(memorySummary&&older.length<previousCount+4&&rollingSummaryHash){rollingSummaryHash=h;return false;}
+  memorySummary=localRollingSummary(older); rollingSummaryHash=h; store.set('rollingSummaryCount',older.length);
+  const box=$id('memoryText'); if(box)box.value=memorySummary;
+  return true;
+}
+function contextStats(){
+  const recent=Math.min(history.length,CONTEXT_RECENT);
+  const older=Math.max(0,history.length-CONTEXT_RECENT);
+  return {total:history.length,recent,older,summary:!!memorySummary.trim(),profile:!!profileMemory.trim()};
+}
+function updateContextMeter(){
+  const el=$id('contextMeter'); if(!el)return; const c=contextStats();
+  el.innerHTML=`<span class="contextpill">🧠 <b>Context on</b></span><span class="contextpill">${c.recent} recent message${c.recent===1?'':'s'} sent</span><span class="contextpill">${c.older?c.older+' older summarized':'no older summary needed yet'}</span><span class="contextpill">profile memory ${c.profile?'on':'off'}</span><span class="contextpill">rolling summary ${c.summary?'on':'off'}</span><span>${c.total?'Continuing this chat — follow-ups keep the topic.':'New chat — ask the first question.'}</span>`;
+}
+// CONTEXT_TEST_START
+function buildContextMessages(systemContent,hist){
+  return [{role:'system',content:systemContent},...(hist||[]).slice(-16).map(m=>({role:m.role,content:m.content}))];
+}
+// CONTEXT_TEST_END
+async function aiSummarizeOlder(force=false){
+  const older=history.slice(0,-CONTEXT_RECENT);
+  if(summaryBusy||(!force&&older.length<8))return;
+  const source=older.length?older:history;
+  if(!source.length)return;
+  summaryBusy=true;
+  try{
+    const r=await raceChat([{role:'system',content:'Summarize older conversation into compact rolling context for future follow-ups. Preserve names, topics, user goals, decisions, numbers, unresolved questions and preferences. Resolve pronouns where possible. Max 220 words. No passwords/secrets. Output summary only.'},{role:'user',content:(memorySummary?'Existing summary:\n'+memorySummary+'\n\n':'')+source.map(h=>h.role+': '+h.content).join('\n').slice(0,10000)}],'research','summarize older conversation');
+    if(r&&r.text&&r.text.trim()){memorySummary=r.text.trim();rollingSummaryHash=hashText(older.map(m=>m.role+':'+m.content).join('\n'));store.set('rollingSummaryCount',older.length);const box=$id('memoryText');if(box)box.value=memorySummary;save();}
+  }catch{}finally{summaryBusy=false;updateContextMeter();}
+}
 
 // ---------- smart routing / prompt logic ----------
 function classify(text){
@@ -384,9 +448,9 @@ function systemPrompt(task){
   const len={short:'Answer briefly, ideally under 120 words unless code/table needs more.',balanced:'Answer clearly in a balanced length, with headings/bullets when useful.',detailed:'Answer in detail with steps, examples and caveats.',deep:'Do deep structured analysis: summary, evidence, scenarios, risks, conclusion. Clearly mark uncertainty.'}[settings.length];
   const lang=settings.lang==='auto'?'Reply in the same language as the user. If Roman Nepali, reply natural Roman Nepali + English mix.':'Reply in '+settings.lang+'.';
   const taskGuide={research:'Research style: direct answer first, key facts, dates/numbers, scenarios, uncertainty. Ask for sources/citations: name likely authoritative sources and say if live verification is needed; never invent URLs.',explain:'Teach simply: intuition first, step-by-step, one real example, common mistake, quick recap.',code:'Code carefully: working code first, explain key parts, edge cases, test example. Use fenced code blocks with language.',write:'Write naturally, human, specific. Offer one strong version, not generic filler.',translate:'Translate naturally, preserve meaning/tone, then brief word notes if helpful.',math:'Solve step by step, show formula, units, final answer clearly. Double-check arithmetic.',plan:'Make practical plan: goal, timeline, steps, checklist, risks, next action today.',business:'Business practical: customer, offer, numbers/assumptions, risks, next steps. No guaranteed profit claims.',kids:'Kids learning: very simple words, fun example, question at end, safe and encouraging.'}[task]||'';
-  return `You are PrazBot Advanced, a helpful AI assistant for Prajapati Jaishi website. ${lang} ${len} ${taskGuide} Be specific and natural, avoid filler like "as an AI". Use markdown tables/code when useful. If facts may be current or uncertain, say what needs verification and suggest authoritative sources; do not fabricate citations, prices, dates or links. For medical/legal/financial topics give general information and risks, not personal professional advice.${memorySummary?'\nConversation memory summary: '+memorySummary:''}`;
+  return `You are PrazBot Agent, a helpful AI assistant for Prajapati Jaishi website, powered by PrazBot's own unified engines. Do not claim to be Muse, Mate, ChatGPT or any other named assistant. ${lang} ${len} ${taskGuide} Be specific and natural, avoid filler like "as an AI". Use markdown tables/code when useful. If facts may be current or uncertain, say what needs verification and suggest authoritative sources; do not fabricate citations, prices, dates or links. For medical/legal/financial topics give general information and risks, not personal professional advice.\n\nCONTEXT RULES: The messages after this system prompt are the real recent conversation, in order. Treat the latest user message as a follow-up to that conversation unless they clearly change topic. Resolve pronouns and references such as it, that, this, they, he/she, more, shorter, longer, why, what about X, and continue using the prior topic, names, numbers and decisions. Do not ask the user to repeat context that is already present. If a reference is truly ambiguous, state your best interpretation briefly and answer.\n${profileMemory?'User profile/preferences (editable memory): '+profileMemory+'\n':''}${memorySummary?'Rolling summary of older conversation: '+memorySummary:''}`;
 }
-function apiMessages(task){ return [{role:'system',content:systemPrompt(task)},...history.slice(-8)]; }
+function apiMessages(task){ ensureRollingSummary(); return buildContextMessages(systemPrompt(task),history); }
 function downloadText(name,text,type='text/plain'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
 // ---------- API ----------
@@ -430,25 +494,27 @@ async function raceChat(messages,task,text){
  }
 }
 function hashText(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
-function cacheKey(text,task){return hashText([text.trim().toLowerCase(),task,settings.lang,settings.length,memorySummary].join('|'));}
-function cacheGet(text,task){
- if(/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return null;
- const all=store.get('answerCache',{}); const hit=all[cacheKey(text,task)];
+function cacheKey(text,task,contextHash=''){return hashText([text.trim().toLowerCase(),task,settings.lang,settings.length,profileMemory,memorySummary,contextHash].join('|'));}
+function cacheGet(text,task,hadContext=false){
+ // Never reuse an answer inside a conversation: the same words can mean something different after prior turns.
+ if(hadContext||/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return null;
+ const all=store.get('answerCache',{}); const hit=all[cacheKey(text,task,'first-message')];
  return hit&&Date.now()-hit.at<86400000?hit:null;
 }
-function cacheSet(text,task,r){
- if(/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return;
- const all=store.get('answerCache',{}); all[cacheKey(text,task)]={at:Date.now(),text:r.text};
+function cacheSet(text,task,r,hadContext=false){
+ if(hadContext||/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return;
+ const all=store.get('answerCache',{}); all[cacheKey(text,task,'first-message')]={at:Date.now(),text:r.text};
  const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at); keys.slice(30).forEach(k=>delete all[k]); store.set('answerCache',all);
 }
 
 async function ask(text, displayText) {
   const task=currentTask(text); updateRoute(text); const started=performance.now();
-  history.push({ role: 'user', content: text });
+  const hadContext=history.length>0;
+  history.push({ role: 'user', content: text }); ensureRollingSummary(); updateContextMeter();
   view.push({ id:'m'+Date.now(), type: 'user', text: displayText||text });
   if (log.querySelector('.empty')) log.innerHTML = '';
   log.appendChild(renderItem(view[view.length - 1])); save(); scroll();
-  const cached=cacheGet(text,task);
+  const cached=cacheGet(text,task,hadContext);
   if(cached){
     const r={id:'agent',ok:true,text:cached.text,ms:Math.max(1,Math.round(performance.now()-started)),cached:true};
     history.push({role:'assistant',content:r.text}); view.push({id:'m'+Date.now()+'b',type:'bot',r,task});
@@ -462,7 +528,7 @@ async function ask(text, displayText) {
     history.push({role:'assistant',content:r.text});
     const item={id:'m'+Date.now()+'b',type:'bot',r,task}; view.push(item);
     p._stop&&p._stop(); const el=renderItem(item); p.replaceWith(el);
-    const bubble=el.querySelector('[data-text]'); await reveal(bubble,r.text); cacheSet(text,task,r); save(); scroll(); speakAuto(r.text);
+    const bubble=el.querySelector('[data-text]'); await reveal(bubble,r.text); cacheSet(text,task,r,hadContext); save(); scroll(); speakAuto(r.text); aiSummarizeOlder(false);
     if(wantsDeep){
       // Background deep pass: user already has a useful answer; improve it without blocking.
       (async()=>{try{
@@ -472,7 +538,7 @@ async function ask(text, displayText) {
           item.r={...item.r,text:better.text,deepening:false,improved:true,ms:Math.round(performance.now()-started)};
           const hi=history.map(h=>h.role).lastIndexOf('assistant'); if(hi>=0)history[hi].content=better.text;
           const cur=log.querySelector(`[data-id="${item.id}"]`); if(cur)cur.replaceWith(renderItem(item));
-          cacheSet(text,task,item.r); save();
+          cacheSet(text,task,item.r,hadContext); save();
         }else{item.r.deepening=false;const cur=log.querySelector(`[data-id="${item.id}"]`);if(cur)cur.replaceWith(renderItem(item));save();}
       }catch{item.r.deepening=false;const cur=log.querySelector(`[data-id="${item.id}"]`);if(cur)cur.replaceWith(renderItem(item));save();}})();
     }
@@ -565,10 +631,15 @@ function setMode(m) {
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
+$('#continueChat').onclick = () => { setMode('chat'); updateContextMeter(); $id('routeInfo').textContent=history.length?'↩ Continuing this chat with profile, rolling summary and last 16 messages as context.':'No previous chat yet — your first question starts the context.'; q.focus(); scroll(); };
 $('#newChat').onclick = () => {
   if (mode === 'image') view = view.filter(v => !(v.type === 'image' || (v.type === 'user' && v.img)));
-  else { history = []; view = view.filter(v => v.type === 'image' || (v.type === 'user' && v.img)); }
-  save(); redraw(); q.focus();
+  else {
+    if(history.length&&!confirm('Start a new chat? Conversation and rolling summary will clear. Your profile memory will stay.'))return;
+    history = []; memorySummary=''; rollingSummaryHash=''; store.set('rollingSummaryCount',0); $id('memoryText').value='';
+    view = view.filter(v => v.type === 'image' || (v.type === 'user' && v.img));
+  }
+  save(); redraw(); updateContextMeter(); q.focus();
 };
 const st = $('#speakToggle');
 st.setAttribute('aria-pressed', String(speakOn));
@@ -609,21 +680,22 @@ $id('lang').onchange=e=>{settings.lang=e.target.value;saveSettings();updateRoute
 $id('lengthSel').onchange=e=>{settings.length=e.target.value;saveSettings();updateRoute();};
 $id('historySearch').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();redraw();});
 $id('starFilter').onclick=e=>{starOnly=!starOnly;e.currentTarget.setAttribute('aria-pressed',String(starOnly));redraw();};
-$id('memoryText').value=memorySummary;
+$id('memoryText').value=memorySummary; $id('profileText').value=profileMemory; updateContextMeter();
 $id('memoryBtn').onclick=e=>{const p=$id('memoryPanel');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));};
-$id('memorySave').onclick=()=>{memorySummary=$id('memoryText').value.trim();store.set('memorySummary',memorySummary);$id('routeInfo').textContent='Memory saved in this browser.';};
-$id('memoryClear').onclick=()=>{memorySummary='';$id('memoryText').value='';store.set('memorySummary','');};
-$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; try{ const r=await raceChat([{role:'system',content:'Summarize this conversation into compact memory: user goals, preferences, facts, ongoing projects, decisions. Max 180 words. No passwords/secrets.'},{role:'user',content:history.map(h=>h.role+': '+h.content).join('\n').slice(0,9000)}],'research','summarize'); const txt=r.text; memorySummary=txt;$id('memoryText').value=txt;store.set('memorySummary',txt);}catch(err){alert(err.message);}finally{e.target.disabled=false;e.target.textContent='✨ Summarize chat into memory';} };
-$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const r=await raceChat([{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Add context, desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+'\nPrompt: '+text}],task,text); if(r.ok){q.value=r.text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
+$id('memorySave').onclick=()=>{memorySummary=$id('memoryText').value.trim();profileMemory=$id('profileText').value.trim();save();$id('routeInfo').textContent='Profile + rolling summary saved and will be included in context.';};
+$id('memoryClear').onclick=()=>{memorySummary='';rollingSummaryHash='';store.set('rollingSummaryCount',0);$id('memoryText').value='';save();};
+$id('profileClear').onclick=()=>{profileMemory='';$id('profileText').value='';save();};
+$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; ensureRollingSummary(); await aiSummarizeOlder(true); e.target.disabled=false;e.target.textContent='✨ AI summarize older chat'; };
+$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const prior=history.slice(-6).map(m=>m.role+': '+m.content).join('\n'); const r=await raceChat([{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Resolve pronouns using the recent conversation context when present. Add desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+(prior?'\nRecent context:\n'+prior:'')+'\nPrompt: '+text}],task,text); if(r.ok){q.value=r.text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
 function analyzeLocalFile(name,text){ const lines=text.split(/\n/).length, words=text.trim()?text.trim().split(/\s+/).length:0; const nums=(text.match(/-?\d+(?:\.\d+)?/g)||[]).length; return `File: ${name}\nLocal analysis: ${text.length} characters, ${words} words, ${lines} lines, ${nums} numbers found.`; }
 async function handleFile(file){ if(!file)return; const text=(await file.text()).slice(0,30000); q.value=(q.value?q.value+'\n\n':'Analyze this file and summarize key points, important numbers, risks and next actions.\n\n')+analyzeLocalFile(file.name,text)+'\n\n--- FILE CONTENT ---\n'+text; grow();updateRoute();q.focus(); }
 $id('attachBtn').onclick=()=>{ if(mode==='image'){alert('Switch to Chat to analyze a file.');return;} $id('fileInput').click(); };
 $id('fileInput').onchange=e=>handleFile(e.target.files[0]);
 q.addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])][0]; if(f){e.preventDefault();handleFile(f);} });
 form.addEventListener('dragover',e=>e.preventDefault()); form.addEventListener('drop',e=>{e.preventDefault();handleFile(e.dataTransfer.files[0]);});
-$id('exportBtn').onclick=()=>{ downloadText('prazbot-chat.json',JSON.stringify({exportedAt:new Date().toISOString(),history,view:view.map(v=>v.type==='image'?{...v,src:''}:v),memorySummary,settings},null,2),'application/json'); downloadText('prazbot-chat.md','# PrazBot chat\n\n'+view.map(v=>v.type==='user'?'## You\n'+v.text:v.type==='bot'&&v.r.ok?'## PrazBot\n'+v.r.text:v.type==='compare'?'## PrazBot Agent\n'+(v.merged||(v.results.find(r=>r.ok)||{}).text||''):'').filter(Boolean).join('\n\n'),'text/markdown'); };
+$id('exportBtn').onclick=()=>{ downloadText('prazbot-chat.json',JSON.stringify({exportedAt:new Date().toISOString(),history,view:view.map(v=>v.type==='image'?{...v,src:''}:v),memorySummary,profileMemory,settings},null,2),'application/json'); downloadText('prazbot-chat.md','# PrazBot chat\n\n'+view.map(v=>v.type==='user'?'## You\n'+v.text:v.type==='bot'&&v.r.ok?'## PrazBot\n'+v.r.text:v.type==='compare'?'## PrazBot Agent\n'+(v.merged||(v.results.find(r=>r.ok)||{}).text||''):'').filter(Boolean).join('\n\n'),'text/markdown'); };
 $id('importBtn').onclick=()=>$id('importInput').click();
-$id('importInput').onchange=async e=>{ try{ const d=JSON.parse(await e.target.files[0].text()); if(Array.isArray(d.history))history=d.history; if(Array.isArray(d.view))view=d.view; memorySummary=d.memorySummary||memorySummary; $id('memoryText').value=memorySummary; save();store.set('memorySummary',memorySummary);redraw(); }catch{alert('Could not import that file.');} };
+$id('importInput').onchange=async e=>{ try{ const d=JSON.parse(await e.target.files[0].text()); if(Array.isArray(d.history))history=d.history; if(Array.isArray(d.view))view=d.view; memorySummary=d.memorySummary||memorySummary; profileMemory=d.profileMemory||profileMemory; $id('memoryText').value=memorySummary; $id('profileText').value=profileMemory; ensureRollingSummary(); save();redraw();updateContextMeter(); }catch{alert('Could not import that file.');} };
 // image presets
 let imagePreset='';
 ['Photorealistic','Cinematic','Watercolour','Kids cartoon','Nepali village','Poster','3D render','Minimal logo'].forEach(name=>{ const b=document.createElement('button');b.type='button';b.className='smallbtn';b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{imagePreset=imagePreset===name?'':name;[...$id('imagePresets').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===imagePreset)));};$id('imagePresets').appendChild(b); });
@@ -663,7 +735,7 @@ $id('hfType').onchange=()=>hfSearch();
 // ---------- start ----------
 $('#yr').textContent = new Date().getFullYear();
 buildPickers();
-setMode('chat'); updateRoute();
+ensureRollingSummary(); setMode('chat'); updateRoute(); updateContextMeter();
 if (!API) { notice.hidden = false; notice.textContent = 'PrazBot is being set up and will start answering soon.'; }
 else { fetch(API + '/models',{cache:'force-cache'}).then(r => r.json()).then(d => {
   if (d.models?.length) MODELS = d.models.map(m=>({id:m.id,name:'PrazBot Agent',maker:'internal'}));
