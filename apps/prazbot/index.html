@@ -102,7 +102,9 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .toolsbar[hidden],.preset[hidden]{display:none}
 .preset{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}.preset button{flex:none}
 .acts details[open]{display:contents}.acts summary{list-style:none;font-size:13px;min-height:34px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer;display:inline-flex;align-items:center}.acts summary::-webkit-details-marker{display:none}.acts .more{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:96px}}
+.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}.toolgrid>*{display:flex;flex-direction:column;justify-content:flex-start;font:inherit;text-align:left;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.toolgrid>*:hover,.toolgrid>[aria-pressed=true]{border-color:var(--red)}.toolgrid b{display:block}.toolgrid small{color:var(--soft)}
+.hfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.hfbar .grow{flex:1}.hfbar a{text-decoration:none;display:inline-flex;align-items:center}#hfFrameTip{color:var(--soft);font-size:14px;margin:6px 0}#hfFrameSlot iframe{width:100%;height:min(75vh,680px);border:1.5px solid var(--line);border-radius:12px;background:#fff;display:block}.hfmore{margin-top:12px}.hfmore summary{cursor:pointer;font-weight:650;min-height:36px}
+.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:96px}}
 @media(max-width:640px){.bar{padding:10px 12px;gap:6px;flex-wrap:nowrap}.bar .iconbtn{padding:0 8px;white-space:nowrap}.composer{gap:6px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script>
@@ -161,10 +163,17 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <div class="row"><button type="button" class="smallbtn" id="memorySave">Save profile + summary</button><button type="button" class="smallbtn" id="memoryAuto">✨ AI summarize older chat</button><button type="button" class="smallbtn" id="memoryClear">Clear summary</button><button type="button" class="smallbtn" id="profileClear">Clear profile</button></div>
   </div>
   <div class="panel" id="hfPanel" hidden>
-    <b>🤗 Hugging Face combined</b> <span style="color:var(--soft)">Search live public Models & Spaces. PrazBot chat/image/voice stays inside this page; external Spaces open separately and never receive your chat.</span>
+    <b>🤗 Hugging Face tools</b> <span style="color:var(--soft)">Free tools made by others. ↗ opens a new page.</span>
+    <div class="toolgrid" id="hfTools"></div>
+    <div id="hfFrameBox" hidden>
+      <div class="hfbar"><b id="hfFrameName"></b><span class="grow"></span><a id="hfFrameLink" class="smallbtn" target="_blank" rel="noopener noreferrer">Full page ↗</a><button type="button" class="smallbtn" id="hfFrameClose">✕ Close</button></div>
+      <p id="hfFrameTip"></p>
+      <div id="hfFrameSlot"></div>
+    </div>
+    <details class="hfmore"><summary>Search more on Hugging Face</summary>
     <div class="row"><input class="search" id="hfSearch" type="text" placeholder="Search Hugging Face: image, voice, Nepali, video…" aria-label="Search Hugging Face" style="flex:1 1 220px;min-height:44px;padding:6px 10px"><select id="hfType" aria-label="Hugging Face type"><option value="spaces">Spaces (apps)</option><option value="models">Models</option></select><button type="button" class="smallbtn" id="hfGo">Search HF</button></div>
-    <div class="row" id="hfChips"></div><div id="hfStatus" role="status" style="color:var(--soft);margin-top:8px">Try a category or search.</div><div class="hfgrid" id="hfResults"></div>
-    <p style="color:var(--soft);font-size:14px">Direct HF inference needs a server-side token, so no key is exposed in your browser. Use discovered Spaces, or PrazBot’s built-in image/voice through its secure worker.</p>
+    <div class="row" id="hfChips"></div><div id="hfStatus" role="status" style="color:var(--soft);margin-top:8px">Pick a category or search. Results open on Hugging Face.</div><div class="hfgrid" id="hfResults"></div>
+    </details>
   </div>
   <div class="preset" id="imagePresets" role="group" aria-label="Picture style" hidden></div>
   <p class="notice" id="notice" hidden></p>
@@ -672,7 +681,7 @@ form.addEventListener('submit', async e => {
 // ---------- advanced controls ----------
 function markOptions(){ $id('optionsOn').hidden=!(settings.smart!=='auto'||settings.lang!=='auto'||settings.length!=='balanced'||speakOn||starOnly||searchTerm); }
 function saveSettings(){ store.set('settings',settings); markOptions(); }
-$id('optionsBtn').onclick=()=>{ const p=$id('optionsPanel'); p.hidden=!p.hidden; $id('optionsBtn').setAttribute('aria-expanded',String(!p.hidden)); if(p.hidden)['memory','hf'].forEach(k=>{$id(k+'Panel').hidden=true;$id(k+'Btn').setAttribute('aria-expanded','false');}); };
+$id('optionsBtn').onclick=()=>{ const p=$id('optionsPanel'); p.hidden=!p.hidden; $id('optionsBtn').setAttribute('aria-expanded',String(!p.hidden)); if(p.hidden)['memory','hf'].forEach(k=>{$id(k+'Panel').hidden=true;$id(k+'Btn').setAttribute('aria-expanded','false');}); if(p.hidden)hfCloseTool(); };
 $id('optionsPanel').addEventListener('click',markOptions); $id('optionsPanel').addEventListener('input',markOptions); markOptions();
 $id('smartMode').value=settings.smart; $id('lang').value=settings.lang; $id('lengthSel').value=settings.length;
 $id('smartMode').onchange=e=>{settings.smart=e.target.value;saveSettings();updateRoute();};
@@ -704,7 +713,28 @@ function applyImagePreset(prompt){ return imagePreset?prompt+', '+imagePreset.to
 
 // ---------- Hugging Face combined ----------
 const hfCache=new Map();
-function hfToggle(force){const p=$id('hfPanel');p.hidden=force!==undefined?!force:!p.hidden;$id('hfBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden&&!$id('hfResults').children.length)hfSearch('image generation');}
+function hfToggle(force){const p=$id('hfPanel');p.hidden=force!==undefined?!force:!p.hidden;$id('hfBtn').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)hfCloseTool();}
+// Embedded tools run on a normal server or in the visitor's browser, so guests don't hit Hugging Face's GPU limit.
+const HF_TOOLS=[
+ {name:'🗣️ Nepali voice',note:'Text to speech',space:'k2-fsa/text-to-speech',url:'https://k2-fsa-text-to-speech.hf.space/',tip:'Choose Nepali in the language list, type your text, then tap Submit. Your text is sent to this Space.'},
+ {name:'🎙️ Speech to text',note:'Record or upload audio',space:'Xenova/whisper-web',url:'https://xenova-whisper-web.static.hf.space/index.html',tip:'Runs on your device. The first use downloads the AI model, so use Wi-Fi if you can.'},
+ {name:'✂️ Remove background ↗',note:'Opens Hugging Face; personal use only',space:'Xenova/remove-background-web'}, // linked, not embedded: its RMBG-1.4 model is non-commercial
+ {name:'🎬 Make a video ↗',note:'Opens Hugging Face; sign in for more use',space:'Lightricks/ltx-video-distilled'}
+];
+function hfCloseTool(){$id('hfFrameSlot').innerHTML='';$id('hfFrameBox').hidden=true;$id('hfTools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));}
+HF_TOOLS.forEach(t=>{
+ const page='https://huggingface.co/spaces/'+t.space, el=document.createElement(t.url?'button':'a');
+ el.innerHTML=`<b>${esc(t.name)}</b><small>${esc(t.note)}</small>`;
+ if(t.url){el.type='button';el.setAttribute('aria-pressed','false');el.onclick=()=>{
+   hfCloseTool(); el.setAttribute('aria-pressed','true');
+   $id('hfFrameName').textContent=t.name; $id('hfFrameTip').textContent=t.tip+' If it stays blank, open the full page.'; $id('hfFrameLink').href=page;
+   const f=document.createElement('iframe'); f.title=t.name; f.src=t.url; f.allow='microphone; autoplay; clipboard-write'; f.referrerPolicy='strict-origin-when-cross-origin';
+   f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox');
+   $id('hfFrameSlot').appendChild(f); $id('hfFrameBox').hidden=false; $id('hfFrameBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+ };}else{el.href=page;el.target='_blank';el.rel='noopener noreferrer';}
+ $id('hfTools').appendChild(el);
+});
+$id('hfFrameClose').onclick=hfCloseTool;
 $id('hfBtn').onclick=()=>hfToggle();
 ['Image','Voice','Translation','Video','Nepali','Music','Chat'].forEach(cat=>{const b=document.createElement('button');b.type='button';b.className='smallbtn';b.textContent=cat;b.onclick=()=>{$id('hfSearch').value=cat==='Voice'?'text to speech':cat==='Image'?'image generation':cat.toLowerCase();hfSearch($id('hfSearch').value);};$id('hfChips').appendChild(b);});
 async function hfSearch(term){
