@@ -7,7 +7,7 @@
 <meta name="description" content="Play free Ludo online in your browser. 2 to 4 players, human or AI, dice animation, safe stars, captures, extra turns and win rankings. No download.">
 <style>
 :root{--bg:#171233;--panel:#241b4d;--panel2:#2e2260;--ink:#fff;--muted:#c9c2ee;--gold:#ffd54f;--red:#e53935;--green:#43a047;--yellow:#fdd835;--blue:#1e88e5;--radius:18px}
-*{box-sizing:border-box}html,body{margin:0;padding:0}
+*{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 600px at 20% -10%,#4a2f8f 0,transparent 60%),radial-gradient(900px 600px at 110% 10%,#8f2f5e 0,transparent 55%),var(--bg);color:var(--ink);min-height:100dvh}
 a{color:var(--gold)}
 header{max-width:1180px;margin:0 auto;padding:14px 16px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -16,13 +16,13 @@ header h1 .dice{display:inline-block;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-5px) rotate(8deg)}}
 header p{margin:0;color:var(--muted);width:100%}
 .back{margin-left:auto;font-size:14px;text-decoration:none;background:#ffffff1a;padding:8px 14px;border-radius:999px;color:#fff}
-main{max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+main{width:100%;max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 /* ---------- Board ---------- */
-.board-wrap{position:relative;width:min(100%,calc(100dvh - 170px));min-width:300px;margin:0 auto;aspect-ratio:1}
-@media(max-width:900px){.board-wrap{width:min(100%,96vw)}}
-.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0009,0 0 0 6px #ffffff22}
-.cell{border:.5px solid #b9b3d6;background:#fffdf5;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,1.8vw,16px);color:#8a84ad;user-select:none}
+.board-wrap{position:relative;width:min(100%,calc(100vw - 32px),calc(100dvh - 170px));min-width:0;margin:0 auto;aspect-ratio:1;container-type:inline-size}
+@media(max-width:900px){main{padding:10px}header{padding:12px 10px 2px}.board-wrap{width:min(100%,calc(100vw - 20px))}.panel{padding:13px;min-width:0}.dice-row{gap:10px}.die{width:64px;height:64px;padding:9px}.roll{font-size:17px;min-width:0}}
+.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0009,0 0 0 6px #ffffff22}
+.cell{min-width:0;min-height:0;overflow:hidden;border:.5px solid #b9b3d6;background:#fffdf5;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,1.8vw,16px);color:#8a84ad;user-select:none}
 .cell.safe{background:#fff3c4;color:#e65100}
 .cell.start-red{background:var(--red)}.cell.start-green{background:var(--green)}.cell.start-yellow{background:var(--yellow)}.cell.start-blue{background:var(--blue)}
 .cell.home-red{background:#ffcdd2}.cell.home-green{background:#c8e6c9}.cell.home-yellow{background:#fff9c4}.cell.home-blue{background:#bbdefb}
@@ -36,8 +36,8 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-tem
 .yard.active{box-shadow:inset 0 0 0 4px #fff,inset 0 0 34px #fff9;z-index:3}
 .center{position:absolute;left:40%;top:40%;width:20%;height:20%;z-index:2;background:conic-gradient(from 45deg,var(--green) 0 25%,var(--yellow) 0 50%,var(--blue) 0 75%,var(--red) 0);display:flex;align-items:center;justify-content:center}
 .center span{background:#fff;color:#33265e;font-weight:800;border-radius:50%;width:44%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,2vw,18px);box-shadow:0 2px 8px #0005}
-.token{position:absolute;width:5.4%;aspect-ratio:1;transform:translate(-50%,-58%);z-index:5;border-radius:50% 50% 50% 4px;rotate:-45deg;border:2px solid #fff;box-shadow:0 3px 6px #0007,inset 0 -4px 6px #0005,inset 0 3px 4px #fff8;transition:left .17s ease,top .17s ease,scale .15s;cursor:default;padding:0}
-.token::after{content:"";position:absolute;inset:26%;background:#fff;border-radius:50%;box-shadow:inset 0 1px 3px #0006}
+.token{position:absolute;width:4.7%;height:4.7%;min-width:0;min-height:0;aspect-ratio:1;transform:translate(-50%,-50%);z-index:5;border-radius:50%;border:max(1.5px,.45cqw) solid #fff;box-shadow:0 2px 5px #0008,inset 0 -3px 5px #0005,inset 0 3px 4px #fff9;transition:left .17s ease,top .17s ease,scale .15s;cursor:default;padding:0}
+.token::before{content:"";position:absolute;inset:18%;background:radial-gradient(circle at 35% 30%,#fff,#ffffffcc 55%,#0002);border-radius:50%;box-shadow:inset 0 1px 3px #0006}.token::after{content:"";position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);background:#fff;border-radius:50%;box-shadow:inset 0 1px 3px #0006}
 .token.red{background:radial-gradient(circle at 35% 30%,#ff8a80,var(--red) 65%)}
 .token.green{background:radial-gradient(circle at 35% 30%,#a5d6a7,var(--green) 65%)}
 .token.yellow{background:radial-gradient(circle at 35% 30%,#fff59d,#f9a825 70%)}
@@ -49,7 +49,7 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-tem
 .turn{display:flex;align-items:center;gap:12px;background:#00000038;border-radius:14px;padding:10px 12px;min-height:64px}
 .turn .dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;flex:none;box-shadow:0 3px 8px #0008}
 .turn b{font-size:18px;display:block}.turn small{color:var(--muted)}
-.dice-row{display:flex;align-items:center;gap:16px;margin:16px 0}
+.dice-row{display:flex;align-items:center;gap:16px;margin:16px 0;min-width:0}
 .die{width:76px;height:76px;background:linear-gradient(145deg,#fff,#e6e2ff);border-radius:16px;box-shadow:0 8px 18px #0008,inset 0 -5px 0 #c9c2ee;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;flex:none}
 .die i{border-radius:50%;place-self:center;width:78%;aspect-ratio:1}
 .die i.on{background:radial-gradient(circle at 35% 30%,#5e4bb8,#241b4d)}
@@ -57,7 +57,7 @@ main{max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-tem
 @keyframes shake{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(9deg) translateY(-5px)}50%{transform:rotate(-8deg)}75%{transform:rotate(6deg) translateY(-3px)}100%{transform:rotate(0)}}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;min-height:46px}
 button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
-.roll{flex:1;background:linear-gradient(180deg,#ffe082,var(--gold));color:#4a3200;font-size:19px;box-shadow:0 6px 16px #0007}
+.roll{flex:1;min-width:0;background:linear-gradient(180deg,#ffe082,var(--gold));color:#4a3200;font-size:19px;box-shadow:0 6px 16px #0007}
 .btn{background:#ffffff1f;color:#fff}.btn:hover{background:#ffffff33}
 .row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}
 .msg{min-height:44px;background:#00000030;border-radius:12px;padding:10px 12px;color:#ffe9a8;font-weight:600}
@@ -274,7 +274,7 @@ function drawDie(n){
 }
 function tokenPos(p,ti){
   const t=p.tokens[ti],col=COLORS[p.color];
-  if(t<0){const [yr,yc]=col.yard;const off=[[1.8,1.8],[1.8,4.2],[4.2,1.8],[4.2,4.2]][ti];
+  if(t<0){const [yr,yc]=col.yard;const off=[[1.42,1.42],[1.42,3.58],[3.58,1.42],[3.58,3.58]][ti];
     return [(yr+off[0]+.5)/15*100,(yc+off[1]+.5)/15*100]}
   if(t===FINISH){const off=[[-.45,-.45],[-.45,.45],[.45,-.45],[.45,.45]][ti];
     const base=[[6.6,7],[7,6.6],[7.4,7],[7,7.4]][p.color];
@@ -297,7 +297,7 @@ function render(movable=[]){
       if(t>=0&&t<FINISH){
         const g=groups[cellOf(p.color,t).join(",")];
         if(g.length>1){const k=g.indexOf(pi+":"+ti);
-          top+=(Math.floor(k/2)-.5)*2.1;left+=((k%2)-.5)*2.1;el.style.width="4.4%"}
+          top+=(Math.floor(k/2)-.5)*2.1;left+=((k%2)-.5)*2.1;el.style.width="3.9%";el.style.height="3.9%"}
       }
       el.style.top=top+"%";el.style.left=left+"%";
       if(movable.includes(ti)&&pi===state.current){
