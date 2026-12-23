@@ -273,7 +273,16 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 .bk-mini{display:grid;gap:8px}.bk-mini button{text-align:left;border-radius:12px}.bk-mini small{display:block;font-weight:400;opacity:.8}
 .bk-poll{display:flex;flex-wrap:wrap;gap:8px}.bk-poll button[aria-pressed=true]{background:var(--gold);color:#1a1200;border-color:var(--gold)}
 .bk-sharebar{display:flex;flex-wrap:wrap;gap:8px}.bk-sharebar button,.bk-sharebar a{font:inherit;font-weight:700;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
-@media(max-width:700px){.bk-kids,.bk-tools{grid-template-columns:1fr}.bk-thumb{max-height:360px}}
+.bk-now button,.bk-sharebar button,.bk-sharebar a,.bk-mng button,#bkAlt,#bkShare{min-height:44px}
+#breaktime button:focus-visible,#breaktime a:focus-visible,#breaktime input:focus-visible,#breaktime select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bk-mini .bk-row{display:flex;gap:8px}.bk-mini .bk-row .bk-play{flex:1;min-width:0;overflow-wrap:anywhere}.bk-mini .bk-del{flex:none;width:44px;padding:9px 0;text-align:center}
+.bk-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.bk-clear{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:6px 10px;border:0;background:transparent;color:var(--gold);cursor:pointer}
+.bk-searchmsg:empty{display:none}.bk-searchmsg{margin-top:10px!important}
+#bkCards [data-refresh],#bkCards [data-shuffle]{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer;margin:0 8px 12px 0}
+.bk-card .rm{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:auto}
+.bk-meta a{display:inline-block;padding:6px 2px}
+@media(max-width:700px){.bk-kids,.bk-tools{grid-template-columns:1fr}.bk-thumb{max-height:320px;object-position:center 30%}.bk-actions a,.bk-actions button{flex:1 1 150px;text-align:center}.bk-kids{padding:16px}.bk-panel{padding:14px}}
+@media(prefers-reduced-motion:reduce){#breaktime *{animation:none!important;transition:none!important}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
@@ -424,17 +433,17 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
       <div><span class="bk-kicker">Featured • Kids & Family</span><h3 id="bkKidsTitle">Kids Hero Team</h3>
       <p>Nepal kids superhero missions with Captain Star, Web Hero, Lavender and the whole team. Watch the Complete Movie, then subscribe for the Christmas Santa Mission.</p>
       <div class="bk-actions"><button type="button" class="primary" id="bkKidsWatch">▶ Watch Complete Movie</button><a class="gold" href="https://www.youtube.com/@KidsHeroTeam?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a><a href="https://www.youtube.com/@KidsHeroTeam" target="_blank" rel="noopener">@KidsHeroTeam</a></div></div>
-      <img class="bk-thumb" loading="lazy" alt="Kids Hero Team Complete Movie thumbnail" src="https://i.ytimg.com/vi/1ZfWgweHSyI/hqdefault.jpg">
+      <img class="bk-thumb" loading="lazy" decoding="async" width="405" height="720" alt="Kids Hero Team Complete Movie thumbnail" src="https://i.ytimg.com/vi/1ZfWgweHSyI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/1ZfWgweHSyI/hqdefault.jpg'">
     </article>
-    <div class="bk-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="kids">Kids</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" role="status"></p></div>
+    <div class="bk-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="kids">Kids</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" class="bk-searchmsg" role="status"></p><div class="bk-actions"><button type="button" id="bkClearSearch" hidden>Clear search</button></div></div>
     <div class="bk-tools">
-      <div class="bk-panel"><h3>Continue watching</h3><div class="bk-mini" id="bkContinue"><p>Videos you play will appear here on this device.</p></div></div>
-      <div class="bk-panel"><h3>Favorites</h3><div class="bk-mini" id="bkFavorites"><p>Tap Favorite while watching to save it here.</p></div></div>
+      <div class="bk-panel"><div class="bk-panel-head"><h3>Continue watching</h3><button type="button" class="bk-clear" id="bkClearContinue" hidden>Clear</button></div><div class="bk-mini" id="bkContinue"><p>Videos you play will appear here on this device.</p></div></div>
+      <div class="bk-panel"><div class="bk-panel-head"><h3>Favorites</h3><button type="button" class="bk-clear" id="bkClearFavorites" hidden>Clear</button></div><div class="bk-mini" id="bkFavorites"><p>Tap Favorite while watching to save it here.</p></div></div>
       <div class="bk-panel"><h3>Daily Pick</h3><p id="bkDailyText"></p><div class="bk-actions"><button type="button" id="bkDailyWatch">▶ Watch today’s pick</button></div></div>
-      <div class="bk-panel"><h3>Quick poll</h3><p>What should we feature next?</p><div class="bk-poll" id="bkPoll"><button type="button" data-vote="Kids Hero Team">Kids Hero Team</button><button type="button" data-vote="Nepal Cricket">Nepal Cricket</button><button type="button" data-vote="Nepali Music">Nepali Music</button><button type="button" data-vote="Live TV">Live TV</button></div><p id="bkPollMsg" role="status"></p></div>
+      <div class="bk-panel"><h3>Quick poll</h3><p>What should we feature next?</p><div class="bk-poll" id="bkPoll"><button type="button" aria-pressed="false" data-vote="Kids Hero Team">Kids Hero Team</button><button type="button" aria-pressed="false" data-vote="Nepal Cricket">Nepal Cricket</button><button type="button" aria-pressed="false" data-vote="Nepali Music">Nepali Music</button><button type="button" aria-pressed="false" data-vote="Live TV">Live TV</button></div><p id="bkPollMsg" role="status"></p></div>
     </div>
   </div>
-<div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news"><span aria-hidden="true">▤</span><div><strong>News & TV</strong><small>Nepali television</small></div></button><button type="button" class="bk-entry" data-bk-category="music"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Music channels</small></div></button><button type="button" class="bk-entry" data-bk-category="latest"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos</small></div></button><button type="button" class="bk-entry" data-bk-category="sports"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>Live scores &amp; cricket channels</small></div></button><button type="button" class="bk-entry" data-bk-category="games"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>Play Gully Cricket</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Quick videos</small></div></button><button type="button" class="bk-entry" data-bk-category="mine"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
+<div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live" data-search="live tv channels streaming now"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news" data-search="nepali nepal television kantipur news"><span aria-hidden="true">▤</span><div><strong>News & TV</strong><small>Nepali television</small></div></button><button type="button" class="bk-entry" data-bk-category="music" data-search="music songs lofi relax"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Music channels</small></div></button><button type="button" class="bk-entry" data-bk-category="latest" data-search="entertainment latest videos nasa space kids hero team family"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos</small></div></button><button type="button" class="bk-entry" data-bk-category="sports" data-search="sports cricket football live scores icc"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>Live scores &amp; cricket channels</small></div></button><button type="button" class="bk-entry" data-bk-category="games" data-search="games gully cricket play"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>Play Gully Cricket</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts" data-search="shorts quick reels swipe"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Quick videos</small></div></button><button type="button" class="bk-entry" data-bk-category="mine" data-search="my list saved videos favorites"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
     <button type="button" data-k="live" aria-pressed="true">Live now</button>
     <button type="button" data-k="latest" aria-pressed="false">Latest videos</button>
     <button type="button" data-k="shorts" aria-pressed="false">Shorts</button>
@@ -829,7 +838,7 @@ var sky=(function(){
     now.textContent='Now playing: '+label;open.href=s.w;open.hidden=false;stop.hidden=false;$('bkShare').hidden=!shareLink(it);
     player.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  function halt(){$('bkStage').hidden=true;if(!cur)return;cur=null;$('bkAlt').hidden=true;$('bkShare').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
+  function halt(){$('bkStage').hidden=true;cur=null;$('bkAlt').hidden=true;$('bkShare').hidden=true;player.innerHTML=idle;player.classList.remove('tall');now.textContent='Nothing playing';open.hidden=true;stop.hidden=true;
     cards.querySelectorAll('.bk-card.on').forEach(function(c){c.classList.remove('on')})}
   window.breakStop=halt;
   var sub={live:'Live stream',latest:'Latest uploads',shorts:'Latest Shorts'};
@@ -1024,7 +1033,6 @@ var sky=(function(){
   $('bkLink').addEventListener('click',function(){var it=fromBox();if(!it)return;var l=shareLink(it,$('bkName').value.trim());
     if(!l){msg.textContent='Share links work for single videos, Shorts, live channels, TikTok and Facebook videos.';return}
     msg.innerHTML='Your link: <a href="'+esc(l)+'" target="_blank" rel="noopener">'+esc(l)+'</a>';share(l,$('bkName').value.trim(),msg)});
-  render();
 })();
 </script>
 <script>
@@ -1112,49 +1120,52 @@ window.addEventListener('pageshow',refresh);document.addEventListener('visibilit
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}} function list(k){var v=load(k,[]);return Array.isArray(v)?v.filter(function(x){return x&&typeof x.title==='string'&&typeof x.url==='string'&&/^https:\/\//.test(x.url)}):[]}
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
   var KIDS={title:'Kids Hero Team — Complete Movie',url:'https://youtube.com/shorts/1ZfWgweHSyI'};
   function playUrl(url){var input=$('bkUrl'),form=$('bkForm');if(!input||!form)return;input.value=url;form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
   $('bkKidsWatch').addEventListener('click',function(){playUrl(KIDS.url)});
   var picks=[KIDS,{title:'Kids Hero Team on YouTube',url:'https://www.youtube.com/@KidsHeroTeam'},{title:'Nepal cricket and live scores',url:'https://www.youtube.com/channel/UCt2JXOLNxqry7B_4rRZME3Q/live'},{title:'Relax with Lofi Girl',url:'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/live'}];
-  var pick=picks[Math.floor(Date.now()/86400000)%picks.length];
-  $('bkDailyText').textContent=pick.title;
+  var nowD=new Date(),pick=picks[(nowD.getFullYear()*372+nowD.getMonth()*31+nowD.getDate())%picks.length];
+  $('bkDailyText').textContent=pick.title+' — '+nowD.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   $('bkDailyWatch').addEventListener('click',function(){if(pick.url.indexOf('@KidsHeroTeam')>-1){window.open(pick.url,'_blank','noopener')}else playUrl(pick.url)});
   function renderList(id,key,empty){
-    var box=$(id),list=load(key,[]);
-    box.innerHTML=list.length?list.map(function(x,i){return'<button type="button" data-i="'+i+'">'+esc(x.title)+'<small>'+esc(x.url)+'</small></button>'}).join(''):'<p>'+empty+'</p>';
-    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var x=list[+b.dataset.i];if(x)playUrl(x.url)})});
+    var box=$(id),items=list(key);
+    box.innerHTML=items.length?items.map(function(x,i){var host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}return'<div class="bk-row"><button type="button" class="bk-play" data-i="'+i+'" aria-label="Play '+esc(x.title)+'">'+esc(x.title)+'<small>'+esc(host)+'</small></button><button type="button" class="bk-del" data-del="'+i+'" aria-label="Remove '+esc(x.title)+'">×</button></div>'}).join(''):'<p>'+empty+'</p>';
+    box.querySelectorAll('[data-i]').forEach(function(b){b.addEventListener('click',function(){var x=items[+b.dataset.i];if(x)playUrl(x.url)})});
+    box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){items.splice(+b.dataset.del,1);save(key,items);renderAll()})});
+    var clear=$(id==='bkContinue'?'bkClearContinue':'bkClearFavorites');if(clear)clear.hidden=!items.length;
   }
   function renderAll(){renderList('bkContinue','pj-break-continue','Videos you play will appear here on this device.');renderList('bkFavorites','pj-break-favorites','Tap Favorite while watching to save it here.')}
-  function addUnique(key,item,limit){var list=load(key,[]).filter(function(x){return x.url!==item.url});list.unshift(item);save(key,list.slice(0,limit||8));renderAll()}
+  function addUnique(key,item,limit){var items=list(key).filter(function(x){return x.url!==item.url});items.unshift(item);save(key,items.slice(0,limit||8));renderAll()}
   var current=null;
   function syncCurrent(){
     var open=$('bkOpen'),now=$('bkNow'),bar=$('bkShareBar');
     if(!open||open.hidden||!open.href){bar.hidden=true;current=null;return}
     var title=(now.textContent||'Break Time video').replace(/^Now playing:\s*/,'');
     var item={title:title,url:open.href};
-    bar.hidden=false;
+    if(bar.hidden)bar.hidden=false;
     $('bkWhats').href='https://wa.me/?text='+encodeURIComponent(title+' '+item.url);
     $('bkFbShare').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(item.url);
-    var favs=load('pj-break-favorites',[]),isFav=favs.some(function(x){return x.url===item.url});
-    $('bkFav').textContent=isFav?'★ Favorited':'☆ Favorite';$('bkFav').setAttribute('aria-pressed',String(isFav));
+    var favs=list('pj-break-favorites'),isFav=favs.some(function(x){return x.url===item.url});
+    var favLabel=isFav?'★ Favorited':'☆ Favorite';if($('bkFav').textContent!==favLabel)$('bkFav').textContent=favLabel;$('bkFav').setAttribute('aria-pressed',String(isFav));
     if(!current||current.url!==item.url||current.title!==item.title){current=item;addUnique('pj-break-continue',item,8)}
   }
-  new MutationObserver(syncCurrent).observe($('bkStage'),{attributes:true,childList:true,subtree:true,attributeFilter:['hidden','href']});
-  $('bkFav').addEventListener('click',function(){if(!current)return;var list=load('pj-break-favorites',[]);if(list.some(function(x){return x.url===current.url})){save('pj-break-favorites',list.filter(function(x){return x.url!==current.url}))}else addUnique('pj-break-favorites',current,20);renderAll();syncCurrent()});
+  var mo=new MutationObserver(syncCurrent);mo.observe($('bkOpen'),{attributes:true,attributeFilter:['hidden','href']});mo.observe($('bkNow'),{childList:true,characterData:true,subtree:true});
+  $('bkClearContinue').addEventListener('click',function(){save('pj-break-continue',[]);renderAll()});$('bkClearFavorites').addEventListener('click',function(){save('pj-break-favorites',[]);renderAll();syncCurrent()});
+  $('bkFav').addEventListener('click',function(){if(!current)return;var items=list('pj-break-favorites');if(items.some(function(x){return x.url===current.url})){save('pj-break-favorites',items.filter(function(x){return x.url!==current.url}))}else addUnique('pj-break-favorites',current,20);renderAll();syncCurrent()});
   $('bkCopy').addEventListener('click',function(){if(!current)return;var done=function(){$('bkCopy').textContent='Copied!';setTimeout(function(){$('bkCopy').textContent='Copy link'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(current.url).then(done,function(){prompt('Copy this link:',current.url)});else prompt('Copy this link:',current.url)});
   function filter(){
     var q=$('bkSearch').value.trim().toLowerCase(),f=$('bkFilter').value,shown=0;
     document.querySelectorAll('#bkDirectory .bk-entry,#bkCards .bk-card,#bkCards .bk-reel').forEach(function(el){
-      var text=el.textContent.toLowerCase(),ok=(!q||text.indexOf(q)>-1)&&(!f||text.indexOf(f)>-1||(f==='kids'&&text.indexOf('hero')>-1));
+      var text=(el.textContent+' '+(el.dataset.search||'')).toLowerCase(),ok=(!q||text.indexOf(q)>-1)&&(!f||text.indexOf(f)>-1||(f==='kids'&&text.indexOf('hero')>-1));
       el.hidden=!ok;if(ok)shown++;
     });
-    $('bkSearchMsg').textContent=(q||f)?shown+' result'+(shown===1?'':'s')+' shown. Clear search to see everything.':'';
+    $('bkClearSearch').hidden=!(q||f);$('bkSearchMsg').textContent=(q||f)?(shown?shown+' result'+(shown===1?'':'s')+' shown.':'No matches. Try “cricket”, “music” or “live”.'):'';
   }
-  $('bkSearch').addEventListener('input',filter);$('bkFilter').addEventListener('change',filter);
-  var votes=load('pj-break-poll',{});
+  $('bkSearch').addEventListener('input',filter);$('bkFilter').addEventListener('change',filter);$('bkClearSearch').addEventListener('click',function(){$('bkSearch').value='';$('bkFilter').value='';filter();$('bkSearch').focus()});['bkBack','bkDirectory'].forEach(function(id){$(id).addEventListener('click',function(){$('bkSearch').value='';$('bkFilter').value='';filter()})});
+  var votes=load('pj-break-poll',{});if(!votes||typeof votes!=='object'||Array.isArray(votes))votes={};
   function renderPoll(choice){
     document.querySelectorAll('#bkPoll button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.vote===choice))});
     if(choice)$('bkPollMsg').textContent='Thanks! You picked '+choice+' on this device.';
