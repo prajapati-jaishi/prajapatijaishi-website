@@ -260,6 +260,20 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui .pills{margin-top:clamp(8px,calc(100dvh - 480px),80px)}}
 .stage .account-top{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;border:1px solid #ffffff50;border-radius:999px;background:#101d3be6;color:white;font-size:14px;font-weight:700;text-decoration:none}.stage .account-top:hover{background:#a61035}.stage .account-top:focus-visible{outline:3px solid #f5d478;outline-offset:3px}.stage.guided .account-top{visibility:hidden}.stage .stage-ui{top:max(60px,calc(env(safe-area-inset-top) + 48px))}
 .stage .account-menu{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 52px);right:16px;z-index:6;width:190px;padding:6px;background:#101d3b;color:white;border:1px solid #ffffff50;border-radius:12px;box-shadow:0 8px 24px #0005}.stage .account-menu[hidden],.stage.guided .account-menu{display:none!important}.account-menu a,.account-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;color:white;text-decoration:none;font:inherit;text-align:left;border-radius:8px;cursor:pointer}.account-menu a:hover,.account-menu button:hover{background:#ffffff20}.account-menu p{font-size:12px;margin:0 8px}.account-menu p:empty{display:none}.stage .account-top.is-signed-in{width:44px;padding:0;justify-content:center}
+
+/* Break Time engagement */
+.bk-engage{display:grid;gap:14px;margin:0 0 22px}
+.bk-kids{display:grid;grid-template-columns:1.4fr .8fr;gap:16px;align-items:center;padding:20px;border:1px solid #f5b70088;border-radius:18px;background:linear-gradient(135deg,#dc143c33,#f5b70022,#ffffff0c)}
+.bk-kids h3{margin:4px 0 8px;font-size:clamp(24px,4vw,36px)}.bk-kids p{margin:0;color:#e6ecff}.bk-kicker{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-size:13px}
+.bk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bk-actions a,.bk-actions button,.bk-mini button,.bk-poll button{font:inherit;font-weight:800;min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;text-decoration:none;cursor:pointer}
+.bk-actions .primary{background:var(--red);border-color:var(--red)}.bk-actions .gold{background:var(--gold);border-color:var(--gold);color:#1a1200}
+.bk-thumb{aspect-ratio:9/16;max-height:300px;width:100%;object-fit:cover;border-radius:14px;border:1px solid #ffffff44}
+.bk-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bk-panel{padding:16px;border:1px solid #ffffff30;border-radius:16px;background:#ffffff0c}.bk-panel h3{margin:0 0 8px}.bk-panel p{color:#c9d2ec;margin:0 0 10px}
+.bk-search{display:flex;flex-wrap:wrap;gap:8px}.bk-search input{flex:1 1 220px;min-height:44px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #2a4590;background:#061a4a;color:#fff}.bk-search select{min-height:44px;font:inherit;border-radius:10px;padding:8px;background:#061a4a;color:#fff;border:1px solid #2a4590}
+.bk-mini{display:grid;gap:8px}.bk-mini button{text-align:left;border-radius:12px}.bk-mini small{display:block;font-weight:400;opacity:.8}
+.bk-poll{display:flex;flex-wrap:wrap;gap:8px}.bk-poll button[aria-pressed=true]{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.bk-sharebar{display:flex;flex-wrap:wrap;gap:8px}.bk-sharebar button,.bk-sharebar a{font:inherit;font-weight:700;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:700px){.bk-kids,.bk-tools{grid-template-columns:1fr}.bk-thumb{max-height:360px}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
@@ -404,7 +418,23 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 
 <section class="band brk" id="breaktime"><div class="wrap">
-  <div class="bk-hero"><h2>Break Time</h2><p>Relax. Watch. Play. Enjoy.</p></div><div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news"><span aria-hidden="true">▤</span><div><strong>News & TV</strong><small>Nepali television</small></div></button><button type="button" class="bk-entry" data-bk-category="music"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Music channels</small></div></button><button type="button" class="bk-entry" data-bk-category="latest"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos</small></div></button><button type="button" class="bk-entry" data-bk-category="sports"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>Live scores &amp; cricket channels</small></div></button><button type="button" class="bk-entry" data-bk-category="games"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>Play Gully Cricket</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Quick videos</small></div></button><button type="button" class="bk-entry" data-bk-category="mine"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
+  <div class="bk-hero"><h2>Break Time</h2><p>Relax. Watch. Play. Enjoy.</p></div>
+  <div class="bk-engage" id="bkEngage">
+    <article class="bk-kids" aria-labelledby="bkKidsTitle">
+      <div><span class="bk-kicker">Featured • Kids & Family</span><h3 id="bkKidsTitle">Kids Hero Team</h3>
+      <p>Nepal kids superhero missions with Captain Star, Web Hero, Lavender and the whole team. Watch the Complete Movie, then subscribe for the Christmas Santa Mission.</p>
+      <div class="bk-actions"><button type="button" class="primary" id="bkKidsWatch">▶ Watch Complete Movie</button><a class="gold" href="https://www.youtube.com/@KidsHeroTeam?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a><a href="https://www.youtube.com/@KidsHeroTeam" target="_blank" rel="noopener">@KidsHeroTeam</a></div></div>
+      <img class="bk-thumb" loading="lazy" alt="Kids Hero Team Complete Movie thumbnail" src="https://i.ytimg.com/vi/1ZfWgweHSyI/hqdefault.jpg">
+    </article>
+    <div class="bk-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="kids">Kids</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" role="status"></p></div>
+    <div class="bk-tools">
+      <div class="bk-panel"><h3>Continue watching</h3><div class="bk-mini" id="bkContinue"><p>Videos you play will appear here on this device.</p></div></div>
+      <div class="bk-panel"><h3>Favorites</h3><div class="bk-mini" id="bkFavorites"><p>Tap Favorite while watching to save it here.</p></div></div>
+      <div class="bk-panel"><h3>Daily Pick</h3><p id="bkDailyText"></p><div class="bk-actions"><button type="button" id="bkDailyWatch">▶ Watch today’s pick</button></div></div>
+      <div class="bk-panel"><h3>Quick poll</h3><p>What should we feature next?</p><div class="bk-poll" id="bkPoll"><button type="button" data-vote="Kids Hero Team">Kids Hero Team</button><button type="button" data-vote="Nepal Cricket">Nepal Cricket</button><button type="button" data-vote="Nepali Music">Nepali Music</button><button type="button" data-vote="Live TV">Live TV</button></div><p id="bkPollMsg" role="status"></p></div>
+    </div>
+  </div>
+<div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news"><span aria-hidden="true">▤</span><div><strong>News & TV</strong><small>Nepali television</small></div></button><button type="button" class="bk-entry" data-bk-category="music"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Music channels</small></div></button><button type="button" class="bk-entry" data-bk-category="latest"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest videos</small></div></button><button type="button" class="bk-entry" data-bk-category="sports"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>Live scores &amp; cricket channels</small></div></button><button type="button" class="bk-entry" data-bk-category="games"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>Play Gully Cricket</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Quick videos</small></div></button><button type="button" class="bk-entry" data-bk-category="mine"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
     <button type="button" data-k="live" aria-pressed="true">Live now</button>
     <button type="button" data-k="latest" aria-pressed="false">Latest videos</button>
     <button type="button" data-k="shorts" aria-pressed="false">Shorts</button>
@@ -412,7 +442,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   </div>
   <div class="bk-stage" id="bkStage" hidden>
     <div class="bk-player" id="bkPlayer"><div class="bk-idle"><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dc143c"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>Pick a channel below to start watching</span></div></div>
-    <div class="bk-now"><span id="bkNow" aria-live="polite">Nothing playing</span><a id="bkOpen" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>Open on YouTube</a><button type="button" id="bkAlt" hidden>Not live? Play newest video</button><button type="button" id="bkShare" hidden>Share</button><button type="button" id="bkStop" hidden>Stop</button></div>
+    <div class="bk-now"><span id="bkNow" aria-live="polite">Nothing playing</span><a id="bkOpen" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>Open on YouTube</a><button type="button" id="bkAlt" hidden>Not live? Play newest video</button><button type="button" id="bkShare" hidden>Share</button><button type="button" id="bkStop" hidden>Stop</button><span class="bk-sharebar" id="bkShareBar" hidden><button type="button" id="bkFav">☆ Favorite</button><a id="bkWhats" target="_blank" rel="noopener">WhatsApp</a><a id="bkFbShare" target="_blank" rel="noopener">Facebook</a><button type="button" id="bkCopy">Copy link</button></span></div>
   </div>
   <div class="bk-cards" id="bkCards"></div>
   </div><form class="bk-paste" id="bkForm">
@@ -1077,5 +1107,61 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!trigger.cont
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();trigger.focus();}});
 logout.addEventListener('click',async()=>{if(leaving||checking)return;leaving=true;logout.disabled=true;status.textContent='Signing out…';try{await client.logout();render(false);status.textContent='';trigger.focus();}catch(e){if(e.status===401){render(false);status.textContent='';}else status.textContent='Sign-out failed. Please retry.';}finally{leaving=false;logout.disabled=false;}});
 window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();
+</script>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+  var KIDS={title:'Kids Hero Team — Complete Movie',url:'https://youtube.com/shorts/1ZfWgweHSyI'};
+  function playUrl(url){var input=$('bkUrl'),form=$('bkForm');if(!input||!form)return;input.value=url;form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
+  $('bkKidsWatch').addEventListener('click',function(){playUrl(KIDS.url)});
+  var picks=[KIDS,{title:'Kids Hero Team on YouTube',url:'https://www.youtube.com/@KidsHeroTeam'},{title:'Nepal cricket and live scores',url:'https://www.youtube.com/channel/UCt2JXOLNxqry7B_4rRZME3Q/live'},{title:'Relax with Lofi Girl',url:'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/live'}];
+  var pick=picks[Math.floor(Date.now()/86400000)%picks.length];
+  $('bkDailyText').textContent=pick.title;
+  $('bkDailyWatch').addEventListener('click',function(){if(pick.url.indexOf('@KidsHeroTeam')>-1){window.open(pick.url,'_blank','noopener')}else playUrl(pick.url)});
+  function renderList(id,key,empty){
+    var box=$(id),list=load(key,[]);
+    box.innerHTML=list.length?list.map(function(x,i){return'<button type="button" data-i="'+i+'">'+esc(x.title)+'<small>'+esc(x.url)+'</small></button>'}).join(''):'<p>'+empty+'</p>';
+    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var x=list[+b.dataset.i];if(x)playUrl(x.url)})});
+  }
+  function renderAll(){renderList('bkContinue','pj-break-continue','Videos you play will appear here on this device.');renderList('bkFavorites','pj-break-favorites','Tap Favorite while watching to save it here.')}
+  function addUnique(key,item,limit){var list=load(key,[]).filter(function(x){return x.url!==item.url});list.unshift(item);save(key,list.slice(0,limit||8));renderAll()}
+  var current=null;
+  function syncCurrent(){
+    var open=$('bkOpen'),now=$('bkNow'),bar=$('bkShareBar');
+    if(!open||open.hidden||!open.href){bar.hidden=true;current=null;return}
+    var title=(now.textContent||'Break Time video').replace(/^Now playing:\s*/,'');
+    var item={title:title,url:open.href};
+    bar.hidden=false;
+    $('bkWhats').href='https://wa.me/?text='+encodeURIComponent(title+' '+item.url);
+    $('bkFbShare').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(item.url);
+    var favs=load('pj-break-favorites',[]),isFav=favs.some(function(x){return x.url===item.url});
+    $('bkFav').textContent=isFav?'★ Favorited':'☆ Favorite';$('bkFav').setAttribute('aria-pressed',String(isFav));
+    if(!current||current.url!==item.url||current.title!==item.title){current=item;addUnique('pj-break-continue',item,8)}
+  }
+  new MutationObserver(syncCurrent).observe($('bkStage'),{attributes:true,childList:true,subtree:true,attributeFilter:['hidden','href']});
+  $('bkFav').addEventListener('click',function(){if(!current)return;var list=load('pj-break-favorites',[]);if(list.some(function(x){return x.url===current.url})){save('pj-break-favorites',list.filter(function(x){return x.url!==current.url}))}else addUnique('pj-break-favorites',current,20);renderAll();syncCurrent()});
+  $('bkCopy').addEventListener('click',function(){if(!current)return;var done=function(){$('bkCopy').textContent='Copied!';setTimeout(function(){$('bkCopy').textContent='Copy link'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(current.url).then(done,function(){prompt('Copy this link:',current.url)});else prompt('Copy this link:',current.url)});
+  function filter(){
+    var q=$('bkSearch').value.trim().toLowerCase(),f=$('bkFilter').value,shown=0;
+    document.querySelectorAll('#bkDirectory .bk-entry,#bkCards .bk-card,#bkCards .bk-reel').forEach(function(el){
+      var text=el.textContent.toLowerCase(),ok=(!q||text.indexOf(q)>-1)&&(!f||text.indexOf(f)>-1||(f==='kids'&&text.indexOf('hero')>-1));
+      el.hidden=!ok;if(ok)shown++;
+    });
+    $('bkSearchMsg').textContent=(q||f)?shown+' result'+(shown===1?'':'s')+' shown. Clear search to see everything.':'';
+  }
+  $('bkSearch').addEventListener('input',filter);$('bkFilter').addEventListener('change',filter);
+  var votes=load('pj-break-poll',{});
+  function renderPoll(choice){
+    document.querySelectorAll('#bkPoll button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.vote===choice))});
+    if(choice)$('bkPollMsg').textContent='Thanks! You picked '+choice+' on this device.';
+  }
+  renderPoll(votes.choice);
+  $('bkPoll').addEventListener('click',function(e){var b=e.target.closest('[data-vote]');if(!b)return;votes.choice=b.dataset.vote;save('pj-break-poll',votes);renderPoll(votes.choice)});
+  renderAll();syncCurrent();
+})();
 </script>
 </body></html>
