@@ -99,10 +99,11 @@ function cricketGround(canvas) {
   }
   function limbReal(a,b,r1,r2,col){tube(a,b,r1,col,r2,7);ellipsoid(b,r2,r2,r2,col,8,5)}
   const white='#f4f6ff',navy='#132342',gold='#ffd153';
-  function build(sky){
+  function build(sky,venue='stadium',boundary=65,crowd='#ee4966'){
     n=0;
     const night=sky==='night',lane=sky==='dusk',club=sky==='day';
-    let seed=73;
+    const B=Math.max(52,Math.min(74,boundary||65)),O=B-65;
+    let seed=73+[...String(venue)].reduce((a,c)=>a+c.charCodeAt(0)*17,0);
     const rand=()=> (seed=seed*16807%2147483647)/2147483647;
     const CZ=10.31; // pitch centre; wickets z=0 and z=20.62 (20.12m + crease allowance in game coords)
     const polar=(a,r,h)=>[sin(a)*r,h,CZ-cos(a)*r];
@@ -125,9 +126,9 @@ function cricketGround(canvas) {
     // outfield: concentric rings + radial mowing stripes, boundary r=65m
     const g1=night?'#2e7d3a':lane?'#5d7a2e':'#3f9e46',g2=night?'#276b32':lane?'#526c28':'#358a3c',g3=night?'#359047':lane?'#6a8a36':'#4cae52';
     for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG;
-      for(let j=0;j<7;j++){const r=j*65/7,R=(j+1)*65/7;
+      for(let j=0;j<7;j++){const r=j*B/7,R=(j+1)*B/7;
         band(a,b,r,.004+j*.0004,R,.004+j*.0004,(Math.floor(i/6)+j)%2?g1:g2);}
-      band(a,b,65,0,68.2,0,night?'#1d4a28':'#2c6b34'); // run-off
+      band(a,b,B,0,B+3.2,0,night?'#1d4a28':'#2c6b34'); // run-off
     }
     // square of adjacent pitches + worn areas
     for(let i=-4;i<4;i++)rect(i*3.05+1.525,.006,CZ,1.52,12.4,i%2?'#7fae4e':'#86b455');
@@ -152,71 +153,71 @@ function cricketGround(canvas) {
     // boundary rope + cushion advertising boards
     const adCols=['#124a75','#b22453','#0e7a5f','#e07b24','#4454af','#7a2d8f'];
     for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG;
-      band(a,b,64.82,.05,65.18,.05,white);band(a,b,65,.02,65,.09,i%2?white:'#d33');
-      band(a,b,67.6,0,67.6,1.05,adCols[Math.floor(i/4)%6]);
-      band(a,b,67.6,1.05,67.6,1.14,gold);
-      if(i%4===1)panel(a,67.55,.55,2.6,.16,white,.95);
-      if(i%4===2)panel(a,67.55,.32,1.7,.11,white,.8);
+      band(a,b,B-.18,.05,B+.18,.05,white);band(a,b,B,.02,B,.09,i%2?white:'#d33');
+      band(a,b,B+2.6,0,67.6,1.05,adCols[Math.floor(i/4)%6]);
+      band(a,b,B+2.6,1.05,67.6,1.14,gold);
+      if(i%4===1)panel(a,B+2.55,.55,2.6,.16,white,.95);
+      if(i%4===2)panel(a,B+2.55,.32,1.7,.11,white,.8);
     }
     // sightscreens beyond both boundaries, aligned with pitch
-    for(const [z,c] of [[CZ-67.8,night?'#101828':white],[CZ+67.8,night?'#101828':white]]){
+    for(const [z,c] of [[CZ-(B+2.8),night?'#101828':white],[CZ+(B+2.8),night?'#101828':white]]){
       box(0,0,z,15,5.2,.5,c);box(0,5.2,z,15.4,.35,.7,'#243862');
       for(const x of [-6,-3,0,3,6])box(x,0,z+(z<CZ?.32:-.32),.18,5.2,.1,'#8a94a6');
     }
     // stadium bowl: lower tier, walkway, upper tier, back wall, roof
-    const lowH=lane?3.2:club?5.5:7.5,upH=lane?0:club?4.5:8;
-    const seatCols=[white,'#ee4966','#68baff',gold,'#7ee2a8','#f2a65a','#b8c4ff'];
+    const tall={stadium:1,desert:1.15,himalaya:.75,lakeside:.55,coastal:.85,highland:.6}[venue]||1;const lowH=(lane?3.2:club?5.5:7.5)*tall,upH=(lane?0:club?4.5:8)*tall;
+    const seatCols=[crowd,white,'#ee4966','#68baff',gold,'#7ee2a8','#f2a65a','#b8c4ff'];
     for(let i=0;i<SEG;i++){const a=i*tau/SEG,b=(i+1)*tau/SEG,aisle=i%12===0;
       if(lane){
         const h=4+rand()*11;
-        band(a,b,76,0,76,h,['#704354','#453459','#663845'][i%3]);
-        for(let j=2;j<h-1;j+=2.5)band(a,b,75.9,j,75.9,j+.52,rand()<.5?'#ffb561':navy);
-        band(a,b,69.5,0,75,2.6,'#3d4a6b');
+        band(a,b,76+O,0,76+O,h,['#704354','#453459','#663845'][i%3]);
+        for(let j=2;j<h-1;j+=2.5)band(a,b,75.9+O,j,75.9+O,j+.52,rand()<.5?'#ffb561':navy);
+        band(a,b,69.5+O,0,75+O,2.6,'#3d4a6b');
       }else{
-        band(a,b,69.5,0,79.5,lowH,'#1c2c52');
-        band(a,b,79.5,lowH,80.8,lowH+.7,'#31497c');           // walkway
-        if(upH)band(a,b,80.8,lowH+.7,90,lowH+upH,'#16264a');
-        band(a,b,90,lowH+upH,90,lowH+upH+2.2,'#243862');      // back wall
-        if(night||club)band(a,b,82,lowH+upH+3.4,93,lowH+upH+4.6,'#2e4470'); // roof ring
-        if(i%8===0)band(a,a+.004,82,lowH+upH,82,lowH+upH+3.4,'#768cb0');    // roof pillars
-        band(a,b,69.5,0,69.5,1.1,'#0f1c3a');                  // front wall
+        band(a,b,69.5+O,0,79.5+O,lowH,'#1c2c52');
+        band(a,b,79.5+O,lowH,80.8+O,lowH+.7,'#31497c');           // walkway
+        if(upH)band(a,b,80.8+O,lowH+.7,90+O,lowH+upH,'#16264a');
+        band(a,b,90+O,lowH+upH,90+O,lowH+upH+2.2,'#243862');      // back wall
+        if(night||club)band(a,b,82+O,lowH+upH+3.4,93+O,lowH+upH+4.6,'#2e4470'); // roof ring
+        if(i%8===0)band(a,a+.004,82+O,lowH+upH,82+O,lowH+upH+3.4,'#768cb0');    // roof pillars
+        band(a,b,69.5+O,0,69.5+O,1.1,'#0f1c3a');                  // front wall
         if(!aisle){
           const rows=club?11:15;
           for(let j=0;j<rows;j++){
             const upper=j>=8,t=upper?(j-8)/Math.max(1,rows-8):j/8;
-            const r=upper?81.5+t*7.5:70.5+t*8,h=upper?lowH+1.1+t*(upH-1.2):.7+t*(lowH-.9);
+            const r=(upper?81.5+t*7.5:70.5+t*8)+O,h=upper?lowH+1.1+t*(upH-1.2):.7+t*(lowH-.9);
             for(let k=0;k<3;k++){const t0=a+(b-a)*(k+rand()*.5)/3;
               panel(t0,r,h,.34,.42,seatCols[Math.floor(rand()*seatCols.length)],.5+rand()*.55);}
           }
-        }else band(a,b,69.5,0,90,lowH+upH,'#3a4f7d',.7);     // stair aisle
+        }else band(a,b,69.5+O,0,90+O,lowH+upH,'#3a4f7d',.7);     // stair aisle
       }
     }
     // scoreboard, pavilion, dugouts
-    panel(2.35,88.5,13,17,8,'#0a1226');panel(2.35,88.4,15.6,15,.9,gold);
-    for(let j=0;j<4;j++)for(let k=0;k<7;k++)panel(2.35+(k-3)*.021,88.4,13.6-j*1.15,1.25,.55,j===0?white:seatCols[(j+k)%7],.95);
-    panel(-2.25,87,8,20,11,'#e8e2d2');panel(-2.25,86.8,10.5,17,2.2,'#7fb6d9');
-    panel(-2.25,86.8,13.8,21,1,'#8a3b3b');
+    panel(2.35,88.5+O,13,17,8,'#0a1226');panel(2.35,88.4+O,15.6,15,.9,gold);
+    for(let j=0;j<4;j++)for(let k=0;k<7;k++)panel(2.35+(k-3)*.021,88.4+O,13.6-j*1.15,1.25,.55,j===0?white:seatCols[(j+k)%7],.95);
+    panel(-2.25,87+O,8,20,11,'#e8e2d2');panel(-2.25,86.8+O,10.5,17,2.2,'#7fb6d9');
+    panel(-2.25,86.8+O,13.8,21,1,'#8a3b3b');
     for(const a of [1.28,-1.28]){
-      panel(a,69.2,1.5,11,3,'#10203f');panel(a,68.6,3.15,11.6,.35,white);
-      for(let k=-2;k<=2;k++)panel(a+k*.026,68.9,.85,1.1,1.1,seatCols[k+2],.9);
+      panel(a,69.2+O,1.5,11,3,'#10203f');panel(a,68.6+O,3.15,11.6,.35,white);
+      for(let k=-2;k<=2;k++)panel(a+k*.026,68.9+O,.85,1.1,1.1,seatCols[k+2],.9);
     }
     // floodlight pylons (lit at night/dusk)
     for(let i=0;i<4;i++){
-      const a=(i+.5)*tau/4+ .35,base=polar(a,94,0),top=polar(a,94,night?34:29);
+      const a=(i+.5)*tau/4+ .35,base=polar(a,94+O,0),top=polar(a,94+O,night?34:29);
       tube(base,top,.55,'#768cb0',.38,7);
-      tube(polar(a-.05,94,0),polar(a,94,12),.2,'#5a6d8f',.16,6);
-      tube(polar(a+.05,94,0),polar(a,94,12),.2,'#5a6d8f',.16,6);
-      panel(a,93.2,(night?34:29)+1.6,7.5,3.4,'#1a2745');
+      tube(polar(a-.05,94+O,0),polar(a,94+O,12),.2,'#5a6d8f',.16,6);
+      tube(polar(a+.05,94+O,0),polar(a,94+O,12),.2,'#5a6d8f',.16,6);
+      panel(a,93.2+O,(night?34:29)+1.6,7.5,3.4,'#1a2745');
       for(let j=0;j<3;j++)for(let k=-3;k<=3;k++)
-        panel(a+k*.0135,92.9,(night?34:29)+.7+j*1.05,.78,.78,night||lane?white:'#9fb2c8',night?1.25:.8);
+        panel(a+k*.0135,92.9+O,(night?34:29)+.7+j*1.05,.78,.78,night||lane?white:'#9fb2c8',night?1.25:.8);
     }
-    if(club)for(let i=0;i<26;i++){const a=rand()*tau,r=96+rand()*8,p=polar(a,r,0);
+    if(club)for(let i=0;i<26;i++){const a=rand()*tau,r=96+O+rand()*8,p=polar(a,r,0);
       tube(p,add(p,[0,4+rand()*2,0]),.32,'#5a4230',.24,6);
       ellipsoid(add(p,[0,6.5+rand()*2,0]),2.6+rand()*1.4,2.2+rand(),2.6+rand()*1.4,'#2e6b34',7,4);}
     fixedCount=n/6;
     gl.bindBuffer(gl.ARRAY_BUFFER,fixed);
     gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n),gl.STATIC_DRAW);
-    lastSky=sky;
+    lastSky=sky+'|'+venue+'|'+B;
   }
   function draw(buffer,count){
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -468,8 +469,8 @@ function cricketGround(canvas) {
   const easeOut=t=>1-(1-t)**3;
   return function render(ctx,S,now,kit,ballPos,reduce,RUNMS){
     if(gl.isContextLost())throw Error('WebGL context lost');
-    const sky=S.L.sky;
-    if(lastSky!==sky)build(sky);
+    const sky=S.L.sky,venueKey=sky+'|'+(S.L.venue||'stadium')+'|'+(S.L.boundary||65);
+    if(lastSky!==venueKey)build(sky,S.L.venue,S.L.boundary,S.L.crowd);
     n=0;
     const st=S.state,b=S.ball,s=S.shot;
     const field=['field','fieldhold','rundecide','running','result_f'].includes(st)&&s;
