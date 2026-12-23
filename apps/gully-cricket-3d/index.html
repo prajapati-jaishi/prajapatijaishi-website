@@ -151,6 +151,53 @@ body.big:has(#play:not([hidden])) .box{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
  body.big #matchNotice,body.big #shotFeedback,body.big #timingHelp{display:none}
 }
+
+/* True fullscreen cover mode: canvas fills the whole viewport (cover-cropped
+   16:9, no bars/scroll), HUD and controls overlay. iOS fallback = fixed inset-0. */
+#fsExit{display:none}
+body.fs{overflow:hidden!important;background:#000}
+body.fs header.top,body.fs .how,body.fs footer,body.fs .stage h1,body.fs .lead2,
+body.fs .comm,body.fs .feed,body.fs .log,body.fs #timingHelp{display:none!important}
+body.fs .stage{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:80;overflow:hidden;padding:0;background:#000}
+body.fs .box{max-width:none;width:100%;height:100%;margin:0;position:relative}
+body.fs .cv{position:absolute;inset:0;width:100dvw;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#000}
+body.fs .cv canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100dvw,177.78dvh);height:max(100dvh,56.25dvw);max-width:none}
+body.fs .hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));
+  z-index:90;width:min(520px,72dvw);margin:0;pointer-events:none}
+body.fs .hud div{background:#061a4acc;backdrop-filter:blur(4px)}
+body.fs .sub{position:fixed;left:max(10px,env(safe-area-inset-left));z-index:90;margin:0;
+  text-shadow:0 1px 4px #000;pointer-events:none}
+body.fs .sub:not(.sub2){top:calc(max(8px,env(safe-area-inset-top)) + 74px)}
+body.fs .sub2{top:calc(max(8px,env(safe-area-inset-top)) + 96px)}
+body.fs #matchNotice,body.fs #shotFeedback{position:fixed;left:50%;transform:translateX(-50%);z-index:91;
+  width:min(680px,94dvw);background:#061a4ab8;border-radius:8px;pointer-events:none}
+body.fs #matchNotice{top:max(8px,env(safe-area-inset-top))}
+body.fs #shotFeedback{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 92px)}
+body.fs #play{position:fixed;inset:0;z-index:92;pointer-events:none}
+body.fs #shotbar,body.fs #runbar{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:max(10px,env(safe-area-inset-bottom));width:min(760px,96dvw);margin:0;pointer-events:auto}
+body.fs #shotbar button,body.fs #runbar button{background:#234c42d9;backdrop-filter:blur(3px)}
+body.fs .opts{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+  margin:0;pointer-events:auto;justify-content:flex-end;max-width:46dvw}
+body.fs .opts .chip{display:none}
+body.fs .opts #air,body.fs .opts #pause{display:block;background:#142633cc}
+body.fs #fsExit{display:block;position:fixed;top:max(8px,env(safe-area-inset-top));
+  right:max(8px,env(safe-area-inset-right));z-index:95;min-height:48px;padding:8px 16px;
+  border:2px solid #b8f5c9;border-radius:999px;background:#061a4ad9;color:#fff;
+  font:800 16px Mukta,sans-serif;cursor:pointer}
+body.fs .opts{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
+body.fs #menu{position:fixed;inset:0;z-index:93;overflow:auto;margin:0;border-radius:0;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+@media (orientation:portrait){
+  body.fs .hud{width:min(430px,86dvw)}body.fs .sub2{display:none}
+  body.fs #shotbar button{min-height:74px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  body.fs .hud{width:min(430px,58dvw)}body.fs .hud b{font-size:19px}
+  body.fs .sub{display:none}body.fs #shotbar{width:min(640px,72dvw)}
+  body.fs #shotbar button{min-height:52px}
+}
 </style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket-3d/"><meta name="description" content="Play the 3D browser cricket game with batting and bowling."><meta property="og:title" content="3D Gully Cricket Game | Play Free Online">
 <meta property="og:description" content="Play the 3D browser cricket game with batting and bowling.">
@@ -162,7 +209,7 @@ body.big:has(#play:not([hidden])) .box{max-width:none}
   <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
 </div></header>
 
-<section class="stage"><div class="box">
+<section class="stage" id="stage"><button type="button" id="fsExit" aria-label="Exit full screen">✕ Exit</button><div class="box">
   <h1>Gully Cricket 3D</h1><p class="lead2"><span id="graphics">Match day</span> · <a style="color:inherit" href="../gully-cricket/">Normal Cricket</a></p>
 
   <div class="hud" aria-label="Match scoreboard">
@@ -195,7 +242,7 @@ body.big:has(#play:not([hidden])) .box{max-width:none}
       <button class="chip" type="button" id="lang" aria-pressed="false">नेपाली</button>
       <button class="chip" type="button" id="voice" aria-pressed="false">Voice off</button>
       <button class="chip" type="button" id="style" aria-pressed="false">Commentary: Normal</button>
-      <button class="chip" type="button" id="camera">View: 3D</button><button class="chip" type="button" id="big">⛶ Big screen</button>
+      <button class="chip" type="button" id="camera">View: 3D</button><button class="chip" type="button" id="big" aria-pressed="false">⛶ Full screen</button>
       <button class="chip pause-control" type="button" id="pause" aria-pressed="false">⏸ Pause</button><button class="chip end" type="button" id="quit">Quit</button>
     </div>
     <div class="log" id="log" aria-label="This over"></div>
@@ -446,7 +493,7 @@ function setPaused(on){
  $('pauseOverlay').hidden=!on;$('pause').textContent=on?'▶ Resume':'⏸ Pause';$('pause').setAttribute('aria-pressed',String(on));for(const b of document.querySelectorAll('[data-shot],[data-run]'))b.disabled=on;
 }
 // wait for the commentary to finish (up to 7 s), then a short pause, before the next ball
-const talking=()=>voiceOn&&!R.muted&&(ne()?(clipBusy||clipQ.length>0):('speechSynthesis' in window&&speechSynthesis.speaking));
+const talking=()=>voiceOn&&!R.muted&&(ne()?(clipBusy||clipQ.length>0):(voiceBusy||voiceQ.length>0||('speechSynthesis' in window&&speechSynthesis.speaking)));
 function afterTalk(pause,fn){let waited=0;const chk=()=>{if(talking()&&waited<7000){waited+=150;return gameDelay(150,chk)}gameDelay(pause,fn)};gameDelay(400,chk)}
 const VIDX={gully:0,club:1,stadium:2};
 const cdist=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))};
@@ -497,41 +544,64 @@ const NES={'Top edge':'टप एज','Outside edge':'बाहिरी कि�
 const nshot=n=>ne()?NES[n]||n:n;
 const NE_SIX=['छक्का! बल सीधै दर्शकमाझ!','कस्तो प्रहार! आकाशतिर उड्यो, छक्का!','गजब! मैदानबाहिर, छक्का!'],NE_FOUR=['चौका! बल सिमानापारि!','राम्रो टाइमिङ, चौका!','फिल्डरले छुनै पाएनन्, चौका!'];
 let voiceOn=R.voice!==false;
+// COMMENTARY START: no-repeat selection + serialized natural voice queue
+const commHist=[],clipHist={};
+function pickFresh(a){if(!a||!a.length)return'';let pool=a.filter(x=>!commHist.includes(String(x)));if(!pool.length)pool=a.filter(x=>String(x)!==commHist[commHist.length-1]);if(!pool.length)pool=a;const v=pool[Math.floor(Math.random()*pool.length)];commHist.push(String(v));while(commHist.length>24)commHist.shift();return v}
+function freshClip(key,n){const h=clipHist[key]||(clipHist[key]=[]);let pool=[...Array(n).keys()].filter(i=>!h.includes(i));if(!pool.length)pool=[...Array(n).keys()].filter(i=>i!==h[h.length-1]);const v=pool.length?pick(pool):0;h.push(v);while(h.length>Math.max(1,n-1))h.shift();return v}
+let voiceQ=[],voiceBusy=false,voiceCache=[];
+function bestVoice(lang){try{const vs=voiceCache.length?voiceCache:speechSynthesis.getVoices();voiceCache=vs;const want=(lang||'en-IN').toLowerCase(),base=want.slice(0,2);let best=null,bs=-1;
+ for(const v of vs){const vl=(v.lang||'').toLowerCase().replace('_','-'),name=(v.name||'').toLowerCase();if(!vl.startsWith(base))continue;let sc=0;
+  if(vl===want)sc+=40;else if(base==='en'&&vl==='en-in')sc+=34;else if(base==='en'&&vl.startsWith('en-'))sc+=18;
+  if(/natural|neural|premium|enhanced/.test(name))sc+=30;if(/google|microsoft/.test(name))sc+=16;if(/samantha|aria|jenny|zira|veena|lekha|heera|ravi/.test(name))sc+=10;if(v.localService)sc+=3;if(v.default)sc+=2;
+  if(sc>bs){bs=sc;best=v}}return best}catch(e){return null}}
+if('speechSynthesis' in window){try{voiceCache=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{voiceCache=speechSynthesis.getVoices()}}catch(e){}}
+function pumpVoice(){if(voiceBusy||!voiceQ.length||!voiceOn||R.muted||!('speechSynthesis' in window))return;const job=voiceQ.shift();voiceBusy=true;
+ try{const u=new SpeechSynthesisUtterance(job.t),v=bestVoice(job.lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=job.lang;
+  const ex=job.excite||0;u.rate=(ex>=3?1.10:ex===2?1.06:ex===1?1.02:.98)+rnd(-.015,.015);u.pitch=(ex>=3?1.10:ex===2?1.06:ex===1?1.02:.99)+rnd(-.02,.02);
+  u.onend=u.onerror=()=>{voiceBusy=false;setTimeout(pumpVoice,job.pause??190)};speechSynthesis.speak(u)}
+ catch(e){voiceBusy=false;setTimeout(pumpVoice,60)}}
+function enqueueVoice(t,lang='en-IN',o={}){if(!t||!voiceOn||R.muted||!('speechSynthesis' in window))return;
+ if(o.interrupt){voiceQ.length=0;voiceBusy=false;try{speechSynthesis.cancel()}catch(e){}}
+ if(voiceQ.length>3)voiceQ.splice(0,voiceQ.length-3);voiceQ.push({t,lang,...o});pumpVoice()}
+function stopVoice(){voiceQ.length=0;voiceBusy=false;try{speechSynthesis.cancel()}catch(e){}}
+// COMMENTARY END
 const CLIPS={"f6":3,"fw":2,"fd":4,"n6":2,"n4":2,"nw":2,"nd":1,"last":1,"h6":3,"h4":3,"hc":2,"hbc":1,"hk":1,"hd":1,"hr":3,"one":2,"two":2,"three":1,"dot":2,"beaten":1,"left":2,"wide":1,"bowled":2,"lbw":1,"runout":2,"newbat":1,"over":2,"fifty":1,"hundred":1,"won":1,"lost":1,"tied":1,"welcome":1};
-const EN={h6:['Up in the air... this is big... and that is SIX!','Massive hit! That is gone all the way! Six!','Launched! Into the crowd! Six!'],h4:['Cracking shot! Racing away... four!','Finds the gap! Four!','Beautiful timing! All along the ground... four!'],
- hc:['In the air... and taken! He is out!','Up it goes... caught!'],hbc:['On the rope... what a catch!'],hk:['Edged... and taken behind! Out!'],hd:['In the air... chance... dropped!'],hr:['Into the gap!','Towards the fielder!','Nicely played!'],
- one:['One run.','Just a single.'],two:['Two runs!','They come back for two!'],three:['Three! Great running!'],dot:['No run.','Dot ball.'],beaten:['Oh! Beaten!'],left:['Left alone.','Well left.'],wide:['Wide ball!'],
- bowled:['Bowled him! The stumps are shattered!','Clean bowled!'],lbw:['Hits the pad... and that is out! LBW!'],runout:['Direct hit! Run out!','Short of the crease! Run out!'],newbat:['A new batter walks in.'],over:['End of the over.','Over complete.'],
- fifty:['Fifty! What an innings!'],hundred:['A hundred! Unforgettable!'],won:['They have done it! What a win!'],lost:['That is the game. Better luck next time.'],tied:['It is a tie!'],welcome:['Welcome to the game! Let us play!']};
-const HI={h6:['हवा में गई गेंद, और ये शानदार छक्का!','क्या प्रहार है! गेंद सीधे दर्शकों के बीच!'],h4:['गैप मिला और गेंद सीमा रेखा के पार!','बेहतरीन टाइमिंग, शानदार चौका!'],hc:['हवा में गेंद और कैच पकड़ लिया!'],hbc:['बाउंड्री पर लाजवाब कैच!'],hk:['बल्ले का किनारा और विकेटकीपर ने पकड़ा!'],hd:['ओह! कैच छूट गया!'],hr:['खूबसूरत शॉट, रन का मौका!'],one:['एक रन पूरा।'],two:['तेजी से दो रन!'],three:['शानदार दौड़, तीन रन!'],dot:['कोई रन नहीं। दबाव बढ़ रहा है।'],beaten:['गेंद ने बल्लेबाज को छका दिया!'],left:['समझदारी से गेंद छोड़ी।'],wide:['वाइड गेंद, एक अतिरिक्त रन।'],bowled:['बोल्ड! गिल्लियाँ बिखर गईं!'],lbw:['पैड पर लगी गेंद, एलबीडब्ल्यू आउट!'],runout:['क्रीज तक नहीं पहुँच पाए, रन आउट!'],newbat:['नए बल्लेबाज मैदान में।'],over:['ओवर समाप्त।'],fifty:['शानदार अर्धशतक!'],hundred:['क्या शानदार शतक!'],won:['जीत गए! क्या शानदार मुकाबला!'],lost:['आज जीत नहीं मिली, अगली बार फिर कोशिश करें।'],tied:['मुकाबला बराबरी पर समाप्त!'],welcome:['गली क्रिकेट में आपका स्वागत है!']};
+const EN={h6:['Up in the air... this is big... and that is SIX!','Massive hit! That is gone all the way! Six!','Launched! Into the crowd! Six!','Picked the length early and deposited it over the rope!','That has sailed into the stands. Six runs!','Clean strike, no doubt about that one!','The crowd rises as it clears the boundary!','What timing, what power — six!'],
+ h4:['Cracking shot! Racing away... four!','Finds the gap! Four!','Beautiful timing! All along the ground... four!','Threaded through the field and away to the rope!','No need to run for that. Four!','Sweetly timed and the outfield does the rest.','The chase is on, but the ball wins. Four!','Placed to perfection. Boundary!'],
+ hc:['In the air... and taken! He is out!','Up it goes... caught!','Skied it, fielder settles underneath... taken!','Straight to the fielder, and that is the end of that!','He picked the wrong ball for that shot. Caught!','The catch is held, the bowler celebrates!'],hbc:['On the rope... what a catch!','Right on the boundary, brilliantly held!','He kept his balance and held on! What a grab!'],hk:['Edged... and taken behind! Out!','A thin edge, and the keeper makes no mistake!','Feathered through to the keeper!'],hd:['In the air... chance... dropped!','Oh, he has put it down!','That should have been taken! A life for the batter.','In and out of the hands!'],hr:['Into the gap!','Towards the fielder!','Nicely played!','Worked away into space.','They will look for the run.','Soft hands, into the outfield.'],
+ one:['One run.','Just a single.','They rotate the strike.','Nudged away for one.','A comfortable single.','One more to the total.'],two:['Two runs!','They come back for two!','Good placement, and sharp running for two.','Into the deep, and they push for the second.'],three:['Three! Great running!','They run hard and collect three!','Excellent placement and even better running.'],dot:['No run.','Dot ball.','Beaten for pace, no run.','Straight to the fielder. Dot ball.','Pressure builds with another dot.','Well bowled, nothing from it.'],beaten:['Oh! Beaten!','Past the outside edge!','Swing and a miss!','He played all around that one.'],left:['Left alone.','Well left.','Good judgement outside off stump.','Shouldered arms and watched it through.'],wide:['Wide ball!','Too wide, the umpire stretches the arms.','That has drifted beyond the guideline.'],
+ bowled:['Bowled him! The stumps are shattered!','Clean bowled!','Through the gate and into the stumps!','The bails fly — bowled!','He missed, the stumps did not.'],lbw:['Hits the pad... and that is out! LBW!','Trapped in front, the finger goes up!','Plumb in front! LBW.'],runout:['Direct hit! Run out!','Short of the crease! Run out!','The throw is spot on — run out!','Brilliant fielding, and he is short of his ground!'],newbat:['A new batter walks in.','Here comes the next batter, with work to do.','A fresh batter takes guard.'],over:['End of the over.','Over complete.','That closes the over.','Six legal balls done, time for a change.'],
+ fifty:['Fifty! What an innings!','A well-earned half-century!','Bat raised for fifty. Lovely innings.'],hundred:['A hundred! Unforgettable!','Three figures! The crowd is on its feet!','A magnificent century!'],won:['They have done it! What a win!','Victory sealed in style!','The chase is complete — what a finish!'],lost:['That is the game. Better luck next time.','The target proves too much today.','Defeat, but plenty of fight shown.'],tied:['It is a tie!','Scores level at the end. What a game!','Nothing to separate them!'],welcome:['Welcome to the game! Let us play!','Welcome in. The crowd is ready, the players are ready.','Good to have you with us for this one.']};
+const HI={h6:['हवा में गई गेंद, और ये शानदार छक्का!','क्या प्रहार है! गेंद सीधे दर्शकों के बीच!','लंबाई जल्दी पकड़ी और गेंद सीमा के पार भेज दी!','भीड़ खड़ी हो गई है, छक्का!'],h4:['गैप मिला और गेंद सीमा रेखा के पार!','बेहतरीन टाइमिंग, शानदार चौका!','फील्डर दौड़ते रह गए, गेंद रस्सी तक पहुँची!','क्या खूबसूरत प्लेसमेंट है, चार रन!'],hc:['हवा में गेंद और कैच पकड़ लिया!','फील्डर के नीचे गेंद, और कैच पूरा!','गलत गेंद चुनी, विकेट गिर गया!'],hbc:['बाउंड्री पर लाजवाब कैच!','रस्सी के पास संतुलन बनाकर पकड़ा!'],hk:['बल्ले का किनारा और विकेटकीपर ने पकड़ा!','हल्का किनारा, कीपर ने गलती नहीं की!'],hd:['ओह! कैच छूट गया!','ये तो पकड़ना चाहिए था! बल्लेबाज को जीवनदान मिला।'],hr:['खूबसूरत शॉट, रन का मौका!','गैप में खेला है।','फील्डर की ओर, रन की कोशिश होगी।'],one:['एक रन पूरा।','स्ट्राइक बदली, एक रन।','आसानी से एक रन लिया।'],two:['तेजी से दो रन!','गैप में खेलकर दो रन पूरे किए।'],three:['शानदार दौड़, तीन रन!','तेज दौड़ और तीन रन मिले।'],dot:['कोई रन नहीं। दबाव बढ़ रहा है।','डॉट गेंद, गेंदबाज खुश है।','सीधे फील्डर के हाथ में।'],beaten:['गेंद ने बल्लेबाज को छका दिया!','बल्ला घूमा, गेंद निकल गई!'],left:['समझदारी से गेंद छोड़ी।','अच्छा निर्णय, गेंद कीपर के पास गई।'],wide:['वाइड गेंद, एक अतिरिक्त रन।','गेंद लाइन से बाहर, वाइड दिया गया।'],bowled:['बोल्ड! गिल्लियाँ बिखर गईं!','सीधे स्टंप पर गेंद, क्लीन बोल्ड!'],lbw:['पैड पर लगी गेंद, एलबीडब्ल्यू आउट!','सामने फँसे, उंगली उठ गई!'],runout:['क्रीज तक नहीं पहुँच पाए, रन आउट!','सीधा थ्रो और रन आउट!'],newbat:['नए बल्लेबाज मैदान में।','अगले बल्लेबाज गार्ड लेने आए हैं।'],over:['ओवर समाप्त।','छह गेंदें पूरी, अब बदलाव होगा।'],fifty:['शानदार अर्धशतक!','बल्ला उठाकर अभिवादन किया, पचास पूरे!'],hundred:['क्या शानदार शतक!','तीन अंकों तक पहुँचे, भीड़ खड़ी है!'],won:['जीत गए! क्या शानदार मुकाबला!','लक्ष्य पूरा, जीत पक्की!'],lost:['आज जीत नहीं मिली, अगली बार फिर कोशिश करें।','लक्ष्य थोड़ा दूर रह गया।'],tied:['मुकाबला बराबरी पर समाप्त!','दोनों टीमें बराबर रहीं!'],welcome:['गली क्रिकेट में आपका स्वागत है!','स्वागत है, मैच शुरू करने के लिए सब तैयार हैं।']};
 const EXTRA={six:[['That ball has booked a one-way ticket!','त्यो बलको फर्किने टिकट छैन!','गेंद ने वापसी का टिकट ही नहीं लिया!'],['The bowler needs a moment to recover!','बलरलाई एकछिन आराम चाहियो!','गेंदबाज को थोड़ा आराम चाहिए!']],four:[['The fielders are chasing shadows!','फिल्डरहरू छायाको पछि दौडिए!','फील्डर तो परछाईं के पीछे दौड़ रहे हैं!']],dot:[['Even the scoreboard is taking a tea break.','स्कोरबोर्ड पनि चिया खान गएछ।','स्कोरबोर्ड भी चाय पीने चला गया!']],wicket:[['The dressing room has a new visitor!','ड्रेसिङ रुममा नयाँ पाहुना!','ड्रेसिंग रूम में नया मेहमान आ गया!']],wide:[['The bowler is exploring new territory!','बलर नयाँ ठाउँ खोज्दैछन्!','गेंदबाज नई जगह तलाश रहे हैं!']]};
 const hi=()=>R.lang==='hi';
 const tri=(en,np,h)=>hi()?h:ne()?np:en;
-function voiceLine(t,lang,queue){if(!t||!voiceOn||R.muted||!('speechSynthesis' in window))return;try{const sy=speechSynthesis;if(!queue)sy.cancel();const u=new SpeechSynthesisUtterance(t),v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;u.lang=v?v.lang:lang;u.rate=1.05;sy.speak(u)}catch(e){}}
+function voiceLine(t,lang,queue,excite=1){enqueueVoice(t,lang,{interrupt:!queue,excite})}
 const clipBuf={},clipQ=[];let clipSrc=null,clipBusy=false,clipT0=0;
 function liveLeft(){if(!ne())return 1900;if(clipSrc&&clipSrc.buffer&&AC)return Math.max(0,(clipSrc.buffer.duration-(AC.currentTime-clipT0))*1000);return clipBusy?2200:0}
 async function loadClip(n){if(clipBuf[n])return clipBuf[n];const a=audio();if(!a)return null;try{const r=await fetch(`../gully-cricket/audio/ne/${n}.mp3`);const ab=await r.arrayBuffer();return clipBuf[n]=await new Promise((ok,no)=>a.decodeAudioData(ab,ok,no))}catch(e){return null}}
 function preloadClips(){if(!ne()||!voiceOn)return;for(const k in CLIPS)for(let i=0;i<CLIPS[k];i++)loadClip(k+i)}
 function call(key,queue){
   if(!voiceOn||R.muted||!CLIPS[key])return;
-  if(hi())return voiceLine(pick(HI[key]||['']),'hi-IN',queue);
-  if(!ne())return sayEn(pick(EN[key]||['']),queue);
-  const n=key+Math.floor(Math.random()*CLIPS[key]);
+  if(hi())return voiceLine(pickFresh(HI[key]||['']),'hi-IN',queue,['h6','h4','hc','bowled','won'].includes(key)?2:1);
+  if(!ne())return sayEn(pickFresh(EN[key]||['']),queue,['h6','h4','hc','bowled','won'].includes(key)?2:1);
+  const n=key+freshClip(key,CLIPS[key]);
   if(!queue){clipQ.length=0;try{clipSrc&&clipSrc.stop()}catch(e){}clipBusy=false}
   clipQ.push(n);if(!clipBusy)playNext();
 }
+function callOutcome(key,queue){if(ne())call(key,queue)} // en/hi get contextual commentary instead of generic repeats
 async function playNext(){const n=clipQ.shift();if(!n){clipBusy=false;return}clipBusy=true;const b=await loadClip(n),a=audio();if(!b||!a){clipBusy=false;return playNext()}
   const s=a.createBufferSource(),g=a.createGain();g.gain.value=1.1;s.buffer=b;s.connect(g).connect(a.destination);s.onended=()=>{if(clipSrc===s){clipSrc=null;if(!clipQ.length)duck(false);playNext()}};clipSrc=s;duck(true);clipT0=a.currentTime;s.start()}
 let crowd=null;
 function crowdOn(on){const a=on?audio():AC;if(!a)return;if(on&&!crowd&&!R.muted){const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=700;f.Q.value=.5;g.gain.value=.035;s.connect(f).connect(g).connect(a.destination);s.start();crowd={s,g}}
   if(!on&&crowd){try{crowd.s.stop()}catch(e){}crowd=null}}
-function sayEn(t,queue){if(!t||!('speechSynthesis' in window))return;try{const sy=speechSynthesis;if(!queue)sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices();const v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';u.rate=1.12;u.pitch=1.05;sy.speak(u)}catch(e){}}
+function sayEn(t,queue,excite=1){enqueueVoice(t,'en-IN',{interrupt:!queue,excite})}
 /* commentary style: the person's own lines (normal / funny) */
 const QE={normal:{six:["That's gone! That's gone! That's absolutely gone!","What a shot! What a magnificent shot!","High, higher, highest... SIX!","That's not a cricket shot, that's a statement!","One ball, one mistake, and the crowd goes wild!","The crowd is on its feet!"],
-  four:["He's timing the ball beautifully today.","What a shot! What a magnificent shot!","The fielder is just a spectator!"],
+  four:["He's timing the ball beautifully today.","What a shot! What a magnificent shot!","The fielder is just a spectator!","That raced away before anyone could move.","Pure timing, and the boundary takes the punishment."],
   bowled:["Cleaned him up! The furniture is disturbed!","The stumps are dancing!"],caught:["Caught! What a beauty! The fielder makes no mistake!"],
   wicket:["That's a big wicket! A massive breakthrough!","One wicket down, confidence down, pressure up!","The momentum has completely shifted!"],
-  dot:["The pressure is building, the field is closing in.","This is a crucial moment in the game."],last:["Everything comes down to this one delivery! Hearts are racing, nerves are shaking... THIS IS CRICKET!"],
+  dot:["The pressure is building, the field is closing in.","This is a crucial moment in the game.","The bowler is asking questions now.","Every dot makes the next ball bigger."],last:["Everything comes down to this one delivery! Hearts are racing, nerves are shaking... THIS IS CRICKET!"],
   won:["What a turnaround! Cricket at its absolute best!","This is why we love this beautiful game!","He has turned the game on its head!"]},
  funny:{six:["He didn't hit that ball, he murdered it!","The ball is travelling faster than my salary disappears!","The bowler is asking for a transfer!","Out of the ground! Someone call the NASA team!","Ohhhhhh! That's a monster! The ball has left the stadium! The batsman has sent it to another postcode!","Auction price just increased by 20 crores!","The sponsor is happy, the bowler is crying!"],
   four:["The ball has reached the boundary before the fielder!","The bowler has delivered a free gift to the batsman!","That shot had more luck than skill!","He's playing like the IPL scouts are watching!"],
@@ -547,12 +617,12 @@ const QNT={f6:['यस्तो छक्का त ऋण लिएर पन�
  n6:['दर्शक उभिएर ताली बजाउँदैछन्!','कस्तो प्रहार! यही त हो क्रिकेट!'],n4:['आज ब्याटरको टाइमिङ गजबको छ।','फिल्डर त दर्शक मात्र बने!'],nw:['ठूलो विकेट! खेलको रुख नै बदलियो!','दबाब बढ्दैछ, फिल्ड नजिकिँदैछ।'],nd:['दबाब बढ्दैछ, फिल्ड नजिकिँदैछ।'],last:['सबै कुरा यो एउटा बलमा! मुटुको धड्कन बढेको छ! यही हो क्रिकेट!']};
 const funny=()=>R.style==='funny';
 function quip(ev){const st=funny()?'funny':'normal',big=ev==='six'||ev==='four'||ev==='bowled'||ev==='caught'||ev==='wicket'||ev==='last'||ev==='won';
-  const chance=funny()?(big||ev==='wide'||ev==='dropped'||ev==='yorker'?1:ev==='dot'?.45:.8):(ev==='last'?1:big?.6:ev==='dot'?.15:0);
+  const chance=funny()?(big||ev==='wide'||ev==='dropped'||ev==='yorker'?.75:ev==='dot'?.35:.6):(ev==='last'?1:big?.25:ev==='dot'?.08:0);
   if(Math.random()>chance)return '';
-  if(funny()&&EXTRA[ev]&&Math.random()<.55){const a=pick(EXTRA[ev]),t=tri(...a);voiceLine(t,tri('en-IN','ne-NP','hi-IN'),true);return t}
-  if(hi()){const k={six:'h6',four:'h4',caught:'hc',wicket:'bowled',last:'over',dropped:'hd',yorker:'bowled',fifty:'fifty'}[ev]||ev;return HI[k]?pick(HI[k]):''}
-  if(ne()){const k=QN[st][ev];if(!k||!CLIPS[k])return '';const i=Math.floor(Math.random()*CLIPS[k]);if(voiceOn&&!R.muted){clipQ.push(k+i);if(!clipBusy)playNext()}return QNT[k][i]}
-  const arr=QE[st][ev];if(!arr)return '';const t=pick(arr);if(voiceOn&&!R.muted)sayEn(t,true);return t}
+  if(funny()&&EXTRA[ev]&&Math.random()<.55){const a=pickFresh(EXTRA[ev]),t=tri(...a);if(ne())voiceLine(t,'ne-NP',true);return t}
+  if(hi()){const k={six:'h6',four:'h4',caught:'hc',wicket:'bowled',last:'over',dropped:'hd',yorker:'bowled',fifty:'fifty'}[ev]||ev;return HI[k]?pickFresh(HI[k]):''}
+  if(ne()){const k=QN[st][ev];if(!k||!CLIPS[k])return '';const i=freshClip(k,CLIPS[k]);if(voiceOn&&!R.muted){clipQ.push(k+i);if(!clipBusy)playNext()}return QNT[k][i]}
+  const arr=QE[st][ev];if(!arr)return '';return pickFresh(arr)}
 function quipShow(t){if(t)$('comm').textContent=$('comm').textContent+' “'+t+'”'}
 function matchComment(o){
   if(!S.cfg)return;
@@ -566,11 +636,10 @@ function matchComment(o){
   else if(o.out||o.runout){key='wicket';lines=[['Momentum shifts with that wicket.','यो विकेटले खेलको गति बदल्यो।']]}
   if(!lines||(!key.startsWith('last')&&key!=='win'&&key!=='end'&&Math.random()>.45))return;
   if(S.lastContext===key)return;S.lastContext=key;
-  const pair=pick(lines),line=hi()?(key.startsWith('last')?`${left} गेंदों में ${need} रन चाहिए! मुकाबला रोमांचक हो गया है!`:key==='win'?HI.won[0]:key==='end'?(need===1?HI.tied[0]:'अंतिम गेंद पूरी हुई।'):pick(HI[{six:'h6',four:'h4',wicket:'hc'}[key]]||HI.dot)):tx(pair[0],pair[1]);quipShow(line);
-  if(hi())voiceLine(line,'hi-IN',true);else if(!ne()&&voiceOn&&!R.muted)sayEn(line,true);
+  const pair=pickFresh(lines),line=hi()?(key.startsWith('last')?`${left} गेंदों में ${need} रन चाहिए! मुकाबला रोमांचक हो गया है!`:key==='win'?pickFresh(HI.won):key==='end'?(need===1?pickFresh(HI.tied):'अंतिम गेंद पूरी हुई।'):pickFresh(HI[{six:'h6',four:'h4',wicket:'hc'}[key]]||HI.dot)):tx(pair[0],pair[1]);quipShow(line);
 }
 function liveKey(s){return s.out?(s.clip==='bcatch'?'hbc':s.clip==='behind'?'hk':'hc'):s.clip==='dropped'?'hd':s.runs===6?'h6':s.runs===4?'h4':'hr'}
-function speak(t){if(ne()||!voiceOn||R.muted||!('speechSynthesis' in window)||!t)return;try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(t);const vs=sy.getVoices(),want=ne()?['ne','hi']:['en-IN','en'];let v=null;for(const w of want){v=vs.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)break}if(v){u.voice=v;u.lang=v.lang}else u.lang=ne()?'ne-NP':'en-IN';u.rate=ne()?1:1.08;sy.speak(u)}catch(e){}}
+function speak(t){if(ne()||!t)return;enqueueVoice(t,hi()?'hi-IN':'en-IN',{interrupt:true,excite:1})}
 function newOver(first){
   const q=Math.max(1,Math.ceil(S.L.overs/5));
   let c=S.bowlers.filter(b=>b.balls<q*6&&b!==S.lastBw);
@@ -598,6 +667,93 @@ function pitchDesc(b){if(!b)return'';
   const mv=b.isSpin?(b.move<-.03?tx(', turning in',', भित्रतिर घुम्दै'):b.move>.03?tx(', turning away',', बाहिरतिर घुम्दै'):''):(Math.abs(b.move)>.045?tx(', seaming '+(b.move>0?'away':'back in'),', सिम गर्दै'):'');
   const extra=b.noBall?tx(' No-ball.',' नो-बल।'):b.wide?tx(' Wide.',' वाइड।'):b.freeHit?tx(' Free hit.',' फ्रि हिट।'):'';
   return tx(`${L[0]}, ${Ln[0]}${mv}.${extra}`,`${L[1]}, ${Ln[1]}${mv}।${extra}`)}
+function fillT(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m)}
+function contactReaction(s,cq){
+  if(ne())return;
+  const q=Math.round(cq.quality),shot=s.name||'shot';
+  const pool=cq.tier===3?['Oh, that has taken the edge!','A thick edge — where is it going?','He has got a piece of it, and it flies away!']
+    :cq.tier===0?[`Oh, that is beautifully struck!`,`He has picked the length in a flash!`,`Sweet contact — listen to that sound!`,`That came right out of the middle!`]
+    :cq.tier===1?['Nicely timed, into the outfield.','He has got hold of that one.','Good contact, the fielders turn and chase.','Played with real intent.']
+    :cq.suit<.45?['That was not the shot for that ball.','He has forced it, and the timing is not quite there.','Risky choice against that line.']
+    :['Not perfectly timed, but it is away.','He has muscled it into space.','Contact made, now the fielders give chase.'];
+  const hiPool=cq.tier===3?['किनारा लगा है, गेंद कहाँ जाएगी?']:cq.tier===0?['क्या शानदार संपर्क है!','लंबाई तुरंत पकड़ ली!']:['अच्छा संपर्क, फील्डर दौड़ पड़े हैं।'];
+  const line=hi()?pickFresh(hiPool):pickFresh(pool);
+  $('comm').textContent=$('comm').textContent+' '+line;
+  enqueueVoice(line,hi()?'hi-IN':'en-IN',{excite:cq.tier<=1?2:1,pause:150});
+}
+function deliveryPhrase(b){
+  if(!b)return'';
+  const len={yorker:'right up in the blockhole',full:'full and inviting the drive',good:'on a probing good length',back:'back of a length, hurrying him',short:'short and climbing',bouncer:'digging it in short',fullToss:'a full toss, there to be hit'}[b.length]||'on a good length';
+  const line={wideOff:'well wide of off stump',outside:'outside off stump',channel:'in that awkward channel',middle:'straight at middle stump',leg:'on leg stump',downLeg:'sliding down leg',wideLeg:'far down the leg side'}[b.line]||'at the stumps';
+  const move=b.isSpin?(Math.abs(b.move)>.16?(b.move<0?', turning back in':', turning away'):''):(Math.abs(b.move)>.05?(b.move>0?', seaming away':', nipping back in'):(Math.abs(b.curve)>.09?(b.curve>0?', swinging away':', swinging back in'):''));
+  const pace=b.label==='Slower ball'?'the slower ball':b.isSpin?`${b.label.toLowerCase()} at ${b.kmh} kilometres an hour`:`${b.kmh} kilometres an hour`;
+  const d=pickFresh([`${len}, ${line}${move}`,`${pace}, ${len} and ${line}${move}`,`${line}, ${len}${move}`,`bowled ${len}, ${line}${move}`]);return d.charAt(0).toUpperCase()+d.slice(1);
+}
+function buildCommentary(o,base){
+  const b=S.ball||{},s=S.shot||{},bw=S.bw?S.bw.short:'the bowler',bt=S.bat&&S.bat[0]?((base.match(/In comes ([^.]+)/)||[])[1]?'the batter':null):null;
+  const striker=S.commBt||((S.bat&&S.bat[S.str])?S.bat[S.str].short:'the batter');
+  const left=Math.max(0,S.L.overs*6-S.legal),need=S.target-S.runs,score=`${S.runs} for ${S.wk}`;
+  const shot=s.name||o.name||'shot',q=s.timing?Math.round(s.timing.quality):null;
+  const fielder=(s.fielder&&s.fielder.player)||o.fielder||'the fielder',pos=(s.fielder&&s.fielder.name)||'the deep';
+  const v={bw,bt:striker,shot,runs:o.runs||0,score,need,left,delivery:deliveryPhrase(b),quality:q??'',fielder,pos,kmh:b.kmh||'',label:b.label||'delivery'};
+  let cat='dot',excite=0;
+  if(o.runout)cat='runout';else if(o.noBall)cat='noball';else if(o.wide)cat='wide';
+  else if(o.out)cat=o.out==='bowled'?'bowled':o.out==='lbw'?'lbw':(o.clip==='behind'?'behind':o.clip==='bcatch'?'bcatch':'caught');
+  else if(o.clip==='dropped')cat='dropped';else if(o.runs===6)cat='six';else if(o.runs===4)cat='four';
+  else if(o.runs>=2)cat='runs';else if(o.runs===1)cat='one';else if(o.clip==='beaten')cat='beaten';else if(o.clip==='left')cat='left';
+  if(['six','four','bowled','lbw','caught','behind','bcatch','runout'].includes(cat))excite=3;else if(['dropped','beaten','noball'].includes(cat))excite=2;else if(o.runs)excite=1;
+  const EN_T={
+   six:["{delivery} — and {bt} launches the {shot} over the rope! Six!","{bt} reads it early, swings through the line, and that is huge. Six runs!","Up, up and away! The {shot} clears {pos} with room to spare.","Gajab! {bt} has sent that into the crowd. Six!","{bw} misses the mark and {bt} makes him pay, all the way for six."],
+   four:["{delivery}, and {bt} threads the {shot} through the gap. Four!","Beautifully placed. The fielder at {pos} has no chance. Four runs.","{bt} leans into the {shot} and the ball races to the rope.","Timing over power there, and it beats the chase. Four!","{bw} offers width and {bt} cashes in with the {shot}."],
+   caught:["{delivery}, {bt} goes for the {shot} and {fielder} takes it at {pos}. Out!","In the air... {fielder} settles underneath and holds on. That is the wicket!","{bt} never quite got over it. Caught at {pos}, and {bw} has the breakthrough.","The shot was on, the execution was not. {fielder} makes no mistake."],
+   bcatch:["Right on the rope, {fielder} keeps his balance and holds a superb catch!","{bt} thought that was six, but {fielder} had other ideas on the boundary!","What a grab at {pos}! The crowd cannot believe it."],
+   behind:["{delivery}, a feather through to the keeper. {bt} has to go!","Thin edge, gloves close around it. Caught behind!","{bw} finds the edge and the keeper does the rest."],
+   bowled:["{delivery} — through him! {bw} smashes into the stumps. Bowled!","He played all around it and the stumps are in pieces. Clean bowled!","{bw} beats the bat and hits timber. What a delivery!","Ramro ball! {bt} misses, the bails fly, and that is bowled."],
+   lbw:["{delivery}, thuds into the pad in front. The finger goes up — LBW!","Trapped right in front. {bw} appeals, and {bt} is on his way.","That looked plumb. Pad first, stumps behind, LBW."],
+   runout:["They gamble on the extra run and {fielder} hits the stumps! Run out!","Brilliant work in the field. Short of the crease, and that is run out.","The call was risky, the throw was perfect. Run out!"],
+   dropped:["Chance... and {fielder} puts it down at {pos}! {bt} gets a life.","In the air, into the hands, and out again! Dropped.","{bw} cannot believe it. That catch has gone begging."],
+   wide:["{delivery}. Too wide, the umpire signals, and they will bowl it again.","{bw} loses the line there. Wide ball, one extra.","That one drifts beyond reach. Wide called."],
+   noball:["No-ball from {bw}. One extra, and a free hit is coming next.","{bw} has overstepped in spirit there — no-ball, free hit next ball.","The umpire calls no-ball. {bt} can swing freely next delivery."],
+   beaten:["{delivery}, {bt} swings and misses. Beaten all ends up!","Past the edge! {bw} wins that little battle.","He went hard at it and connected with thin air. Keeper takes it."],
+   left:["{delivery}, and {bt} watches it safely through. Good leave.","Shouldered arms. {bt} knew exactly where his stumps were.","No shot offered, and rightly so. Through to the keeper."],
+   one:["{bt} works the {shot} into space and they rotate the strike.","Nudged towards {pos}, just the single.","Soft hands from {bt}, one run added.","They keep the scoreboard moving with a single."],
+   runs:["{bt} places the {shot} into the deep and they come back for {runs}.","Good placement, sharp running, {runs} more to the total.","Into the gap at {pos}, and the batters push hard for {runs}."],
+   dot:["{delivery}, straight to the fielder. Dot ball, pressure builds.","{bw} keeps it tight and {bt} cannot get it away.","No run there. {bw} is building a squeeze.","Defended solidly, but the scoreboard does not move."]};
+  const NE_T={six:["{delivery} — {bt} को {shot}, सीधै सिमानापारि! छक्का!","कस्तो प्रहार! बल दर्शकमाझ पुग्यो, छक्का!","{bw} को बललाई {bt} ले आकाशतिर पठाए!"],
+   four:["{bt} को {shot}, फिल्डरबीचबाट सिमानामा! चौका!","राम्रो टाइमिङ, बल गुड्दै सिमानापारि!","{pos} का फिल्डरले छुनै पाएनन्, चौका!"],
+   caught:["हावामा बल, {fielder} ले समाते! {bt} आउट!","{shot} खेल्न खोजे तर क्याच भयो। ठूलो विकेट!"],bcatch:["सिमानामा {fielder} को गजबको क्याच!"],behind:["किनारा लाग्यो, किपरले समाते! {bt} आउट!"],
+   bowled:["{delivery} — स्टम्प उखेलियो! {bw} ले बोल्ड गरे!","ब्याट छुट्यो, गिल्ली उड्यो! क्लिन बोल्ड!"],lbw:["प्याडमा लाग्यो, अम्पायरको औंला माथि! एलबीडब्ल्यू!"],
+   runout:["जोखिमपूर्ण रन, {fielder} को सीधा थ्रो! रन आउट!"],dropped:["क्याचको मौका, तर {fielder} ले छुटाए! {bt} ले जीवनदान पाए।"],
+   wide:["वाइड बल, एक रन अतिरिक्त। बल फेरि फ्याँकिन्छ।","लाइन मिलेन, अम्पायरले वाइड दिए।"],
+   noball:["नो-बल! एक अतिरिक्त रन, अर्को बल फ्रि हिट।","{bw} बाट नो-बल, अब फ्रि हिट आउँछ।"],
+   beaten:["ब्याट घुमाए तर बल छोएन! {bw} ले छकाए।","किनारा नजिकबाट बल गयो, किपरले समाते।"],
+   left:["राम्रोसँग छोडिदिए, बल किपरकहाँ गयो।","स्टम्प थाहा पाएर बल छोडे।"],
+   one:["खाली ठाउँमा खेल्दै एक रन लिए।","स्ट्राइक बदले, एक रन थपियो।"],runs:["राम्रो प्लेसमेन्ट र दौड, {runs} रन थपिए।","ग्यापमा बल, {runs} रन दौडिए।"],
+   dot:["डट बल, दबाब बढ्दैछ।","{bw} को कसिलो बलिङ, रन आएन।","सिधै फिल्डरकहाँ, स्कोर रोकियो।"]};
+  const HI_T={six:["{bt} ने {shot} खेला और गेंद सीधे सीमा के पार! छक्का!","क्या प्रहार है! भीड़ खड़ी हो गई, छह रन!"],
+   four:["{bt} का {shot}, गैप से निकलकर चार रन!","बेहतरीन टाइमिंग, गेंद रस्सी तक पहुँची!"],
+   caught:["हवा में गेंद और {fielder} ने कैच पकड़ा! विकेट गिरा!"],bcatch:["बाउंड्री पर {fielder} का शानदार कैच!"],behind:["किनारा लगा और कीपर ने पकड़ा! आउट!"],
+   bowled:["स्टंप उखड़ गए! {bw} ने क्लीन बोल्ड किया!"],lbw:["पैड पर गेंद, उंगली उठी! एलबीडब्ल्यू!"],
+   runout:["सीधा थ्रो और रन आउट!"],dropped:["कैच छूट गया! {bt} को जीवनदान मिला।"],
+   wide:["वाइड गेंद, एक अतिरिक्त रन।"],noball:["नो-बॉल! अगली गेंद फ्री हिट होगी।"],
+   beaten:["बल्ला घूमा, गेंद निकल गई!"],left:["समझदारी से गेंद छोड़ी, कीपर के पास गई।"],
+   one:["एक रन लिया, स्ट्राइक बदली।"],runs:["अच्छी दौड़, {runs} रन मिले।"],dot:["डॉट गेंद, दबाव बढ़ रहा है।"]};
+  let text=fillT(pickFresh((hi()?HI_T:ne()?NE_T:EN_T)[cat]||EN_T.dot),v);
+  if(S.msText)text+=' '+fillT(pickFresh(hi()?["{bt} ने बल्ला उठाया, शानदार पारी!"]:ne()?["{bt} ले ब्याट उचाले, गजबको इनिङ्स!"]:["{bt} raises the bat — what an innings!","The crowd applauds {bt} for a fine milestone.","Bat in the air, helmet off, a moment to savour for {bt}."]),v);
+  const newBat=(base.match(/In comes ([^.]+)\./)||[])[1];
+  if(newBat&&o.out)text+=' '+fillT(pickFresh(hi()?["अब {newBat} बल्लेबाजी के लिए आए हैं।"]:ne()?["अब {newBat} क्रिजमा आएका छन्।"]:["In comes {newBat}, with the game in the balance.","{newBat} walks out to a big moment.","Now {newBat} takes guard."]),{...v,newBat});
+  if(o.noBall&&o.runs)text+=' '+fillT(pickFresh(hi()?["बल्ले से भी {runs} रन मिले।"]:ne()?["ब्याटबाट पनि {runs} रन आयो।"]:["And {runs} more come off the bat.","The bat adds {runs} to the extra."]),v);
+  if(b.freeHit&&!o.out&&!o.noBall)text+=' '+pickFresh(hi()?["फ्री हिट का फायदा उठाया गया।"]:ne()?["फ्रि हिटको फाइदा उठाए।"]:["That was the free hit, and they made it count.","Free hit survived, and the pressure swings back."]);
+  // Pressure / match situation, only when it adds something
+  const close=Number.isFinite(need)&&need>0&&left<=12,tense=Number.isFinite(need)&&need>0&&left>0&&(need/left>1.6||left<=6);
+  if(need<=0)text+=' '+pickFresh(hi()?["लक्ष्य पूरा हो गया!"]:ne()?["लक्ष्य पूरा भयो!"]:["The target is reached!","That seals the chase!","And that is the game!"]);
+  else if(close||(tense&&Math.random()<.45)||Math.random()<.16){
+    if(Number.isFinite(need)&&left>0)text+=' '+fillT(pickFresh(hi()?["अब {left} गेंदों में {need} रन चाहिए।","स्कोर {score}, {left} गेंदों में {need} रन बाकी।"]:ne()?["अब {left} बलमा {need} रन चाहियो।","स्कोर {score}, {left} बलमा {need} रन बाँकी।"]:["{need} needed from {left} now.","The equation: {need} off {left}, with the crowd holding its breath.","Score {score}. {need} from {left} — every ball matters.","They need {need} from {left}. No room for a quiet over."]),v);
+    else if(left>0)text+=' '+fillT(pickFresh(hi()?["स्कोर {score} है।"]:ne()?["स्कोर {score} पुगेको छ।"]:["The score moves to {score}.","{score} on the board, and the innings is building.","That takes them to {score}."]),v);
+  }
+  if(excite>=3&&Math.random()<.55)text+=' '+pickFresh(hi()?["भीड़ का शोर बढ़ गया है!","दर्शक खड़े होकर तालियाँ बजा रहे हैं!"]:ne()?["दर्शक उभिएर ताली बजाउँदैछन्!","मैदानमा हल्ला बढेको छ!"]:["The crowd is roaring!","Listen to that noise around the ground!","The stands are bouncing now!","That has lifted the whole stadium."]);
+  return{text,excite};
+}
 function feed(no,head,body,cls,res){const el=$('feed');if(!el)return;const li=document.createElement('li');
   li.innerHTML=`<span class="no">${no}<i class="${cls||''}">${res}</i></span><div><small></small><p></p></div>`;li.querySelector('small').textContent=head;li.querySelector('p').textContent=body;
   el.prepend(li);while(el.children.length>40)el.lastChild.remove()}
@@ -618,6 +774,143 @@ function mix(){
   if(b.bowl==='pace')return d==='easy'?{fast:6,slow:2,bouncer:.5,yorker:.35}:d==='normal'?{fast:5,slow:2,bouncer:.85,yorker:.55}:{fast:4.5,slow:2,bouncer:1.15,yorker:.85};
   return{[b.bowl]:7,quick:d==='easy'?.5:1.2};
 }
+// PHYSICS START
+/* Real ball physics in readable game time. Velocities are scaled by L.sp and
+   accelerations by L.sp^2, preserving real trajectory shapes (gravity, drag,
+   Magnus swing/drift, seam/turn, bounce restitution + friction) while giving
+   the player time to read the ball. */
+const PHYS={g:9.81,r:.036,dragK:.0042,pitchE:.64,pitchFriction:.88,grassE:.44,grassFriction:.72,rollDecel:3.2};
+function physStep(p,dt,env){
+  const sp=Math.hypot(p.vx,p.vy,p.vz),drag=PHYS.dragK*sp;
+  let ax=-drag*p.vx+(env.ax||0),ay=p.grounded?0:-env.g-drag*p.vy+(env.ay||0),az=-drag*p.vz;
+  // Magnus: lateral swing/drift already in env.ax; spin dip/lift in env.ay.
+  p.vx+=ax*dt;p.vy+=ay*dt;p.vz+=az*dt;
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.t+=dt;
+  p.phase=(p.phase||0)+(env.spinRate||0)*Math.PI*2*dt;
+  return p;
+}
+function simulateDelivery(b){
+  const scale=b.timeScale||.62,g=PHYS.g*scale*scale,dt=.002;
+  const speed=b.kmh/3.6*scale;
+  // Solve release vy/vx (secant) so the simulated ball pitches at zb and
+  // crosses the stumps at xf, with drag/Magnus/bounce included.
+  let vy=b.isSpin?1.2*scale:-.5*scale,vx=0;
+  const run=(vy0,vx0,record)=>{
+    const p={t:0,x:b.x0,y:b.y0,z:b.z0,vx:vx0,vy:vy0,vz:Math.sqrt(Math.max(25,speed*speed-vy0*vy0-vx0*vx0)),phase:0};
+    const samples=record?[{...p}]:null;let bounced=false,bounce=null,hit=null,stumps=null,keeper=null,prev={...p};
+    const tBounceEst=Math.max(.15,(b.zb-b.z0)/Math.max(8,p.vz));
+    const magnusAx=clamp(2*(b.curve||0)/(tBounceEst*tBounceEst),-3.2,3.2)*scale*scale;
+    const dipAy=b.isSpin?-(b.dip||0)*scale*scale:0;
+    for(let i=0;i<1400;i++){
+      prev={...p};
+      const env={g,ax:bounced?0:magnusAx,ay:bounced?0:dipAy,spinRate:b.spinRate||14};
+      physStep(p,dt,env);
+      if(!bounced&&p.y<=PHYS.r&&p.vy<0){
+        const f=(prev.y-PHYS.r)/Math.max(.0001,prev.y-p.y);
+        const bp={t:prev.t+dt*f,x:prev.x+(p.x-prev.x)*f,y:PHYS.r,z:prev.z+(p.z-prev.z)*f,
+          vx:prev.vx+(p.vx-prev.vx)*f,vy:prev.vy+(p.vy-prev.vy)*f,vz:prev.vz+(p.vz-prev.vz)*f,phase:p.phase};
+        bounce={...bp,impactVy:bp.vy};
+        const e=b.restitution,fric=b.pitchFriction;
+        p.x=bp.x;p.y=PHYS.r;p.z=bp.z;p.t=bp.t;
+        p.vy=-bp.vy*e;
+        p.vx=bp.vx*fric+(b.bounceKickX||0)*scale;
+        p.vz=bp.vz*fric;
+        bounced=true;
+        if(record)samples.push({...p,bounce:true});
+        continue;
+      }
+      if(bounced&&p.y<=PHYS.r&&p.vy<0){ // later bounces / keeper bounce
+        p.y=PHYS.r;p.vy=-p.vy*.52;p.vx*=.78;p.vz*=.78;
+        if(Math.abs(p.vy)<.35){p.vy=0;p.grounded=true}
+      }
+      if(p.grounded){ // rolling: friction decel
+        p.y=PHYS.r;const hs=Math.hypot(p.vx,p.vz),ns=Math.max(0,hs-PHYS.rollDecel*scale*scale*dt);
+        if(hs>0){p.vx*=ns/hs;p.vz*=ns/hs}
+      }
+      const cross=(target)=>prev.z<target&&p.z>=target?{t:prev.t+dt*(target-prev.z)/Math.max(.0001,p.z-prev.z),
+        x:prev.x+(p.x-prev.x)*(target-prev.z)/Math.max(.0001,p.z-prev.z),
+        y:prev.y+(p.y-prev.y)*(target-prev.z)/Math.max(.0001,p.z-prev.z),z:target,
+        vx:p.vx,vy:p.vy,vz:p.vz,phase:p.phase}:null;
+      if(!hit)hit=cross(b.zHit);
+      if(!stumps)stumps=cross(20.62);
+      if(!keeper)keeper=cross(25.45);
+      if(record&&(i%2===0))samples.push({...p});
+      if(p.z>=25.7||p.t>2.2)break;
+    }
+    if(record)samples.push({...p});
+    return{samples,bounce,hit,stumps,keeper,end:{...p}};
+  };
+  for(let i=0;i<7;i++){
+    const r=run(vy,vx,false);
+    const targetY=b.fullToss?b.fullTossY:null;
+    const errY=b.fullToss?(r.hit?r.hit.y-targetY:0):(r.bounce?r.bounce.z-b.zb:0);
+    vy-=clamp(errY*(b.fullToss?2.2:.55),-1.4,1.4)*scale;
+    const errX=r.stumps?r.stumps.x-b.xf:0;
+    vx-=clamp(errX/Math.max(.55,(20.87)/(speed)),-1.2,1.2);
+    if(Math.abs(errY)<.015&&Math.abs(errX)<.008)break;
+  }
+  const r=run(vy,vx,true);
+  if(!r.hit)r.hit=sampleAt(r.samples,b.zHit,'z');
+  if(!r.stumps)r.stumps=sampleAt(r.samples,20.62,'z');
+  if(!r.keeper)r.keeper=sampleAt(r.samples,25.45,'z');
+  b.release={x:b.x0,y:b.y0,z:b.z0,vx,vy,vz:Math.sqrt(Math.max(25,speed*speed-vy*vy-vx*vx)),speedKmh:b.kmh,scale};
+  b.samples=r.samples;b.bouncePoint=r.bounce;b.hitPoint=r.hit;b.stumpPoint=r.stumps;b.keeperPoint=r.keeper;
+  if(r.bounce){b.zbActual=r.bounce.z;b.xb=r.bounce.x;b.tBounce=r.bounce.t*1000;b.bounceVy=-r.bounce.impactVy*b.restitution}
+  if(r.hit){b.yHit=r.hit.y;b.xHit=r.hit.x;b.tHit=r.hit.t*1000;b.hitVelocity={vx:r.hit.vx/scale,vy:r.hit.vy/scale,vz:r.hit.vz/scale}}
+  if(r.stumps){b.xf=r.stumps.x;b.yStumps=r.stumps.y;b.tStumps=r.stumps.t*1000}
+  if(r.keeper){b.keeperX=r.keeper.x;b.keeperY=r.keeper.y;b.tKeeper=r.keeper.t*1000}
+  b.v=speed;
+  return b;
+}
+function sampleAt(samples,t,key='t'){
+  if(!samples||!samples.length)return null;
+  if(t<=samples[0][key])return{...samples[0]};
+  for(let i=1;i<samples.length;i++){
+    if(samples[i][key]>=t){
+      const a=samples[i-1],c=samples[i],f=(t-a[key])/Math.max(.000001,c[key]-a[key]);
+      const o={};for(const k in c)o[k]=typeof c[k]==='number'&&typeof a[k]==='number'?a[k]+(c[k]-a[k])*f:c[k];
+      return o;
+    }
+  }
+  return{...samples[samples.length-1]};
+}
+function ballAtTime(b,sec){return b&&b.samples?sampleAt(b.samples,Math.max(0,sec),'t'):null}
+function simulateShotPhysics(o){
+  // Local field coords: d along shot direction, lat sideways, h height.
+  // Real exit speed/elevation/spin; drag + Magnus + grass bounce/roll.
+  const dt=.004,samples=[];let p={t:0,d:0,lat:0,h:Math.max(.05,o.height||.55),grounded:false,
+    vd:o.speed*Math.cos(o.elevation),vlat:o.lateral||0,vh:o.speed*Math.sin(o.elevation),phase:0};
+  let carry=null,total=null,bounces=0,boundary=null,prev={...p};
+  const magnusH=clamp(-(o.spinTop||0)*.055,-2.6,2.6); // topspin dips, backspin lifts
+  const magnusL=clamp((o.spinSide||0)*.045,-2.2,2.2);
+  for(let i=0;i<2200;i++){
+    prev={...p};samples.push({...p});
+    const sp=Math.hypot(p.vd,p.vlat,p.vh),drag=PHYS.dragK*sp;
+    p.vd+=(-drag*p.vd)*dt;p.vlat+=(-drag*p.vlat+magnusL)*dt;
+    p.vh+=p.grounded?0:(-PHYS.g-drag*p.vh+magnusH)*dt;
+    p.d+=p.vd*dt;p.lat+=p.vlat*dt;p.h+=p.vh*dt;p.t+=dt;
+    p.phase+=(o.spinRate||18)*Math.PI*2*dt;
+    if(!boundary&&prev.d<o.B&&p.d>=o.B){
+      const f=(o.B-prev.d)/Math.max(.0001,p.d-prev.d);
+      boundary={d:o.B,h:prev.h+(p.h-prev.h)*f,t:prev.t+dt*f,air:prev.h+(p.h-prev.h)*f>PHYS.r+.02};
+    }
+    if(!p.grounded&&p.h<=PHYS.r&&p.vh<0){
+      if(carry===null)carry=p.d;
+      bounces++;p.h=PHYS.r;p.vh=-p.vh*PHYS.grassE;const fr=bounces===1?PHYS.grassFriction:.88;p.vd*=fr;p.vlat*=fr;
+      if(Math.abs(p.vh)<1.45){p.vh=0;p.grounded=true}
+    }
+    if(p.grounded){
+      p.h=PHYS.r;const hs=Math.hypot(p.vd,p.vlat),ns=Math.max(0,hs-PHYS.rollDecel*dt);
+      if(hs>0){p.vd*=ns/hs;p.vlat*=ns/hs}
+      if(ns<.25){total=p.d;samples.push({...p});break}
+    }
+    if(p.d>o.B+18){total=p.d;samples.push({...p});break}
+  }
+  if(total===null)total=p.d;if(carry===null)carry=total;
+  return{samples,carry,total,bounces,boundary,duration:p.t,exitSpeed:o.speed,
+    launchAngle:o.elevation*180/Math.PI,batSpeed:o.batSpeed,spinTop:o.spinTop||0,spinSide:o.spinSide||0};
+}
+// PHYSICS END
 function makeBall(){
   const L=S.L,kind=S.bw.bowl,type=wpick(mix());
   const spinBowler=kind!=='pace';
@@ -653,26 +946,26 @@ function makeBall(){
   let move=0,curve=0;
   if(spinBowler){const turn=rnd(.13,.30)*(type==='quick'?.55:1);move=(kind==='off'?-turn:turn);curve=rnd(-.12,.12)}
   else{move=rnd(-seamMax,seamMax);curve=rnd(-.16,.16)}
-  const xb=xf-move; // where it pitches
-  const y0=spinBowler?2.05:2.25;
-  const vyBase={yorker:.75,full:1.65,good:2.80,back:3.55,short:4.70,bouncer:5.70,fullToss:0}[length];
-  const vy=vyBase*(spinBowler?.95:clamp(kmh/132,.78,1.12));
-  const bounceVz=Math.max(11,kmh/3.6*.72);
-  const v=kmh/3.6*L.sp;
+  const xb=xf-move; // intended pitch point; physics solver lands it there
+  const y0=spinBowler?rnd(1.95,2.14):rnd(2.14,2.36); // release height by bowler type
   const zHit=clamp({yorker:18.95,full:19.0,good:19.12,back:19.25,short:19.38,bouncer:19.42,fullToss:19.05}[length]-(xf>.55?.12:0),18.8,19.45);
-  const b={type:t2,label,kmh:Math.round(kmh),zb,spin:spinBowler?move:0,x0:-.22,y0,xb,xf,v,zHit,bounced:false,isSpin:spinBowler,
-    line,length,move,curve,vy,bounceVz,fullToss:length==='fullToss',fullTossY:rnd(.35,1.15),freeHit:!!S.freeHit};
-  const atHit=ballPos(b,zHit),atStumps=ballPos(b,20.62);
-  b.yHit=atHit.y;b.yStumps=atStumps.y;
-  b.onStumps=Math.abs(xf)<=.145&&atStumps.y>=.02&&atStumps.y<=.74;
-  b.padLine=xf>=-.20&&xf<=.18&&xb>-.30&&atStumps.y>=.05&&atStumps.y<=.78;
-  b.wide=xf>.68||xf<-.42||atHit.y>1.82;
-  b.noBall=Math.random()<.012||(b.fullToss&&atHit.y>.95);
+  const timeToStumps=Math.max(.25,(20.62-zb)/(kmh/3.6*.82));
+  const b={type:t2,label,kmh:Math.round(kmh),zb,spin:spinBowler?move:0,x0:spinBowler?rnd(-.24,-.12):rnd(-.38,-.24),y0,z0:-.25,xb,xf,zHit,bounced:false,isSpin:spinBowler,
+    line,length,move,curve,fullToss:length==='fullToss',fullTossY:rnd(.35,1.15),freeHit:!!S.freeHit,timeScale:L.sp,
+    restitution:clamp((spinBowler?.60:.64)+rnd(-.045,.045)+(length==='yorker'?.03:length==='bouncer'?.02:0),.52,.73),
+    pitchFriction:clamp((spinBowler?.84:.88)+rnd(-.025,.025),.80,.93),
+    bounceKickX:move/timeToStumps, // seam deviation / spin turn as lateral impulse
+    dip:spinBowler?rnd(.7,1.9):0,
+    spinRate:spinBowler?rnd(24,40):rnd(11,19),spinAxis:spinBowler?(kind==='off'?'offbreak':'legbreak'):(curve>=0?'outswing':'inswing')};
+  simulateDelivery(b);
+  b.onStumps=Math.abs(b.xf)<=.145&&b.yStumps>=.02&&b.yStumps<=.74;
+  b.padLine=b.xf>=-.20&&b.xf<=.18&&b.xb>-.30&&b.yStumps>=.05&&b.yStumps<=.78;
+  b.wide=b.xf>.68||b.xf<-.42||b.yHit>1.82;
+  b.noBall=Math.random()<.012||(b.fullToss&&b.yHit>.95);
   if(b.noBall)b.wide=false;
-  b.tHit=b.zHit/v*1000;
   return b;
 }
-function ballPos(b,z){
+function ballPosLegacy(b,z){
   let x,y;
   if(z<b.zb){
     const s=clamp(z/b.zb,0,1);
@@ -688,6 +981,7 @@ function ballPos(b,z){
   }
   return{x,y,z};
 }
+function ballPos(b,z){return b&&b.samples?sampleAt(b.samples,z,'z'):ballPosLegacy(b,z)}
 function shotSuitability(b,dir,aerial){
   const zone=b.xf>.68?'wideOff':b.xf>.28?'outside':b.xf>.08?'channel':b.xf>=-.08?'middle':b.xf>=-.28?'leg':'downLeg';
   const base={wideOff:{leg:.02,straight:.08,off:.55},outside:{leg:.05,straight:.35,off:.92},
@@ -726,7 +1020,7 @@ function swing(dir){
   if(S.state!=='ball'||S.swing)return;
   const now=performance.now(),b=S.ball,err=(now-b.tStart)-b.tHit;
   const cq=contactQuality(b,dir,err,R.aerial);
-  S.swing={dir,t:now,err,quality:cq.quality,tier:cq.tier,suit:cq.suit,miss:cq.miss||b.wide};
+  S.swing={dir,t:now,err,quality:cq.quality,tier:cq.tier,suit:cq.suit,miss:cq.miss||b.wide,batSpeed:clamp((dir==='straight'?27:29)+cq.quality*.055-Math.abs(err)*.012,17,34)};
   flashBtn(dir);
   const when=err<0?tx(`${Math.round(-err)} ms early`,`${Math.round(-err)} मिलिसेकेन्ड छिटो`):tx(`${Math.round(err)} ms late`,`${Math.round(err)} मिलिसेकेन्ड ढिलो`);
   if(S.swing.miss){
@@ -736,7 +1030,7 @@ function swing(dir){
       :tx(`Swung and missed, ${when}. Shot choice ${Math.round(cq.suit*100)}% for that line and length.`,`ब्याट घुमाए तर छुट्यो, ${when}। त्यो लाइन र लेन्थका लागि सट छनोट ${Math.round(cq.suit*100)}%।`),false);
     return; // ball travels on to stumps / pad / keeper
   }
-  const t2=cq.tier,z=b.v*(now-b.tStart)/1000,p=ballPos(b,clamp(z,17.8,20.4));
+  const t2=cq.tier,p=ballAtTime(b,clamp((now-b.tStart)/1000,0,b.tHit/1000))||ballPos(b,b.zHit);
   S.hitPos=p;b.hit=true;
   const s=playShot(dir,t2,err,b,cq);
   S.shot=s;S.shot.timing={err,tier:t2,quality:cq.quality,suit:cq.suit,footwork:cq.footwork};
@@ -746,7 +1040,7 @@ function swing(dir){
   comm(tx(`Contact quality ${Math.round(cq.quality)}/100, ${when}, shot choice ${Math.round(cq.suit*100)}%.`,
           `सम्पर्क गुणस्तर ${Math.round(cq.quality)}/100, ${when}, सट छनोट ${Math.round(cq.suit*100)}%।`),false);
   S.state='hit';S.phaseT=now;
-  S.live=liveKey(s);call(S.live);
+  S.live=liveKey(s);if(ne())call(S.live);else contactReaction(s,cq);
   if(t2===3)sfx.edge();else sfx.bat(t2===0);
   if(t2<=1)buzz(t2===0?30:15);
 }
@@ -757,23 +1051,35 @@ function playShot(dir,tier,err,b,cq){
   if(b.xf>.28&&dir==='off')base=b.length==='short'||b.length==='bouncer'?82:58;
   if(b.xf<-.28&&dir==='leg')base=b.length==='short'||b.length==='bouncer'?-92:-72;
   let phi=base+clamp(err/110,-1,1)*26+rnd(-7,7);
-  let kind,dist,reach=4,edge=false;
+  const batSpeed=S.swing&&S.swing.batSpeed?S.swing.batSpeed:26;
+  const incoming=b.hitVelocity?Math.abs(b.hitVelocity.vz):b.kmh/3.6;
+  let kind,reach=4,edge=false,exitSpeed,elevation,spinTop,spinSide;
   if(tier===3){
-    edge=true;
-    if(b.length==='bouncer'||b.length==='short'){kind='air';phi=rnd(-150,150)>0?rnd(100,175):rnd(-175,-100);dist=rnd(12,34)}
-    else if(b.xf>.08||dir==='off'){kind='air';phi=rnd(142,174);dist=rnd(6,21)} // outside edge to keeper/slip
-    else{kind='air';phi=rnd(-174,-140);dist=rnd(8,28)} // inside edge
+    // Edge deflection: incoming pace redirected off the bat edge, lots of spin.
+    edge=true;kind='air';
+    if(b.length==='bouncer'||b.length==='short'){phi=rnd(-150,150)>0?rnd(100,175):rnd(-175,-100)}
+    else if(b.xf>.08||dir==='off'){phi=rnd(142,174)} // outside edge to keeper/slip
+    else{phi=rnd(-174,-140)} // inside edge
+    exitSpeed=clamp(incoming*rnd(.30,.48)+batSpeed*.16,9,23);
+    elevation=rnd(14,38)*D2R;spinTop=rnd(-16,16);spinSide=rnd(-22,22);
   }else if(aerial){
     kind='air';
-    dist=tier===0?rnd(76,100):tier===1?rnd(52,82):rnd(24,58);
+    exitSpeed=clamp(16.5+q*.17+batSpeed*.085+incoming*.030+rnd(-1.5,1.5),20,40);
+    elevation=clamp((tier===0?rnd(25,33):tier===1?rnd(21,30):rnd(16,27))+(b.length==='yorker'?-7:0),10,38)*D2R;
+    spinTop=rnd(4,16);spinSide=clamp(err/18,-14,14)+rnd(-4,4);
   }else{
     kind='ground';
-    dist=tier===0?rnd(82,98):tier===1?rnd(58,84):rnd(16,52);
+    exitSpeed=clamp(11.5+q*.165+batSpeed*.085+incoming*.026+rnd(-1.2,1.2),14,35);
+    elevation=clamp(tier===0?rnd(2,6):tier===1?rnd(3,8):rnd(4,11),1,14)*D2R;
+    spinTop=rnd(-14,-3);spinSide=clamp(err/22,-10,10)+rnd(-3,3); // backspin keeps it down
     reach=[1.4,2.8,4.8][tier];
   }
-  dist*=clamp(.72+q/260,.82,1.08)*clamp(b.kmh/128,.86,1.10);
-  if(b.length==='yorker'&&aerial)dist*=.82;
-  return resolve({phi:angN(phi),kind,dist,reach,tier,dir,edge,quality:q,bouncer:b.length==='bouncer'||b.length==='short'});
+  phi=angN(phi);
+  const phys=simulateShotPhysics({speed:exitSpeed,elevation,B:bdist(phi),height:clamp(b.yHit||.55,.08,1.7),
+    spinTop,spinSide,spinRate:edge?rnd(24,42):rnd(12,26),batSpeed,lateral:clamp(err/260,-.7,.7)});
+  const dist=kind==='air'?phys.carry:phys.total;
+  return resolve({phi,kind,dist,reach,tier,dir,edge,quality:q,phys,exitSpeed,launchAngle:phys.launchAngle,batSpeed,
+    bouncer:b.length==='bouncer'||b.length==='short'});
 }
 function resolve(s){
   const B=bdist(s.phi),dv=[Math.sin(s.phi*D2R),Math.cos(s.phi*D2R)],F=S.fielders;
@@ -782,21 +1088,21 @@ function resolve(s){
     let best=null;
     for(const f of F){
       const dx=f.x,dy=f.y+10,along=dx*dv[0]+dy*dv[1],lat=Math.abs(dx*dv[1]-dy*dv[0]);
-      const rr=s.reach*(f.d>45?1.5:1)*(f.k==='keeper'?.5:1);
+      const spd=s.phys?sampleAt(s.phys.samples,along,'d'):null;const rr=s.reach*(f.d>45?1.5:1)*(f.k==='keeper'?.5:1)*clamp(24/Math.max(6,spd?Math.hypot(spd.vd,spd.vlat):18),.55,1.35);
       if(along>0&&along<Math.min(s.dist,B)+2&&lat<rr&&(!best||along<best.along))best={f,along,lat,rr};
     }
     if(best){
       r.fielder=best.f;r.endD=best.along;
       r.runs=best.f.d>45?(best.lat>best.rr*.5?2:1):(s.tier<=1||Math.random()<.35?1:0);
       r.note=r.runs?`Fielded by ${best.f.name}, ${r.runs} run${r.runs>1?'s':''}`:`Straight to ${best.f.name}, no run`;r.ne=r.runs?`${npos(best.f.name)} मा फिल्डरले रोके, ${r.runs} रन।`:`सिधै ${npos(best.f.name)} को हातमा, रन आएन।`;
-    }else if(s.dist>=B){r.runs=4;r.endD=B+2;r.note='Four!';r.ne=pick(NE_FOUR)}
+    }else if(s.dist>=B){r.runs=4;r.endD=B+2;r.note='Four!';r.ne=pickFresh(NE_FOUR)}
     else{r.runs=s.dist<34?1:s.dist<50?2:3;r.note=`Into the gap, ${r.runs} run${r.runs>1?'s':''}`;r.ne=`खाली ठाउँमा, ${r.runs} रन दौडिए।`}
   }else{
     const land=[dv[0]*s.dist,-10+dv[1]*s.dist];
     if(s.dist>=B){
       const f=F.find(f=>f.d>45&&Math.abs(angN(f.phi-s.phi))<7);
       if(f&&s.dist<B+4&&Math.random()<((s.quality??70)>=82?.42:(s.quality??70)>=64?.58:.82)){r.out='caught';r.clip='bcatch';r.fielder=f;r.endD=f.d;r.note=`Caught on the boundary by ${f.player}!`;r.ne=`सिमानामा ${f.player} को शानदार क्याच!`}
-      else{r.runs=6;r.note='Six!';r.ne=pick(NE_SIX)}
+      else{r.runs=6;r.note='Six!';r.ne=pickFresh(NE_SIX)}
     }else{
       let best=null;
       for(const f of F){const dd=Math.hypot(f.x-land[0],f.y-land[1]),cr=f.k==='keeper'?3:f.k==='slip'?3.5:f.d>45?9:6.5;if(dd<cr&&(!best||dd<best.dd))best={f,dd}}
@@ -804,7 +1110,7 @@ function resolve(s){
         r.fielder=best.f;
         if(Math.random()<(s.edge?.74:(s.quality??70)>=82?.20:(s.quality??70)>=64?.48:(s.quality??70)>=46?.78:.90)){r.out='caught';r.clip=best.f.k==='keeper'?'behind':'caught';r.note=best.f.k==='keeper'?'Edged and caught behind!':`Caught by ${best.f.player} at ${best.f.name}!`;r.ne=best.f.k==='keeper'?'किनारा लाग्यो, विकेटकिपरले समाते!':`${npos(best.f.name)} मा ${best.f.player} ले क्याच समाते!`}
         else{r.runs=1;r.clip='dropped';r.note=`Dropped by ${best.f.player} at ${best.f.name}! They scamper one.`;r.ne=`${npos(best.f.name)} मा ${best.f.player} ले क्याच छुटाए! एक रन दौडिए।`}
-      }else{const roll=s.dist*1.3;if(roll>=B){r.runs=4;r.endD=B+2;r.note='Bounces over the rope, four!';r.ne='टप्पा खाएर सिमानापारि, चौका!'}else{r.runs=s.dist<22?1:2;r.endD=roll;r.note=`Drops safe, ${r.runs} run${r.runs>1?'s':''}`;r.ne=`बल सुरक्षित खस्यो, ${r.runs} रन।`}}
+      }else{const roll=s.phys?s.phys.total:s.dist*1.3;if(roll>=B){r.runs=4;r.endD=B+2;r.note='Bounces over the rope, four!';r.ne='टप्पा खाएर सिमानापारि, चौका!'}else{r.runs=s.dist<22?1:2;r.endD=roll;r.note=`Drops safe, ${r.runs} run${r.runs>1?'s':''}`;r.ne=`बल सुरक्षित खस्यो, ${r.runs} रन।`}}
     }
   }
   r.name=shotName(r);
@@ -818,18 +1124,29 @@ function shotName(r){
   if(air)n=a<14?'Lofted straight':a<38?(off?'Lofted over long-off':'Lofted over long-on'):a<80?(off?'Inside-out over cover':'Slog over midwicket'):a<112?(off?'Upper cut':'Slog sweep'):(off?'Ramp':'Scoop');
   return n;
 }
+function finishCommentary(o){
+  const base=$('comm').textContent,built=buildCommentary(o,base);
+  let text=built.text;
+  if(S.pendingQuip)text+=' “'+S.pendingQuip+'”';
+  comm(text);
+  if(!ne()){
+    enqueueVoice(built.text,hi()?'hi-IN':'en-IN',{excite:built.excite,pause:built.excite>=3?320:210});
+    if(S.pendingQuip&&funny())enqueueVoice(S.pendingQuip,hi()?'hi-IN':'en-IN',{excite:2,pause:240});
+  }
+  S.pendingQuip='';
+}
 function finishBall(o){
   if(S.state==='end')return;
   S.state='result';
-  const bw=S.bw,bt=S.bat[S.str],r0=S.runs,no=`${Math.floor(S.legal/6)}.${S.legal%6+1}`,pd=pitchDesc(S.ball);
+  const bw=S.bw,bt=S.bat[S.str],r0=S.runs;S.commBt=bt?bt.short:'the batter';S.msText='';S.pendingQuip='';const no=`${Math.floor(S.legal/6)}.${S.legal%6+1}`,pd=pitchDesc(S.ball);
   if(o.runout){
     if(!o.noBall){S.legal++;bw.balls++}bt.b++;S.runs+=o.runs+(o.noBall?1:0);S.extras+=o.noBall?1:0;bt.r+=o.runs;bw.r+=o.runs+(o.noBall?1:0);S.overRuns=(S.overRuns||0)+o.runs+(o.noBall?1:0);if(o.noBall)S.freeHit=true;else if(!o.wide)S.freeHit=false;
     const vi=o.who==='non'?S.non:S.str,v=S.bat[vi];v.out=`run out (${o.fielder})`;S.wk++;
     if(o.runs%2===1)[S.str,S.non]=[S.non,S.str];
-    logBall(o.noBall?(o.runs?o.runs+'NbW':'NbW'):(o.runs?o.runs+'W':'RO'),'w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);call('runout');S.qev='';S.qt=quip('wicket');
+    logBall(o.noBall?(o.runs?o.runs+'NbW':'NbW'):(o.runs?o.runs+'W':'RO'),'w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);callOutcome('runout');S.qev='';S.qt=quip('wicket');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
-    if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;call('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
-    comm(hi()?pick(HI.runout):t);quipShow(S.qt);S.qt='';matchComment(o);hud();afterTalk(reduce?400:1700,nextBall);return;
+    if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;callOutcome('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
+    comm(t);S.pendingQuip=S.qt;S.qt='';finishCommentary(o);hud();afterTalk(reduce?400:1700,nextBall);return;
   }
   if(o.noBall){
     const rr=o.runs||0;S.runs+=1+rr;S.extras++;bw.r+=1+rr;bt.b++;bt.r+=rr;
@@ -839,14 +1156,14 @@ function finishBall(o){
             `नो-बल। एक अतिरिक्त${rr?` र ब्याटबाट ${rr} रन`:''}। अर्को बल फ्रि हिट।${o.textNe?' '+o.textNe:''}`));
     if(rr%2===1)[S.str,S.non]=[S.non,S.str];
   }
-  else if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');call('wide');S.qev='wide';say(tx('Wide','वाइड'),'#c9d2ec');comm(tx(`Wide. One extra run and the ball is bowled again.${S.freeHit?' Free hit remains.':''}`,`वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।${S.freeHit?' फ्रि हिट बाँकी छ।':''}`));}
+  else if(o.wide){S.runs+=1;S.extras++;bw.r++;logBall('Wd','x');callOutcome('wide');S.qev='wide';say(tx('Wide','वाइड'),'#c9d2ec');comm(tx(`Wide. One extra run and the ball is bowled again.${S.freeHit?' Free hit remains.':''}`,`वाइड! एक रन अतिरिक्त, बल फेरि फ्याँकिन्छ।${S.freeHit?' फ्रि हिट बाँकी छ।':''}`));}
   else{
     S.legal++;bw.balls++;bt.b++;S.freeHit=false;
     if(o.out){
       S.wk++;bw.w++;bt.out=o.how;logBall('W','w');say(tx(o.title||'Out!',o.titleNe||'आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);
       let t=tx(`${o.text} ${bt.short} ${bt.r} (${bt.b}).`,`${o.textNe} ${bt.short} ${bt.b} बलमा ${bt.r} रन बनाएर आउट।`);
-      if(!S.live)call(o.clip||'bowled');S.qt=quip(o.out==='bowled'?(S.ball&&S.ball.type==='yorker'&&funny()?'yorker':'bowled'):o.out==='caught'?'caught':'wicket');if(S.wk<S.L.wk&&S.next<11){call('newbat',true);S.str=S.next++;S.bat[S.str].in=true;S.card={p:S.bat[S.str],t:performance.now()+1500};t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
-      comm(t);quipShow(S.qt);S.qt='';
+      if(!S.live)callOutcome(o.clip||'bowled');S.qt=quip(o.out==='bowled'?(S.ball&&S.ball.type==='yorker'&&funny()?'yorker':'bowled'):o.out==='caught'?'caught':'wicket');if(S.wk<S.L.wk&&S.next<11){callOutcome('newbat',true);S.str=S.next++;S.bat[S.str].in=true;S.card={p:S.bat[S.str],t:performance.now()+1500};t+=tx(` In comes ${S.bat[S.str].short}.`,` अब ${S.bat[S.str].short} क्रिजमा।`)}
+      comm(t);S.pendingQuip=S.qt;S.qt='';
     }else{
       S.runs+=o.runs;bt.r+=o.runs;bw.r+=o.runs;
       if(o.runs===4){S.fours++;R.fours++;bt.f4++}
@@ -854,7 +1171,7 @@ function finishBall(o){
       if(!o.runs)S.dots++;
       logBall(o.runs||'•',o.runs===6?'s':o.runs===4?'b':'');
       let ms='';if(S.L.overs>=5)for(const m of[100,50])if(bt.r>=m&&bt.r-o.runs<m){ms=m===100?tx('HUNDRED!','शतक!'):tx('FIFTY!','अर्धशतक!');break}
-      if(ms)call(bt.r>=100?'hundred':'fifty',true);else if(o.runs<4)call(o.runs===3?'three':o.runs===2?(o.clip||'two'):o.runs===1?(o.clip||'one'):(o.clip||'dot'));
+      S.msText=ms;if(ms)callOutcome(bt.r>=100?'hundred':'fifty',true);else if(o.runs<4)callOutcome(o.runs===3?'three':o.runs===2?(o.clip||'two'):o.runs===1?(o.clip||'one'):(o.clip||'dot'));
       if(ms){say(o.runs===6?tx('SIX!','छक्का!'):tx('FOUR!','चौका!'),'#f5b700',true,true);sfx.cheer(true);play(o.runs===6?'six':'four');burst(70)}
       else if(o.runs===6){say(tx('SIX!','छक्का!'),'#f5b700',true,true);sfx.cheer(true);play('six');burst(60)}
       else if(o.runs===4){say(tx('FOUR!','चौका!'),'#fff',true,true);sfx.cheer(false);play('four');burst(25)}
@@ -864,16 +1181,15 @@ function finishBall(o){
       if(o.runs%2===1)[S.str,S.non]=[S.non,S.str];
     }
   }
-  if(S.qev){quipShow(quip(S.qev));S.qev=''}
-  if(hi()){const k=o.noBall?'wide':o.wide?'wide':o.out?(o.clip||'bowled'):o.runs===6?'h6':o.runs===4?'h4':o.runs===3?'three':o.runs===2?'two':o.runs===1?'one':'dot';comm(pick(HI[k]||HI.dot));if(funny()&&EXTRA[o.runs===6?'six':o.runs===4?'four':o.out?'wicket':o.wide?'wide':'dot'])quipShow(quip(o.runs===6?'six':o.runs===4?'four':o.out?'wicket':o.wide?'wide':'dot'))}
-  matchComment(o);
+  if(S.qev){S.pendingQuip=quip(S.qev);S.qev=''}
+  finishCommentary(o);
   {const d=S.runs-r0,ct=$('comm').textContent;S.overRuns=(S.overRuns||0)+d;
    const res=o.noBall?['no-ball','नो-बल',o.runs?o.runs+'Nb':'Nb','x']:o.wide?['wide','वाइड','Wd','']:o.runout?['run out','रन आउट','W','w']:o.out?['OUT','आउट','W','w']:o.runs===6?['SIX','छक्का','6','s']:o.runs===4?['FOUR','चौका','4','b']:o.runs?[`${o.runs} run${o.runs>1?'s':''}`,`${o.runs} रन`,o.runs,'']:['no run','रन आएन','•',''];
    const FL={s:[['That has gone a long, long way!','Into the crowd, what a hit!','Cleared the rope with ease!'],['धेरै टाढा पुग्यो!','सीधै दर्शकमाझ, कस्तो प्रहार!','सजिलै सिमानापारि!']],
      b:[['Races away to the rope.','No stopping that one.','Placed perfectly between the fielders.'],['गुड्दै सिमानामा पुग्यो।','त्यसलाई रोक्ने कोही थिएन।','दुई फिल्डरबीचबाट राम्रो प्लेसमेन्ट।']],
      w:[['Big moment in this game!','The bowler is pumped up!','That is a huge breakthrough.'],['खेलको ठूलो मोड!','बलर निकै उत्साहित!','ठूलो सफलता!']],
      '':o.runs?[['Good running between the wickets.','Keeps the scoreboard ticking.'],['विकेटबीच राम्रो दौड।','स्कोरबोर्ड चलिरहेको छ।']]:[['Tight from the bowler.','Pressure building now.','Good, disciplined bowling.'],['बलरको कसिलो बलिङ।','दबाब बढ्दैछ।','अनुशासित बलिङ।']]};
-   const fl=o.wide||o.noBall?'':pick(FL[res[3]][ne()?1:0]);
+   const fl=o.wide||o.noBall?'':pickFresh(FL[res[3]][ne()?1:0]);
    feed(no,tx(`${bw.short} to ${bt.short}, ${res[0]}`,`${bw.short} बाट ${bt.short} लाई, ${res[1]}`),(pd?pd+' ':'')+ct+(fl?(/[.!?।]$/.test(ct)?' ':'. ')+fl:''),res[3],res[2])}
   hud();
   afterTalk(reduce?400:1700,nextBall);
@@ -886,7 +1202,13 @@ function nextBall(){
   S.state='wait';
   if(S.legal>0&&S.legal%6===0&&S.lastOverNote!==S.legal){
     S.lastOverNote=S.legal;feedOver();call('over',true);[S.str,S.non]=[S.non,S.str];newOver();S.over=[];renderLog();hud();
-    say(tx(`End of over ${S.legal/6}`,`ओभर ${S.legal/6} सकियो`),'#fff');comm(tx(`${S.bw.short} (${bowlName(S.bw)}) comes on. ${S.deepCount||'Nobody'} on the rope, check the map for gaps.`,`अब ${S.bw.short} (${bowlName(S.bw)}) बलिङमा। सिमानामा ${S.deepCount} फिल्डर, नक्सामा खाली ठाउँ हेर्नुहोस्।`));sfx.tick();
+    say(tx(`End of over ${S.legal/6}`,`ओभर ${S.legal/6} सकियो`),'#fff');
+    {const needO=S.target-S.runs,leftO=S.L.overs*6-S.legal;
+     const overLine=hi()?pickFresh([`ओवर समाप्त। अब ${S.bw.short} गेंदबाजी करेंगे।`,`छह गेंदें पूरी। स्कोर ${S.runs}/${S.wk}, अब ${S.bw.short} आए हैं।`])
+      :ne()?pickFresh([`ओभर सकियो। अब ${S.bw.short} (${bowlName(S.bw)}) बलिङमा। सिमानामा ${S.deepCount} फिल्डर छन्।`,`स्कोर ${S.runs}/${S.wk}। अब ${S.bw.short} ले बल समातेका छन्।`])
+      :pickFresh([`End of the over. ${S.bw.short} comes on with ${S.deepCount||'nobody'} on the rope — look for the gaps.`,`That is the over. ${S.runs} for ${S.wk}, and ${S.bw.short} takes the ball now.`,`Six balls done. ${Number.isFinite(needO)&&needO>0?needO+' needed from '+leftO+'. ':''}${S.bw.short} to bowl, field spread deep.`]);
+     comm(overLine);if(!ne())enqueueVoice(overLine,hi()?'hi-IN':'en-IN',{excite:1,pause:220})}
+    sfx.tick();
     afterTalk(reduce?500:2100,runup);
   }else afterTalk(reduce?300:1200,runup);
 }
@@ -1024,7 +1346,7 @@ function edReset(){delete R.custom[ED.code];delete SQUADS[ED.code];TEAM[ED.code]
 function alertMsg(t){const p=document.createElement('p');p.className='note';p.style.color='#ff6b81';p.textContent=t;$('menu').prepend(p)}
 function shrinkPhoto(file,cb){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d'),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2*.6,m,m,0,0,112,112);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.78))};img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 function renderSetup(){
-  document.body.classList.remove('big');if($('big'))$('big').textContent='⛶ Big screen';
+  document.body.classList.remove('big','fs');if($('big'))$('big').textContent='⛶ Full screen';
   const st=R.set,m=st.mode;
   if(m==='tour'&&![5,10].includes(st.fmt))st.fmt=5;
   const teamOpts=sel=>TEAMS.map(t=>`<option value="${t.code}" ${t.code===sel?'selected':''}>${esc(t.name)}</option>`).join('');
@@ -1207,8 +1529,12 @@ function drawStumps(z,hit,now){
 function drawBat(now){
   const bx=-.2,bz=20,st=S.state;
   let ang=14;
-  if(st==='ball'||st==='hit'||(st==='runup'&&now-S.phaseT>S.ru*.6))ang=150;
-  if(S.swing){const t=clamp((now-S.swing.t)/240,0,1),e=1-(1-t)**3,end={straight:-160,off:-35,leg:-100}[S.swing.dir];ang=150+(end-150)*e;const recovery=clamp((now-S.swing.t-320)/380,0,1);ang+=(14-ang)*recovery}
+  const smoother=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
+  if(st==='runup')ang=14+136*smoother((now-S.phaseT)/S.ru); // smooth backlift
+  else if(st==='ball'||st==='hit')ang=150;
+  if(S.swing){const ph=clamp((now-S.swing.t)/620,0,1),end={straight:-160,off:-35,leg:-100}[S.swing.dir];
+    if(ph<.45)ang=150+(end-150)*Math.pow(ph/.45,2.35); // accelerating downswing, contact at 45%
+    else{const fol=clamp((ph-.45)/.55,0,1);ang=end+(14-end)*smoother(Math.max(0,fol-.35)/.65)}}
   else if(st==='result'||st==='dead')ang=14;
   const t=S.you||TEAMS[0],p=S.bat&&S.bat[S.str]||{skin:'#b98560'};
   const g=P(bx,0,bz),s=g[2],a=ang*D2R;
@@ -1280,8 +1606,8 @@ function bowlView(now){
   items.push({z:bz,d:()=>figure({x:bx,z:bz,pose:'bowl',facing:'back',kit:bk,run:brun,armR,armL,bendR:0,alpha:ba,ballInHand:inHand,ballCol:T.ball})});
   if(b&&b.tStart){
     let bp=null;
-    if(st==='hit'&&S.shot&&S.hitPos){const t=(now-S.phaseT)/1000,sp=28,ph=S.shot.phi*D2R;const vy=S.shot.kind==='air'?14:2;bp={x:S.hitPos.x+Math.sin(ph)*sp*t,y:Math.max(.05,S.hitPos.y+vy*t-4.9*t*t),z:S.hitPos.z-Math.cos(ph)*sp*t}}
-    else if(st==='ball'||st==='dead'||st==='result'){const z=Math.min(b.v*(now-b.tStart)/1000,23);if(!b.hit&&z<23)bp=ballPos(b,z)}
+    if(st==='hit'&&S.shot&&S.hitPos){const t=Math.max(0,(now-S.phaseT)/1000-.30),ph=S.shot.phi*D2R,sm=S.shot.phys?sampleAt(S.shot.phys.samples,t*.62,'t'):null;bp=sm?{x:S.hitPos.x+Math.sin(ph)*sm.d+Math.cos(ph)*sm.lat,y:Math.max(.05,sm.h),z:S.hitPos.z-Math.cos(ph)*sm.d+Math.sin(ph)*sm.lat}:{x:S.hitPos.x,y:S.hitPos.y,z:S.hitPos.z}}
+    else if(st==='ball'||st==='dead'||st==='result'){if(!b.hit)bp=ballAtTime(b,(now-b.tStart)/1000)}
     if(bp&&bp.z>CAM.z+3){
       if(st==='ball'){S.trail.push(bp);if(S.trail.length>6)S.trail.shift()}
       items.push({z:bp.z-.001,d:()=>{S.trail.forEach((q,i)=>{const p=P(q.x,q.y,q.z);ctx.fillStyle=`rgba(255,255,255,${i/14})`;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.5,.06*p[2]),0,7);ctx.fill()});drawBallAt(bp.x,bp.y,bp.z,T.ball)}});
@@ -1326,8 +1652,9 @@ function classicField(now,anim){
   const s=S.shot;
   if(anim&&s){
     const dur=S.fdur;u=clamp((now-S.phaseT)/dur,0,1);const e=s.kind==='air'?u:1-(1-u)**2;
-    const dd=s.endD*e,ph=s.phi*D2R;ballP=[Math.sin(ph)*dd,-10+Math.cos(ph)*dd];
-    if(s.kind==='air'){const carry=s.out||s.dist>=s.B?s.endD:s.dist;const ue=clamp(dd/carry,0,1);h=dd<=carry?4*ue*(1-ue)*(s.dist>60?26:s.dist*.35):0}
+    const dd=s.endD*e,ph=s.phi*D2R,sm=s.phys?sampleAt(s.phys.samples,u*s.phys.duration,'t'):null;
+    ballP=sm?[Math.sin(ph)*sm.d+Math.cos(ph)*sm.lat,-10+Math.cos(ph)*sm.d-Math.sin(ph)*sm.lat]:[Math.sin(ph)*dd,-10+Math.cos(ph)*dd];
+    h=sm?sm.h:0;
     if(s.fielder){const f=s.fielder,tgt=s.kind==='air'&&!s.out?[Math.sin(ph)*s.dist,-10+Math.cos(ph)*s.dist]:[Math.sin(ph)*s.endD,-10+Math.cos(ph)*s.endD];const m=Math.min(1,u*1.3);catcher=f;cpos=[f.x+(tgt[0]-f.x)*m,f.y+(tgt[1]-f.y)*m]}
     // runners
     if(S.state==='running'){const t=(now-S.runT)/RUNMS;let y1=-9.5;for(let i=0;i<S.runK;i++){let p=clamp(t-i,0,1);if(S.runOut&&i===S.runK-1)p=Math.min(p,.82);y1=i%2?9.5-19*p:-9.5+19*p}
@@ -1393,9 +1720,9 @@ function frame(now){
   const hint=$('timingHelp');if(hint){const label=st==='ball'?'Ball in play · choose your shot':st==='runup'?'Bowler approaching · get ready':st==='rundecide'?'Choose how many runs to take':'Watch the play';if(hint.textContent!==label)hint.textContent=label;hint.classList.toggle('ready',st==='ball')}
   if(st==='runup'&&now-S.phaseT>=S.ru){S.ball=makeBall();S.ball.tStart=now;S.state='ball';sfx.whoosh()}
   if(S.state==='ball'){
-    const b=S.ball,z=b.v*(now-b.tStart)/1000;
-    if(!b.bounced&&z>=b.zb){b.bounced=true;sfx.bounce()}
-    if(z>=20.62){
+    const b=S.ball,elapsed=now-b.tStart;
+    if(!b.bounced&&b.tBounce&&elapsed>=b.tBounce){b.bounced=true;sfx.bounce()}
+    if(elapsed>=(b.tStumps||b.tHit+180)){
       S.state='dead';
       const sw=S.swing&&S.swing.t>=b.tStart,bw=S.bw.short;
       if(b.noBall){
@@ -1412,7 +1739,7 @@ function frame(now){
           textNe:`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। अम्पायरको औंला माथि, एलबीडब्ल्यू!`})}
         else{S.stumpsHit=now;sfx.stumps();finishBall({clip:'bowled',out:'bowled',how:`b ${bw}`,title:'BOWLED!',titleNe:'बोल्ड!',
           text:`${b.label} at ${b.kmh} km/h${b.length==='yorker'?', right in the blockhole':''}. ${bw} knocks the stumps over.`,
-          textNe:pick([`${b.kmh} किमी प्रतिघण्टाको ${lbl(b.label)}, स्टम्प उखेलियो!`,`क्लिन बोल्ड! ${bw} ले स्टम्प ढाले।`])})}
+          textNe:pickFresh([`${b.kmh} किमी प्रतिघण्टाको ${lbl(b.label)}, स्टम्प उखेलियो!`,`क्लिन बोल्ड! ${bw} ले स्टम्प ढाले।`])})}
       }
       else if(b.padLine&&!b.freeHit&&Math.random()<.42){
         S.padHit=now;finishBall({clip:'lbw',out:'lbw',how:`lbw b ${bw}`,title:'LBW!',titleNe:'एलबीडब्ल्यू!',
@@ -1434,7 +1761,7 @@ function frame(now){
       }
     }
   }
-  if(S.state==='hit'&&now-S.phaseT>(reduce?120:420)){S.state='field';S.phaseT=now;S.fdur=reduce?500:clamp(S.shot.endD*24,800,1700);if(!reduce&&S.live&&S.live!=='hr'&&voiceOn&&!R.muted)S.fdur=Math.max(S.fdur,clamp(liveLeft()-450,S.fdur,2600));if(S.shot.runs>=4||S.shot.kind==='air')sfx.whoosh()}
+  if(S.state==='hit'&&now-S.phaseT>(reduce?120:420)){S.state='field';S.phaseT=now;S.fdur=reduce?500:clamp((S.shot.phys?S.shot.phys.duration*620:S.shot.endD*24),800,2100);if(!reduce&&S.live&&S.live!=='hr'&&voiceOn&&!R.muted)S.fdur=Math.max(S.fdur,clamp(liveLeft()-450,S.fdur,2600));if(S.shot.runs>=4||S.shot.kind==='air')sfx.whoosh()}
   if(S.state==='field'&&now-S.phaseT>S.fdur){
     const s=S.shot;S.shots.push({phi:s.phi,d:s.endD,runs:s.out?0:s.runs,out:!!s.out});
     if(s.out&&(S.ball&&(S.ball.noBall||S.ball.freeHit))){
@@ -1466,26 +1793,48 @@ function menuScene(now){
   ctx.fillText(`${you.name}  v  ${R.set.opp==='rand'&&R.set.mode!=='tour'?'?':R.set.mode==='tour'?'the world':opp.name}`,480,H/2+8);
   ctx.font='600 18px Mukta,sans-serif';ctx.fillStyle='#d6def5';ctx.fillText(R.set.mode==='tour'?'Tournament mode':'Pick your teams below and press Start',480,H/2+38);
 }
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(1.5,devicePixelRatio||1),w=Math.round(r.width*d);if(w&&w!==cv.width){cv.width=w;cv.height=Math.round(w*H/W);buildBG()}}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(1.5,devicePixelRatio||1),w=Math.round(Math.min(1920,r.width*d));if(w&&Math.abs(w-cv.width)>2){cv.width=w;cv.height=Math.round(w*H/W);buildBG()}}
 new ResizeObserver(size).observe(cv);
 
 /* ---------- input ---------- */
 function flashBtn(dir){const b=document.querySelector(`[data-shot="${dir}"]`);if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),150)}}
 document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();chooseRun(+b.dataset.run)}));
-$('big').addEventListener('click',()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('big').textContent=on?'✕ Exit':'⛶ Big screen';$('big').blur();
-  try{if(on&&document.documentElement.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+let fsFallback=false;
+function setFullscreen(on){
+  const was=document.body.classList.contains('fs');
+  document.body.classList.toggle('fs',on);document.body.classList.toggle('big',on);
+  $('big').textContent=on?'✕ Exit full screen':'⛶ Full screen';
+  $('big').setAttribute('aria-pressed',String(on));$('big').blur();
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  try{
+    if(on&&req&&!/iPhone|iPod/.test(navigator.userAgent)){
+      fsFallback=false;const r=req.call(el);if(r&&r.catch)r.catch(()=>{fsFallback=true});
+    }else if(on){fsFallback=true} // iOS Safari: fixed inset-0 cover fallback
+    if(!on&&document.fullscreenElement)document.exitFullscreen();
+    if(!on&&document.webkitFullscreenElement)document.webkitExitFullscreen();
+  }catch(e){fsFallback=on}
+  requestAnimationFrame(size);setTimeout(size,120);setTimeout(size,450);
+}
+$('big').addEventListener('click',()=>setFullscreen(!document.body.classList.contains('fs')));
+$('fsExit').addEventListener('click',()=>setFullscreen(false));
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{
+  const native=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  if(!native&&document.body.classList.contains('fs')&&!fsFallback)setFullscreen(false);
+  requestAnimationFrame(size);
 });
+addEventListener('resize',()=>requestAnimationFrame(size));
+addEventListener('orientationchange',()=>{setTimeout(size,80);setTimeout(size,350)});
 document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();swing(b.dataset.shot)}));
 $('cv').addEventListener('pointerdown',e=>{if(e.target.closest('button')||S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;swing(x<.33?'leg':x>.67?'off':'straight')});
 const setAir=(v,persist=true)=>{R.aerial=v;$('air').setAttribute('aria-pressed',v);$('air').textContent=`Go aerial: ${v?'on':'off'}`;if(persist)save()};
 const setLang=()=>{typeof setStyle==='function'&&setStyle();$('lang').setAttribute('aria-pressed',ne());$('lang').textContent=tri('English','नेपाली','हिन्दी');$('voice').setAttribute('aria-pressed',voiceOn);$('voice').textContent=voiceOn?tx('Voice on','आवाज: अन'):tx('Voice off','आवाज: अफ')};
-$('lang').addEventListener('click',()=>{clipQ.length=0;try{clipSrc&&clipSrc.stop();speechSynthesis.cancel()}catch(e){}R.lang=ne()?'hi':hi()?'en':'ne';save();setLang();hud();comm(tri('Commentary in English.','अब कमेन्ट्री नेपालीमा।','अब कमेंट्री हिन्दी में।'))});
+$('lang').addEventListener('click',()=>{clipQ.length=0;stopVoice();try{clipSrc&&clipSrc.stop()}catch(e){}R.lang=ne()?'hi':hi()?'en':'ne';save();setLang();hud();comm(tri('Commentary in English.','अब कमेन्ट्री नेपालीमा।','अब कमेंट्री हिन्दी में।'))});
 const setStyle=()=>{$('style').setAttribute('aria-pressed',funny());$('style').textContent=funny()?tx('Commentary: Funny 😂','कमेन्ट्री: रमाइलो 😂'):tx('Commentary: Normal','कमेन्ट्री: सामान्य')};
 $('style').addEventListener('click',()=>{R.style=funny()?'normal':'funny';save();setStyle();$('style').blur();const t=quip(funny()?'dot':'four');if(t)$('comm').textContent='“'+t+'”'});
-$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;R.voice=voiceOn;save();preloadClips();if(voiceOn&&ne())call('welcome');setLang();if(voiceOn)speak(tx('Voice commentary on.','नमस्ते! नेपाली कमेन्ट्रीमा स्वागत छ।'));else try{speechSynthesis.cancel()}catch(e){}});
+$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;R.voice=voiceOn;save();preloadClips();if(voiceOn&&ne())call('welcome');setLang();if(voiceOn)speak(tx('Voice commentary on.','नमस्ते! नेपाली कमेन्ट्रीमा स्वागत छ।'));else stopVoice()});
 const setSnd=()=>{$('snd').setAttribute('aria-pressed',!R.muted);$('snd').textContent=R.muted?'Sound off':'Sound on'};
 $('air').addEventListener('click',()=>setAir(!R.aerial));
-$('snd').addEventListener('click',()=>{R.muted=!R.muted;save();setSnd();if(R.muted){crowdOn(false);clipQ.length=0;try{clipSrc?.stop();speechSynthesis.cancel()}catch{}AC?.suspend().catch(()=>{})}else if(S.cfg&&S.state!=='end')crowdOn(true);if(!R.muted)sfx.tick()});
+$('snd').addEventListener('click',()=>{R.muted=!R.muted;save();setSnd();if(R.muted){crowdOn(false);clipQ.length=0;stopVoice();try{clipSrc?.stop()}catch{}AC?.suspend().catch(()=>{})}else if(S.cfg&&S.state!=='end')crowdOn(true);if(!R.muted)sfx.tick()});
 $('quit').addEventListener('click',quit);
 $('pause').addEventListener('click',()=>setPaused(pausedAt===null));
 $('resume').addEventListener('click',()=>setPaused(false));
@@ -1520,7 +1869,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'&&!$('play').hidden)setAir(!R.aerial);
 });
 window.gullyDebug=()=>S;
-window.gullyRenderState=()=>{const now=pausedAt===null?performance.now():pausedAt;const st=S.state;return {state:st,paused:pausedAt!==null,ball:st==='ball'&&S.ball?ballPos(S.ball,Math.min(20.62,Math.max(0,S.ball.v*(now-S.ball.tStart)/1000))):st==='hit'?S.hitPos:null,runup:st==='runup'?Math.max(0,Math.min(1,(now-S.phaseT)/S.ru)):1,swing:S.swing?Math.max(0,Math.min(1,(now-S.swing.t)/400)):null,batColor:S.you?.c1||'#164fa2',bowlColor:S.opp?.c1||'#b52d42'}};
+window.gullyRenderState=()=>{const now=pausedAt===null?performance.now():pausedAt;const st=S.state;return {state:st,paused:pausedAt!==null,ball:st==='ball'&&S.ball?ballAtTime(S.ball,Math.max(0,(now-S.ball.tStart)/1000)):st==='hit'?S.hitPos:null,runup:st==='runup'?Math.max(0,Math.min(1,(now-S.phaseT)/S.ru)):1,swing:S.swing?Math.max(0,Math.min(1,(now-S.swing.t)/400)):null,batColor:S.you?.c1||'#164fa2',bowlColor:S.opp?.c1||'#b52d42'}};
 
 setAir(R.aerial);setSnd();setLang();setStyle();size();
 if(!savedMatch()&&R.tour&&R.tour.stage!=='done'&&R.set.mode==='tour')renderTour();else renderSetup();
