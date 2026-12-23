@@ -220,6 +220,8 @@ body.fs #menu{position:fixed;inset:0;z-index:93;overflow:auto;margin:0;border-ra
 body.fs .intent,body.fs .radial,body.fs .bowlpanel,body.fs .forecast{position:relative;z-index:93;pointer-events:auto}
 body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));z-index:94;width:min(680px,94dvw)}
 @media(max-width:600px){.radial button{font-size:13px;padding:4px}.intent button{font-size:14px}.scorebug{font-size:13px}}
+/* Phase 2 */
+.phase2grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.phase2grid .mini{background:#0b1926;border:1px solid #36505a;border-radius:12px;padding:10px}.phase2grid b{display:block;font-size:20px}.xirow{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #36505a}.xirow input{width:24px;height:24px}.rating{font-weight:800;color:#b8f5c9}.fieldeditor{margin-top:10px;background:#0b1926;border:1px solid #36505a;border-radius:14px;padding:10px}.fieldsvg{width:100%;max-height:420px;touch-action:none}.fielderdot{cursor:grab}.fielderdot:active{cursor:grabbing}.drsbox{position:fixed;inset:0;z-index:130;background:#04101fe8;display:flex;align-items:center;justify-content:center;padding:14px}.drsbox[hidden]{display:none}.drsinner{background:#102431;border:2px solid #ffd153;border-radius:16px;max-width:620px;width:100%;padding:18px;text-align:center}.track{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.track div{background:#0b1926;border-radius:10px;padding:10px}.wagon{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.wagon svg{width:220px;height:220px;max-width:70vw}.careerform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.careerform input,.careerform select{width:100%;min-height:44px;border-radius:10px;background:#0b1926;color:#fff;border:2px solid #415763;padding:6px}
 </style>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket-3d/"><meta name="description" content="Play the 3D browser cricket game with batting and bowling."><meta property="og:title" content="3D Gully Cricket Game | Play Free Online">
 <meta property="og:description" content="Play the 3D browser cricket game with batting and bowling.">
@@ -243,7 +245,7 @@ body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:
   <div class="scorebug" id="scorebug"><span id="bugMain">Match centre</span><small id="bugSub">Pick a mode below</small></div><div class="sub"><span id="ovr">Over 0.0</span><span id="rrr"></span></div>
   <div class="sub sub2"><span id="bats"></span><span id="bowl"></span></div>
   <div id="matchNotice" role="status" aria-live="polite"></div><div id="shotFeedback" role="status" hidden></div><div class="cv" id="cv">
-    <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved while paused.</span><button type="button" id="resume">▶ Resume match</button><button type="button" id="pauseCard" class="pause-control chip">Scorecard</button><button type="button" id="pauseSim" class="pause-control chip">Simulate over</button><button type="button" id="pauseQuit" class="pause-control chip">Quit to home</button></div><canvas id="ground" aria-hidden="true"></canvas><canvas id="c" width="960" height="540" aria-label="Cricket match. Watch the ball and swing at the gold ring."></canvas>
+    <div id="pauseOverlay" hidden><strong>Match paused</strong><span>Your score and ball position are preserved while paused.</span><button type="button" id="resume">▶ Resume match</button><button type="button" id="pauseCard" class="pause-control chip">Scorecard</button><button type="button" id="pauseSim" class="pause-control chip">Simulate over</button><button type="button" id="pauseSimInn" class="pause-control chip">Simulate innings</button><button type="button" id="pauseSave" class="pause-control chip">💾 Save match</button><button type="button" id="pauseQuit" class="pause-control chip">Quit to home</button></div><canvas id="ground" aria-hidden="true"></canvas><canvas id="c" width="960" height="540" aria-label="Cricket match. Watch the ball and swing at the gold ring."></canvas>
   </div>
 
   <div id="play" hidden>
@@ -269,6 +271,8 @@ body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:
       <div class="bowlgrid" id="deliveryGrid" role="group" aria-label="Delivery type"></div>
       <div class="targetpad" id="targetPad" role="slider" aria-label="Line and length target" tabindex="0"><span>Short · leg ← → off</span><i id="targetDot"></i><b>Yorker</b></div>
       <div class="bowlgrid" id="fieldGrid" role="group" aria-label="Field preset"></div>
+      <button type="button" class="chip" id="fieldEditBtn" aria-expanded="false">🧭 Drag fielders</button>
+      <div class="fieldeditor" id="fieldEditor" hidden><h3>Field editor</h3><p class="note">Drag any fielder. Keeper stays behind stumps. Presets reset custom positions.</p><div id="fieldSvgWrap"></div><button type="button" class="chip" id="fieldReset">Reset field</button></div>
       <div class="needle" aria-hidden="true"><i id="needleMark"></i></div>
       <button type="button" id="bowlBtn">Start run-up timing</button>
       <p class="note" id="bowlHint">Pick delivery and target, start the needle, then tap again in the green to release.</p></div>
@@ -284,7 +288,7 @@ body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:
       <button class="chip" type="button" id="lang" aria-pressed="false">नेपाली</button>
       <button class="chip" type="button" id="voice" aria-pressed="false">Voice off</button>
       <button class="chip" type="button" id="style" aria-pressed="false">Commentary: Normal</button>
-      <button class="chip" type="button" id="camera">View: 3D</button><button class="chip" type="button" id="camMode">Camera: Broadcast</button><button class="chip" type="button" id="cardBtn">Scorecard</button><button class="chip" type="button" id="simOver">Sim over</button><button class="chip" type="button" id="big" aria-pressed="false">⛶ Full screen</button>
+      <button class="chip" type="button" id="camera">View: 3D</button><button class="chip" type="button" id="camMode">Camera: Broadcast</button><button class="chip" type="button" id="cardBtn">Scorecard</button><button class="chip" type="button" id="simOver">Sim over</button><button class="chip" type="button" id="simInn">Sim innings</button><button class="chip" type="button" id="saveBtn">💾 Save</button><button class="chip" type="button" id="wagonBtn">Wagon wheel</button><button class="chip" type="button" id="big" aria-pressed="false">⛶ Full screen</button>
       <button class="chip pause-control" type="button" id="pause" aria-pressed="false">⏸ Pause</button><button class="chip end" type="button" id="quit">Quit</button>
     </div>
     <div class="log" id="log" aria-label="This over"></div>
@@ -293,6 +297,7 @@ body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:
   </div>
 
   <div class="panel" id="menu"></div><div id="scorecard" hidden role="dialog" aria-modal="true" aria-label="Scorecard"><div class="cardbox" id="cardBox"></div></div>
+<div class="drsbox" id="drsBox" hidden role="dialog" aria-modal="true" aria-label="DRS review"><div class="drsinner" id="drsInner"></div></div>
 </div>
 </div></section>
 
@@ -359,19 +364,29 @@ const TEAMS=[
 ].map(([code,name,c1,c2,str,pool])=>({code,name,c1,c2,str,pool}));
 const TEAM=Object.fromEntries(TEAMS.map(t=>[t.code,t]));
 const hashStr=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1};
-const SQUADS={};
+const SQUADS={},POOLS15={};
+function squadPool(t){
+  if(POOLS15[t.code])return POOLS15[t.code];
+  const r=seeded(hashStr(t.code+'squad15')),P=POOLS[t.pool],used=new Set(),out=[];
+  const pk=a=>a[Math.floor(r()*a.length)];
+  const roles=['pace','off','pace','leg','pace','pace','off','leg','pace'];
+  while(out.length<15){const f=pk(P.f),l=pk(P.l),n=f+' '+l;if(used.has(n))continue;used.add(n);
+    const i=out.length,bowl=i>=6?roles[i-6]:null;
+    const batR=Math.round(clamp(52+t.str*5+(i<4?16:i<7?8:i<10?0:-8)+r()*14,35,96));
+    const bowlR=bowl?Math.round(clamp(54+t.str*5+(i>=7&&i<11?12:0)+r()*14,35,96)):Math.round(25+r()*25);
+    const fieldR=Math.round(clamp(55+t.str*4+r()*24,40,96));
+    out.push({name:n,l,short:f[0]+'. '+l,skin:pk(P.skin),num:String(1+Math.floor(r()*98)),bowl,batR,bowlR,fieldR,role:i===0?'Opener':i===1?'Opener':i<5?'Batter':i===5?'Keeper':bowl?(bowl==='pace'?'Pace bowler':'Spinner'):'All-rounder'})}
+  const cu=R.custom&&R.custom[t.code];
+  if(cu&&cu.players)cu.players.forEach((c,i)=>{if(!c||!out[i])return;const q=out[i];
+    if(c.name&&c.name.trim()){const n=c.name.trim().replace(/\s+/g,' '),pp=n.split(' ');q.name=n;q.l=pp[pp.length-1];q.short=pp.length>1?pp[0][0]+'. '+pp[pp.length-1]:n}
+    if(safeFace(c.face)){q.face=c.face;faceImg(c.face)}});
+  return POOLS15[t.code]=out;
+}
 function squad(t){
   if(SQUADS[t.code])return SQUADS[t.code];
-  const r=seeded(hashStr(t.code+'xi')),P=POOLS[t.pool],used=new Set(),out=[];
-  const pk=a=>a[Math.floor(r()*a.length)];
-  const roles=['pace','off','pace','leg','pace'].sort(()=>r()-.5);
-  while(out.length<11){const f=pk(P.f),l=pk(P.l),n=f+' '+l;if(used.has(n)||out.some(p=>p.l===l&&r()<.7))continue;used.add(n);
-    const i=out.length;out.push({name:n,l,short:f[0]+'. '+l,skin:pk(P.skin),num:String(1+Math.floor(r()*98)),bowl:i>=6?roles[i-6]:null})}
-  const cu=R.custom&&R.custom[t.code];
-  if(cu&&cu.players)cu.players.forEach((c,i)=>{if(!c||!out[i])return;const p=out[i];
-    if(c.name&&c.name.trim()){const n=c.name.trim().replace(/\s+/g,' '),pp=n.split(' ');p.name=n;p.l=pp[pp.length-1];p.short=pp.length>1?pp[0][0]+'. '+pp[pp.length-1]:n}
-    if(safeFace(c.face)){p.face=c.face;faceImg(c.face)}});
-  return SQUADS[t.code]=out;
+  const pool=squadPool(t),picked=(R.xi&&R.xi[t.code]||[]).map(n=>pool.find(p=>p.name===n)).filter(Boolean);
+  const xi=picked.length===11&&new Set(picked).size===11&&picked.filter(p=>p.bowl).length>=5?picked:pool.slice(0,11);
+  return SQUADS[t.code]=xi;
 }
 const DIFF={
   easy:{name:'Easy',win:1.45,sp:.55,seam:0,pace:[98,122],nf:7,deep:1,rpo:7},
@@ -380,9 +395,9 @@ const DIFF={
   expert:{name:'Expert',win:.82,sp:.76,seam:.07,pace:[132,152],nf:9,deep:3,rpo:11.4},
 };
 const FORMATS={1:{name:'Super over',wk:2},2:{name:'2 overs',wk:3},5:{name:'5 overs',wk:5},10:{name:'T10',wk:10},20:{name:'T20',wk:10},50:{name:'50 overs',wk:10}};
-const VENUES={gully:{name:'Gully lane',sky:'dusk'},club:{name:'Club ground',sky:'day'},stadium:{name:'Stadium lights',sky:'night'}};
+const VENUES={gully:{name:'Gully lane',sky:'dusk',boundary:55,crowd:'#704354',pitch:'flat'},club:{name:'Club ground',sky:'day',boundary:62,crowd:'#2c5e2a',pitch:'green'},stadium:{name:'PJ Stadium lights',sky:'night',boundary:65,crowd:'#ee4966',pitch:'flat'},himalaya:{name:'Himalaya Bowl, Kirtipur',sky:'day',boundary:63,crowd:'#dc143c',pitch:'dusty'},lakeside:{name:'Lakeside Oval, Pokhara',sky:'dusk',boundary:60,crowd:'#3d6fd6',pitch:'flat'},desert:{name:'Desert Dome',sky:'night',boundary:68,crowd:'#f2a65a',pitch:'flat'},coastal:{name:'Coastal Arena',sky:'day',boundary:70,crowd:'#68baff',pitch:'green'},highland:{name:'Highland Park',sky:'day',boundary:58,crowd:'#7ee2a8',pitch:'green'}};
 const KEY='pj-gully-advanced-v1';
-const freshProgress=()=>({muted:false,aerial:false,set:{mode:'quick',team:'NEP',opp:'rand',fmt:5,diff:'normal',batDiff:'normal',bowlDiff:'normal',venue:'stadium',role:'toss',pitch:'flat',weather:'clear',light:'night',scenario:'36off18'},played:0,won:0,titles:{5:0,10:0},bestInn:null,bestTotal:0,fours:0,sixes:0,tour:null});
+const freshProgress=()=>({muted:false,aerial:false,set:{mode:'quick',team:'NEP',opp:'rand',fmt:5,diff:'normal',batDiff:'normal',bowlDiff:'normal',venue:'stadium',role:'toss',pitch:'flat',weather:'clear',light:'night',scenario:'36off18'},played:0,won:0,titles:{5:0,10:0},bestInn:null,bestTotal:0,fours:0,sixes:0,tour:null,xi:{},daily:{},records:{bestChase:0,mostWickets:0,fastestFifty:0,perfect:0,streak:0,bestStreak:0,reviewsWon:0}});
 let R=freshProgress(),cloudSession=null;
 try{
   const o=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -395,20 +410,54 @@ const FACES={};function faceImg(d){if(!FACES[d]){const i=new Image();i.src=d;FAC
 R.custom=R.custom||{};TEAMS.forEach(t=>{t.orig=t.name;const c=R.custom[t.code];if(c&&c.team&&c.team.trim())t.name=c.team.trim()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const oversTxt=b=>`${Math.floor(b/6)}.${b%6}`;
-R.career=R.career||{xp:0,runs:0,days:{}};
+R.xi=R.xi||{};R.daily=R.daily||{};R.records={bestChase:0,mostWickets:0,fastestFifty:0,perfect:0,streak:0,bestStreak:0,reviewsWon:0,...(R.records||{})};R.career={xp:0,runs:0,days:{},profile:{name:'',role:'allrounder',team:'NEP'},season:{played:0,won:0,points:0,round:0},attrs:{bat:60,bowl:60,field:60},attrPoints:0,...(R.career||{})};R.career.profile={name:'',role:'allrounder',team:'NEP',...(R.career.profile||{})};R.career.season={played:0,won:0,points:0,round:0,...(R.career.season||{})};R.career.attrs={bat:60,bowl:60,field:60,...(R.career.attrs||{})};
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dailyScenario(){
+ const k=dayKey(),r=seeded(hashStr('daily-'+k)),overs=[2,5,5,10][Math.floor(r()*4)];
+ const target=Math.round(overs*(8+r()*5)),legal=Math.floor(overs*6*(.35+r()*.3));
+ const runs=Math.max(0,target-Math.round((overs*6-legal)*(1.1+r()*1.2)));
+ const venues=Object.keys(VENUES),pitches=['flat','green','dusty'];
+ return{key:k,label:`Daily ${k}: need ${target-runs} off ${overs*6-legal}`,overs,runs,wk:Math.floor(r()*6),legal,target,
+  venue:venues[Math.floor(r()*venues.length)],pitch:pitches[Math.floor(r()*3)],weather:['clear','cloudy','dew'][Math.floor(r()*3)],light:['day','dusk','night'][Math.floor(r()*3)]};
+}
 function careerAward(won,tied){
  const p=R.career,k=dayKey(),d=p.days[k]||(p.days[k]={matches:0,wins:0,sixes:0,bonus:false});
- d.matches++;d.wins+=won?1:0;d.sixes+=S.sixes;p.runs+=S.runs;
+ d.matches++;d.wins+=won?1:0;d.sixes+=S.sixes;p.runs+=S.role==='bowl'?0:S.runs;
  let xp=20+(won?40:tied?15:0)+S.fours*2+S.sixes*4;
+ if(S.cfg&&S.cfg.career){p.season.played++;p.season.round++;if(won){p.season.won++;p.season.points+=2;p.attrPoints=(p.attrPoints||0)+1}else if(tied)p.season.points+=1;
+   if(p.season.round>=6){xp+=p.season.points>=8?150:60;p.season={played:0,won:0,points:0,round:0};S.seasonDone=true}}
+ if(S.cfg&&S.cfg.daily){const first=!R.daily[S.cfg.daily];R.daily[S.cfg.daily]={won:!!won,runs:S.runs,target:S.target,at:Date.now()};if(first&&won)xp+=100}
  if(d.matches>=2&&d.wins>=1&&d.sixes>=3&&!d.bonus){d.bonus=true;xp+=75}
- p.xp+=xp;S.earnedXP=xp;
+ const before=Math.floor(p.xp/150);p.xp+=xp;if(Math.floor(p.xp/150)>before)p.attrPoints=(p.attrPoints||0)+2;
+ S.earnedXP=xp;
  const keys=Object.keys(p.days);while(keys.length>30)delete p.days[keys.shift()];
+ // records / achievements
+ const rec=R.records;rec.streak=won?rec.streak+1:0;rec.bestStreak=Math.max(rec.bestStreak,rec.streak);
+ if(won&&S.target!==Infinity&&S.role!=='bowl')rec.bestChase=Math.max(rec.bestChase,S.target);
+ if(S.role==='bowl')rec.mostWickets=Math.max(rec.mostWickets,S.bowlers.reduce((a,b)=>a+(b.w||0),0));
+ for(const b of S.bat)if(b.r>=50&&b.b&&(!rec.fastestFifty||b.b<rec.fastestFifty))rec.fastestFifty=b.b;
 }
 function careerPanel(){
- const p=R.career,d=p.days[dayKey()]||{matches:0,wins:0,sixes:0},level=1+Math.floor(p.xp/150),rank=level>=20?'Legend':level>=10?'International':level>=5?'Club star':'Rookie';
- const badges=[['First victory',R.won>=1],['Boundary hunter',R.fours>=25],['Six machine',R.sixes>=25],['Half century',R.bestInn&&R.bestInn.r>=50],['Centurion',R.bestInn&&R.bestInn.r>=100],['Champion',Object.values(R.titles).some(n=>n>0)]];
- return `<section class="careerbox"><h3>My cricket career</h3><p>Level ${level} · ${rank} · ${p.xp} XP</p><progress aria-label="Progress to next level" max="150" value="${p.xp%150}"></progress><p class="note">${150-p.xp%150} XP to next level · ${p.runs} career runs since upgrade</p><div class="sum"><div><b>${R.played}</b><span>Matches</span></div><div><b>${R.won}</b><span>Wins</span></div><div><b>${R.played?Math.round(R.won/R.played*100):0}%</b><span>Win rate</span></div></div><h3>Daily challenge · +75 XP</h3><p>${d.bonus?'Completed today!':'Complete all three in finished matches.'}</p><div class="careerbadges">${[['Play 2 matches',d.matches,2],['Win a match',d.wins,1],['Hit 3 sixes',d.sixes,3]].map(([n,v,m])=>`<span>${v>=m?'✓':'○'} ${n} · ${Math.min(v,m)}/${m}</span>`).join('')}</div><h3>Achievements</h3><div class="careerbadges">${badges.map(([n,ok])=>`<span class="${ok?'unlocked':''}">${ok?'🏆':'🔒'} ${n}</span>`).join('')}</div></section>`;
+ const p=R.career,prof=p.profile,d=p.days[dayKey()]||{matches:0,wins:0,sixes:0},level=1+Math.floor(p.xp/150),rank=level>=20?'Legend':level>=10?'International':level>=5?'Club star':'Rookie';
+ const daily=dailyScenario(),dailyDone=R.daily[daily.key];
+ const badges=[['First victory',R.won>=1],['Boundary hunter',R.fours>=25],['Six machine',R.sixes>=25],['Half century',R.bestInn&&R.bestInn.r>=50],['Centurion',R.bestInn&&R.bestInn.r>=100],['Champion',Object.values(R.titles).some(n=>n>0)],
+  ['Chase master 150+',R.records.bestChase>=150],['Five-wicket haul',R.records.mostWickets>=5],['Perfect timer x25',R.records.perfect>=25],['Win streak x5',R.records.bestStreak>=5],['DRS winner',R.records.reviewsWon>=1],['Daily winner',Object.values(R.daily).some(x=>x.won)]];
+ return `<section class="careerbox"><h3>⭐ Career-lite</h3>
+ <div class="careerform"><label>Your name<input id="careerName" maxlength="24" value="${esc(prof.name||'')}" placeholder="Your player"></label>
+ <label>Role<select id="careerRole">${[['batter','Batter'],['bowler','Bowler'],['allrounder','All-rounder'],['keeper','Wicketkeeper']].map(([v,t])=>`<option value="${v}" ${prof.role===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Team<select id="careerTeam">${TEAMS.map(t=>`<option value="${t.code}" ${prof.team===t.code?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+ <p>Level ${level} · ${rank} · ${p.xp} XP · Season ${p.season.points} pts (${p.season.won}/${p.season.played} won, round ${p.season.round}/6)</p>
+ <progress aria-label="Progress to next level" max="150" value="${p.xp%150}"></progress>
+ <div class="phase2grid">${[['bat','🏏 Batting'],['bowl','🎯 Bowling'],['field','🧤 Fielding']].map(([k,t])=>`<div class="mini"><span>${t}</span><b>${p.attrs[k]}</b><button type="button" class="chip" data-act="attr" data-attr="${k}" ${p.attrPoints?'':'disabled'}>+ Upgrade (${p.attrPoints||0} pts)</button></div>`).join('')}</div>
+ <div class="again"><button class="btn red" type="button" data-act="careerplay">Play career match</button><button class="btn ghost" type="button" data-act="careersave">Save profile</button></div>
+ <h3>📅 Daily challenge</h3><p>${esc(daily.label)} at ${esc(VENUES[daily.venue].name)} · ${daily.pitch} pitch ${dailyDone?`· ${dailyDone.won?'✅ Won':'Played'} today`:''}</p>
+ <div class="again"><button class="btn ghost" type="button" data-act="dailyplay">Play daily challenge</button></div>
+ <h3>Daily goals · +75 XP</h3><div class="careerbadges">${[['Play 2 matches',d.matches,2],['Win a match',d.wins,1],['Hit 3 sixes',d.sixes,3]].map(([n,v,m])=>`<span>${v>=m?'✓':'○'} ${n} · ${Math.min(v,m)}/${m}</span>`).join('')}</div>
+ <h3>Achievements & records</h3><div class="phase2grid">
+ <div class="mini"><span>Best chase</span><b>${R.records.bestChase||'—'}</b></div><div class="mini"><span>Most wickets</span><b>${R.records.mostWickets}</b></div>
+ <div class="mini"><span>Fastest fifty</span><b>${R.records.fastestFifty?R.records.fastestFifty+' balls':'—'}</b></div><div class="mini"><span>Perfect shots</span><b>${R.records.perfect}</b></div>
+ <div class="mini"><span>Best win streak</span><b>${R.records.bestStreak}</b></div><div class="mini"><span>Best innings</span><b>${R.bestInn?R.bestInn.r+' ('+R.bestInn.b+')':'—'}</b></div></div>
+ <div class="careerbadges">${badges.map(([n,ok])=>`<span class="${ok?'unlocked':''}">${ok?'🏆':'🔒'} ${n}</span>`).join('')}</div></section>`;
 }
 
 
@@ -466,12 +515,15 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const POS={keeper:[180,7,'the keeper'],slip:[160,14,'slip'],gully:[125,19,'gully'],point:[95,24,'point'],cover:[55,27,'cover'],midoff:[16,28,'mid-off'],midon:[-16,28,'mid-on'],midwicket:[-58,27,'midwicket'],squareleg:[-96,24,'square leg'],
   thirdman:[140,51,'third man'],deepcover:[60,62,'deep cover'],longoff:[22,68,'long-off'],longon:[-22,68,'long-on'],deepmid:[-58,62,'deep midwicket'],deepsq:[-98,56,'deep square leg'],fineleg:[-150,50,'fine leg']};
 const INF=['slip','point','cover','midoff','midon','midwicket','squareleg','gully'],DEEP=['thirdman','deepcover','longoff','longon','deepmid','deepsq','fineleg'];
-const bdist=phi=>{const c=Math.cos(phi*D2R);return 10*c+Math.sqrt(100*c*c+4125)};
+const bdist=phi=>{const c=Math.cos(phi*D2R),R=(typeof S!=='undefined'&&S.L&&S.L.boundary)||65;return 10*c+Math.sqrt(Math.max(1,100*c*c+R*R-100))};
 function mkF(k){const [a,d,name]=POS[k];const phi=k==='keeper'?180:a+rnd(-6,6),dd=k==='keeper'?d:Math.min(d+rnd(-2,2),bdist(phi)-4);return{k,name,phi,d:dd,x:dd*Math.sin(phi*D2R),y:-10+dd*Math.cos(phi*D2R)}}
 function setField(){
   const L=S.L,spin=S.bw&&S.bw.bowl!=='pace';
   const preset=S.fieldPreset||'balanced',padj=preset==='attacking'?-2:preset==='defensive'?2:preset==='death'?3:0;const nd=clamp(L.deep+padj+(spin?1:0)+Math.floor(rnd(-1,2)),0,DEEP.length),ni=Math.min(L.nf-nd,INF.length);
   S.fielders=[mkF('keeper'),...shuffle(DEEP).slice(0,nd).map(mkF),...shuffle(INF).slice(0,ni).map(mkF)];
+  if(Array.isArray(S.customField)&&S.customField.length===S.fielders.length-1){
+    S.customField.forEach((c,i)=>{const f=S.fielders[i+1];if(c&&Number.isFinite(c.x)&&Number.isFinite(c.y)){f.x=c.x;f.y=c.y;f.d=Math.hypot(c.x,c.y+10);f.phi=Math.atan2(c.x,c.y+10)/D2R;f.name=c.name||f.name}});
+  }
   const names=shuffle((S.fieldNames||[]).filter(p=>!S.bw||p.name!==S.bw.name));
   S.fielders.forEach((f,i)=>{const p=names[i%Math.max(1,names.length)]||{short:'a fielder',skin:'#b98560',num:'7'};f.player=p.short;f.skin=p.skin;f.num=p.num});
   S.deepCount=nd;
@@ -499,7 +551,7 @@ function savedMatch(){
 }
 window.pjCricketCheckpoint=()=>cloudSession?structuredClone(cloudSession.checkpoint):savedMatch();
 function clearMatch(){if(cloudSession){cloudSession.checkpoint=null;return}try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
-function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}
+function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,savedAt:Date.now(),state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}
 function resumeSaved(){if(cloudSession)return;const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);showRestored(x.feed)}
 function showRestored(lines){buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of lines||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();S.intent=S.intent||'ground';S.cameraMode=R.cameraMode||'broadcast';hud();updatePlayUI();document.querySelector('.hud').scrollIntoView({behavior:'instant'});comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
 // The cloud panel supplies the shared schema before any engine swap.
@@ -525,7 +577,7 @@ window.pjCricketBridge=reconstruct=>{
   }
   return {validate,restore,leave,active:()=>!!cloudSession};
 };
-function resumeButton(){const x=savedMatch();return x?.state?.you?'<div class="again"><button class="btn red" type="button" data-act="resumeSaved">▶ Continue saved match · '+esc(x.state.you.code)+' '+esc(x.state.runs)+'/'+esc(x.state.wk)+'</button></div>':''}
+function resumeButton(){const x=savedMatch();return x?.state?.you?'<div class="again"><button class="btn red" type="button" data-act="resumeSaved">▶ Continue saved match · '+esc(x.state.you.code)+' '+esc(x.state.runs)+'/'+esc(x.state.wk)+' · '+oversTxt(x.state.legal||0)+' ov'+(x.savedAt?' · '+new Date(x.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')+'</button></div>':''}
 
 function gameDelay(ms,fn){const id=S.id;let remaining=ms,last=performance.now();const tick=()=>{if(S.id!==id)return;const now=performance.now();if(pausedAt===null)remaining-=now-last;last=now;if(remaining<=0&&pausedAt===null)fn();else setTimeout(tick,Math.min(100,Math.max(10,remaining)))};setTimeout(tick,Math.min(100,ms))}
 const later=gameDelay;
@@ -537,14 +589,14 @@ function setPaused(on){
 // wait for the commentary to finish (up to 7 s), then a short pause, before the next ball
 const talking=()=>voiceOn&&!R.muted&&(ne()?(clipBusy||clipQ.length>0):(voiceBusy||voiceQ.length>0||('speechSynthesis' in window&&speechSynthesis.speaking)));
 function afterTalk(pause,fn){let waited=0;const chk=()=>{if(talking()&&waited<7000){waited+=150;return gameDelay(150,chk)}gameDelay(pause,fn)};gameDelay(400,chk)}
-const VIDX={gully:0,club:1,stadium:2};
+const VIDX={gully:0,club:1,stadium:2,himalaya:1,lakeside:0,desert:2,coastal:1,highland:1};
 const cdist=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))};
 function awayKit(you,opp){if(cdist(you.c1,opp.c1)>120)return opp;if(cdist(you.c1,opp.c2)>120&&opp.c2!=='#ffffff')return{...opp,c1:opp.c2,c2:opp.c1};return{...opp,c1:'#eeeeee',c2:opp.c1}}
-function mkL(venue,diff,overs,opp,cfg={}){const D=DIFF[diff]||DIFF.normal;const sky=cfg.light==='day'?'day':cfg.light==='dusk'?'dusk':cfg.light==='night'?'night':VENUES[venue].sky;return{...D,diff,venue,sky,overs,wk:cfg.wk||FORMATS[overs].wk,team:opp.c1,team2:opp.c2,pitch:cfg.pitch||'flat',weather:cfg.weather||'clear',light:cfg.light||sky}}
+function mkL(venue,diff,overs,opp,cfg={}){const D=DIFF[diff]||DIFF.normal;const sky=cfg.light==='day'?'day':cfg.light==='dusk'?'dusk':cfg.light==='night'?'night':VENUES[venue].sky;const V=VENUES[venue]||VENUES.stadium;return{...D,diff,venue,venueName:V.name,boundary:V.boundary,crowd:V.crowd,sky,overs,wk:cfg.wk||FORMATS[overs].wk,team:opp.c1,team2:opp.c2,pitch:cfg.pitch||V.pitch||'flat',weather:cfg.weather||'clear',light:cfg.light||sky}}
 function teamKit(t,p,hat){return{shirt:t.c1,trim:t.c2,pants:shade(t.c1,-.45),skin:p?p.skin:'#b98560',num:p?p.num:'',face:p?p.face:null,hat,helmet:shade(t.c1,-.25)}}
 function menuState(){
   const st=R.set,you=TEAM[st.team]||TEAMS[0],opp=(st.opp!=='rand'&&TEAM[st.opp])||TEAMS.find(t=>t.code!==you.code&&t.str>=4);
-  const venue=st.mode==='tour'?'club':st.venue,ov=st.mode==='super'||st.mode==='quick'?2:st.mode==='nets'?5:st.fmt;
+  const venue=st.mode==='tour'?'himalaya':st.mode==='daily'?dailyScenario().venue:st.venue,ov=st.mode==='super'||st.mode==='quick'?2:st.mode==='nets'||st.mode==='career'?5:st.mode==='daily'?dailyScenario().overs:st.fmt;
   const ok=awayKit(you,opp);S={state:'menu',id:S.id+1,li:VIDX[venue],you,opp,oppK:ok,L:mkL(venue,st.batDiff||st.diff,ov,ok,st),shots:[],fielders:[],runs:0,wk:0,legal:0,target:0,role:'bat',cameraMode:R.cameraMode||'broadcast',fieldPreset:'balanced',
     bat:squad(you).map(p=>({...p,r:0,b:0})),str:0,non:1,bowlers:squad(opp).filter(p=>p.bowl),fieldNames:squad(opp)};
   S.bw=S.bowlers.find(b=>b.bowl==='pace');setField();buildBG();hud();
@@ -572,7 +624,7 @@ function startMatch(cfg){
     runs:sc?sc.runs:0,wk:sc?sc.wk:0,legal:sc?sc.legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:sc?Math.floor(sc.legal/6)*6:0,
     bat:batting.map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
     bowlers:bs.filter(p=>p.bowl).map(p=>({...p,balls:0,r:0,w:0})),bw:null,lastBw:null,fieldNames:bs,milestones:{},
-    role:cfg.role,userTeam:user,aiTeam:ai,intent:'ground',targetPhi:0,fieldPreset:cfg.fieldPreset||'balanced',plan:null,planReady:false,cameraMode:R.cameraMode||'broadcast'};
+    role:cfg.role,userTeam:user,aiTeam:ai,intent:'ground',targetPhi:0,fieldPreset:cfg.fieldPreset||'balanced',customField:cfg.customField||null,reviews:{bat:2,bowl:2},perfect:0,plan:null,planReady:false,cameraMode:R.cameraMode||'broadcast'};
   if(sc){ // distribute scenario score so scorecard/batters look real
     S.bat[0].r=Math.round(sc.runs*.62);S.bat[1].r=sc.runs-S.bat[0].r;
     S.bat[0].b=Math.max(1,Math.round(sc.legal*.55));S.bat[1].b=Math.max(0,sc.legal-S.bat[0].b);
@@ -1093,6 +1145,8 @@ function contactQuality(b,dir,err,aerial){
   const {suit,footwork}=shotSuitability(b,dir,aerial);
   let q=100*(.52*timing+.34*suit+.14*footwork);
   q-=Math.min(8,Math.abs(b.move||0)*35); // late seam/turn surprises the batter
+  const batter=S.bat&&S.bat[S.str];if(batter&&batter.batR)q+=(batter.batR-72)*.12;
+  if(S.cfg&&S.cfg.career&&S.role==='bat')q+=(R.career.attrs.bat-60)*.08;
   if(aerial&&suit<.55)q-=10;
   q+=rnd(-4,4);
   if(suit<.25)q=Math.min(q,38);else if(suit<.45)q=Math.min(q,55);
@@ -1132,7 +1186,7 @@ function swing(dir,opts={}){
   comm(tx(`Contact quality ${Math.round(cq.quality)}/100, ${when}, shot choice ${Math.round(cq.suit*100)}%.`,
           `सम्पर्क गुणस्तर ${Math.round(cq.quality)}/100, ${when}, सट छनोट ${Math.round(cq.suit*100)}%।`),false);
   S.state='hit';S.phaseT=now;
-  S.live=liveKey(s);if(ne())call(S.live);else contactReaction(s,cq);
+  S.live=liveKey(s);if(t2===0){S.perfect=(S.perfect||0)+1;R.records.perfect++;save()}if(ne())call(S.live);else contactReaction(s,cq);
   if(t2===3)sfx.edge();else sfx.bat(t2===0);
   if(t2<=1)buzz(t2===0?30:15);
 }
@@ -1283,7 +1337,7 @@ function finishBall(o){
      '':o.runs?[['Good running between the wickets.','Keeps the scoreboard ticking.'],['विकेटबीच राम्रो दौड।','स्कोरबोर्ड चलिरहेको छ।']]:[['Tight from the bowler.','Pressure building now.','Good, disciplined bowling.'],['बलरको कसिलो बलिङ।','दबाब बढ्दैछ।','अनुशासित बलिङ।']]};
    const fl=o.wide||o.noBall?'':pickFresh(FL[res[3]][ne()?1:0]);
    feed(no,tx(`${bw.short} to ${bt.short}, ${res[0]}`,`${bw.short} बाट ${bt.short} लाई, ${res[1]}`),(pd?pd+' ':'')+ct+(fl?(/[.!?।]$/.test(ct)?' ':'. ')+fl:''),res[3],res[2])}
-  hud();
+  hud();checkpoint();
   afterTalk(reduce?400:1700,nextBall);
 }
 function nextBall(){
@@ -1344,49 +1398,62 @@ function inningsBreak(){
 function renderResult(head,sub,note){
   const bat=S.bat.filter(b=>b.in),bowl=S.bowlers.filter(b=>b.balls);
   const tour=S.cfg.mode==='tour',T=R.tour;
-  const nextBtn=cloudSession?'':tour?(T&&(T.stage==='group'||T.stage==='final')?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
+  const nextBtn=cloudSession?'':tour?(T&&['group','semi','final'].includes(T.stage)?`<button class="btn red" type="button" data-act="tournext">${T.stage==='final'?'Play the final':T.stage==='semi'?'Play semi-final':'Next match'}</button><button class="btn ghost" type="button" data-act="tourview">Points table</button>`:`<button class="btn red" type="button" data-act="tourview">See tournament</button>`):`<button class="btn red" type="button" data-act="again">Play again</button>`;
   $('menu').innerHTML=`<h2>${esc(head)}</h2>${S.earnedXP?`<p class="xpaward">+${esc(S.earnedXP)} career XP</p>`:""}<p>${esc(sub)}${note?' '+esc(note):''}</p>
   <div class="sum">${[[`${S.runs}/${S.wk}`,'score'],[S.legal,'balls'],[S.fours,'fours'],[S.sixes,'sixes'],[S.dots,'dots']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div>
   <div class="tw"><table class="tbl"><caption>${esc(S.you.name)} batting</caption><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bat.map(b=>`<tr><td>${b.face?`<img class="av" src="${safeFace(b.face)}" alt="">`:''}${esc(b.name)}</td><td class="how">${esc(b.out||'not out')}</td><td><b>${esc(b.r)}</b></td><td>${esc(b.b)}</td><td>${esc(b.f4)}</td><td>${esc(b.f6)}</td></tr>`).join('')}<tr><td>Extras</td><td></td><td>${esc(S.extras)}</td><td colspan="3"></td></tr></table></div>
   <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${esc(b.r)}</td><td>${esc(b.w)}</td></tr>`).join('')}</table></div>
-  <div class="again">${nextBtn}<button class="btn ghost" type="button" data-act="setup">Change teams</button></div>`;
+  ${wagonSVG()}<div class="again">${nextBtn}<button class="btn ghost" type="button" data-act="setup">Change teams</button></div>`;
 }
 
 /* ---------- tournament ---------- */
 function newTour(){
   const st=R.set,you=st.team;
-  const pool=shuffle(TEAMS.filter(t=>t.code!==you));
-  const others=[...pool.filter(t=>t.str>=4).slice(0,1),...pool.filter(t=>t.str===3).slice(0,1),...pool.filter(t=>t.str<=2).slice(0,1)].map(t=>t.code);
+  const others=shuffle(TEAMS.filter(t=>t.code!==you)).sort((a,b)=>b.str-a.str).slice(0,7).map(t=>t.code);
   const g=[you,...shuffle(others)];
-  R.tour={fmt:st.fmt===2?5:st.fmt,diff:st.diff,you,teams:g,round:0,fix:[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]],log:[],
-    tab:Object.fromEntries(g.map(c=>[c,{p:0,w:0,l:0,t:0,pts:0,rf:0,bf:0,ra:0,bb:0}])),stage:'group',final:null,champ:null};
+  // 3 group rounds, 4 matches each; user is team index 0
+  const fix=[[[0,1],[2,3],[4,5],[6,7]],[[0,2],[1,4],[3,6],[5,7]],[[0,3],[1,5],[2,7],[4,6]]];
+  R.tour={fmt:[5,10,20].includes(st.fmt)?st.fmt:5,diff:st.batDiff||st.diff,you,teams:g,round:0,fix,log:[],
+    tab:Object.fromEntries(g.map(c=>[c,{p:0,w:0,l:0,t:0,pts:0,rf:0,bf:0,ra:0,bb:0}])),stage:'group',semi:null,final:null,champ:null,otherSemiWinner:null};
   save();renderTour();
 }
 function addRes(a,b,ra,ba,rb,bbl){const T=R.tour,A=T.tab[a],B=T.tab[b];A.p++;B.p++;A.rf+=ra;A.bf+=ba;A.ra+=rb;A.bb+=bbl;B.rf+=rb;B.bf+=bbl;B.ra+=ra;B.bb+=ba;
   if(ra>rb){A.w++;B.l++;A.pts+=2}else if(rb>ra){B.w++;A.l++;B.pts+=2}else{A.t++;B.t++;A.pts++;B.pts++}}
 function simMatch(a,b){const T=R.tour,ov=T.fmt;const sa=simInnings(TEAM[a],ov,'normal'),sb=simInnings(TEAM[b],ov,'normal');
-  // b chases a
   let bWin=sb.r>sa.r;const bBalls=bWin?Math.round(ov*6*rnd(.7,1)):ov*6;if(bWin)sb.r=sa.r+Math.floor(rnd(1,5));
-  return{a,b,ra:sa.r,wa:sa.w,rb:sb.r,wb:bWin?sb.w:sb.w,bBalls,ov}}
+  return{a,b,ra:sa.r,wa:sa.w,rb:sb.r,wb:sb.w,bBalls,ov,winner:sb.r>sa.r?b:sa.r>sb.r?a:(Math.random()<.5?a:b)}}
 const nrr=x=>x.bf&&x.bb?(x.rf/(x.bf/6)-x.ra/(x.bb/6)):0;
 const standings=()=>{const T=R.tour;return T.teams.slice().sort((x,y)=>T.tab[y].pts-T.tab[x].pts||nrr(T.tab[y])-nrr(T.tab[x]))};
 function tourResult(won,tied,runs,balls,oppRuns){
   const T=R.tour;if(!T)return'';
   const ov=T.fmt*6;
   if(T.stage==='group'){
-    const [[,oi],[c,d]]=T.fix[T.round];const opp=T.teams[oi];
+    const round=T.fix[T.round],opp=T.teams[round[0][1]];
     addRes(T.you,opp,runs,balls,oppRuns,ov);
-    T.log.push(`${T.you} ${runs} v ${opp} ${oppRuns}: ${won?T.you+' won':tied?'tied':opp+' won'}`);
-    const m=simMatch(T.teams[c],T.teams[d]);addRes(m.a,m.b,m.ra,ov,m.rb,m.bBalls);
-    T.log.push(`${m.a} ${m.ra}/${m.wa} v ${m.b} ${m.rb}/${m.wb}: ${m.rb>m.ra?m.b+' won':m.ra>m.rb?m.a+' won':'tied'}`);
+    T.log.push(`Group: ${T.you} ${runs} v ${opp} ${oppRuns}: ${won?T.you+' won':tied?'tied':opp+' won'}`);
+    for(const [ci,di] of round.slice(1)){const m=simMatch(T.teams[ci],T.teams[di]);addRes(m.a,m.b,m.ra,ov,m.rb,m.bBalls);
+      T.log.push(`${m.a} ${m.ra}/${m.wa} v ${m.b} ${m.rb}/${m.wb}: ${m.rb>m.ra?m.b+' won':m.ra>m.rb?m.a+' won':'tied'}`)}
     T.round++;
     if(T.round===3){
-      const top=standings().slice(0,2);
-      if(top.includes(T.you)){T.stage='final';T.final=top.find(c=>c!==T.you);return`Group done: you are through to the final against ${TEAM[T.final].name}!`}
-      const f=simMatch(top[0],top[1]);T.champ=f.rb>f.ra?f.b:f.a;T.stage='done';T.log.push(`Final: ${f.a} ${f.ra} v ${f.b} ${f.rb}`);
-      return`Knocked out in the group. ${TEAM[T.champ].name} won the final.`;
+      const top=standings().slice(0,4);
+      if(top.includes(T.you)){
+        const pairs=[[top[0],top[3]],[top[1],top[2]]],mine=pairs.find(q=>q.includes(T.you)),other=pairs.find(q=>q!==mine);
+        T.semi=mine.find(c=>c!==T.you);const om=simMatch(other[0],other[1]);T.otherSemiWinner=om.winner;
+        T.log.push(`Semi-final: ${om.a} ${om.ra} v ${om.b} ${om.rb}: ${om.winner} through`);
+        T.stage='semi';return`Group done: semi-final against ${TEAM[T.semi].name}!`;
+      }
+      const s1=simMatch(top[0],top[3]),s2=simMatch(top[1],top[2]),f=simMatch(s1.winner,s2.winner);
+      T.champ=f.winner;T.stage='done';T.log.push(`Semis: ${s1.winner} & ${s2.winner} through`,`Final: ${f.a} ${f.ra} v ${f.b} ${f.rb}: ${f.winner} champions`);
+      return`Knocked out in the group. ${TEAM[T.champ].name} won the tournament.`;
     }
-    return`Points: ${T.tab[T.you].pts} after ${T.round} of 3 group games.`;
+    return`Points: ${T.tab[T.you].pts} after ${T.round} of 3 group games. Top 4 reach semi-finals.`;
+  }
+  if(T.stage==='semi'){
+    T.log.push(`Semi-final: ${T.you} ${runs} v ${T.semi} ${oppRuns}`);
+    if(won||tied){T.stage='final';T.final=T.otherSemiWinner;return`Through to the final against ${TEAM[T.final].name}!`}
+    const f=simMatch(T.semi,T.otherSemiWinner);T.champ=f.winner;T.stage='done';
+    T.log.push(`Final: ${f.a} ${f.ra} v ${f.b} ${f.rb}: ${f.winner} champions`);
+    return`Lost the semi-final. ${TEAM[T.champ].name} won the tournament.`;
   }
   if(T.stage==='final'){
     T.stage='done';T.champ=won?T.you:T.final;T.log.push(`Final: ${T.you} ${runs} v ${T.final} ${oppRuns}`);
@@ -1397,25 +1464,48 @@ function tourResult(won,tied,runs,balls,oppRuns){
 }
 function tourNext(){
   const T=R.tour;if(!T)return renderSetup();
-  if(T.stage==='group'){const opp=T.teams[T.fix[T.round][0][1]];startMatch({mode:'tour',team:T.you,opp,overs:T.fmt,diff:T.diff,venue:'club'})}
-  else if(T.stage==='final')startMatch({mode:'tour',team:T.you,opp:T.final,overs:T.fmt,diff:T.diff,venue:'stadium'});
+  const grounds=['club','himalaya','lakeside','coastal','highland','desert','stadium'];
+  const venue=T.stage==='final'?'stadium':grounds[(T.round+(T.stage==='semi'?3:0))%grounds.length];
+  const base={mode:'tour',team:T.you,overs:T.fmt,diff:T.diff,batDiff:T.diff,bowlDiff:T.diff,venue,pitch:VENUES[venue].pitch,light:VENUES[venue].sky,weather:'clear',role:'bat'};
+  if(T.stage==='group')startMatch({...base,opp:T.teams[T.fix[T.round][0][1]]});
+  else if(T.stage==='semi')startMatch({...base,opp:T.semi});
+  else if(T.stage==='final')startMatch({...base,opp:T.final,light:'night'});
 }
 function renderTour(){
   const T=R.tour;if(!T)return renderSetup();
-  if(S.state!=='menu'&&S.state!=='end'){S.id++;}
+  if(S.state!=='menu'&&S.state!=='end')S.id++;
   if(S.state!=='end')menuState();
-  const rows=standings().map((c,i)=>{const x=T.tab[c];return`<tr class="${c===T.you?'me':''}"><td>${i+1}</td><td><i class="sw" style="background:${TEAM[c].c1}"></i>${esc(TEAM[c].name)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td><b>${x.pts}</b></td><td>${nrr(x).toFixed(2)}</td></tr>`}).join('');
+  const rows=standings().map((c,i)=>{const x=T.tab[c];return`<tr class="${c===T.you?'me':''}"><td>${i+1}${i<4?' ✓':''}</td><td><i class="sw" style="background:${TEAM[c].c1}"></i>${esc(TEAM[c].name)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td><b>${x.pts}</b></td><td>${nrr(x).toFixed(2)}</td></tr>`}).join('');
   let msg,btn='';
-  if(T.stage==='group'){const opp=TEAM[T.teams[T.fix[T.round][0][1]]];msg=`Group game ${T.round+1} of 3. Top two reach the final.`;btn=`<button class="btn red" type="button" data-act="tournext">Play ${esc(TEAM[T.you].code)} v ${esc(opp.code)}</button>`}
-  else if(T.stage==='final'){msg=`You made the final! It's under the lights against ${TEAM[T.final].name}.`;btn=`<button class="btn red" type="button" data-act="tournext">Play the final</button>`}
+  if(T.stage==='group'){const opp=TEAM[T.teams[T.fix[T.round][0][1]]];msg=`8-team tournament · group game ${T.round+1} of 3. Top 4 reach semi-finals.`;btn=`<button class="btn red" type="button" data-act="tournext">Play ${esc(TEAM[T.you].code)} v ${esc(opp.code)}</button>`}
+  else if(T.stage==='semi'){msg=`Semi-final against ${TEAM[T.semi].name}. Winner meets ${TEAM[T.otherSemiWinner].name} in the final.`;btn=`<button class="btn red" type="button" data-act="tournext">Play semi-final</button>`}
+  else if(T.stage==='final'){msg=`Final under lights against ${TEAM[T.final].name}.`;btn=`<button class="btn red" type="button" data-act="tournext">Play the final</button>`}
   else msg=T.champ===T.you?`🏆 ${TEAM[T.you].name} are champions!`:`${TEAM[T.champ].name} won the tournament. Try again?`;
-  $('menu').innerHTML=`<h2>${T.fmt===10?'T10':'5-over'} tournament · ${DIFF[T.diff].name}</h2><p>${esc(msg)}</p>
+  $('menu').innerHTML=`<h2>${T.fmt===20?'T20':T.fmt===10?'T10':'5-over'} tournament · ${DIFF[T.diff].name}</h2><p>${esc(msg)}</p>
   <div class="tw"><table class="tbl pts"><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr>${rows}</table></div>
-  ${T.log.length?`<p class="recs">${T.log.slice(-6).map(esc).join('<br>')}</p>`:''}
+  ${T.log.length?`<p class="recs">${T.log.slice(-8).map(esc).join('<br>')}</p>`:''}
   <div class="again">${btn}${T.stage==='done'?'<button class="btn red" type="button" data-act="tournew">New tournament</button>':''}<button class="btn ghost" type="button" data-act="setup">Back to setup</button></div>`;
   $('menu').hidden=false;$('play').hidden=true;
 }
 
+let XISEL=null;
+function renderXI(code){
+ const t=TEAM[code],pool=squadPool(t),cur=squad(t).map(q=>q.name);XISEL={code,names:cur.slice()};
+ $('menu').innerHTML=`<h2>Pick XI · ${esc(t.name)}</h2><p>Choose exactly 11, at least 5 bowlers. Batting order follows squad order.</p>
+ <div class="row"><label>Team<select id="xiTeam">${TEAMS.map(x=>`<option value="${x.code}" ${x.code===code?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+ <p class="note" id="xiCount"></p>${pool.map((q,i)=>`<div class="xirow"><input type="checkbox" data-xi="${esc(q.name)}" ${cur.includes(q.name)?'checked':''} aria-label="Pick ${esc(q.name)}"><span><b>${i+1}. ${esc(q.name)}</b><br><small>${esc(q.role)}${q.bowl?' · '+bowlName(q):''}</small></span><span class="rating">BAT ${q.batR}<br>BOWL ${q.bowlR}</span><span class="rating">FLD ${q.fieldR}</span></div>`).join('')}
+ <div class="again"><button class="btn red" type="button" data-act="xisave">Save XI</button><button class="btn ghost" type="button" data-act="xiauto">Auto best XI</button><button class="btn ghost" type="button" data-act="setup">Back</button></div>`;
+ $('menu').hidden=false;$('play').hidden=true;updateXICount();
+}
+function updateXICount(){const el=$('xiCount');if(!el||!XISEL)return;const pool=squadPool(TEAM[XISEL.code]),picked=pool.filter(q=>XISEL.names.includes(q.name));
+ el.textContent=`Selected ${picked.length}/11 · bowlers ${picked.filter(q=>q.bowl).length}/5 minimum`;}
+function saveXI(){const pool=squadPool(TEAM[XISEL.code]),picked=pool.filter(q=>XISEL.names.includes(q.name));
+ if(picked.length!==11||picked.filter(q=>q.bowl).length<5){alertMsg('Pick exactly 11 players with at least 5 bowlers.');return}
+ R.xi[XISEL.code]=picked.map(q=>q.name);delete SQUADS[XISEL.code];save();renderSetup();}
+function autoXI(){const pool=squadPool(TEAM[XISEL.code]).slice(),score=q=>q.batR+q.fieldR*.4+(q.bowl?q.bowlR:0);
+ let picked=pool.sort((a,b)=>score(b)-score(a)).slice(0,11);
+ while(picked.filter(q=>q.bowl).length<5)picked[picked.length-1]=pool.find(q=>q.bowl&&!picked.includes(q));
+ XISEL.names=picked.map(q=>q.name);document.querySelectorAll('[data-xi]').forEach(c=>c.checked=XISEL.names.includes(c.dataset.xi));updateXICount();}
 /* ---------- setup panel ---------- */
 function seg(k,opts,cur){return`<div class="seg" role="group" data-k="${k}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`}
 let ED=null;
@@ -1449,31 +1539,31 @@ const SCENARIOS={'36off18':{label:'36 off 18 · 5 wkts',overs:5,runs:54,wk:5,leg
 function renderSetup(){
   document.body.classList.remove('big','fs');if($('big'))$('big').textContent='⛶ Full screen';
   const st=R.set;let m=st.mode;
-  if(!['quick','match','chase','nets','tour','super'].includes(m))m=st.mode='quick';
+  if(!['quick','match','chase','nets','tour','super','career','daily'].includes(m))m=st.mode='quick';
   st.batDiff=st.batDiff||st.diff||'normal';st.bowlDiff=st.bowlDiff||st.diff||'normal';
   st.role=st.role||'toss';st.pitch=st.pitch||'flat';st.weather=st.weather||'clear';st.light=st.light||'night';st.scenario=st.scenario||'36off18';
-  if(m==='tour'&&![5,10].includes(st.fmt))st.fmt=5;
+  if(m==='tour'&&![5,10,20].includes(st.fmt))st.fmt=5;
   const teamOpts=sel=>TEAMS.map(t=>`<option value="${t.code}" ${t.code===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   const T=R.tour,cont=T&&T.stage!=='done';
   const diffOpts=[['easy','Easy'],['normal','Normal'],['hard','Hard'],['expert','Expert']];
   $('menu').innerHTML=`<h2>🏏 Gully Cricket 3D</h2><p>Real ball-by-ball cricket: bat, bowl, chase, or train in the nets.</p>${resumeButton()}
-  <span class="lbl">Home</span>${seg('mode',[['quick','⚡ Quick Game'],['match','🏆 Play Match'],['chase','🎯 Chase Scenario'],['nets','🥅 Nets Practice'],['tour','Tournament'],['super','Super Over']],m)}
+  <span class="lbl">Home</span>${seg('mode',[['quick','⚡ Quick Game'],['match','🏆 Play Match'],['career','⭐ Career'],['daily','📅 Daily'],['chase','🎯 Chase Scenario'],['nets','🥅 Nets Practice'],['tour','Tournament'],['super','Super Over']],m)}
   <div class="row"><label>Your team<select id="selTeam">${teamOpts(st.team)}</select></label>
   ${m==='tour'?'':`<label>Opponent (fictional)<select id="selOpp"><option value="rand">Random</option>${TEAMS.filter(t=>t.code!==st.team).map(t=>`<option value="${t.code}" ${t.code===st.opp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}</div>
   ${m==='chase'?`<span class="lbl">Scenario</span>${seg('scenario',Object.entries(SCENARIOS).map(([k,v])=>[k,v.label]),st.scenario)}`:''}
-  ${['match','tour'].includes(m)?`<span class="lbl">Overs</span>${seg('fmt',m==='tour'?[[5,'5 overs'],[10,'T10']]:[[2,'2'],[5,'5'],[10,'T10'],[20,'T20'],[50,'50 overs']],st.fmt)}`:''}
+  ${['match','tour'].includes(m)?`<span class="lbl">Overs</span>${seg('fmt',m==='tour'?[[5,'5 overs'],[10,'T10'],[20,'T20']]:[[2,'2'],[5,'5'],[10,'T10'],[20,'T20'],[50,'50 overs']],st.fmt)}`:''}
   ${m==='quick'?`<span class="lbl">Overs</span>${seg('fmt',[[1,'1'],[2,'2'],[5,'5']],Math.min(st.fmt,5))}`:''}
   ${m==='tour'?'':`<span class="lbl">Bat / bowl</span>${seg('role',[['bat','🏏 Bat'],['bowl','🎯 Bowl'],['toss','🪙 Toss']],st.role)}`}
   <div class="row"><label>Pitch<select id="selPitch">${[['flat','Flat · batting'],['green','Green · seam'],['dusty','Dusty · spin']].map(([v,t])=>`<option value="${v}" ${st.pitch===v?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Weather<select id="selWeather">${[['clear','Clear'],['cloudy','Cloudy · swing'],['dew','Dew · skid']].map(([v,t])=>`<option value="${v}" ${st.weather===v?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Day / night<select id="selLight">${[['day','Day'],['dusk','Dusk'],['night','Night lights']].map(([v,t])=>`<option value="${v}" ${st.light===v?'selected':''}>${t}</option>`).join('')}</select></label>
-  <label>Ground<select id="selVenue">${[['gully','Gully lane'],['club','Club ground'],['stadium','Stadium']].map(([v,t])=>`<option value="${v}" ${st.venue===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label>Ground<select id="selVenue">${Object.entries(VENUES).map(([v,g])=>`<option value="${v}" ${st.venue===v?'selected':''}>${esc(g.name)} · ${g.boundary}m</option>`).join('')}</select></label></div>
   <span class="lbl">Batting difficulty</span>${seg('batDiff',diffOpts,st.batDiff)}
   <span class="lbl">Bowling difficulty (AI batter)</span>${seg('bowlDiff',diffOpts,st.bowlDiff)}
   <span class="lbl">Commentary</span>${seg('lang',[['en','English'],['ne','नेपाली'],['hi','हिन्दी']],R.lang||'en')}
-  <p class="note">${m==='tour'?'Four teams, group + final. You bat the chases.':m==='nets'?'30 balls. Batting: intent + 8-way direction. Bowling: bowler, delivery, target pad, timing needle, field preset.':m==='chase'?'Drop into a pressure chase with wickets and balls already gone.':m==='match'?'Full match: bat and bowl both innings. Toss can decide who starts.':m==='super'?'One over, two wickets, big target.':'Short game: chase if you bat, defend if you bowl.'}</p>
-  <div class="again"><button class="btn ghost" type="button" data-act="edit">✏️ Player names &amp; photos</button></div>
-  <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start tournament':m==='nets'?'Start nets':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
+  <p class="note">${m==='career'?'Career-lite season: profile, attributes, points over 6 rounds.':m==='daily'?dailyScenario().label+' · same challenge all day.':m==='tour'?'8 teams, points table, semi-finals and final.':m==='nets'?'30 balls. Batting: intent + 8-way direction. Bowling: bowler, delivery, target pad, timing needle, field preset.':m==='chase'?'Drop into a pressure chase with wickets and balls already gone.':m==='match'?'Full match: bat and bowl both innings. Toss can decide who starts.':m==='super'?'One over, two wickets, big target.':'Short game: chase if you bat, defend if you bowl.'}</p>
+  <div class="again"><button class="btn ghost" type="button" data-act="xi">👥 Pick XI &amp; ratings</button><button class="btn ghost" type="button" data-act="edit">✏️ Player names &amp; photos</button></div>
+  <div class="again"><button class="btn red" type="button" data-act="start">${m==='tour'?'Start tournament':m==='nets'?'Start nets':m==='daily'?'Play daily challenge':m==='career'?'Play career match':'Start match'}</button>${cont?'<button class="btn ghost" type="button" data-act="tourview">Continue tournament</button>':''}</div>
   ${careerPanel()}<p class="recs">${R.played?`Career: ${R.won} won of ${R.played} · ${R.fours} fours · ${R.sixes} sixes · best total ${R.bestTotal}`:'Records saved on this device.'} Nepal plus fictional opponents; player names made up.</p>`;
   $('menu').hidden=false;$('play').hidden=true;
   menuState();
@@ -1486,6 +1576,10 @@ function startFromSetup(){
   let role=st.role==='toss'?(Math.random()<.5?'bat':'bowl'):st.role;
   const base={mode:st.mode,team:st.team,opp,venue:st.venue,batDiff:st.batDiff,bowlDiff:st.bowlDiff,diff:st.batDiff,
     pitch:st.pitch,weather:st.weather,light:st.light,role};
+  if(st.mode==='daily'){const d=dailyScenario();return startMatch({...base,mode:'daily',daily:d.key,role:'bat',overs:d.overs,venue:d.venue,pitch:d.pitch,weather:d.weather,light:d.light,scenario:d,oppScore:{r:d.target-1,w:0,b:d.overs*6}})}
+  if(st.mode==='career'){const prof=R.career.profile,team=prof.team||st.team,opp2=opp===team?pick(TEAMS.filter(t=>t.code!==team)).code:opp;
+    const role2=prof.role==='bowler'?'bowl':prof.role==='allrounder'?(Math.random()<.5?'bat':'bowl'):'bat';
+    return startMatch({...base,mode:'career',career:true,team,opp:opp2,role:role2,overs:5,full:true,first:true,inn:1})}
   if(st.mode==='nets')return startMatch({...base,overs:5,wk:99,first:true});
   if(st.mode==='chase'){const sc=SCENARIOS[st.scenario]||SCENARIOS['36off18'];
     return startMatch({...base,role:'bat',overs:sc.overs,scenario:sc,oppScore:{r:sc.target-1,w:0,b:sc.overs*6}})}
@@ -1523,7 +1617,7 @@ function buildBG(){
   // ground below horizon
   g.fillStyle=T.out;g.fillRect(0,CAM.hy+30,W,H);
   // grass inside rope, mowing stripes
-  const rope=[];for(let a=-180;a<=180;a+=2){const x=65*Math.sin(a*D2R),z=10.5+65*Math.cos(a*D2R);if(z>-9)rope.push(P(x,.02,z))}
+  const rope=[];for(let a=-180;a<=180;a+=2){const B=L.boundary||65,x=B*Math.sin(a*D2R),z=10.5+B*Math.cos(a*D2R);if(z>-9)rope.push(P(x,.02,z))}
   rope.sort((p,q)=>p[0]-q[0]);
   g.save();g.beginPath();g.moveTo(-50,H+10);rope.forEach(p=>g.lineTo(clamp(p[0],-50,W+50),p[1]));g.lineTo(W+50,H+10);g.closePath();g.fillStyle=T.grass;g.fill();g.clip();
   g.fillStyle=T.grass2;for(let z=-6;z<90;z+=6){const a=P(0,0,z),b=P(0,0,z+3);g.fillRect(0,b[1],W,a[1]-b[1])}
@@ -1858,17 +1952,17 @@ function frame(now){
       else if(b.wide)finishBall({wide:true});
       else if(b.onStumps&&!b.freeHit){
         const lbw=b.padLine&&b.xf>-.16&&b.yStumps<.66&&Math.random()<.55;
-        if(lbw){S.padHit=now;sfx.pad&&sfx.pad();finishBall({clip:'lbw',out:'lbw',how:`lbw b ${bw}`,title:'LBW!',titleNe:'एलबीडब्ल्यू!',
+        if(lbw){S.padHit=now;sfx.pad&&sfx.pad();maybeDRS({clip:'lbw',out:'lbw',how:`lbw b ${bw}`,title:'LBW!',titleNe:'एलबीडब्ल्यू!',
           text:`${b.label} from ${bw}, trapped in front of middle. LBW.`,
-          textNe:`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। अम्पायरको औंला माथि, एलबीडब्ल्यू!`})}
+          textNe:`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। अम्पायरको औंला माथि, एलबीडब्ल्यू!`},b)}
         else{S.stumpsHit=now;sfx.stumps();finishBall({clip:'bowled',out:'bowled',how:`b ${bw}`,title:'BOWLED!',titleNe:'बोल्ड!',
           text:`${b.label} at ${b.kmh} km/h${b.length==='yorker'?', right in the blockhole':''}. ${bw} knocks the stumps over.`,
           textNe:pickFresh([`${b.kmh} किमी प्रतिघण्टाको ${lbl(b.label)}, स्टम्प उखेलियो!`,`क्लिन बोल्ड! ${bw} ले स्टम्प ढाले।`])})}
       }
       else if(b.padLine&&!b.freeHit&&Math.random()<.42){
-        S.padHit=now;finishBall({clip:'lbw',out:'lbw',how:`lbw b ${bw}`,title:'LBW!',titleNe:'एलबीडब्ल्यू!',
+        S.padHit=now;maybeDRS({clip:'lbw',out:'lbw',how:`lbw b ${bw}`,title:'LBW!',titleNe:'एलबीडब्ल्यू!',
           text:`${b.label} from ${bw} thuds into the pad in line. LBW.`,
-          textNe:`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। एलबीडब्ल्यू!`});
+          textNe:`${bw} को ${lbl(b.label)}, प्याडमा लाग्यो। एलबीडब्ल्यू!`},b);
       }
       else{
         if(b.onStumps&&b.freeHit){S.stumpsHit=now;sfx.stumps()}
@@ -1921,6 +2015,71 @@ function size(){const r=cv.getBoundingClientRect(),d=Math.min(1.5,devicePixelRat
 new ResizeObserver(size).observe(cv);
 
 
+/* ---------- Phase 2: wagon wheel, field editor, DRS ---------- */
+function wagonSVG(){
+ const shots=S.shots||[],zones=[0,0,0,0,0,0,0,0];
+ shots.forEach(q=>{const z=((Math.round(q.phi/45)%8)+8)%8;zones[z]+=q.runs||0});
+ const lines=shots.map(q=>{const a=q.phi*D2R,d=Math.min(72,q.d||0)*1.35;
+  return `<line x1="110" y1="124" x2="${110+Math.sin(a)*d}" y2="${124-Math.cos(a)*d}" stroke="${q.runs===6?'#ff6b81':q.runs===4?'#ffd153':q.out?'#9aa3bd':'#ffffff88'}" stroke-width="${q.runs>=4?3:1.5}"/>`}).join('');
+ const labels=['Straight','Cover','Point','Third man','Behind','Fine leg','Square leg','Midwicket'];
+ return `<div class="wagon"><svg viewBox="0 0 220 220" role="img" aria-label="Wagon wheel"><circle cx="110" cy="110" r="104" fill="#1d5c34" stroke="#fff"/><circle cx="110" cy="110" r="48" fill="none" stroke="#ffffff66" stroke-dasharray="4 4"/><rect x="104" y="82" width="12" height="56" fill="#d9bc82"/>${lines}<circle cx="110" cy="124" r="4" fill="#fff"/></svg>
+ <div><h3>Wagon wheel</h3>${labels.map((t,i)=>`<div>${t}: <b>${zones[i]}</b> runs</div>`).join('')}<p class="note">Gold = four · pink = six · grey = wicket</p></div></div>`;
+}
+function renderFieldEditor(){
+ const wrap=$('fieldSvgWrap');if(!wrap)return;
+ const B=(S.L&&S.L.boundary)||65,sc=1.35;
+ const dots=S.fielders.map((f,i)=>`<g class="fielderdot" data-fielder="${i}" tabindex="0" aria-label="Drag ${esc(f.name)}">
+  <circle cx="${f.x*sc}" cy="${-f.y*sc}" r="${i===0?7:9}" fill="${i===0?'#ffd153':'#b8f5c9'}" stroke="#061a4a" stroke-width="2"/>
+  <text x="${f.x*sc}" y="${-f.y*sc+3}" text-anchor="middle" font-size="8" font-weight="800" fill="#061a4a" pointer-events="none">${i===0?'WK':esc((f.player||'F').split('. ').pop().slice(0,3))}</text>
+  <title>${esc(f.name)} · ${esc(f.player||'')}</title></g>`).join('');
+ wrap.innerHTML=`<svg class="fieldsvg" id="fieldSvg" viewBox="-105 -105 210 210" role="img" aria-label="Drag fielders on the field">
+  <circle cx="0" cy="0" r="${B*sc}" fill="#1d5c34" stroke="#fff"/><circle cx="0" cy="0" r="${27.43*sc}" fill="none" stroke="#ffffff66" stroke-dasharray="4 4"/>
+  <rect x="-3" y="-16" width="6" height="32" fill="#d9bc82"/>${dots}</svg>`;
+ wrap.querySelectorAll('[data-fielder]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>{
+   const i=+el.dataset.fielder;if(i===0)return;e.preventDefault();el.setPointerCapture(e.pointerId);
+   const move=ev=>{const svg=$('fieldSvg'),r=svg.getBoundingClientRect();
+    let x=((ev.clientX-r.left)/r.width*210-105)/sc,y=-(((ev.clientY-r.top)/r.height*210-105)/sc);
+    const d=Math.hypot(x,y+10),max=B-3;if(d>max){x*=max/d;y=-10+(y+10)*max/d}
+    const f=S.fielders[i];f.x=x;f.y=y;f.d=Math.hypot(x,y+10);f.phi=Math.atan2(x,y+10)/D2R;
+    S.customField=S.fielders.slice(1).map(q=>({x:q.x,y:q.y,name:q.name}));
+    const c=el.querySelector('circle'),t=el.querySelector('text');c.setAttribute('cx',x*sc);c.setAttribute('cy',-y*sc);t.setAttribute('x',x*sc);t.setAttribute('y',-y*sc+3);};
+   const up=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);checkpoint();comm('Field updated. Dragged positions will be used for this innings.')};
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);
+  });
+ });
+}
+let drsTimer=null;
+function maybeDRS(outcome,b){
+ const side=S.role==='bowl'?'bowl':'bat';
+ if(!S.reviews)S.reviews={bat:2,bowl:2};
+ if(S.cfg.mode==='nets'||S.reviews[side]<=0||Math.random()<.35){finishBall(outcome);return}
+ S.state='drs';S.drs={outcome,b:{xf:b.xf,xb:b.xb,yStumps:b.yStumps},side,deadline:Date.now()+7000};
+ $('drsInner').innerHTML=`<h2>☝️ LBW given!</h2><p>${S.role==='bowl'?'Your team can review.':'Batter can review.'} Reviews left: <b>${S.reviews[side]}</b></p>
+ <p class="note">Ball tracking will check pitching, impact and wickets. Umpire's call keeps the review.</p>
+ <div class="again"><button class="btn red" type="button" id="drsReview">📺 Review (7s)</button><button class="btn ghost" type="button" id="drsAccept">Accept out</button></div>`;
+ $('drsBox').hidden=false;
+ $('drsReview').onclick=()=>resolveDRS(true);$('drsAccept').onclick=()=>resolveDRS(false);
+ clearTimeout(drsTimer);drsTimer=setTimeout(()=>resolveDRS(false),7000);
+}
+function resolveDRS(review){
+ if(!S.drs)return;clearTimeout(drsTimer);const d=S.drs,b=d.b;S.drs=null;
+ if(!review){$('drsBox').hidden=true;finishBall(d.outcome);return}
+ const pitching=Math.abs(b.xb)>.30?'Outside leg':Math.abs(b.xb)>.16?'Umpire’s call':'In line';
+ const impact=Math.abs(b.xf)>.20?'Outside off':Math.abs(b.xf)>.16?'Umpire’s call':'In line';
+ const wickets=Math.abs(b.xf)>.17||b.yStumps>.74?'Missing':Math.abs(b.xf)>.13||b.yStumps>.68?'Umpire’s call':'Hitting';
+ const overturn=pitching==='Outside leg'||impact==='Outside off'||wickets==='Missing';
+ const umpiresCall=!overturn&&[pitching,impact,wickets].includes('Umpire’s call');
+ if(!overturn&&!umpiresCall)S.reviews[d.side]--;
+ if(overturn)R.records.reviewsWon++;
+ $('drsInner').innerHTML=`<h2>📺 DRS · Ball tracking</h2><div class="track">
+  <div><span>Pitching</span><b>${pitching}</b></div><div><span>Impact</span><b>${impact}</b></div><div><span>Wickets</span><b>${wickets}</b></div></div>
+ <p><b>${overturn?'✅ Decision overturned — NOT OUT!':umpiresCall?'⚖️ Umpire’s call — OUT, review retained':'❌ Decision stands — OUT'}</b></p>
+ <p>Reviews left: ${S.reviews[d.side]}</p><button class="btn red" type="button" id="drsContinue">Continue</button>`;
+ $('drsContinue').onclick=()=>{$('drsBox').hidden=true;save();checkpoint();
+  if(overturn)finishBall({runs:0,clip:'dot',text:'DRS overturns the LBW. Not out, dot ball.',textNe:'DRS ले एलबीडब्ल्यू उल्टायो। आउट होइन, डट बल।'});
+  else finishBall(d.outcome);};
+}
 /* ---------- Phase 1: bowling, intent, scorecard, simulate, cameras ---------- */
 const DELIVERIES=bw=>bw&&bw.bowl==='pace'
  ?[['stock','Stock ball'],['slow','Slower ball'],['bouncer','Bouncer'],['yorker','Yorker']]
@@ -1955,7 +2114,7 @@ function bowlButton(){
 }
 function aiSwing(){
   const b=S.ball;if(!b||S.swing)return;
-  const skill={easy:.45,normal:.62,hard:.78,expert:.9}[S.cfg.bowlDiff||'normal']||.62;
+  let skill={easy:.45,normal:.62,hard:.78,expert:.9}[S.cfg.bowlDiff||'normal']||.62;if(S.bw&&S.bw.bowlR)skill=clamp(skill-(S.bw.bowlR-72)*.002,.3,.95);if(S.cfg.career)skill=clamp(skill-(R.career.attrs.bowl-60)*.0015,.3,.95);
   const dirs=['leg','straight','off'];
   const scored=dirs.map(d=>({d,s:shotSuitability(b,d,false).suit})).sort((a,b2)=>b2.s-a.s);
   const dir=Math.random()<skill?scored[0].d:pick(dirs);
@@ -1981,16 +2140,17 @@ function renderScorecard(){
    <tr><td>Extras</td><td></td><td>${S.extras}</td><td colspan="4"></td></tr></table></div>
    <div class="tw"><table class="tbl"><caption>${esc(S.opp.name)} bowling</caption><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
    ${bowl.map(b=>`<tr><td>${esc(b.name)} <span class="how">${bowlName(b)}</span></td><td>${oversTxt(b.balls)}</td><td>${b.r}</td><td>${b.w}</td><td>${b.balls?(b.r/(b.balls/6)).toFixed(1):'0.0'}</td></tr>`).join('')}</table></div>
-   <p>This over: ${S.over.map(x=>esc(x[0])).join(' · ')||'—'}</p><button class="chip" id="cardClose">Close</button>`;
+   <p>This over: ${S.over.map(x=>esc(x[0])).join(' · ')||'—'} · Reviews left BAT ${S.reviews?S.reviews.bat:2} / BOWL ${S.reviews?S.reviews.bowl:2} · ${esc(S.L.venueName||'')} (${S.L.boundary||65}m)</p>${wagonSVG()}<button class="chip" id="cardClose">Close</button>`;
   }
   $('scorecard').hidden=false;$('cardClose').onclick=()=>$('scorecard').hidden=true;
 }
-function simOver(){
-  if(!S.cfg||['menu','end','field','rundecide','running'].includes(S.state))return;
+function simOver(){simBalls(Math.min(S.L.overs*6,(Math.floor(S.legal/6)+1)*6),'Simulated over')}
+function simInningsPlay(){simBalls(S.L.overs*6,'Simulated innings')}
+function simBalls(endLegal,label){
+  if(!S.cfg||['menu','end','field','rundecide','running','drs'].includes(S.state))return;
   setPaused(false);stopVoice();S.state='wait';S.ball=null;S.swing=null;S.shot=null;
-  const endLegal=Math.min(S.L.overs*6,(Math.floor(S.legal/6)+1)*6);
   let guard=0;
-  while(S.legal<endLegal&&S.wk<S.L.wk&&S.runs<S.target&&guard++<30){
+  while(S.legal<endLegal&&S.wk<S.L.wk&&S.runs<S.target&&guard++<400){
     const bw=S.bw,bt=S.bat[S.str];S.ball=makeBall();const b=S.ball;
     if(b.wide||b.noBall){S.runs++;S.extras++;bw.r++;logBall(b.wide?'Wd':'Nb','x');if(b.noBall)S.freeHit=true;continue}
     S.legal++;bw.balls++;bt.b++;
@@ -2002,9 +2162,10 @@ function simOver(){
       S.runs+=runs;bt.r+=runs;bw.r+=runs;if(runs===4){S.fours++;bt.f4++}if(runs===6){S.sixes++;bt.f6++}if(!runs)S.dots++;
       logBall(runs||'•',runs===6?'s':runs===4?'b':'');if(runs%2)[S.str,S.non]=[S.non,S.str]}
     S.freeHit=false;S.overRuns=(S.overRuns||0)+1;
+    if(S.legal>0&&S.legal%6===0&&S.legal<endLegal){[S.str,S.non]=[S.non,S.str];S.lastBw=S.bw;newOver();S.over=[]}
   }
   S.ball=null;S.shot=null;S.plan=null;S.planReady=false;
-  feed(Math.floor(S.legal/6)+'.'+(S.legal%6),'Simulated over',`${S.you.code} ${S.runs}/${S.wk}.`,'','SIM');
+  feed(Math.floor(S.legal/6)+'.'+(S.legal%6),label,`${S.you.code} ${S.runs}/${S.wk}.`,'','SIM');
   hud();updatePlayUI();checkpoint();
   if(S.runs>=S.target)return finish(true);
   if(S.wk>=S.L.wk||S.legal>=S.L.overs*6)return finish(false);
@@ -2047,7 +2208,9 @@ document.querySelectorAll('#intent button').forEach(b=>b.addEventListener('click
 $('bowlBtn').addEventListener('click',bowlButton);
 $('bowlerSel').addEventListener('change',e=>{S.bw=S.bowlers[+e.target.value];S.plan=defaultPlan();setField();hud();updatePlayUI()});
 $('deliveryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-delivery]');if(!b)return;S.plan.type=b.dataset.delivery;S.plan.label=b.textContent;updatePlayUI()});
-$('fieldGrid').addEventListener('click',e=>{const b=e.target.closest('[data-field]');if(!b)return;S.fieldPreset=b.dataset.field;setField();updatePlayUI()});
+$('fieldGrid').addEventListener('click',e=>{const b=e.target.closest('[data-field]');if(!b)return;S.fieldPreset=b.dataset.field;S.customField=null;setField();updatePlayUI();if(!$('fieldEditor').hidden)renderFieldEditor()});
+$('fieldEditBtn').addEventListener('click',()=>{const ed=$('fieldEditor');ed.hidden=!ed.hidden;$('fieldEditBtn').setAttribute('aria-expanded',String(!ed.hidden));if(!ed.hidden)renderFieldEditor()});
+$('fieldReset').addEventListener('click',()=>{S.customField=null;setField();renderFieldEditor();checkpoint()});
 const padMove=e=>{if(!S.plan)return;const r=$('targetPad').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  S.plan.lineX=clamp(x*2-1,-1,1);S.plan.lenY=clamp(1-y,0,1);positionTargetDot();$('forecast').textContent=forecastText()};
 $('targetPad').addEventListener('keydown',e=>{if(!S.plan)return;const step=.08;
@@ -2058,6 +2221,10 @@ $('targetPad').addEventListener('pointerdown',e=>{e.preventDefault();padMove(e);
 $('cardBtn').addEventListener('click',renderScorecard);$('pauseCard').addEventListener('click',renderScorecard);
 $('scorecard').addEventListener('click',e=>{if(e.target.id==='scorecard')e.target.hidden=true});
 $('simOver').addEventListener('click',simOver);$('pauseSim').addEventListener('click',simOver);
+$('simInn').addEventListener('click',simInningsPlay);$('pauseSimInn').addEventListener('click',simInningsPlay);
+const saveNow=()=>{const ok=checkpoint();comm(ok?'💾 Match saved on this device. Continue from home anytime.':'Could not save match.');say(ok?'SAVED':'SAVE FAILED',ok?'#a7f3d0':'#ff9a9a')};
+$('saveBtn').addEventListener('click',saveNow);$('pauseSave').addEventListener('click',saveNow);
+$('wagonBtn').addEventListener('click',renderScorecard);
 $('pauseQuit').addEventListener('click',quit);
 $('camMode').addEventListener('click',cycleCamera);syncCameraBtn();
 $('cv').addEventListener('pointerdown',e=>{if(e.target.closest('button')||S.state==='menu'||S.state==='end')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;S.targetPhi=Math.round((x-.5)*180);swing(x<.33?'leg':x>.67?'off':'straight',{phi:S.targetPhi})});
@@ -2083,7 +2250,12 @@ $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audio();
   if(b.dataset.rmface!==undefined)return;
-  ({resumeSaved:resumeSaved,edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:()=>cloudSession?quit():renderSetup(),tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
+  ({resumeSaved:resumeSaved,xi:()=>renderXI(R.set.team),xisave:saveXI,xiauto:autoXI,
+  careersave:()=>{R.career.profile={name:($('careerName')?.value||'').trim().slice(0,24),role:$('careerRole')?.value||'allrounder',team:$('careerTeam')?.value||'NEP'};save();renderSetup()},
+  careerplay:()=>{R.career.profile={name:($('careerName')?.value||'').trim().slice(0,24),role:$('careerRole')?.value||'allrounder',team:$('careerTeam')?.value||'NEP'};R.set.mode='career';save();startFromSetup()},
+  dailyplay:()=>{R.set.mode='daily';save();startFromSetup()},
+  attr:()=>{const k=b.dataset.attr;if(R.career.attrPoints>0&&R.career.attrs[k]<99){R.career.attrPoints--;R.career.attrs[k]++;save();renderSetup()}},
+  edit:()=>renderEditor(R.set.team),edsave:edSave,edreset:edReset,start:startFromSetup,again:()=>startMatch(lastCfg.both?{...lastCfg,team:lastCfg.opp,opp:lastCfg.team,inn:1,oppScore:null}:{...lastCfg,oppScore:null}),inn2:()=>startMatch(S.next2),setup:()=>cloudSession?quit():renderSetup(),tournext:tourNext,tourview:renderTour,tournew:newTour})[b.dataset.act]();
 });
 $('menu').addEventListener('change',e=>{
   if(e.target.closest('.edit')){
@@ -2091,6 +2263,8 @@ $('menu').addEventListener('change',e=>{
     else if(e.target.type==='file'&&e.target.files[0]){const i=+e.target.dataset.i;shrinkPhoto(e.target.files[0],d=>{ED.faces[i]=d;$('ph'+i).src=d})}
     return;
   }
+  if(e.target.id==='xiTeam'){renderXI(e.target.value);return}
+  if(e.target.matches('[data-xi]')){const n=e.target.dataset.xi;XISEL.names=e.target.checked?[...XISEL.names,n]:XISEL.names.filter(x=>x!==n);updateXICount();return}
   if(e.target.id==='selTeam'){R.set.team=e.target.value;if(R.set.opp===R.set.team)R.set.opp='rand'}
   if(e.target.id==='selOpp')R.set.opp=e.target.value;
   if(e.target.id==='selPitch')R.set.pitch=e.target.value;
