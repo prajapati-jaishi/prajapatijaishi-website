@@ -76,6 +76,24 @@ function cricketGround(canvas) {
       vertex([x,y,z],c);vertex([x+w*cos(t),y,z+d*sin(t)],c);vertex([x+w*cos(s),y,z+d*sin(s)],c);
     }
   }
+
+  // Realistic procedural player helpers: smooth ellipsoid body parts with
+  // directional shading (sun from upper-left), no external model needed.
+  function ellipsoid(c,rx,ry,rz,col,seg=8,rings=5){
+    for(let j=0;j<rings;j++){
+      const p0=PI*j/rings,p1=PI*(j+1)/rings;
+      for(let i=0;i<seg;i++){
+        const t0=tau*i/seg,t1=tau*(i+1)/seg;
+        const pt=(p,t)=>[c[0]+rx*sin(p)*cos(t),c[1]+ry*cos(p),c[2]+rz*sin(p)*sin(t)];
+        const a=pt(p0,t0),b=pt(p0,t1),d=pt(p1,t1),e=pt(p1,t0);
+        const nrm=q=>unit([(q[0]-c[0])/(rx*rx),(q[1]-c[1])/(ry*ry),(q[2]-c[2])/(rz*rz)]);
+        const shadePt=q=>{const nn=nrm(q);return .62+.38*Math.max(0,-nn[0]*.45+nn[1]*.75+nn[2]*.35)};
+        vertex(a,col,shadePt(a));vertex(b,col,shadePt(b));vertex(d,col,shadePt(d));
+        vertex(d,col,shadePt(d));vertex(e,col,shadePt(e));vertex(a,col,shadePt(a));
+      }
+    }
+  }
+  function limbReal(a,b,r1,r2,col){tube(a,b,r1,col,r2,7);ellipsoid(b,r2,r2,r2,col,8,5)}
   const white='#f4f6ff',navy='#132342',gold='#ffd153';
   function build(sky){
     n=0;
@@ -142,54 +160,123 @@ function cricketGround(canvas) {
   }
   function player(x,z,kit,role,step=0,action=0,side=1,catching=false){
     const bat=role==='bat',pads=bat||role==='runner'||role==='keeper';
-    const bowl=role==='bowl',stride=sin(step),lean=bowl?.11:0;
-    const crouch=role==='keeper'?.28:bat?.1:0;
-    const dy=Math.abs(stride)*.065-crouch;
+    const bowl=role==='bowl',stride=sin(step),lean=bowl?.13:bat?.07:0;
+    const crouch=role==='keeper'?.34:bat?.12:role==='field'?.06:0;
+    const dy=Math.abs(stride)*.07-crouch;
     const at=(u,y,v)=>[x+u,y+dy,z+v];
-    const skin=kit.skin||'#b2744f',shirt=kit.shirt;
-    oval(x,.015,z,.38,.25,'#294739');
+    const skin=kit.skin||'#b2744f',shirt=kit.shirt,trim=kit.trim||white;
+    const darkHair='#191008',shoe=white;
+    // layered contact shadow
+    oval(x,.012,z,.46,.30,'#223f31');oval(x,.014,z,.34,.21,'#1b3327');
+    // ---- legs: thigh, shin, knee, shoe with toe/heel ----
     for(const i of [-1,1]){
-      const foot=[x+i*(bat?.215:.134),.095+Math.max(0,i*stride)*.25,z+i*stride*.38];
-      const knee=[foot[0],.52+dy*.5,foot[2]-.13];
-      tube(at(i*.094,.91,0),knee,.11,kit.pants,.087);
-      tube(knee,foot,.088,kit.pants,.068);
-      if(pads)tube(add(foot,[0,.06,.04]),add(knee,[0,.045,.045]),.08,white,.10);
-      tube(foot,add(foot,[i*.042,0,-.18]),.086,white,.067);
+      const lift=Math.max(0,i*stride);
+      const foot=[x+i*(bat?.23:.145),.075+lift*.24,z+i*stride*.4-(bat?.03:0)];
+      const knee=[foot[0]+i*.012,.54+dy*.45,foot[2]-.14];
+      const hip=at(i*.098,.94,0);
+      limbReal(hip,knee,.108,.082,kit.pants);                 // thigh (trousers)
+      ellipsoid(knee,.082,.085,.082,kit.pants,8,5);           // knee
+      if(pads){
+        // batting pad: rounded front shell + knee roll + straps
+        const shinTop=add(knee,[0,.10,.055]),shinBot=add(foot,[0,.10,.055]);
+        tube(shinTop,shinBot,.096,white,.082,9);
+        ellipsoid(add(knee,[0,.07,.06]),.105,.075,.075,white,9,6); // knee roll
+        for(const t of [.28,.55,.82]){const q=mix(shinTop,shinBot,t);tube(add(q,[-.085,0,-.01]),add(q,[.085,0,-.01]),.018,'#c8ccd4',.018,5)}
+        tube(knee,foot,.07,kit.pants,.058);                   // behind pad
+      }else{
+        limbReal(knee,foot,.078,.056,kit.pants);              // shin
+        tube(add(foot,[0,.10,0]),add(foot,[0,.035,0]),.058,trim,.052,8); // sock
+      }
+      // shoe: sole, upper, toe cap, heel
+      tube(add(foot,[0,-.035,.075]),add(foot,[0,-.035,-.185]),.062,'#2b2f36',.052,7);
+      ellipsoid(add(foot,[0,.005,-.045]),.062,.052,.135,shoe,9,6);
+      ellipsoid(add(foot,[0,-.012,-.165]),.055,.04,.06,trim,8,5);
     }
-    tube(at(0,.86,0),at(0,1.03,0),.18,kit.pants,.16);
-    tube(at(0,.99,0),at(0,1.45,lean),.177,shirt,.246,10);
-    tube(at(0,1.29,lean*.7),at(0,1.335,lean*.8),.23,kit.trim,.236,10);
-    tube(at(0,1.44,lean),at(0,1.61,lean),.094,skin);
-    if(bat||role==='runner'){
-      tube(at(0,1.595,lean),at(0,1.76,lean),.14,navy,.149,10);
-      tube(at(0,1.695,lean),at(0,1.725,lean),.15,kit.trim,.15,10);
+    // ---- hips / pelvis in trousers ----
+    ellipsoid(at(0,.96,0),.185,.145,.125,kit.pants,11,7);
+    tube(at(0,1.02,0),at(0,1.10,lean*.3),.165,kit.pants,.155,10); // waistband
+    // ---- torso: tapered jersey, chest, shoulders, side panels, collar ----
+    tube(at(0,1.06,lean*.3),at(0,1.34,lean*.75),.165,shirt,.205,12);
+    ellipsoid(at(0,1.36,lean*.8),.215,.17,.135,shirt,12,8);   // chest
+    ellipsoid(at(0,1.47,lean),.235,.095,.125,shirt,12,7);     // shoulders
+    tube(at(0,1.22,lean*.55),at(0,1.27,lean*.6),.20,trim,.21,12); // chest stripe
+    for(const i of [-1,1])ellipsoid(at(i*.20,1.46,lean),.085,.085,.085,shirt,9,6); // deltoids/sleeve caps
+    tube(at(0,1.50,lean),at(0,1.555,lean),.085,trim,.075,10); // collar
+    // ---- neck + head: skull, jaw, ears, nose, eyes/brows, hair/beard ----
+    tube(at(0,1.50,lean),at(0,1.62,lean),.058,skin,.052,9);
+    const head=at(0,1.70,lean),faceZ=bowl?1:-1; // bowler seen from behind-ish, batter faces bowler (-z)
+    ellipsoid(head,.105,.128,.112,skin,12,9);                 // skull
+    ellipsoid(add(head,[0,-.085,faceZ*.028]),.078,.07,.082,skin,10,7); // jaw/cheeks
+    for(const i of [-1,1])ellipsoid(add(head,[i*.104,-.01,0]),.022,.036,.03,skin,7,5); // ears
+    if(!bowl){
+      ellipsoid(add(head,[0,-.025,faceZ*.108]),.026,.04,.032,skin,8,6); // nose
+      for(const i of [-1,1]){
+        ellipsoid(add(head,[i*.042,.018,faceZ*.102]),.016,.011,.012,'#17110d',7,5); // eyes
+        tube(add(head,[i*.062,.045,faceZ*.098]),add(head,[i*.024,.052,faceZ*.104]),.008,darkHair,.008,5); // brows
+      }
+      tube(add(head,[-.03,-.095,faceZ*.082]),add(head,[.03,-.095,faceZ*.082]),.009,'#7a4636',.009,5); // mouth
+      ellipsoid(add(head,[0,-.115,faceZ*.045]),.062,.045,.055,darkHair,9,6); // short beard
     }
-    tube(at(0,1.55,lean),at(0,1.76,lean),.113,skin,.143,10);
-    tube(at(0,1.72,lean),at(0,1.86,lean),.16,pads?navy:shirt,.105,10);
-    tube(at(0,1.72,lean),at(0,1.75,lean+(bowl?.115:-.115)),.148,pads?navy:shirt);
+    const helmet=pads,cap=role==='field';
+    if(helmet){
+      // helmet shell, peak, ear guards, steel grille
+      ellipsoid(add(head,[0,.035,-faceZ*.012]),.128,.125,.135,kit.helmet||navy,12,8);
+      ellipsoid(add(head,[0,-.015,faceZ*.125]),.115,.022,.07,kit.helmet||navy,10,5); // peak
+      for(const i of [-1,1])ellipsoid(add(head,[i*.118,-.045,0]),.03,.065,.075,kit.helmet||navy,8,6);
+      for(const yy of [-.035,-.075,-.115])tube(add(head,[-.088,yy,faceZ*.128]),add(head,[.088,yy,faceZ*.128]),.006,'#d7dce6',.006,5);
+      for(const xx of [-.055,0,.055])tube(add(head,[xx,-.01,faceZ*.128]),add(head,[xx,-.14,faceZ*.115]),.006,'#d7dce6',.006,5);
+      tube(add(head,[0,.145,-faceZ*.01]),add(head,[0,.16,-faceZ*.01]),.035,trim,.03,8); // top vent/badge
+    }else if(cap){
+      ellipsoid(add(head,[0,.055,-.01]),.117,.085,.12,trim===white?shirt:trim,11,7);
+      ellipsoid(add(head,[0,.018,-.135]),.105,.018,.075,trim===white?shirt:trim,10,5); // brim toward batter
+      ellipsoid(add(head,[0,.135,-.01]),.03,.02,.03,shirt,7,5);
+      ellipsoid(add(head,[0,-.01,.085]),.095,.09,.045,darkHair,9,6); // hair back
+    }else{
+      // hair: top + back + sides, swept
+      ellipsoid(add(head,[0,.062,.018]),.112,.082,.115,darkHair,11,7);
+      ellipsoid(add(head,[0,-.005,.082]),.10,.10,.05,darkHair,10,7);
+      for(const i of [-1,1])ellipsoid(add(head,[i*.098,.035,.01]),.035,.07,.085,darkHair,8,6);
+    }
+    // ---- arms: upper arm in sleeve, forearm skin, hands/gloves ----
     const swing=action*2.65;
     const grip=at(.26+side*.18*sin(swing),.98+.26*(1-cos(swing)),-.19);
     for(const i of [-1,1]){
-      const shoulder=at(i*.219,1.41,lean);
-      let hand=at(i*.31,.83,-i*stride*.43);
-      if(bat)hand=add(grip,[0,i*.043,0]);
-      if(catching)hand=at(i*.09,1.21,.22);
+      const shoulder=at(i*.225,1.45,lean);
+      let hand=at(i*.315,.84,-i*stride*.43);
+      if(bat)hand=add(grip,[0,i*.045,0]);
+      if(role==='keeper')hand=at(i*.13,.72,-.30);
+      if(catching)hand=at(i*.09,1.22,.22);
       if(bowl&&action>0){
         const t=i===1?action:Math.max(0,action-1.4);
-        hand=at(i*.235,1.41-.73*cos(t),lean-.73*sin(t));
+        hand=at(i*.24,1.45-.74*cos(t),lean-.74*sin(t));
       }
-      const elbow=add(mix(shoulder,hand,.5),[i*.076,bat?-.1:0,bat?.135:.032]);
-      tube(shoulder,elbow,.094,shirt,.073);
-      tube(elbow,hand,.066,skin,.046);
-      tube(hand,add(hand,[0,.106,0]),pads?.079:.055,pads?white:skin);
+      const elbow=add(mix(shoulder,hand,.48),[i*.085,bat?-.09:-.02,bat?.13:.03]);
+      limbReal(shoulder,elbow,.082,.064,shirt);               // sleeved upper arm
+      tube(mix(shoulder,elbow,.72),elbow,.07,trim,.064,8);    // sleeve cuff
+      limbReal(elbow,hand,.058,.042,skin);                    // forearm
+      if(pads){
+        // batting/keeping glove: padded back, thumb, finger rolls
+        ellipsoid(hand,.062,.075,.062,white,9,7);
+        ellipsoid(add(hand,[-i*.045,-.03,-.02]),.032,.05,.04,white,8,6);
+        for(let f=0;f<3;f++)tube(add(hand,[-.03+f*.03,-.055,-.035]),add(hand,[-.03+f*.03,-.105,-.045]),.016,white,.014,6);
+        tube(add(hand,[0,.075,0]),add(hand,[0,.105,0]),.05,trim,.046,8); // wrist strap
+      }else{
+        ellipsoid(hand,.045,.058,.045,skin,8,6);              // hand
+        for(let f=0;f<3;f++)tube(add(hand,[-.024+f*.024,-.045,0]),add(hand,[-.024+f*.024,-.085,0]),.011,skin,.009,5);
+      }
     }
+    // ---- bat: grip, shoulders, flat blade with edge/spine/sticker/toe ----
     if(bat||role==='runner'){
       const a=bat?grip:at(.34,.92,0);
       const dir=unit([.14+side*.65*sin(swing),-cos(swing),.34-1.1*sin(swing)]);
       const point=t=>add(a,mul(dir,t));
-      tube(point(-.12),point(.29),.032,navy);
-      tube(point(.22),point(.89),.055,'#ffdf9a',.083,5);
-      tube(point(.34),point(.49),.075,'#d43f56',.076,5);
+      tube(point(-.13),point(.30),.027,'#23262c',.03,8);      // rubber grip
+      for(let t=-.08;t<.26;t+=.085)tube(point(t),point(t+.025),.032,trim,.032,8); // grip rings
+      tube(point(.26),point(.38),.045,'#e8cf9e',.062,7);      // shoulders
+      tube(point(.34),point(.94),.068,'#f0d9a4',.058,5);      // blade (flat-ish)
+      tube(point(.40),point(.88),.072,shirt,.062,5);          // sticker band area
+      tube(point(.52),point(.66),.076,trim,.072,5);
+      tube(point(.88),point(.97),.06,'#d9bd82',.045,5);       // toe
     }
   }
   return function render(ctx,S,now,kit,ballPos,reduce,RUNMS){
