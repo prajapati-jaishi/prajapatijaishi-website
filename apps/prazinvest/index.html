@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrazInvest Dashboard | NEPSE portfolio, screener and charts</title>
+<meta name="description" content="Track NEPSE holdings, compare with the market, screen stocks by P/E and dividend, set price alerts and plan a sale after fees and tax.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazinvest/">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<aside><h2>Praz<span>Invest</span></h2>
+<a href="#overview">◈ &nbsp; Overview</a><a href="#holdings">▤ &nbsp; Holdings</a><a href="#market-workspace">↗ &nbsp; Market screener</a><a href="#technical">⌁ &nbsp; Stock charts</a><a href="#income">◍ &nbsp; Dividends</a><a href="#tools">◇ &nbsp; Tools</a><a href="#import">⇧ &nbsp; Import / Export</a><a href="#cloud-workspace">◎ &nbsp; Cloud portfolios</a>
+<hr><a href="/apps/portfolio/">Nepal Portfolio</a><a href="/apps/global-portfolio/">Global Portfolio</a><a href="/apps/global-markets/">Global Markets</a><a href="/apps/ipo-checker/">IPO Center</a>
+<footer><a href="/#prazinvest">← Back to website</a></footer></aside>
+<main>
+<header><div><small id="header-status">Loading market prices…</small><h1 id="page-title">Portfolio overview</h1></div><div class="actions"><select id="portfolio" aria-label="Select portfolio"></select><button id="theme" type="button">☀ Light</button></div></header>
+<div id="alert-banner" class="banner" role="alert" hidden><span id="alert-text"></span><button id="alert-dismiss" type="button">Dismiss</button></div>
+
+<div data-page="overview">
+<p id="sample-note" class="banner" hidden><span>This is a sample portfolio with live prices.</span><a href="#import">Import my Mero Share file</a></p>
+<div class="workspace">
+<section class="panel"><small id="source-label">PORTFOLIO VALUE</small><h2 id="value" class="big"></h2><p id="gain"></p>
+<div class="row plot-head"><div class="legend"><span><i style="background:var(--s1)"></i>Portfolio</span><span><i style="background:var(--s2)"></i>NEPSE Index</span></div><div class="ranges" id="ranges" role="group" aria-label="Chart period"><button type="button" data-months="1">1M</button><button type="button" data-months="3">3M</button><button type="button" data-months="6">6M</button><button type="button" data-months="12">1Y</button></div></div>
+<div id="value-plot" class="plot"></div><div id="risk" class="risk"></div><p id="history-note" class="muted small"></p></section>
+<section class="panel"><h3>Sector allocation</h3><small>Share of market value</small><div id="allocation-bars"></div><p id="spread-note" class="muted small"></p><h3 class="gap">What moved it today</h3><div id="movers"></div></section>
+</div>
+<div class="metrics" id="metrics"></div></div>
+
+<section class="panel" id="holdings" data-page="holdings" hidden><div class="row"><p id="holdings-hint" class="muted"></p><input id="search" type="search" placeholder="Search stocks" aria-label="Search holdings"></div>
+<div class="tablewrap"><table><thead><tr><th><button type="button" data-sort="symbol">Stock ↕</button></th><th><button type="button" data-sort="qty">Qty ↕</button></th><th>Cost (WACC)</th><th>Price</th><th><button type="button" data-sort="pct">Today ↕</button></th><th><button type="button" data-sort="value">Value ↕</button></th><th><button type="button" data-sort="gain">Profit ↕</button></th><th>Weight</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions gap"><button id="save-holdings" type="button">Save on this device</button><a href="#import">Import or export</a><a id="holdings-manage" href="/apps/portfolio/" hidden>Edit in Nepal Portfolio</a></div><p id="holdings-status" role="status"></p></section>
+
+<div data-page="market-workspace" hidden>
+<section class="panel"><div class="row"><p id="quote-status" role="status" class="muted">Loading market prices…</p><button id="quotes-refresh" type="button">Refresh</button></div>
+<div class="filters"><label>Find a stock<input id="market-search" type="search" placeholder="Symbol or company"></label><label>Show<select id="market-preset"><option value="all">All stocks</option><option value="watch">★ My watchlist</option><option value="gainers">Gainers today</option><option value="losers">Losers today</option><option value="value">Low price: P/E up to 15, P/B up to 2</option><option value="dividend">Cash dividend 3% or more of price</option><option value="profit">EPS of 20 or more</option></select></label><label>Sector<select id="market-sector"><option value="">All sectors</option></select></label><label>Highest P/E<input id="market-pe" type="number" min="1" step="any" placeholder="Any"></label></div>
+<p class="muted small"><span id="market-count"></span> <span id="facts-status" role="status"></span> <span id="watch-status" role="status"></span></p>
+<div class="tablewrap"><table><thead><tr><th><button type="button" data-market-sort="symbol">Stock ↕</button></th><th><button type="button" data-market-sort="price">Price ↕</button></th><th><button type="button" data-market-sort="pct">Today ↕</button></th><th><button type="button" data-market-sort="turnover">Turnover ↕</button></th><th><button type="button" data-market-sort="pe">P/E ↕</button></th><th><button type="button" data-market-sort="eps">EPS ↕</button></th><th><button type="button" data-market-sort="pbv">P/B ↕</button></th><th><button type="button" data-market-sort="yield">Cash yield ↕</button></th><th><button type="button" data-market-sort="bonus">Bonus ↕</button></th><th><button type="button" data-market-sort="cap">Market cap ↕</button></th><th></th></tr></thead><tbody id="market-rows"></tbody></table></div>
+<button id="market-more" type="button" class="gap" hidden>Show more</button>
+<p class="muted small">P/E and P/B use each company's latest report on NEPSE and today's price. Cash yield and bonus come from the latest announced dividend. A dash means no recent figure.</p></section>
+<section class="panel gap" id="alerts"><h3>Price alerts</h3><p class="muted small">Alerts are checked every minute while this page is open, and again whenever you come back. They are saved on this device.</p>
+<form id="alert-form" class="filters"><label>Stock<input id="alert-symbol" list="stock-list" maxlength="20" autocomplete="off" required></label><label>When price is<select id="alert-side"><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Price (NPR)<input id="alert-price" type="number" min="0.01" step="any" required></label><button class="primary">Add alert</button></form><p id="alert-status" role="status"></p><ul id="alert-list" class="list"></ul></section></div>
+
+<section class="panel" id="technical" data-page="technical" hidden>
+<form id="chart-form" class="filters"><label>Stock<input id="chart-symbol" list="stock-list" maxlength="20" autocomplete="off" placeholder="NABIL"></label><label>Period<select id="history-range"><option value="30">30 sessions</option><option value="90" selected>90 sessions</option><option value="180">180 sessions</option><option value="365">365 sessions</option></select></label><button class="primary">Show chart</button></form>
+<div class="actions checks"><label><input type="checkbox" id="history-ma" checked> SMA 20 / 50</label><label><input type="checkbox" id="history-bb"> Bollinger bands</label></div>
+<p id="history-status" role="status"></p>
+<div id="chart-panels" hidden><h2 id="chart-title"></h2><p id="history-dates" class="muted"></p><div id="price-legend" class="legend"></div><div id="price-plot" class="plot"></div><small>Volume</small><div id="volume-plot" class="plot"></div><small>RSI 14</small><div id="rsi-plot" class="plot"></div><div class="legend"><span><i style="background:var(--s1)"></i>MACD</span><span><i style="background:var(--s2)"></i>Signal</span></div><div id="macd-plot" class="plot"></div>
+<div id="history-stats" class="metrics"></div><h3>Signals</h3><p id="signal-summary"></p><div class="tablewrap"><table class="signals"><thead><tr><th>Indicator</th><th>Value</th><th>Reading</th></tr></thead><tbody id="signal-rows"></tbody></table></div><p id="chart-note" class="muted small"></p></div>
+<details><summary>Use my own candle data (CSV)</summary><p class="muted small">Daily data for one stock with the columns date, open, high, low, close, volume. Dates as YYYY-MM-DD.</p><input id="history-file" type="file" accept=".csv,text/csv" aria-label="Historical stock CSV"></details></section>
+
+<div data-page="income" id="income" hidden><section class="panel"><h3>Dividends on my holdings</h3><p id="income-status" role="status"></p><p class="muted">Latest announced cash dividends on the shares you hold now, before tax</p><strong id="income-total" class="big">–</strong>
+<div class="tablewrap gap"><table><thead><tr><th>Stock</th><th>Fiscal year</th><th>Cash</th><th>Bonus</th><th>Cash for you</th><th>Bonus shares</th></tr></thead><tbody id="income-rows"></tbody></table></div><p class="muted small">Percentages are of face value: Rs 100 for shares and Rs 10 for mutual funds. You get a dividend only if you held the shares before its book close, and it must be approved at the AGM.</p></section>
+<section class="panel gap"><div class="row"><h3>Upcoming book closes</h3><label class="check"><input id="events-mine" type="checkbox"> Only my holdings and watchlist</label></div><div class="tablewrap"><table><thead><tr><th>Stock</th><th>Book close</th><th>Cash</th><th>Bonus</th><th>Source</th></tr></thead><tbody id="event-rows"></tbody></table></div><p class="muted small">● marks a stock you hold. Dates are read automatically from company notices on NEPSE, so check the notice before you act.</p></section></div>
+
+<div data-page="tools" id="tools" hidden><div class="two"><section class="panel"><h3>Plan a sale</h3><form id="sell-form" class="filters"><label>Holding<select id="sell-pick"></select></label><label>Shares to sell<input id="sell-qty" type="number" min="1" step="1"></label><label>Cost per share<input id="sell-cost" type="number" min="0.01" step="any"></label><label>Selling price<input id="sell-price" type="number" min="0.01" step="any"></label><label>Held for<select id="sell-long"><option value="short">365 days or less (5% tax)</option><option value="long">More than 365 days (3.75%)</option></select></label></form><div id="sell-result"></div></section>
+<section class="panel"><h3>Average my cost</h3><form id="avg-form" class="filters"><label>Shares I have<input id="avg-qty" type="number" min="1" step="1"></label><label>My average cost<input id="avg-cost" type="number" min="0.01" step="any"></label><label>Shares to buy<input id="avg-add" type="number" min="1" step="1"></label><label>Buying price<input id="avg-price" type="number" min="0.01" step="any"></label></form><div id="avg-result"></div></section></div>
+<section class="panel gap"><h3>More</h3><div class="actions tools-links"><a href="#import">Import / Export</a><a href="#cloud-workspace">Cloud portfolios</a><a href="/apps/portfolio/">Nepal Portfolio</a><a href="/apps/global-portfolio/">Global Portfolio</a><a href="/apps/global-markets/">Global Markets</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">Share calculator</a><a href="/apps/sip-calculator/">SIP calculator</a><a href="/#prazinvest">Back to website</a></div></section></div>
+
+<div data-page="import" id="import" hidden><section class="panel"><h3>1. Import Mero Share holdings</h3><p class="muted">In Mero Share, open My Shares Values and download the CSV. The file is read in this browser and is not uploaded.</p><input type="file" id="mero-file" accept=".csv,text/csv" aria-label="Mero Share CSV"><p id="mero-status" role="status"></p></section>
+<section class="panel gap"><h3>2. Add purchase costs</h3><p class="muted">Type the WACC beside each stock in <a href="#holdings">Holdings</a>, or import a CSV with Scrip and WACC Rate columns.</p><input type="file" id="cost-file" accept=".csv,text/csv" aria-label="Purchase cost CSV"></section>
+<section class="panel gap"><h3>3. Keep them</h3><div class="actions"><button id="save-local" type="button" class="primary">Save on this device</button><button id="copy-device" type="button">Copy to Nepal Portfolio</button><button id="export-local" type="button">Export CSV</button><button id="forget-local" type="button">Remove saved copy</button></div><p class="muted small">Device storage is not encrypted or tied to an account, so avoid saving on a shared device.</p></section></div>
+
+<section class="panel" id="cloud-workspace" data-page="cloud-workspace" hidden><div class="row"><h3>My cloud portfolios</h3><a href="/account/#investment">Sign in / Manage account</a></div><p id="cloud-status" role="status">Checking session…</p><div class="actions" id="cloud-list"></div><div id="cloud-detail"></div></section>
+<datalist id="stock-list"></datalist>
+<p class="muted small foot">Prices come from NEPSE through the open <a href="https://github.com/Shubhamnpk/yonepse" target="_blank" rel="noopener">yonepse</a> feed and may be delayed. For information only, not investment advice.</p>
+</main>
+<nav class="mobile" aria-label="Dashboard"><a href="#overview">Overview</a><a href="#holdings">Holdings</a><a href="#market-workspace">Market</a><a href="#technical">Charts</a><a href="#income">Dividends</a><a href="#tools">More</a></nav>
+<script src="/apps/shared/nepse-fees.js"></script><script type="module" src="./app.mjs"></script>
+</body>
+</html>

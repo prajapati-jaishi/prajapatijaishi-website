@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as C from '../../apps/prazinvest-beta/core.mjs';
-import {indicators} from '../../apps/prazinvest-beta/technical.mjs';
+import * as C from '../../apps/prazinvest/core.mjs';
+import {indicators} from '../../apps/prazinvest/technical.mjs';
 const scope = {}; new Function('window', readFileSync(new URL('../../apps/shared/nepse-fees.js', import.meta.url), 'utf8'))(scope); const F = scope.NEPSE;
 
 test('Mero Share import keeps cost unknown and rejects bad files', () => {
@@ -76,4 +76,8 @@ test('global portfolio automatic prices', async () => {
   assert.equal(autoPrice({kind: 'Gold', symbol: 'Gold', currency: 'USD'}, r), null); assert.equal(Math.round(autoPrice({kind: 'Crypto', symbol: 'Bitcoin', currency: 'USD'}, r)), 50000);
   assert.equal(autoPrice({kind: 'US stock', symbol: 'BTC', currency: 'USD'}, r), null); assert.equal(autoPrice({kind: 'Nepal stock', symbol: 'nabil', currency: 'NPR'}, null, new Map([['NABIL', 552]])), 552);
   assert.throws(() => readRates({}));
+});
+test('old dashboard address forwards to the new one', () => {
+  const s = readFileSync(new URL('../../apps/prazinvest-beta/index.html', import.meta.url), 'utf8');
+  assert.match(s, /location\.replace\('\.\.\/prazinvest\/' \+ location\.search \+ location\.hash\)/); assert.match(s, /name="robots" content="noindex"/);
 });

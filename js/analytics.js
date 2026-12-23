@@ -15,7 +15,7 @@ document.addEventListener('click',e=>{
  if(anchor&&e.isTrusted&&loaded&&choice==='yes'){
   const target=new URL(anchor.href,location.origin);
   const match=target.origin===location.origin&&target.pathname.match(/^\/apps\/([a-z0-9-]+)\/(?:index\.html)?$/);
-  const allowedApps=['ipo-checker','portfolio','global-portfolio','global-markets','gully-cricket','gully-cricket-3d','nepse-calculator','ipo-calculator','broker-commission','capital-gains','sip-calculator','loan-emi','nepali-date','nepal-time','remittance','live-scores','prazbot'];
+  const allowedApps=['prazinvest','ipo-checker','portfolio','global-portfolio','global-markets','gully-cricket','gully-cricket-3d','nepse-calculator','ipo-calculator','broker-commission','capital-gains','sip-calculator','loan-emi','nepali-date','nepal-time','remittance','live-scores','prazbot'];
   if(match&&allowedApps.includes(match[1]))gtag('event','app_open',{app_name:match[1],page_location:location.origin+location.pathname,page_referrer:''});
  }
 });
