@@ -540,13 +540,21 @@ function cricketGround(canvas) {
     }
     if(st==='runup'){const rp=sat((now-S.phaseT)/S.ru),ez=easeIO(rp);
       eye=[5.0-ez*.5,2.8-ez*.2,28.6-ez*.7];focus=[-.1,.85,17.8+ez*.4];zoom=1.28+ez*.12;}
+    // Phase 1 camera toggles (broadcast default preserves prior framing)
+    const cam=S.cameraMode||'broadcast';
+    if(!menu&&cam!=='broadcast'){
+      if(cam==='top'){eye=[0,74,10.31];focus=[0,0,10.31];zoom=.52}
+      else if(!field&&cam==='batter'){eye=[3.1,2.35,27.2];focus=[-.2,.9,18.6];zoom=1.42}
+      else if(!field&&cam==='bowler'){eye=[-1.4,2.55,-7.5];focus=[0,.75,19.2];zoom=1.18}
+      else if(!field&&cam==='helmet'){eye=[-.62,1.74,21.55];focus=[.1,.72,9.5];zoom=1.30}
+    }
     // smooth camera (lag like a real broadcast pan), snap on menu
     const dt=Math.min(80,Math.max(1,now-camT||16));camT=now;
     if(!camEye||menu||reduce){camEye=eye;camFocus=focus;camZoom=zoom}
     else{const k=1-Math.exp(-dt/170);camEye=mix(camEye,eye,k);camFocus=mix(camFocus,focus,k);camZoom+=(zoom-camZoom)*k}
     eye=camEye;focus=camFocus;zoom=camZoom;
     gl.uniform1f(zoomLoc,zoom);
-    const forward=unit(sub(focus,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward);
+    const forward=unit(sub(focus,eye));let right=cross(forward,[0,1,0]);right=Math.hypot(...right)<.01?[1,0,0]:unit(right);const up=cross(right,forward);
     [eye,right,up,forward].forEach((v,i)=>gl.uniform3fv(uniforms[i],v));
     gl.viewport(0,0,canvas.width,canvas.height);
     const clear={night:[.02,.04,.12],dusk:[.16,.08,.22],day:[.35,.62,.9]}[sky]||[.045,.07,.19];
