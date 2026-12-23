@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PrazBot Advanced: smart AI chat, research, code, images</title>
-<meta name="description" content="PrazBot: chat with 12 or more free AI models, compare their answers side by side, merge them into one best answer, make pictures and listen to replies.">
-<meta name="claude:search" content="PrazBot, a free AI chatbot that combines many open AI models such as Llama, GPT-OSS, Gemma, Mistral, Qwen and GLM. Chat with one model that switches automatically when its free quota runs out, compare several answers side by side and merge them into one best answer, generate images from a description, dictate by voice and hear replies read aloud. Chat app look in crimson and deep blue. Similar to a multi-model AI chat or chatbot arena.">
+<title>PrazBot Agent: one fast AI for chat, research, code, images</title>
+<meta name="description" content="PrazBot Agent combines many free AI models and Hugging Face tools behind one fast assistant for chat, research, code, images and voice.">
+<meta name="claude:search" content="PrazBot Agent is one unified fast AI assistant. It internally races and routes between free open models, caches repeat answers, responds instantly with progress, integrates Hugging Face model and Space discovery, generates images, and supports voice, files, memory and fact-checking.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://prazbot.prajapatijaishi.workers.dev" crossorigin><link rel="dns-prefetch" href="https://huggingface.co"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
 <style>
@@ -99,7 +99,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .bubble blockquote{border-left:4px solid var(--gold);margin:.5em 0;padding:.2em .8em;color:var(--soft)}.bubble hr{border:0;border-top:1px solid var(--line)}
 .starred{outline:2px solid #f5b70088}.msg.user .acts button{background:#ffffff22;color:#fff;border-color:#ffffff55}
 .preset{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
+.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
 @media(max-width:640px){.bar .grow{display:none}.bar{padding:10px 12px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script>
@@ -112,7 +112,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 
 <section class="band head"><div class="wrap" style="max-width:1180px">
   <h1><span class="bot" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="#fff"/><circle cx="14.5" cy="13" r="1.6" fill="#fff"/><path d="M12 7V4M10 4h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>PrazBot</h1>
-  <p>One chatbot, many free AI models. Chat with one, compare them side by side, merge their answers, make pictures and listen to replies.</p>
+  <p>One fast PrazBot Agent. Many AI engines work silently behind it — you just ask, and it answers.</p>
 </div></section>
 
 <main class="shell">
@@ -120,13 +120,12 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
   <div class="bar">
     <div class="seg" role="group" aria-label="Mode">
       <button type="button" data-mode="chat" aria-pressed="true">Chat</button>
-      <button type="button" data-mode="compare" aria-pressed="false">Compare</button>
       <button type="button" data-mode="image" aria-pressed="false">Image</button>
     </div>
     <label class="sr" for="model">Model</label>
-    <select id="model" aria-label="Model"></select>
+    <select id="model" aria-label="Internal engine" hidden></select>
     <label class="sr" for="imodel">Image model</label>
-    <select id="imodel" aria-label="Image model" hidden></select>
+    <select id="imodel" aria-label="Internal image engine" hidden></select><span class="agentstatus" title="Unified agent ready"><span class="pulse"></span><b>PrazBot Agent</b></span>
     <span class="grow"></span>
     <button type="button" class="iconbtn" id="speakToggle" aria-pressed="false" title="Read replies aloud">🔊<span class="sr">Read replies aloud</span></button>
     <button type="button" class="iconbtn" id="newChat" title="Start a new chat">＋ New</button>
@@ -144,19 +143,25 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <button type="button" class="smallbtn" id="enhanceBtn" title="Improve my prompt with AI">✨ Enhance prompt</button>
     <button type="button" class="smallbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file">📎 File</button>
     <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.xml,.log,text/*">
-    <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">🧠 Memory</button>
+    <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">🧠 Memory</button><button type="button" class="smallbtn" id="hfBtn" aria-expanded="false">🤗 Hugging Face</button>
     <button type="button" class="smallbtn" id="starFilter" aria-pressed="false">⭐ Starred</button>
     <input class="search" id="historySearch" type="text" placeholder="Search this chat…" aria-label="Search this chat">
     <button type="button" class="smallbtn" id="exportBtn">⬇ Export</button>
     <button type="button" class="smallbtn" id="importBtn">⬆ Import</button>
     <input type="file" id="importInput" hidden accept=".json,application/json">
     <div class="preset" id="imagePresets" hidden><span style="align-self:center;color:var(--soft)">Style:</span></div>
-    <div id="routeInfo" role="status">Smart routing ready. Ask anything — PrazBot picks mode and model, explains why, and can fact-check answers.</div>
+    <div id="routeInfo" role="status">⚡ Agent ready — instant response, internal fast-lane routing, cache and Hugging Face tools combined.</div>
   </div>
   <div class="panel" id="memoryPanel" hidden>
     <b>Conversation memory summary</b> <span style="color:var(--soft)">Saved only in this browser. Included as context so PrazBot remembers goals and preferences.</span>
     <textarea id="memoryText" placeholder="Example: User is Nepali, likes short practical answers, works on Kids Hero Team and NEPSE…"></textarea>
     <div class="row"><button type="button" class="smallbtn" id="memorySave">Save memory</button><button type="button" class="smallbtn" id="memoryAuto">✨ Summarize chat into memory</button><button type="button" class="smallbtn" id="memoryClear">Clear</button></div>
+  </div>
+  <div class="panel" id="hfPanel" hidden>
+    <b>🤗 Hugging Face combined</b> <span style="color:var(--soft)">Search live public Models & Spaces. PrazBot chat/image/voice stays inside this page; external Spaces open separately and never receive your chat.</span>
+    <div class="row"><input class="search" id="hfSearch" type="text" placeholder="Search Hugging Face: image, voice, Nepali, video…" aria-label="Search Hugging Face" style="flex:1 1 220px;min-height:44px;padding:6px 10px"><select id="hfType" aria-label="Hugging Face type"><option value="spaces">Spaces (apps)</option><option value="models">Models</option></select><button type="button" class="smallbtn" id="hfGo">Search HF</button></div>
+    <div class="row" id="hfChips"></div><div id="hfStatus" role="status" style="color:var(--soft);margin-top:8px">Try a category or search.</div><div class="hfgrid" id="hfResults"></div>
+    <p style="color:var(--soft);font-size:14px">Direct HF inference needs a server-side token, so no key is exposed in your browser. Use discovered Spaces, or PrazBot’s built-in image/voice through its secure worker.</p>
   </div>
   <p class="notice" id="notice" hidden></p>
   <div id="log" aria-live="polite"></div>
@@ -169,17 +174,16 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 </div>
 </main>
 
-<section class="shell" style="margin:0 auto;padding-bottom:20px"><details class="hf-tools" style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px"><summary style="cursor:pointer;font-weight:800;font-size:20px">Explore Hugging Face AI tools</summary><p>Discover external AI demos alongside PrazBot. Availability, sign-in and usage limits depend on each provider. Do not enter confidential information.</p><div class="sugg"><a class="iconbtn" href="https://huggingface.co/spaces?search=translation" target="_blank" rel="noopener noreferrer">Translation</a><a class="iconbtn" href="https://huggingface.co/spaces?search=image" target="_blank" rel="noopener noreferrer">Images</a><a class="iconbtn" href="https://huggingface.co/spaces?search=text-to-speech" target="_blank" rel="noopener noreferrer">Voice</a><a class="iconbtn" href="https://huggingface.co/spaces?search=video" target="_blank" rel="noopener noreferrer">Video</a><a class="iconbtn" href="https://huggingface.co/spaces" target="_blank" rel="noopener noreferrer">All Spaces</a></div><small>External tools open separately; PrazBot does not send your chat history to them.</small></details></section>
 <section class="info" aria-label="About PrazBot">
-  <div><h3>Never stuck</h3><p>In Chat mode, if a model's free allowance runs out, PrazBot quietly moves to the next model and keeps your whole conversation.</p></div>
-  <div><h3>Wisdom of many</h3><p>Compare asks several models at once. Merge reads every answer, keeps what they agree on and marks the single best one.</p></div>
+  <div><h3>One agent, instant start</h3><p>PrazBot replies immediately, races internal engines in the background, cancels slow lanes, and caches repeat answers. No model picker, no waiting room.</p></div>
+  <div><h3>Why it was slow</h3><p>The free API returns the full answer at once, not word-by-word. Some engines queue or hang, and old compare/merge waited for every answer. The agent now uses staggered racing, timeouts and cache.</p></div>
   <div><h3>Pictures and voice</h3><p>Make an image from a description, speak your question with the mic, and turn on 🔊 to hear replies.</p></div>
   <div><h3>Private and free</h3><p>No sign-up. Your chat stays in this browser and is not stored on any server. Don't share passwords or personal details.</p></div>
-  <div><h3>Smart tools</h3><p>Research, code, translate, math, planning, prompt enhancer, file analysis, memory summary, starred answers, search, export and fact-check.</p></div><div><h3>Music and video</h3><p>Explore external music and video demos in Hugging Face Spaces. Availability and usage limits vary.</p></div>
+  <div><h3>Smart tools</h3><p>Research, code, translate, math, planning, prompt enhancer, file analysis, memory summary, starred answers, search, export and fact-check.</p></div><div><h3>Hugging Face inside</h3><p>Search live Hugging Face Models and Spaces for image, voice, translation and video tools without leaving PrazBot.</p></div>
 </section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>© <span id="yr"></span> Prajapati Jaishi · PrazBot answers come from open AI models and can be wrong.</span>
+  <span>© <span id="yr"></span> Prajapati Jaishi · PrazBot Agent combines open AI engines and can be wrong.</span>
   <a href="../../index.html#apps">More apps</a>
 </div></footer>
 
@@ -196,8 +200,8 @@ let MODELS = [
   ['gpt-oss-120b','GPT-OSS 120B','OpenAI'],['gpt-oss-20b','GPT-OSS 20B','OpenAI'],['mistral-small','Mistral Small 3.1','Mistral AI'],
   ['gemma-4','Gemma 4 26B','Google'],['qwen3.8','Qwen3.8 27B','Alibaba'],['qwen-coder','Qwen2.5 Coder','Alibaba'],
   ['glm-4.7-flash','GLM 4.7 Flash','Zhipu'],['sea-lion','SEA-LION v4 27B','AI Singapore'],['granite-4','Granite 4.0 Micro','IBM']
-].map(([id,name,maker]) => ({id,name,maker}));
-let IMAGES = [{id:'flux-schnell',name:'FLUX.1 schnell'},{id:'sdxl-lightning',name:'SDXL Lightning'}];
+] .map(([id]) => ({id,name:'PrazBot Agent',maker:'internal'}));
+let IMAGES = [{id:'flux-schnell',name:'PrazBot Studio'},{id:'sdxl-lightning',name:'PrazBot Studio'}];
 let VOICES = ['luna'];
 // Typical answer time, measured live on 2026-12-17.
 const SPEED = { 'llama-3.3-70b': 1, 'llama-3.2-3b': 1, 'gpt-oss-20b': 1, 'sea-lion': 1, 'mistral-small': 2, 'qwen3.8': 2, 'qwen-coder': 2, 'granite-4': 2, 'llama-4-scout': 2, 'gpt-oss-120b': 3, 'gemma-4': 3, 'glm-4.7-flash': 3 };
@@ -279,9 +283,11 @@ function followUps(){
 }
 
 function whoLine(r) {
-  let s = `<b>${esc(nameOf(r.id))}</b>`;
-  if (r.tried && r.tried.length) s += `<span class="sw">switched from ${r.tried.map(t => esc(nameOf(t.id))).join(', ')} (free limit reached or busy)</span>`;
-  if (r.ms) s += `<span>${(r.ms / 1000).toFixed(1)}s</span>`;
+  let s = `<b>PrazBot Agent</b>`;
+  if (r.cached) s += `<span class="cachebadge">instant · cached</span>`;
+  else if (r.ms) s += `<span>${(r.ms / 1000).toFixed(1)}s</span>`;
+  if (r.deepening) s += `<span class="sw">deep answer improving in background…</span>`;
+  if (r.improved) s += `<span class="sw">deep answer updated</span>`;
   return s;
 }
 function renderItem(v) {
@@ -294,24 +300,13 @@ function renderItem(v) {
       : `<div class="bubble" style="color:var(--down)">${esc(v.r.error || 'Something went wrong.')}</div>`);
     if (v.r.ok) d.querySelector('[data-text]').dataset.raw = v.r.text;
   } else if (v.type === 'compare') {
-    d.className = 'msg bot';
-    const waiting = v.results.some(r => r.pending);
-    d.innerHTML = `<div class="grid">${v.results.map(r => r.pending ? `
-      <div class="ans"><div class="who"><span><b>${esc(nameOf(r.id))}</b></span></div><div class="bubble"><span class="dots">Thinking</span></div></div>` : `
-      <div class="ans${r.ok ? '' : ' err'}${v.best === r.id ? ' best' : ''}">
-        <div class="who"><span>${whoLine({id: r.id, ms: r.ms})}</span>${v.best === r.id ? '<span class="badge">Best answer</span>' : ''}</div>
-        <div class="bubble" ${r.ok ? 'data-text' : ''}>${r.ok ? md(r.text) : esc(r.error)}</div>
-        ${r.ok ? acts(r.text,v) : ''}
-      </div>`).join('')}</div>` +
-      (v.merged ? `<div class="merge"><div class="who"><b>Merged best answer</b><span>by ${esc(nameOf(v.mergedBy))} from ${v.results.filter(r => r.ok).length} answers</span></div><div class="bubble" data-text style="background:none;padding:0">${md(v.merged)}</div>${acts(v.merged,v)}</div>`
-        : (!waiting && v.results.filter(r => r.ok).length >= 2 ? `<button type="button" class="btn ghost mergebtn" data-act="merge">Merge into one best answer</button>` : ''));
-    const texts = [...d.querySelectorAll('[data-text]')];
-    const raws = v.results.filter(r => r.ok).map(r => r.text).concat(v.merged ? [v.merged] : []);
-    texts.forEach((el, i) => el.dataset.raw = raws[i]);
-    d._v = v;
+    d.className = 'msg bot'+(v.star?' starred':''); d.dataset.id=v.id;
+    const text=v.merged || (v.results.find(r=>r.ok)||{}).text || 'That older answer is unavailable.';
+    d.innerHTML=`<div class="who"><b>PrazBot Agent</b></div><div class="bubble" data-text>${md(text)}</div>${acts(text,v)}`;
+    d.querySelector('[data-text]').dataset.raw=text;
   } else if (v.type === 'image') {
     d.className = 'msg bot';
-    d.innerHTML = `<div class="who"><b>${esc(v.model)}</b><span>picture</span></div><div class="bubble imgout">${v.src
+    d.innerHTML = `<div class="who"><b>PrazBot Studio</b><span>picture</span></div><div class="bubble imgout">${v.src
       ? `<img alt="${esc(v.prompt)}" src="${v.src}"><div class="acts"><a class="iconbtn" style="min-height:34px;font-size:13px" download="prazbot-image.jpg" href="${v.src}">Download</a></div>`
       : `<span style="color:var(--down)">${esc(v.error)}</span>`}</div>`;
   }
@@ -321,8 +316,8 @@ function emptyState() {
   const sugg = mode === 'image'
     ? ['Mount Everest at sunrise, watercolour', 'A cosy Kathmandu tea shop in the rain', 'A cricket match in a Himalayan village, illustration']
     : ['Explain NEPSE to a beginner', 'Plan a 5-day Nepal trip', 'Write a SQL query to find duplicate rows', 'नेपालको राजधानी कुन हो?'];
-  log.innerHTML = `<div class="empty"><h2>${mode === 'image' ? 'Describe a picture' : mode === 'compare' ? 'Ask many models at once' : 'Namaste! I\'m PrazBot'}</h2>
-    <p>${mode === 'image' ? 'Type what you want to see and PrazBot will draw it.' : mode === 'compare' ? 'Pick models above, ask a question, then merge their answers into one.' : 'Ask anything. If one free model is busy, I switch to another and keep our conversation.'}</p>
+  log.innerHTML = `<div class="empty"><h2>${mode === 'image' ? 'Describe a picture' : 'Namaste! I\'m PrazBot'}</h2>
+    <p>${mode === 'image' ? 'Type what you want to see and PrazBot will draw it.' : 'Ask anything. I respond instantly, route internally, and keep our conversation.'}</p>
     <div class="sugg">${sugg.map(s => `<button type="button">${esc(s)}</button>`).join('')}</div></div>`;
   log.querySelectorAll('.sugg button').forEach(b => b.onclick = () => { q.value = b.textContent; form.requestSubmit(); });
 }
@@ -333,12 +328,25 @@ function redraw() {
   items.forEach(v => log.appendChild(renderItem(v)));
   scroll();
 }
-function pending(label) {
-  const d = document.createElement('div');
+function starterFor(text,task){
+ const topic=text.replace(/\s+/g,' ').slice(0,90);
+ const map={research:`Got it. I’ll separate confirmed facts, scenarios and uncertainty for “${topic}”.`,code:'Got it. I’ll give working code first, then the key explanation and a test.',math:'Got it. I’ll show the formula, steps and final answer.',translate:'Got it. I’ll translate naturally and add useful word notes.',plan:'Got it. I’ll turn this into a practical step-by-step plan.',business:'Got it. I’ll focus on customers, numbers, risks and next action.',kids:'Got it. I’ll explain it simply with a fun example.',write:'Got it. I’ll write a natural, ready-to-use version.',explain:`Got it. I’ll explain “${topic}” simply, with an example.`};
+ return map[task]||map.explain;
+}
+function pending(label, starter) {
+  const d = document.createElement('div'); const t0=performance.now();
   d.className = 'msg bot';
-  d.innerHTML = `<div class="who"><b>${esc(label)}</b></div><div class="bubble"><span class="dots">Thinking</span></div>`;
+  d.innerHTML = `<div class="who"><b>PrazBot Agent</b><span class="elapsed">0.0s</span></div><div class="bubble"><p class="starter">${esc(starter||'Got it — working on it now.')}</p><p><span class="dots">Thinking</span> <span class="stage">understanding your request</span></p></div>`;
   log.appendChild(d); scroll();
+  const el=d.querySelector('.elapsed'), stage=d.querySelector('.stage');
+  d._timer=setInterval(()=>{const sec=(performance.now()-t0)/1000; if(el)el.textContent=sec.toFixed(1)+'s'; if(stage)stage.textContent=sec<1.2?'understanding your request':sec<4?'fast lane answering':sec<9?'free engine is busy — backup lane joined':'still working — slow lane will be cancelled';},100);
+  d._stop=()=>clearInterval(d._timer);
   return d;
+}
+async function reveal(el,text){
+ if(!el||text.length<180){if(el)el.innerHTML=md(text);return;}
+ const words=text.split(/(\s+)/); const step=Math.max(4,Math.ceil(words.length/45)); let i=0;
+ await new Promise(done=>{const tick=()=>{i=Math.min(words.length,i+step);el.innerHTML=md(words.slice(0,i).join(''));scroll();if(i<words.length)setTimeout(tick,16);else done();};tick();});
 }
 
 
@@ -369,8 +377,7 @@ function routeModel(text, task){
 function currentTask(text){ return settings.smart==='auto'?classify(text):settings.smart; }
 function updateRoute(text){
   const task=currentTask(text||q.value||'hello'); const r=routeModel(text||q.value||'',task);
-  const manual=modelSel.value && modelSel.value!=='__auto';
-  $id('routeInfo').innerHTML=`Mode: <b>${esc(task)}</b> · Model: <b>${esc(manual?nameOf(modelSel.value):nameOf(r.id))}</b> ${manual?'(your choice)':'— '+esc(r.why)} · ${esc(settings.length)} · ${esc(settings.lang==='auto'?'auto language':settings.lang)}`;
+  $id('routeInfo').innerHTML=`⚡ <b>PrazBot Agent</b> · ${esc(task)} · ${esc(settings.length)} · ${esc(settings.lang==='auto'?'auto language':settings.lang)} · internal engines hidden, fastest valid answer wins`;
   return {task,route:r};
 }
 function systemPrompt(task){
@@ -379,93 +386,119 @@ function systemPrompt(task){
   const taskGuide={research:'Research style: direct answer first, key facts, dates/numbers, scenarios, uncertainty. Ask for sources/citations: name likely authoritative sources and say if live verification is needed; never invent URLs.',explain:'Teach simply: intuition first, step-by-step, one real example, common mistake, quick recap.',code:'Code carefully: working code first, explain key parts, edge cases, test example. Use fenced code blocks with language.',write:'Write naturally, human, specific. Offer one strong version, not generic filler.',translate:'Translate naturally, preserve meaning/tone, then brief word notes if helpful.',math:'Solve step by step, show formula, units, final answer clearly. Double-check arithmetic.',plan:'Make practical plan: goal, timeline, steps, checklist, risks, next action today.',business:'Business practical: customer, offer, numbers/assumptions, risks, next steps. No guaranteed profit claims.',kids:'Kids learning: very simple words, fun example, question at end, safe and encouraging.'}[task]||'';
   return `You are PrazBot Advanced, a helpful AI assistant for Prajapati Jaishi website. ${lang} ${len} ${taskGuide} Be specific and natural, avoid filler like "as an AI". Use markdown tables/code when useful. If facts may be current or uncertain, say what needs verification and suggest authoritative sources; do not fabricate citations, prices, dates or links. For medical/legal/financial topics give general information and risks, not personal professional advice.${memorySummary?'\nConversation memory summary: '+memorySummary:''}`;
 }
-function apiMessages(task){ return [{role:'system',content:systemPrompt(task)},...history.slice(-20)]; }
+function apiMessages(task){ return [{role:'system',content:systemPrompt(task)},...history.slice(-8)]; }
 function downloadText(name,text,type='text/plain'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
 // ---------- API ----------
-async function post(path, body, raw) {
+async function post(path, body, raw, signal) {
   if (!API) throw new Error('PrazBot is still being set up. Please check back soon.');
-  const res = await fetch(API + path, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+  const res = await fetch(API + path, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal });
   if (raw && res.ok) return res;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'PrazBot could not answer. Please try again.');
   return data;
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function candidatesFor(task,text){
+ const deep=settings.length==='deep'||settings.length==='detailed';
+ const map={
+  code:['qwen-coder','gpt-oss-20b','llama-3.3-70b'],math:['qwen3.8','gpt-oss-20b','llama-3.3-70b'],
+  translate:['sea-lion','mistral-small','gpt-oss-20b'],research:deep?['llama-3.3-70b','gpt-oss-20b','mistral-small']:['gpt-oss-20b','llama-3.3-70b','mistral-small'],
+  kids:['mistral-small','gpt-oss-20b','llama-3.3-70b'],write:['mistral-small','gpt-oss-20b','llama-3.3-70b']};
+ let list=map[task]||['gpt-oss-20b','llama-3.3-70b','mistral-small'];
+ if(text.length<70&&task!=='code'&&task!=='math') list=['gpt-oss-20b','llama-3.3-70b','mistral-small'];
+ return [...new Set(list)].filter(id=>MODELS.some(m=>m.id===id));
+}
+async function raceChat(messages,task,text){
+ const ids=candidatesFor(task,text); const controllers=[]; let settled=false; const errors=[];
+ const attempt=(id,delay)=>new Promise(async(resolve,reject)=>{
+   if(delay)await sleep(delay); if(settled)return reject(new Error('cancelled'));
+   const ctl=new AbortController(); controllers.push(ctl); const timer=setTimeout(()=>ctl.abort(),18000); const t0=performance.now();
+   try{const d=await post('/chat',{messages,models:[id],auto:false},false,ctl.signal);const r=d.results&&d.results[0];
+     if(r&&r.ok&&r.text&&r.text.trim()){r.ms=Math.round(performance.now()-t0);r.lane=id;resolve(r);}else reject(new Error((r&&r.error)||'busy'));
+   }catch(e){reject(e);}finally{clearTimeout(timer);}
+ });
+ try{
+   // Staggered race: start best lane now, backups only if needed. First valid wins; cancel the rest.
+   const r=await Promise.any(ids.map((id,i)=>attempt(id,i===0?0:i===1?2500:6000)));
+   settled=true; controllers.forEach(c=>{try{c.abort()}catch{}}); return r;
+ }catch(e){
+   // Last resort: worker auto-fallback once, with a hard timeout.
+   const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),22000); const t0=performance.now();
+   try{const d=await post('/chat',{messages,models:[ids[0]||'gpt-oss-20b'],auto:true},false,ctl.signal);const r=d.results[0]; if(!r||!r.ok)throw new Error((r&&r.error)||'All free engines are busy. Try again in a minute.'); r.ms=Math.round(performance.now()-t0); return r;}
+   finally{clearTimeout(timer);}
+ }
+}
+function hashText(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function cacheKey(text,task){return hashText([text.trim().toLowerCase(),task,settings.lang,settings.length,memorySummary].join('|'));}
+function cacheGet(text,task){
+ if(/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return null;
+ const all=store.get('answerCache',{}); const hit=all[cacheKey(text,task)];
+ return hit&&Date.now()-hit.at<86400000?hit:null;
+}
+function cacheSet(text,task,r){
+ if(/latest|today|news|current|price|score|weather|live/.test(text.toLowerCase())||text.length>2500)return;
+ const all=store.get('answerCache',{}); all[cacheKey(text,task)]={at:Date.now(),text:r.text};
+ const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at); keys.slice(30).forEach(k=>delete all[k]); store.set('answerCache',all);
+}
 
-async function ask(text, displayText) { const task=currentTask(text); const routed=updateRoute(text);
+async function ask(text, displayText) {
+  const task=currentTask(text); updateRoute(text); const started=performance.now();
   history.push({ role: 'user', content: text });
   view.push({ id:'m'+Date.now(), type: 'user', text: displayText||text });
   if (log.querySelector('.empty')) log.innerHTML = '';
-  log.appendChild(renderItem(view[view.length - 1]));
-  save();
-  if (mode === 'chat') {
-    const id = modelSel.value==='__auto' ? routed.route.id : modelSel.value;
-    const p = pending(nameOf(id));
-    try {
-      const { results: [r] } = await post('/chat', { messages: apiMessages(task), models: [id], auto: true });
-      if (r.ok) history.push({ role: 'assistant', content: r.text });
-      else history.pop();
-      view.push({ id:'m'+Date.now()+'b', type: 'bot', r, task });
-      p.replaceWith(renderItem(view[view.length - 1]));
-      if (r.ok) speakAuto(r.text);
-    } catch (e) {
-      history.pop();
-      view.push({ id:'m'+Date.now()+'b', type: 'bot', r: { id, ok: false, error: e.message }, task });
-      p.replaceWith(renderItem(view[view.length - 1]));
-    }
-  } else {
-    // One request per model, so each answer shows up as soon as it is ready.
-    const ids = chosen();
-    const v = { id:'m'+Date.now()+'c', type: 'compare', q: text, task, results: ids.map(id => ({ id, pending: true })) };
-    view.push(v);
-    let el = renderItem(v);
-    log.appendChild(el); scroll();
-    const redrawCompare = () => { const n = renderItem(v); el.replaceWith(n); el = n; };
-    await Promise.all(ids.map(async (id, i) => {
-      try {
-        const { results: [r] } = await post('/chat', { messages: apiMessages(task), models: [id] });
-        v.results[i] = r;
-      } catch (e) { v.results[i] = { id, ok: false, error: e.message }; }
-      redrawCompare();
-    }));
-    const first = v.results.find(r => r.ok);
-    if (first) history.push({ role: 'assistant', content: first.text }); else history.pop();
-    redrawCompare();
+  log.appendChild(renderItem(view[view.length - 1])); save(); scroll();
+  const cached=cacheGet(text,task);
+  if(cached){
+    const r={id:'agent',ok:true,text:cached.text,ms:Math.max(1,Math.round(performance.now()-started)),cached:true};
+    history.push({role:'assistant',content:r.text}); view.push({id:'m'+Date.now()+'b',type:'bot',r,task});
+    const el=renderItem(view[view.length-1]); log.appendChild(el); save(); scroll(); speakAuto(r.text); return;
   }
-  save(); scroll();
-}
-
-async function merge(btn, v) {
-  btn.disabled = true; btn.innerHTML = '<span class="dots">Merging</span>';
-  try {
-    const r = await post('/merge', { question: v.q, answers: v.results.filter(x => x.ok).map(({id, text}) => ({id, text})) });
-    v.merged = r.text; v.best = r.best; v.mergedBy = r.judge;
-    // The merged answer becomes the bot's reply in the shared conversation.
-    const i = history.map(h => h.role).lastIndexOf('assistant');
-    if (i >= 0 && view[view.length - 1] === v) history[i] = { role: 'assistant', content: r.text };
-    save();
-    btn.closest('.msg').replaceWith(renderItem(v));
-    speakAuto(r.text);
-  } catch (e) { btn.disabled = false; btn.textContent = e.message + ' Try again?'; }
+  const p=pending('PrazBot Agent',starterFor(text,task));
+  try{
+    const r=await raceChat(apiMessages(task),task,text); r.id='agent'; r.ms=Math.round(performance.now()-started);
+    const wantsDeep=(settings.length==='deep'||settings.length==='detailed')&&['research','code','math','business','plan'].includes(task);
+    r.deepening=wantsDeep;
+    history.push({role:'assistant',content:r.text});
+    const item={id:'m'+Date.now()+'b',type:'bot',r,task}; view.push(item);
+    p._stop&&p._stop(); const el=renderItem(item); p.replaceWith(el);
+    const bubble=el.querySelector('[data-text]'); await reveal(bubble,r.text); cacheSet(text,task,r); save(); scroll(); speakAuto(r.text);
+    if(wantsDeep){
+      // Background deep pass: user already has a useful answer; improve it without blocking.
+      (async()=>{try{
+        const msgs=[{role:'system',content:systemPrompt(task)+' Improve the draft answer: more specific, correct weak claims, add scenarios/examples, keep it natural. Output only final answer.'},{role:'user',content:'Question:\n'+text+'\n\nDraft answer:\n'+r.text.slice(0,7000)}];
+        const better=await raceChat(msgs,task,text);
+        if(better.text&&better.text.trim()&&better.text.trim()!==r.text.trim()){
+          item.r={...item.r,text:better.text,deepening:false,improved:true,ms:Math.round(performance.now()-started)};
+          const hi=history.map(h=>h.role).lastIndexOf('assistant'); if(hi>=0)history[hi].content=better.text;
+          const cur=log.querySelector(`[data-id="${item.id}"]`); if(cur)cur.replaceWith(renderItem(item));
+          cacheSet(text,task,item.r); save();
+        }else{item.r.deepening=false;const cur=log.querySelector(`[data-id="${item.id}"]`);if(cur)cur.replaceWith(renderItem(item));save();}
+      }catch{item.r.deepening=false;const cur=log.querySelector(`[data-id="${item.id}"]`);if(cur)cur.replaceWith(renderItem(item));save();}})();
+    }
+  }catch(e){
+    history.pop(); p._stop&&p._stop();
+    view.push({id:'m'+Date.now()+'b',type:'bot',r:{id:'agent',ok:false,error:e.name==='AbortError'?'Free engines timed out. Please send again — the agent will take another lane.':e.message},task});
+    p.replaceWith(renderItem(view[view.length-1])); save(); scroll();
+  }
 }
 
 async function makeImage(prompt) {
   prompt = applyImagePreset(prompt); view.push({ id:'m'+Date.now(), type: 'user', text: prompt, img: true });
   if (log.querySelector('.empty')) log.innerHTML = '';
-  log.appendChild(renderItem(view[view.length - 1]));
-  const p = pending(imodelSel.selectedOptions[0]?.textContent || 'Image');
+  log.appendChild(renderItem(view[view.length - 1])); save();
+  const p = pending('PrazBot Studio','Got it. I’m drawing that now — first finished picture wins.');
   p.querySelector('.dots').textContent = 'Drawing';
-  let item;
+  let item; const ids=[...new Set(IMAGES.map(m=>m.id))]; const controllers=[]; let settled=false;
+  const attempt=(id,delay)=>new Promise(async(resolve,reject)=>{ if(delay)await sleep(delay); if(settled)return reject(new Error('cancelled'));
+    const ctl=new AbortController();controllers.push(ctl);const timer=setTimeout(()=>ctl.abort(),50000);
+    try{const res=await post('/image',{prompt,model:id},true,ctl.signal);resolve(await res.blob());}catch(e){reject(e);}finally{clearTimeout(timer);} });
   try {
-    const res = await post('/image', { prompt, model: imodelSel.value }, true);
-    const blob = await res.blob();
+    const blob=await Promise.any(ids.map((id,i)=>attempt(id,i*6000))); settled=true;controllers.forEach(c=>{try{c.abort()}catch{}});
     const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
-    const used = IMAGES.find(m => m.id === res.headers.get('X-Model'));
-    item = { id:'m'+Date.now()+'i', type: 'image', prompt, src, model: used ? used.name : 'PrazBot' };
-  } catch (e) { item = { id:'m'+Date.now()+'i', type: 'image', prompt, error: e.message, model: 'PrazBot' }; }
-  view.push(item);
-  p.replaceWith(renderItem(item));
-  // Keep only the 4 newest pictures in storage so the browser doesn't fill up.
+    item = { id:'m'+Date.now()+'i', type: 'image', prompt, src, model: 'PrazBot Studio' };
+  } catch (e) { item = { id:'m'+Date.now()+'i', type: 'image', prompt, error: 'Picture engines are busy. Try again in a minute.', model: 'PrazBot Studio' }; }
+  view.push(item); p._stop&&p._stop(); p.replaceWith(renderItem(item));
   const imgs = view.filter(v => v.type === 'image' && v.src);
   imgs.slice(0, -4).forEach(v => { v.src = ''; v.error = 'Older picture removed to save space.'; });
   save(); scroll();
@@ -507,21 +540,13 @@ if (Rec) {
 function chosen() { return [...picks.querySelectorAll('input:checked')].map(i => i.value); }
 function updateCount() {
   const n = chosen().length;
-  $('#pickCount').textContent = `${n} of ${MODELS.length} models picked`;
+  $('#pickCount').textContent='';
 }
 function buildPickers() {
-  const cur = modelSel.value || store.get('model', '__auto');
-  modelSel.innerHTML = '<option value="__auto">✨ Auto smart routing</option>' + bySpeed(MODELS).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.maker)}${speedTag(m.id)}</option>`).join('');
-  modelSel.value = (cur==='__auto'||MODELS.some(m => m.id === cur)) ? cur : '__auto';
-  imodelSel.innerHTML = IMAGES.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
-  const saved = store.get('picks2', bySpeed(MODELS).slice(0, 5).map(m => m.id));
-  picks.querySelectorAll('label').forEach(l => l.remove());
-  bySpeed(MODELS).forEach(m => {
-    const l = document.createElement('label'); l.className = 'chip';
-    l.innerHTML = `<input type="checkbox" value="${m.id}" ${saved.includes(m.id) ? 'checked' : ''}>${esc(m.name)} <small>${esc(m.maker)}${SPEED[m.id] === 1 ? ' ⚡' : SPEED[m.id] === 3 ? ' · slow' : ''}</small>`;
-    picks.appendChild(l);
-  });
-  updateCount();
+  // Engines are internal only. Keep hidden selects for compatibility; never show model names.
+  modelSel.innerHTML='<option value="__auto">Agent</option>'; modelSel.value='__auto'; modelSel.hidden=true;
+  imodelSel.innerHTML=IMAGES.map(m=>`<option value="${m.id}">Studio</option>`).join(''); imodelSel.hidden=true;
+  picks.hidden=true;
 }
 picks.addEventListener('change', () => { store.set('picks2', chosen()); updateCount(); });
 picks.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
@@ -532,12 +557,10 @@ picks.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
 modelSel.onchange = () => { store.set('model', modelSel.value); updateRoute(); };
 
 function setMode(m) {
-  mode = m;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  modelSel.hidden = m !== 'chat';
-  imodelSel.hidden = m !== 'image';
-  picks.hidden = m !== 'compare'; $id('imagePresets').hidden=m!=='image'; updateRoute();
-  q.placeholder = m === 'image' ? 'Describe the picture you want…' : m === 'compare' ? 'Ask all picked models…' : 'Ask PrazBot anything…';
+  mode = m==='image'?'image':'chat';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  modelSel.hidden=true; imodelSel.hidden=true; picks.hidden=true; $id('imagePresets').hidden=mode!=='image'; updateRoute();
+  q.placeholder = mode === 'image' ? 'Describe the picture you want…' : 'Ask PrazBot Agent anything…';
   redraw();
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -561,7 +584,6 @@ log.addEventListener('click', async e => {
   if (b.dataset.act === 'listen') speak(raw, b);
   if (b.dataset.act === 'download') downloadText('prazbot-answer.md',raw,'text/markdown');
   if (b.dataset.act === 'star') { const item=view.find(v=>v.id===msg?.dataset.id) || [...view].reverse().find(v=>JSON.stringify(v).includes(raw.slice(0,40))); if(item){item.star=!item.star;save();redraw();} }
-  if (b.dataset.act === 'merge') merge(b, msg._v);
   const quick={fact:'Fact-check the previous answer. List claims, mark verified / uncertain / possibly wrong, explain corrections, and name authoritative sources to check. Do not invent URLs.',shorter:'Rewrite the previous answer much shorter, keeping only key points.',longer:'Expand the previous answer with more detail, examples and steps.',examples:'Give clear real-life examples for the previous answer.',rewrite:'Rewrite the previous answer more naturally and clearly, same meaning.'};
   if(quick[b.dataset.act] && !busy){ busy=true;sendBtn.disabled=true; try{await ask(quick[b.dataset.act]+'\n\nPrevious answer:\n'+raw.slice(0,5000), '✨ '+b.textContent);}finally{busy=false;sendBtn.disabled=false;} }
 });
@@ -573,7 +595,6 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   const text = q.value.trim();
   if (!text || busy) return;
-  if (mode === 'compare' && chosen().length < 1) { picks.querySelector('input')?.focus(); return; }
   busy = true; sendBtn.disabled = true; q.value = ''; grow();
   try { mode === 'image' ? await makeImage(text) : await ask(text); }
   finally { busy = false; sendBtn.disabled = false; q.focus(); }
@@ -592,15 +613,15 @@ $id('memoryText').value=memorySummary;
 $id('memoryBtn').onclick=e=>{const p=$id('memoryPanel');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));};
 $id('memorySave').onclick=()=>{memorySummary=$id('memoryText').value.trim();store.set('memorySummary',memorySummary);$id('routeInfo').textContent='Memory saved in this browser.';};
 $id('memoryClear').onclick=()=>{memorySummary='';$id('memoryText').value='';store.set('memorySummary','');};
-$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; try{ const r=await post('/chat',{messages:[{role:'system',content:'Summarize this conversation into compact memory: user goals, preferences, facts, ongoing projects, decisions. Max 180 words. No passwords/secrets.'},{role:'user',content:history.map(h=>h.role+': '+h.content).join('\n').slice(0,9000)}],models:[routeModel('', 'research').id],auto:true}); const txt=r.results[0].text; memorySummary=txt;$id('memoryText').value=txt;store.set('memorySummary',txt);}catch(err){alert(err.message);}finally{e.target.disabled=false;e.target.textContent='✨ Summarize chat into memory';} };
-$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const r=await post('/chat',{messages:[{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Add context, desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+'\nPrompt: '+text}],models:[routeModel(text,task).id],auto:true}); if(r.results[0].ok){q.value=r.results[0].text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
+$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; try{ const r=await raceChat([{role:'system',content:'Summarize this conversation into compact memory: user goals, preferences, facts, ongoing projects, decisions. Max 180 words. No passwords/secrets.'},{role:'user',content:history.map(h=>h.role+': '+h.content).join('\n').slice(0,9000)}],'research','summarize'); const txt=r.text; memorySummary=txt;$id('memoryText').value=txt;store.set('memorySummary',txt);}catch(err){alert(err.message);}finally{e.target.disabled=false;e.target.textContent='✨ Summarize chat into memory';} };
+$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const r=await raceChat([{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Add context, desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+'\nPrompt: '+text}],task,text); if(r.ok){q.value=r.text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
 function analyzeLocalFile(name,text){ const lines=text.split(/\n/).length, words=text.trim()?text.trim().split(/\s+/).length:0; const nums=(text.match(/-?\d+(?:\.\d+)?/g)||[]).length; return `File: ${name}\nLocal analysis: ${text.length} characters, ${words} words, ${lines} lines, ${nums} numbers found.`; }
 async function handleFile(file){ if(!file)return; const text=(await file.text()).slice(0,30000); q.value=(q.value?q.value+'\n\n':'Analyze this file and summarize key points, important numbers, risks and next actions.\n\n')+analyzeLocalFile(file.name,text)+'\n\n--- FILE CONTENT ---\n'+text; grow();updateRoute();q.focus(); }
 $id('attachBtn').onclick=()=>{ if(mode==='image'){alert('Switch to Chat to analyze a file.');return;} $id('fileInput').click(); };
 $id('fileInput').onchange=e=>handleFile(e.target.files[0]);
 q.addEventListener('paste',e=>{ const f=[...(e.clipboardData?.files||[])][0]; if(f){e.preventDefault();handleFile(f);} });
 form.addEventListener('dragover',e=>e.preventDefault()); form.addEventListener('drop',e=>{e.preventDefault();handleFile(e.dataTransfer.files[0]);});
-$id('exportBtn').onclick=()=>{ downloadText('prazbot-chat.json',JSON.stringify({exportedAt:new Date().toISOString(),history,view:view.map(v=>v.type==='image'?{...v,src:''}:v),memorySummary,settings},null,2),'application/json'); downloadText('prazbot-chat.md','# PrazBot chat\n\n'+view.map(v=>v.type==='user'?'## You\n'+v.text:v.type==='bot'&&v.r.ok?'## PrazBot\n'+v.r.text:v.type==='compare'?'## Compare\n'+v.results.filter(r=>r.ok).map(r=>'### '+nameOf(r.id)+'\n'+r.text).join('\n\n'):'').filter(Boolean).join('\n\n'),'text/markdown'); };
+$id('exportBtn').onclick=()=>{ downloadText('prazbot-chat.json',JSON.stringify({exportedAt:new Date().toISOString(),history,view:view.map(v=>v.type==='image'?{...v,src:''}:v),memorySummary,settings},null,2),'application/json'); downloadText('prazbot-chat.md','# PrazBot chat\n\n'+view.map(v=>v.type==='user'?'## You\n'+v.text:v.type==='bot'&&v.r.ok?'## PrazBot\n'+v.r.text:v.type==='compare'?'## PrazBot Agent\n'+(v.merged||(v.results.find(r=>r.ok)||{}).text||''):'').filter(Boolean).join('\n\n'),'text/markdown'); };
 $id('importBtn').onclick=()=>$id('importInput').click();
 $id('importInput').onchange=async e=>{ try{ const d=JSON.parse(await e.target.files[0].text()); if(Array.isArray(d.history))history=d.history; if(Array.isArray(d.view))view=d.view; memorySummary=d.memorySummary||memorySummary; $id('memoryText').value=memorySummary; save();store.set('memorySummary',memorySummary);redraw(); }catch{alert('Could not import that file.');} };
 // image presets
@@ -608,17 +629,51 @@ let imagePreset='';
 ['Photorealistic','Cinematic','Watercolour','Kids cartoon','Nepali village','Poster','3D render','Minimal logo'].forEach(name=>{ const b=document.createElement('button');b.type='button';b.className='smallbtn';b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{imagePreset=imagePreset===name?'':name;[...$id('imagePresets').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===imagePreset)));};$id('imagePresets').appendChild(b); });
 function applyImagePreset(prompt){ return imagePreset?prompt+', '+imagePreset.toLowerCase()+' style, high quality, detailed':prompt; }
 
+
+// ---------- Hugging Face combined ----------
+const hfCache=new Map();
+function hfToggle(force){const p=$id('hfPanel');p.hidden=force!==undefined?!force:!p.hidden;$id('hfBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden&&!$id('hfResults').children.length)hfSearch('image generation');}
+$id('hfBtn').onclick=()=>hfToggle();
+['Image','Voice','Translation','Video','Nepali','Music','Chat'].forEach(cat=>{const b=document.createElement('button');b.type='button';b.className='smallbtn';b.textContent=cat;b.onclick=()=>{$id('hfSearch').value=cat==='Voice'?'text to speech':cat==='Image'?'image generation':cat.toLowerCase();hfSearch($id('hfSearch').value);};$id('hfChips').appendChild(b);});
+async function hfSearch(term){
+ term=(term||$id('hfSearch').value||'').trim(); if(!term)return;
+ const type=$id('hfType').value; const key=type+':'+term.toLowerCase(); const status=$id('hfStatus'), box=$id('hfResults');
+ status.textContent='Searching Hugging Face…';
+ try{
+  let items=hfCache.get(key);
+  if(!items){
+    const sort=type==='models'?'downloads':'likes';
+    const url=`https://huggingface.co/api/${type}?search=${encodeURIComponent(term)}&limit=12&sort=${sort}&direction=-1`;
+    const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),12000);
+    const res=await fetch(url,{signal:ctl.signal});clearTimeout(timer); if(!res.ok)throw new Error('HF search failed');
+    items=await res.json(); hfCache.set(key,items);
+  }
+  status.textContent=items.length?`${items.length} live Hugging Face ${type} for “${term}”`:`No Hugging Face ${type} found for “${term}”.`;
+  box.innerHTML=items.map(x=>{
+    const id=x.id||x.modelId||''; const href=type==='spaces'?`https://huggingface.co/spaces/${id}`:`https://huggingface.co/${id}`;
+    const meta=[x.pipeline_tag,x.sdk,x.likes?('♥ '+x.likes.toLocaleString()):'',x.downloads?('⬇ '+x.downloads.toLocaleString()):''].filter(Boolean).join(' · ');
+    return `<div class="hfcard"><b>${esc(id)}</b><p>${esc(meta||'Hugging Face')}</p><a href="${href}" target="_blank" rel="noopener noreferrer">Open on Hugging Face ↗</a></div>`;
+  }).join('');
+ }catch(e){status.textContent='Hugging Face search is busy right now. Try again, or open huggingface.co/spaces.';}
+}
+$id('hfGo').onclick=()=>hfSearch();
+$id('hfSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hfSearch();}});
+$id('hfType').onchange=()=>hfSearch();
+
 // ---------- start ----------
 $('#yr').textContent = new Date().getFullYear();
 buildPickers();
 setMode('chat'); updateRoute();
 if (!API) { notice.hidden = false; notice.textContent = 'PrazBot is being set up and will start answering soon.'; }
-else fetch(API + '/models').then(r => r.json()).then(d => {
-  if (d.models?.length) MODELS = d.models;
-  if (d.images?.length) IMAGES = d.images;
+else { fetch(API + '/models',{cache:'force-cache'}).then(r => r.json()).then(d => {
+  if (d.models?.length) MODELS = d.models.map(m=>({id:m.id,name:'PrazBot Agent',maker:'internal'}));
+  if (d.images?.length) IMAGES = d.images.map(m=>({id:m.id,name:'PrazBot Studio'}));
   if (d.voices?.length) VOICES = d.voices;
   buildPickers(); redraw();
 }).catch(() => { notice.hidden = false; notice.textContent = 'PrazBot can\'t be reached right now. Please try again in a minute.'; });
+  // Prewarm connection only (no quota-burning fake chat).
+  try{fetch(API+'/models',{method:'HEAD',cache:'no-store'}).catch(()=>{});}catch{}
+}
 })();
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
