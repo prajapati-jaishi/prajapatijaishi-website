@@ -376,7 +376,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
-</head>
+<link rel="stylesheet" href="/css/site-menu.css?v=1"></head>
 <body>
 <div class="stage" id="home">
   <canvas id="sky3d" aria-hidden="true"></canvas>
@@ -400,21 +400,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   <p class="hint"><b id="trip">Tap my photo to explore my universe</b></p>
 </div>
 <div class="sheet" id="sheet">
-<header class="top"><div class="wrap">
-  <a class="brand" href="#home" aria-label="Back to the home screen"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main">
-    <a href="/account/">My account</a>
-    <a href="#about">About Me</a>
-    
-    <a href="#apps">Apps</a>
-    <a href="#prazinvest">PrazInvest</a>
-    <a href="#breaktime">Break time</a>
-    <a href="techhub/index.html">Tech Hub</a>
-    
-    
-    <a href="#home" class="x" aria-label="Close and go home">✕</a>
-  </nav>
-</div></header>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><b>Website</b><a href="/#home">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/oracle/">Oracle guides</a><a href="/contact/">Contact</a><b>Popular tools</b><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">NEPSE Calculator</a><a href="/apps/nepali-date/">Nepali Date</a><a href="/apps/live-scores/">Live Scores</a><a href="/apps/prazbot/">PrazBot</a></nav></details></div>
 
 <main id="top">
 
@@ -1193,7 +1179,7 @@ var sky=(function(){
     var was=sheet.classList.contains('on');
     if(id!=='breaktime'&&window.breakStop)breakStop();
     ids.forEach(function(k){document.getElementById(k).classList.toggle('on',k===id)});
-    sheet.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+(id==='sharehub'?'prazinvest':id))});
+    sheet.querySelectorAll('.sitebar nav a').forEach(function(a){a.classList.toggle('cur',a.hash==='#'+id)});
     if(!was){void sheet.offsetWidth;sheet.classList.add('on')}
     sheet.scrollTop=0;sky.pause();
   }
@@ -1324,4 +1310,5 @@ window.addEventListener('pageshow',refresh);document.addEventListener('visibilit
   renderAll();syncCurrent();
 })();
 </script>
+<script src="/js/site-menu.js?v=1" defer></script>
 </body></html>

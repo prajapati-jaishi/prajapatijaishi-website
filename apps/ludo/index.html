@@ -86,11 +86,10 @@ dialog li{margin:7px 0;line-height:1.45}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muted);font-size:14px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="/css/site-menu.css?v=1"></head>
+<body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><b>Website</b><a href="/#home">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/oracle/">Oracle guides</a><a href="/contact/">Contact</a><b>Popular tools</b><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">NEPSE Calculator</a><a href="/apps/nepali-date/">Nepali Date</a><a href="/apps/live-scores/">Live Scores</a><a href="/apps/prazbot/">PrazBot</a></nav></details></div>
 <header>
   <h1><span class="dice">🎲</span> Ludo</h1>
-  <a class="back" href="../../#breaktime">← Break Time</a>
   <p>Race all 4 tokens home. Play vs computer or pass &amp; play with family — 2 to 4 players.</p>
 </header>
 <main>
@@ -452,5 +451,6 @@ function init(){
 if(typeof document!=="undefined")init();
 if(typeof module!=="undefined")module.exports={COLORS,TRACK,SAFE,FINISH,globalIndex,cellOf,legalMoves,applyMovePure,aiChoose,progressPct};
 </script>
+<script src="/js/site-menu.js?v=1" defer></script>
 </body>
 </html>
