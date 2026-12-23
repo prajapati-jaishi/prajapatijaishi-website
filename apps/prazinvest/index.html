@@ -7,9 +7,9 @@
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazinvest/">
 <meta property="og:title" content="NEPSE Portfolio, Screener and Charts | PrazInvest"><meta property="og:description" content="Track NEPSE holdings, compare with the market, screen stocks by P/E and dividend, set price alerts and plan a sale after fees and tax."><meta property="og:url" content="https://prajapatijaishi.com.np/apps/prazinvest/">
 <meta name="theme-color" content="#0b142b"><link rel="icon" href="/img/prazinvest.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/prazinvest.css?v=2">
+<link rel="stylesheet" href="/css/prazinvest.css?v=3">
 </head>
-<body><script src="/js/prazinvest-theme.js"></script>
+<body><script src="/js/prazinvest-theme.js?v=2"></script>
 <div class="side"><a class="brand" href="/apps/prazinvest/"><img src="/img/prazinvest.svg" alt="" width="30" height="30"><b>Praz<span>Invest</span></b></a>
 <nav aria-label="PrazInvest">
 <a href="/apps/prazinvest/#overview" data-nav="overview"><i aria-hidden="true">◈</i>Overview</a>
@@ -25,8 +25,8 @@
 <a href="/apps/global-markets/" data-nav="global-markets"><i aria-hidden="true">◉</i>Global Markets</a>
 <a href="/apps/ipo-checker/" data-nav="ipo-checker"><i aria-hidden="true">✓</i>IPO Center</a>
 </nav>
-<a class="home" href="/#prazinvest">← Back to website</a></div>
-<main><a class="brand" href="/apps/prazinvest/"><img src="/img/prazinvest.svg" alt="" width="30" height="30"><b>Praz<span>Invest</span></b></a>
+<nav class="site" aria-label="Website"><a class="home" href="/">⌂ Website home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a></nav></div>
+<main><div class="topbar"><a class="brand" href="/apps/prazinvest/"><img src="/img/prazinvest.svg" alt="" width="30" height="30"><b>Praz<span>Invest</span></b></a><a class="home" href="/">⌂ Home</a><details class="menu"><summary>☰ Menu</summary><div><b>PrazInvest</b><a href="/apps/prazinvest/#tools" data-nav="tools">Tools</a><a href="/apps/prazinvest/#import" data-nav="import">Import / Export</a><a href="/apps/prazinvest/#cloud-workspace" data-nav="cloud-workspace">Cloud portfolios</a><a href="/apps/global-portfolio/" data-nav="global-portfolio">Global Portfolio</a><a href="/apps/global-markets/" data-nav="global-markets">Global Markets</a><a href="/apps/ipo-checker/" data-nav="ipo-checker">IPO Center</a><b>Website</b><a href="/">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a></div></details></div>
 <header><div><small id="header-status">Loading market prices…</small><h1 id="page-title">Portfolio overview</h1></div><button id="theme" type="button">☀ Light</button></header>
 <div id="alert-banner" class="banner" role="alert" hidden><span id="alert-text"></span><button id="alert-dismiss" type="button">Dismiss</button></div>
 
@@ -82,7 +82,7 @@
 
 <div data-page="tools" hidden><div class="two"><section class="panel"><h3>Plan a sale</h3><form id="sell-form" class="filters"><label>Holding<select id="sell-pick"></select></label><label>Shares to sell<input id="sell-qty" type="number" min="1" step="1"></label><label>Cost per share (NPR)<input id="sell-cost" type="number" min="0.01" step="any"></label><label>Selling price (NPR)<input id="sell-price" type="number" min="0.01" step="any"></label><label>Held for<select id="sell-long"><option value="short">365 days or less (5% tax)</option><option value="long">More than 365 days (3.75%)</option></select></label></form><div id="sell-result"></div></section>
 <section class="panel"><h3>Average my cost</h3><form id="avg-form" class="filters"><label>Shares I have<input id="avg-qty" type="number" min="1" step="1"></label><label>Cost per share (NPR)<input id="avg-cost" type="number" min="0.01" step="any"></label><label>Shares to buy<input id="avg-add" type="number" min="1" step="1"></label><label>Buying price (NPR)<input id="avg-price" type="number" min="0.01" step="any"></label></form><div id="avg-result"></div></section></div>
-<section class="panel gap"><h3>More</h3><div class="actions"><a href="#import">Import / Export</a><a href="#cloud-workspace">Cloud portfolios</a><a href="/apps/global-portfolio/">Global Portfolio</a><a href="/apps/global-markets/">Global Markets</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/sip-calculator/">SIP calculator</a><a href="/#prazinvest">Back to website</a></div></section></div>
+<section class="panel gap"><h3>More</h3><div class="actions"><a href="#import">Import / Export</a><a href="#cloud-workspace">Cloud portfolios</a><a href="/apps/global-portfolio/">Global Portfolio</a><a href="/apps/global-markets/">Global Markets</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/sip-calculator/">SIP calculator</a><a href="/">Website home</a></div></section></div>
 
 <div data-page="import" hidden><section class="panel"><h3>Import a file</h3><p class="muted">The file is read in this browser and is not uploaded. You can use:</p><ul class="muted"><li>Mero Share: open My Shares Values and download the CSV</li><li>Purchase costs: any CSV with Scrip and WACC Rate columns</li><li>A file you exported from PrazInvest or the old Nepal Portfolio</li></ul><input type="file" id="holdings-file" accept=".csv,text/csv" aria-label="Holdings or purchase cost CSV"><p id="import-status" role="status"></p><p class="muted small">Importing again updates share counts and keeps the costs you already have. Stocks that are not in the file stay in your list.</p></section>
 <section class="panel"><h3>Export or delete</h3><div class="actions gap"><button id="export-holdings" type="button">Export CSV</button><button id="delete-holdings" type="button" class="red">Delete all holdings from this device</button></div><p class="muted small">Holdings are kept in this browser without a password, so delete them if you share this device. Export a copy before you clear your browser data.</p></section></div>
