@@ -1,4 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AWS fundamentals: regions, VPC and RDS | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/aws-vpc-rds.html"><meta name="description" content="A region contains availability zones. A VPC defines a logical network; subnets belong to availability zones. RDS manages many database infrastructure tasks but customers remain responsible for access, data and configuration."><link rel="stylesheet" href="/css/site-menu.css?v=1"></head><body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><b>Website</b><a href="/#home">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/oracle/">Oracle guides</a><a href="/contact/">Contact</a><b>Popular tools</b><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">NEPSE Calculator</a><a href="/apps/nepali-date/">Nepali Date</a><a href="/apps/live-scores/">Live Scores</a><a href="/apps/prazbot/">PrazBot</a></nav></details></div><main><a href="index.html">← Tech Hub</a><h1>AWS fundamentals: regions, VPC and RDS</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="cloud"><p>Beginner</p><h3>Concept</h3><p>A region contains availability zones. A VPC defines a logical network; subnets belong to availability zones. RDS manages many database infrastructure tasks but customers remain responsible for access, data and configuration.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>aws ec2 describe-vpcs --region us-east-1
-aws rds describe-db-instances --region us-east-1</code></pre><h3>Practice and troubleshooting</h3><p>With read-only AWS credentials, inspect existing resources. Design a private database subnet group across two availability zones. Avoid public database access; review costs before creating resources.</p><h3>Interview question</h3><p>Does Multi-AZ replace backups? No; availability and recoverability address different risks.</p><p><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a> · <a href="generative-ai-prompts.html">Generative AI: build a reliable prompt</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS fundamentals: regions, VPC and RDS | Prajapati Jaishi</title>
+<meta name="description" content="A region contains availability zones. A VPC defines a logical network; subnets belong to availability zones. RDS manages many database infrastructure tasks but customers remain responsible for access, data and configuration.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/aws-vpc-rds.html">
+<meta property="og:title" content="AWS fundamentals: regions, VPC and RDS | Prajapati Jaishi">
+<meta property="og:description" content="A region contains availability zones. A VPC defines a logical network; subnets belong to availability zones. RDS manages many database infrastructure tasks but customers remain responsible for access, data and configuration.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/aws-vpc-rds.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/site-menu.css?v=1"></head>
+<body>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><b>Website</b><a href="/#home">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/oracle/">Oracle guides</a><a href="/contact/">Contact</a><b>Popular tools</b><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">NEPSE Calculator</a><a href="/apps/nepali-date/">Nepali Date</a><a href="/apps/live-scores/">Live Scores</a><a href="/apps/prazbot/">PrazBot</a></nav></details></div>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>AWS fundamentals: regions, VPC and RDS</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>If you come from on-premises databases, most of Amazon RDS will feel familiar. The network around it is the new part. This guide explains the pieces in the order you meet them when you create a private database.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#regions-and-availability-zones">Regions and availability zones</a></li><li><a href="#vpc-subnets-and-security-groups">VPC, subnets and security groups</a></li><li><a href="#what-rds-does-and-does-not-do">What RDS does and does not do</a></li><li><a href="#inspect-what-you-already-have">Inspect what you already have</a></li><li><a href="#multi-az-read-replicas-and-backups">Multi-AZ, read replicas and backups</a></li><li><a href="#when-you-cannot-connect">When you cannot connect</a></li><li><a href="#watch-the-bill">Watch the bill</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="regions-and-availability-zones">Regions and availability zones</h2>
+<p>A <strong>region</strong> is a geographic area, such as <code>us-east-1</code>. Inside it are several <strong>availability zones</strong> (AZs), which are separate locations joined by fast links. Losing one AZ should not take down a system designed to use two.</p>
+<h2 id="vpc-subnets-and-security-groups">VPC, subnets and security groups</h2>
+<ul>
+<li><strong>VPC:</strong> your private network in one region, with its own IP range.</li>
+<li><strong>Subnet:</strong> a slice of that range in exactly one AZ. It is public if its route table sends traffic to an internet gateway, and private if not.</li>
+<li><strong>Security group:</strong> a firewall attached to the resource. It is stateful, so replies to allowed traffic are allowed too.</li>
+<li><strong>DB subnet group:</strong> the list of subnets RDS may use. It needs subnets in at least two AZs.</li>
+</ul>
+<p>A good default is application servers in one security group and the database in another. The database group then allows its port only from the application group, instead of from a range of IP addresses.</p>
+<h2 id="what-rds-does-and-does-not-do">What RDS does and does not do</h2>
+<p>RDS handles the hardware, the operating system, automated backups, patching in your maintenance window and failover. You still own the schema, the SQL, the users, the parameters and who can connect.</p>
+<p>The biggest change for an Oracle DBA is access. There is no operating system login and no <code>SYSDBA</code>. You work as the master user and call procedures in the <code>rdsadmin</code> package for tasks such as killing a session or switching a log file.</p>
+<h2 id="inspect-what-you-already-have">Inspect what you already have</h2>
+<p>These commands only read information:</p>
+<pre><code>aws ec2 describe-vpcs --region us-east-1 \
+  --query 'Vpcs[].{Id:VpcId,Range:CidrBlock,Default:IsDefault}' --output table
+
+aws rds describe-db-instances --region us-east-1 \
+  --query 'DBInstances[].{Name:DBInstanceIdentifier,Engine:Engine,MultiAZ:MultiAZ,Public:PubliclyAccessible,BackupDays:BackupRetentionPeriod,Encrypted:StorageEncrypted}' \
+  --output table</code></pre>
+<p>Three answers deserve a question straight away. <code>Public</code> should almost always be false. <code>BackupDays</code> at 0 means automated backups are off. <code>Encrypted</code> at false is awkward to fix later, because you have to copy an encrypted snapshot and restore from it.</p>
+<h2 id="multi-az-read-replicas-and-backups">Multi-AZ, read replicas and backups</h2>
+<ul>
+<li><strong>Multi-AZ instance:</strong> a synchronous standby in another AZ, there for availability. You cannot query it.</li>
+<li><strong>Read replica:</strong> a copy, normally asynchronous, there for read traffic. It can lag behind.</li>
+<li><strong>Automated backups:</strong> let you restore to a point in time, within the retention period. The restore creates a <em>new</em> instance with a new endpoint, so plan how the application will switch to it.</li>
+</ul>
+<h2 id="when-you-cannot-connect">When you cannot connect</h2>
+<p>A timeout usually means the network, and a login error means you reached the database. For a timeout, check in this order:</p>
+<ul>
+<li>Is the instance available, and are you using the right endpoint and port?</li>
+<li>Does its security group allow the port from your source?</li>
+<li>Can your machine reach the private subnet, for example through a VPN or a bastion host?</li>
+<li>Do the route tables and network ACLs allow traffic both ways?</li>
+</ul>
+<p>Changing the instance to public is not the fix. It opens a door that the design was meant to keep closed.</p>
+<h2 id="watch-the-bill">Watch the bill</h2>
+<p>An RDS instance costs money while it runs, even with nobody connected. Multi-AZ, provisioned storage, old manual snapshots and NAT gateways add to it. For practice, use a small instance, set a budget alert and delete what you created afterwards.</p>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>Does Multi-AZ replace backups?</strong> No. The standby copies every change, including a mistaken <code>DELETE</code>. Multi-AZ protects you from losing a server or a zone. Backups protect you from losing data.</p>
+<p>Official reference: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html">docs.aws.amazon.com</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="database-least-privilege.html">Database security: least privilege</a><a href="postgresql-activity.html">PostgreSQL: inspect database activity</a><a href="linux-health-checks.html">Linux health checks for database servers</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
 <script src="/js/site-menu.js?v=1" defer></script>
-</body></html>
+</body>
+</html>
