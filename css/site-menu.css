@@ -1,0 +1,18 @@
+/* The one top bar (logo, Home, Menu) for every page outside PrazInvest, in the same style as PrazInvest's. */
+.sitebar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#15223e;border-bottom:1px solid #2c3d5e;color:#edf1ff;font:16px/1.4 system-ui,sans-serif;text-align:left;box-sizing:border-box}
+.sitebar *{box-sizing:border-box}
+.sitebar a{color:inherit;text-decoration:none;opacity:1}
+.sitebar .sb-brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto;font-size:19px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.sitebar .sb-brand b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dc143c;color:#fff;font-size:15px;font-weight:800;letter-spacing:0}
+.sitebar .sb-brand span{overflow:hidden;text-overflow:ellipsis}.sitebar .sb-brand i{font-style:normal;color:#a5b4fc}
+.sitebar .sb-btn{flex:none;display:flex;align-items:center;min-height:44px;margin:0;padding:0 12px;border:1px solid #2c3d5e;border-radius:9px;background:none;color:inherit;font-weight:400;white-space:nowrap;cursor:pointer;list-style:none}
+.sitebar .sb-btn::-webkit-details-marker{display:none}
+.sitebar .sb-btn:hover,.sitebar details[open] .sb-btn{border-color:#a5b4fc;color:#a5b4fc}
+.sitebar :is(a,summary):focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+.sitebar details{position:relative;margin:0;padding:0;border:0;background:none}
+.sitebar .sb-list{position:absolute;left:auto;margin:0;gap:0;opacity:1;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;padding:10px;background:#15223e;border:1px solid #2c3d5e;border-radius:12px;box-shadow:0 8px 28px #0006;font-size:15px}
+.sitebar .sb-list b{grid-column:1/-1;padding:8px 8px 2px;color:#a5b2cc;font-size:12px}
+.sitebar .sb-list a{padding:11px 8px;border-radius:8px}
+.sitebar .sb-list a:hover,.sitebar .sb-list :is(.cur,[aria-current=page]){background:#818cf826;color:#a5b4fc}
+@media(max-width:400px){.sitebar .sb-brand{gap:7px;font-size:16px}.sitebar .sb-brand b{width:30px;height:30px;font-size:13px}.sitebar .sb-btn{padding:0 9px}}
+@media print{.sitebar{display:none}}

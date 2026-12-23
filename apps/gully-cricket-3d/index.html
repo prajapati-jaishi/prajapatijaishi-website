@@ -74,7 +74,7 @@ canvas{display:block;width:100%;height:auto}
 .edit .x{background:none;border:0;color:#ff6b81;font-size:20px;cursor:pointer}
 body.big{overflow:hidden}
 body.big .stage{position:fixed;inset:0;z-index:50;overflow:auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 8px max(6px,env(safe-area-inset-left))}
-body.big header.top,body.big .stage h1,body.big .lead2{display:none}
+body.big .sitebar,body.big .stage h1,body.big .lead2{display:none}
 body.big .hud{gap:4px;margin-bottom:4px}body.big .hud div{padding:2px 8px}body.big .hud b{font-size:20px}body.big .hud span{font-size:11px}
 body.big .cv{width:min(100%,calc((100dvh - 250px)*16/9));margin:0 auto;border-radius:8px}
 body.big .box{max-width:none}
@@ -145,7 +145,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 .careerbox{margin-top:18px;padding:14px;border:1px solid #45675e;border-radius:12px;background:#0d202a}.careerbox h3{font-size:18px;margin:12px 0 6px;color:#b8f5c9}.careerbox progress{width:100%;height:12px;accent-color:#80d5a5}.careerbadges{display:flex;flex-wrap:wrap;gap:6px}.careerbadges span{border:1px solid #45616b;border-radius:8px;padding:6px 10px;font-size:13px}.careerbadges .unlocked{border-color:#b8f5c9;color:#b8f5c9}.xpaward{color:#b8f5c9!important;font-weight:800}.timing-help{margin:8px 0 4px;padding:6px 10px;text-align:center;background:#102431;color:#c8d9df;border-radius:8px;font-size:14px}.timing-help.ready{background:#214b3e;color:#c9f9db}.shots button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.stage .chip{min-height:44px}.stage select{min-height:44px}.hud div{min-width:0;overflow-wrap:anywhere}.stage .careerbox{margin-top:20px}.stage .cv{overflow:hidden}.stage canvas{display:block;max-width:100%}@media(max-width:480px){.stage .hud b{font-size:23px}.stage .hud span{font-size:10px}.stage .shots button{font-size:14px;padding:8px 3px}.stage .shots small{font-size:11px}.stage .opts{justify-content:center}.stage .chip{flex:0 1 auto}.stage .sub{flex-wrap:wrap}.stage .panel .again button{min-height:48px}} 
 .cv{position:relative}#pauseOverlay{position:absolute;inset:0;z-index:5;background:#081822e8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}#pauseOverlay[hidden]{display:none}#pauseOverlay strong{font-size:clamp(20px,5vw,36px)}#pauseOverlay span{font-size:14px}#resume,.pause-control{background:#b8f5c9!important;color:#102d24!important;font-weight:800}#resume{border:0;border-radius:10px;padding:12px 20px;min-height:44px}#shotFeedback{padding:8px 12px;background:#102431;color:#e4eef7;font-size:14px;line-height:1.4;overflow-wrap:anywhere;border-radius:8px 8px 0 0}#shotFeedback[hidden]{display:none}#matchNotice{min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:3px 8px;font-size:14px;font-weight:800;line-height:1.4;background:#102431;color:#fff;text-align:center} #ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#c{position:relative}
 #ground[hidden],body.big #shotbar[hidden]{display:none}
-header.top{position:relative}
+.sitebar{position:relative}
 body:has(#play:not([hidden])) .box{max-width:min(960px,max(560px,calc((100dvh - 305px)*16/9)))}
 body.big:has(#play:not([hidden])) .box{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
@@ -226,12 +226,9 @@ body.fs #play{overflow:auto}body.fs .scorebug{position:fixed;left:50%;transform:
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/gully-cricket-3d/"><meta name="description" content="Play the 3D browser cricket game with batting and bowling."><meta property="og:title" content="3D Gully Cricket Game | Play Free Online">
 <meta property="og:description" content="Play the 3D browser cricket game with batting and bowling.">
 <meta property="og:url" content="https://prajapatijaishi.com.np/apps/gully-cricket-3d/">
-</head>
+<link rel="stylesheet" href="/css/site-menu.css?v=1"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
-</div></header>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><b>Website</b><a href="/#home">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a><a href="/oracle/">Oracle guides</a><a href="/contact/">Contact</a><b>Popular tools</b><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/apps/nepse-calculator/">NEPSE Calculator</a><a href="/apps/nepali-date/">Nepali Date</a><a href="/apps/live-scores/">Live Scores</a><a href="/apps/prazbot/">PrazBot</a></nav></details></div>
 
 <section class="stage" id="stage"><button type="button" id="fsExit" aria-label="Exit full screen">✕ Exit</button><div class="box">
   <h1>Gully Cricket 3D</h1><p class="lead2"><span id="graphics">Match day</span> · <a style="color:inherit" href="../gully-cricket/">Normal Cricket</a></p>
@@ -2309,5 +2306,6 @@ requestAnimationFrame(frame);
 <button type="button" data-cloud="finish">Mark cloud match completed</button>
 <button type="button" data-cloud="disconnect">Disconnect and return to guest</button>
 <p>Save before leaving or hiding this page. Unsaved cloud progress is cleared when the page is hidden.</p>
-</details><script type="module" src="/js/cricket-cloud-panel.mjs"></script></body>
+</details><script type="module" src="/js/cricket-cloud-panel.mjs"></script><script src="/js/site-menu.js?v=1" defer></script>
+</body>
 </html>
