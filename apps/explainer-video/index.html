@@ -13,7 +13,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{widt
 .stage{display:flex;flex-direction:column;gap:14px}canvas{width:100%;height:auto;background:#111;border-radius:18px;border:1px solid #ffffff2b}canvas.portrait{max-width:430px;margin:auto}
 .controls{display:flex;flex-wrap:wrap;gap:9px}.controls button{flex:1;min-width:118px}.status{color:#a5f3fc;min-height:22px}.scenes{display:grid;gap:12px}.scene{background:#0b1226;border:1px solid #ffffff1c;border-radius:16px;padding:13px}.scene.active{outline:2px solid #22d3ee}.scene h3{margin:0 0 8px}.scene textarea{min-height:64px}.scene .row{grid-template-columns:70px 1fr}.scene .tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.scene .grid3{display:grid;grid-template-columns:1fr 92px 92px;gap:8px}.scene input[type=color]{height:46px;padding:4px}.scene .dataBox{min-height:76px;font-family:ui-monospace,monospace;font-size:13px}.aiBox{background:#0a1022;border:1px solid #a78bfa66;border-radius:14px;padding:12px;margin-top:12px}@media(max-width:430px){.scene .grid3{grid-template-columns:1fr 76px 76px}}
 .small{color:#aebadd;font-size:13px;line-height:1.5}.pill{display:inline-block;background:#1e2b52;border:1px solid #ffffff22;border-radius:999px;padding:4px 9px;margin:2px;font-size:12px}.analysis{background:#0a1022;border:1px solid #ffffff1f;border-radius:14px;padding:12px;margin-top:12px}
-.factsBox{background:#0a1022;border:1px solid #22d3ee55;border-radius:14px;padding:12px;margin-top:12px}.factsBox textarea{min-height:120px;font-size:13px}.warn{background:#451a03;border:1px solid #f59e0b;color:#fde68a;border-radius:12px;padding:10px;margin-top:10px;font-size:13px}.src{font-size:12px;margin:4px 0;word-break:break-all}.volRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.volRow button{min-width:86px}
+.factsBox{background:#0a1022;border:1px solid #22d3ee55;border-radius:14px;padding:12px;margin-top:12px}.factsBox textarea{min-height:120px;font-size:13px}.warn{background:#451a03;border:1px solid #f59e0b;color:#fde68a;border-radius:12px;padding:10px;margin-top:10px;font-size:13px}.src{font-size:12px;margin:4px 0;word-break:break-all}.volRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.volRow button{min-width:86px}.quality{background:#0a1022;border:1px solid #22c55e55;border-radius:14px;padding:12px;margin-top:12px}.score{font-size:34px;font-weight:900}.check{font-size:13px;margin:5px 0}.ok{color:#86efac}.bad{color:#fca5a5}.timeline{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px}.timeline output{font-variant-numeric:tabular-nums;color:#a5f3fc}.titleOpt{display:grid;gap:8px}.titleOpt input{font-weight:700}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}header{padding:14px}}@media(max-width:430px){.row{grid-template-columns:1fr}.controls button{min-width:44%}.scene .row{grid-template-columns:64px 1fr}}
 </style></head><body>
 <header><div><h1>🎬 Explainer Video Studio</h1><p>One prompt → researched facts, PrazBot AI script, advanced animated scenes, narrator tone, music or song, downloadable video.</p></div><a class="back" href="../../#apps">← Apps</a></header>
@@ -33,12 +33,13 @@ label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{widt
 <div class="row"><div><label>Mode</label><select id="mode"><option value="auto">Auto detect</option><option value="explainer">Explainer</option><option value="song">🎵 Song / rhyme</option><option value="story">Story</option><option value="news">News report</option><option value="lesson">Lesson / tutorial</option><option value="promo">Promo / advertisement</option></select></div>
 <div><label>Category</label><select id="category"><option value="auto">Auto detect</option><option value="kids">Kids learning</option><option value="sports">Sports</option><option value="nepse">NEPSE / shares</option><option value="crypto">Crypto</option><option value="ai">AI technology</option><option value="oracle">Oracle / database</option><option value="news">News</option><option value="story">Story</option><option value="song">Song</option><option value="business">Business</option><option value="health">Health</option><option value="travel">Travel</option><option value="history">History</option><option value="science">Science</option><option value="motivation">Motivation</option><option value="general">General</option></select></div></div>
 <div class="row"><div><label>Audience</label><select id="audience"><option value="auto">Auto detect</option><option>Beginner</option><option>Kids</option><option>General</option><option>Expert</option></select></div>
-<div><label>Language</label><select id="language"><option value="en">English</option><option value="mix">Nepali + English mix</option><option value="ne">Roman Nepali</option></select></div></div>
+<div><label>Language</label><select id="language"><option value="en">English</option><option value="mix" selected>Nepali + English mix (natural)</option><option value="ne">Roman Nepali</option></select></div></div>
 <div class="row"><div><label>Target duration (actual adjusts to content)</label><select id="duration"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="180">3 minutes</option></select></div>
 <div><label>Visual style</label><select id="style"><option value="vox">Vox — bold charts</option><option value="kurz">Kurzgesagt — space shapes</option><option value="fern">Fern — clean documentary</option><option value="blue">3Blue1Brown — math board</option><option value="kids">Kids Learning — bright</option><option value="sports">Sports — stadium energy</option><option value="nepse">NEPSE — market charts</option><option value="cinema">Cinematic — dark gold</option><option value="neon">Neon music video</option></select></div></div>
 <div class="row"><div><label>Format</label><select id="format"><option value="wide">16:9 YouTube</option><option value="portrait">9:16 Shorts / Reels</option></select></div>
-<div><label>Goal</label><select id="goal"><option value="auto">Auto detect</option><option value="teach">Teach clearly</option><option value="viral">Go viral / hook</option><option value="sell">Sell / promote</option><option value="entertain">Entertain</option><option value="inspire">Inspire</option><option value="inform">Inform / news</option></select></div></div>
+<div><label>Goal</label><select id="goal"><option value="auto">Auto detect</option><option value="teach">Teach clearly</option><option value="viral" selected>Go viral / hook</option><option value="sell">Sell / promote</option><option value="entertain">Entertain</option><option value="inspire">Inspire</option><option value="inform">Inform / news</option></select></div></div>
 
+<div class="row"><div><label>Ending call-to-action</label><select id="cta"><option value="follow">Follow for next update</option><option value="comment">Ask a comment question</option><option value="share">Share with a friend</option><option value="subscribe">Subscribe / follow channel</option><option value="none">No CTA</option></select></div><div><label>Hook style</label><select id="hookStyle"><option value="question">Surprising question</option><option value="number">Big number first</option><option value="mistake">Common mistake</option><option value="story">Mini story</option><option value="direct">Direct answer</option></select></div></div>
 <h2>2. Narrator tone & voice</h2>
 <div class="row"><div><label>Tone</label><select id="tone">
 <option value="energetic">⚡ Energetic</option><option value="calm">🌿 Calm</option><option value="teacher" selected>👩‍🏫 Teacher</option><option value="kids">🧒 Kids friendly</option><option value="storyteller">📖 Storyteller</option><option value="news">🎙️ News anchor</option><option value="sports">🏏 Sports commentator</option><option value="funny">😂 Funny</option><option value="serious">🎬 Serious documentary</option><option value="motivational">🔥 Motivational</option><option value="singer">🎤 Singer / rhyme</option>
@@ -58,10 +59,12 @@ label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{widt
 <button class="primary" id="generate">✨ Generate AI script + scenes</button>
 <div class="checks"><label><input type="checkbox" id="voice" checked> Voice narration (browser voice)</label><label><input type="checkbox" id="music" checked> Music / song beat (generated)</label><label><input type="checkbox" id="captions" checked> Show captions / karaoke lyrics</label></div>
 <p class="small">PrazBot AI writes the script from your prompt and researched facts. Every scene is editable. For monetization, verify facts, use your own voice when possible, and make each video different. Browser voice may not record on some phones; generated music is included in recording.</p>
-<h2>4. Export</h2><div class="controls"><button id="record">⏺ Record video</button><button id="scriptDl">⬇ Script / lyrics</button><button id="copy">Copy script</button></div><p class="status" id="status"></p>
+<h2>4. Export & project</h2><div class="controls"><button id="record">⏺ Record video</button><button id="scriptDl">⬇ Script / lyrics</button><button id="copy">Copy script</button><button id="exportJson">⬇ Project JSON</button><button id="importJsonBtn">⬆ Import JSON</button><button id="newProject">New project</button></div><input type="file" id="importJson" accept="application/json,.json" hidden><p class="small" id="autosaveStatus">Autosave on: project saves in this browser.</p><p class="status" id="status"></p>
 </section>
 <section class="stage">
-<div class="card"><h2>Preview</h2><canvas id="cv" width="1280" height="720"></canvas><div class="controls" style="margin-top:12px"><button id="play">▶ Play</button><button id="pause">⏸ Pause</button><button id="restart">↺ Restart</button><button id="prev">← Scene</button><button id="next">Scene →</button></div><p class="small" id="meta"></p></div>
+<div class="card"><h2>Preview</h2><canvas id="cv" width="1280" height="720"></canvas><div class="controls" style="margin-top:12px"><button id="play">▶ Play</button><button id="pause">⏸ Pause</button><button id="restart">↺ Restart</button><button id="prev">← Scene</button><button id="next">Scene →</button></div><div class="timeline"><output id="timeNow">0:00</output><input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Preview timeline"><output id="timeTotal">0:00</output></div><p class="small" id="meta"></p></div>
+<div class="card"><h2>Title & thumbnail</h2><div class="titleOpt" id="titleOptions"></div><label>Thumbnail text (3–5 big words)</label><input id="thumbnailText" maxlength="42"><div class="controls" style="margin-top:10px"><button id="regenTitles">↻ New title options</button><button id="copyTitles">Copy titles</button></div></div>
+<div class="card"><h2>Content quality</h2><div class="quality" id="qualityBox">Generate a script to score it.</div></div>
 <div class="card"><h2>Editable scenes</h2><p class="small">Everything is dynamic and editable: title, narration, visual, data labels/values, accent color, duration and order. AI can regenerate or rewrite any single scene.</p><div class="controls" style="margin-bottom:10px"><button id="addScene">＋ Add scene</button><button id="shuffleVisuals">🎲 Shuffle visuals</button><button id="rewriteAll">🤖 AI rewrite all in tone</button></div><div class="scenes" id="scenes"></div></div>
 </section></main>
 <script>
@@ -72,6 +75,7 @@ const visuals=['group-table','scenario-bars','route','timeline','chart-race','co
 const PRAZBOT_API='https://prazbot.prajapatijaishi.workers.dev';let aiBusy=false,lastAI='';
 let research={facts:[],sources:[],pack:'',warning:'',query:'',at:''};
 let scenes=[],scene=0,playing=false,startAt=0,pausedAt=0,raf=0,lastSpoken=-1,analysis=null,seed=7,muted=false,previewing=false;
+let titleOptions=[],saveTimer=null,restoring=false;
 let audio=null,master=null,recordDest=null,recorder=null,chunks=[],musicTimer=null,nextNoteTime=0,step16=0,noiseBuf=null;
 const examples=[
 ['🏏 Nepal cricket','Explain how Nepal can qualify for the Cricket World Cup, with points table and simple examples','sports','sports','sports'],
@@ -204,14 +208,14 @@ async function researchPrompt(force=false){
 function nepalCricketScenes(target){
  const D=a=>a.map(x=>({label:x[0],value:x[1]}));
  const all=[
-  {title:'Nepal Already Qualified!',icon:'🇳🇵',visual:'kinetic',role:'Hook',color:'#dc2626',data:D([['Points',12],['Wins',6],['Play-off rank',1]]),narration:'Big news first: Nepal have already qualified for the 2027 World Cup Global Qualifier. They topped the Play-off in Nepal with 12 points from 7 matches, and beat Kuwait by 210 runs in the final game.'},
-  {title:'Expected Group B',icon:'🏏',visual:'group-table',role:'The group',color:'#2563eb',data:D([['Nepal',0],['Ireland',0],['USA',0],['Oman',0],['Jersey',0]]),narration:'Nepal are expected in Group B with Ireland, USA, Oman and Jersey. This is based on the seeding pattern, because the ICC has not officially announced the groups yet.'},
-  {title:'Route to the World Cup',icon:'🧭',visual:'route',role:'Format',color:'#059669',data:D([['Play-off winners',1],['Group B',2],['Top two',3],['Semi-final',4],['World Cup',5]]),narration:'Ten teams, two groups of five. Nepal play only four group matches. The top two from each group reach the semi-finals, and those four semi-finalists take the final four World Cup places.'},
-  {title:'The Four Opponents',icon:'⚔️',visual:'comparison',role:'Opponents',color:'#d97706',data:D([['Ireland: hardest',5],['USA: hardest',5],['Oman: must target',3],['Jersey: must win',2]]),narration:'Ireland and USA are the strongest tests. Oman is a familiar Asian rival. Jersey is the must-win game. Nepal realistically need to beat Jersey and Oman, plus one big win against Ireland or USA.'},
+  {title:'Nepal Already Qualified!',icon:'🇳🇵',visual:'kinetic',role:'Hook',color:'#dc2626',data:D([['Points',12],['Wins',6],['Play-off rank',1]]),narration:'Wait — Nepal are one step from the World Cup. They topped the Play-off with 12 points from 7 matches, then beat Kuwait by 210 runs.'},
+  {title:'Expected Group B',icon:'🏏',visual:'group-table',role:'The group',color:'#2563eb',data:D([['Nepal',0],['Ireland',0],['USA',0],['Oman',0],['Jersey',0]]),narration:'Now look at the group. Nepal are expected in Group B with Ireland, USA, Oman and Jersey. This is based on the seeding pattern, because the ICC has not officially announced the groups yet.'},
+  {title:'Route to the World Cup',icon:'🧭',visual:'route',role:'Format',color:'#059669',data:D([['Play-off winners',1],['Group B',2],['Top two',3],['Semi-final',4],['World Cup',5]]),narration:'But the format is tight. Ten teams, two groups of five. Nepal play only four group matches. The top two from each group reach the semi-finals, and those four semi-finalists take the final four World Cup places.'},
+  {title:'The Four Opponents',icon:'⚔️',visual:'comparison',role:'Opponents',color:'#d97706',data:D([['Ireland: hardest',5],['USA: hardest',5],['Oman: must target',3],['Jersey: must win',2]]),narration:'Here are the four tests. Ireland and USA are the strongest. Oman is a familiar Asian rival. Jersey is the must-win game. Nepal realistically need to beat Jersey and Oman, plus one big win against Ireland or USA.'},
   {title:'Points Scenarios',icon:'✅',visual:'scenario-bars',role:'Scenario',color:'#16a34a',data:D([['4 wins',8],['3 wins',6],['2 wins',4],['1 win',2]]),narration:'Now the scenarios. Four wins means 8 points and top of the group. Three wins means 6 points, very strong for top two, unless three teams tie on 6 points, then head-to-head and net run rate decide.'},
   {title:'Danger Zone: 2 Wins',icon:'⚠️',visual:'chart-race',role:'Danger',color:'#dc2626',data:D([['Safe target',6],['Borderline',4],['Almost out',2]]),narration:'Two wins is only 4 points, borderline. Nepal would need other results and a better net run rate. One win or zero wins, and Nepal are almost certainly out. So every big margin matters.'},
-  {title:'Semi-final, Then World Cup',icon:'🌍',visual:'route',role:'Final path',color:'#7c3aed',data:D([['Semi-final',1],['Qualifier final',2],['Super Series',3],['World Cup group',4]]),narration:'Reach the semi-final and Nepal are in the World Cup pathway. Win the Qualifier and they go straight to the group stage. Finish second, third or fourth, and they play the Super Series for the last group-stage spot.'},
-  {title:'When and Where',icon:'📅',visual:'timeline',role:'Dates',color:'#0891b2',data:D([['26 Feb 2027 Qualifier starts',1],['21 Mar 2027 Qualifier ends',2],['2 Oct 2027 World Cup starts',3],['21 Nov 2027 World Cup ends',4]]),narration:'The Global Qualifier is reported from 26 February to 21 March 2027 in South Africa and Namibia. The World Cup follows from 2 October to 21 November 2027. Nepal need three wins. That is the mission.'}];
+  {title:'Semi-final, Then World Cup',icon:'🌍',visual:'route',role:'Final path',color:'#7c3aed',data:D([['Semi-final',1],['Qualifier final',2],['Super Series',3],['World Cup group',4]]),narration:'Reach the semi-final and Nepal are in the World Cup pathway. Win the Qualifier and they go straight to the group stage. Finish second, third or fourth, and they play the Super Series for the last group-stage spot. Follow for the next Nepal update.'},
+  {title:'When and Where',icon:'📅',visual:'timeline',role:'Dates',color:'#0891b2',data:D([['26 Feb 2027 Qualifier starts',1],['21 Mar 2027 Qualifier ends',2],['2 Oct 2027 World Cup starts',3],['21 Nov 2027 World Cup ends',4]]),narration:'The Global Qualifier is reported from 26 February to 21 March 2027 in South Africa and Namibia. The World Cup follows from 2 October to 21 November 2027. So remember the simple target: beat Jersey and Oman, then steal one win from Ireland or USA. Three wins, and Nepal are almost there. Follow for the next update.'}];
  if(!target||target>90)return all;
  if(target>60)return all;
  if(target>30)return [all[0],all[1],all[2],all[3],all[4],all[6]]; // 60s: core facts only, never padded
@@ -260,6 +264,7 @@ function parseAIScenes(text){
   t=t.replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
   obj=JSON.parse(t);
  }
+ if(obj&&Array.isArray(obj.titles))titleOptions=obj.titles.map(clean).filter(Boolean).slice(0,5); if(obj&&obj.thumbnailText&&$('thumbnailText'))$('thumbnailText').value=clean(obj.thumbnailText).slice(0,42);
  const arr=Array.isArray(obj)?obj:(obj.scenes||obj.script||[]);
  const out=arr.map(normalizeScene).filter(Boolean);
  if(out.length<2)throw new Error('AI JSON had too few valid scenes');
@@ -288,8 +293,8 @@ Audience: ${a.audience}. Language: ${$('language').selectedOptions[0].text}. Ton
 RESEARCHED FACTS (use these, do not invent numbers/dates/groups; mark expected/unconfirmed clearly):
 - ${facts||'No facts supplied. For song/story use only the user prompt. For factual topics, stay general and do not invent specifics.'}
 Sources: ${sources||'none'}
-Rules: every scene must add new specific information or story/lyric progress. BANNED filler: generic motivation, "remember", "key players", "final whistle", repeated points, empty hype. Narration 18-42 words per scene, spoken naturally. Choose visual that fits data: group-table for teams/groups, scenario-bars for win/points scenarios, route for qualification path, timeline for dates, chart-race for rankings, comparison for opponents/options, map for places, kinetic for hook/quote, chart/steps/diagram otherwise, lyrics only for song.
-JSON schema exactly: {"scenes":[{"title":"short","role":"Hook","icon":"emoji","visual":"group-table","color":"#2563eb","duration":8,"data":[{"label":"Nepal","value":6}],"narration":"spoken text"}]}
+NATURAL CONTENT RULES: Write like a real Nepali creator talking to a friend, not a textbook or newsreader. First scene is a 3-second hook using hook style ${$('hookStyle').value}: surprising question, big number, mistake or mini-story; answer the prompt directly, no "today we will learn". One idea per scene. Short spoken sentences, mostly 7-14 words, contractions, natural pauses with commas. Every scene needs a specific name, number, date, place or concrete example from facts; explain numbers with a simple comparison/example. Connect scenes with spoken transitions ("But here is the twist…", "Now look at the table…", "That means…") and retention loops: tease the next answer before revealing it, without clickbait lies. Vary sentence starts; never repeat a phrase or fact. If language is Nepali + English mix, use natural Roman Nepali connectors sparingly ("hernu hos", "aba main kura", "sajilo bhasama") while keeping names/numbers clear; do not force every sentence. End with CTA style ${$('cta').value}, specific to this topic. BANNED filler: generic motivation, empty hype, "in conclusion", "delve", "furthermore", repeated points. Narration 16-38 words per scene. Also return 5 honest title options and thumbnailText 3-5 words. Choose visual that fits data: group-table for teams/groups, scenario-bars for win/points scenarios, route for qualification path, timeline for dates, chart-race for rankings, comparison for opponents/options, map for places, kinetic for hook/quote, chart/steps/diagram otherwise, lyrics only for song.
+JSON schema exactly: {"titles":["..."],"thumbnailText":"3-5 WORDS","scenes":[{"title":"short","role":"Hook","icon":"emoji","visual":"group-table","color":"#2563eb","duration":8,"data":[{"label":"Nepal","value":6}],"narration":"spoken text"}]}
 Data values must be real numbers from facts or clearly scenario values. ${extra}`;
 }
 async function aiGenerateScenes(a,extra=''){
@@ -319,7 +324,7 @@ function setScenes(list){
  scenes=list.map((s,i)=>normalizeScene(s,i)).filter(Boolean);
  if(!scenes.length)scenes=promptOnlyScenes(analysis||analyzePrompt());
  scene=Math.min(scene,Math.max(0,scenes.length-1));pausedAt=0;lastSpoken=-1;
- renderScenes();draw(0);makeMeta();
+ renderScenes();draw(0);makeMeta();if(!titleOptions.length)makeTitleOptions();renderTitles();renderQuality();updateTimeline(0);autosave();
 }
 function totalDuration(){return scenes.reduce((sum,s)=>sum+(+s.duration||estimateDur(s.narration)),0)}
 function sceneStart(i){return scenes.slice(0,i).reduce((sum,s)=>sum+(+s.duration||estimateDur(s.narration)),0)}
@@ -364,7 +369,7 @@ function renderScenes(){
    else if(f==='duration')scenes[i].duration=Math.max(3,Math.min(25,+inp.value||estimateDur(scenes[i].narration)));
    else scenes[i][f]=inp.value;
    if(f==='narration'&&document.activeElement!==el.querySelector('[data-f=duration]')){/* keep user duration */}
-   draw(currentProgress());makeMeta();
+   draw(currentProgress());makeMeta();renderQuality();autosave();
   }});
   el.querySelectorAll('[data-act]').forEach(btn=>btn.onclick=()=>{
    const act=btn.dataset.act;
@@ -374,10 +379,56 @@ function renderScenes(){
    if(act==='add')scenes.splice(i+1,0,normalizeScene({title:'New specific scene',narration:'Write the exact fact, story beat or lyric for this scene here.',visual:'kinetic',role:'New',data:[]},i+1));
    if(act==='up'&&i>0){[scenes[i-1],scenes[i]]=[scenes[i],scenes[i-1]];scene=i-1}
    if(act==='down'&&i<scenes.length-1){[scenes[i+1],scenes[i]]=[scenes[i],scenes[i+1]];scene=i+1}
-   renderScenes();draw(0);makeMeta();
+   renderScenes();draw(0);makeMeta();renderQuality();autosave();
   });
  });
 }
+
+function fmtTime(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function updateTimeline(el){const total=totalDuration();$('timeNow').textContent=fmtTime(el);$('timeTotal').textContent=fmtTime(total);if(document.activeElement!==$('scrubber'))$('scrubber').value=total?Math.round(el/total*1000):0}
+function makeTitleOptions(){
+ const a=analysis||analyzePrompt(),topic=a.topic.replace(/\s+/g,' '),nums=[...new Set((research.facts.join(' ')+' '+scenes.map(x=>x.narration).join(' ')).match(/\b\d+(?:\.\d+)?%?\b/g)||[])].slice(0,3);
+ const base=research.pack==='nepal-cricket-wc'?['Nepal World Cup: 3 Wins Needed?','Nepal Expected Group B Explained','Can Nepal Qualify for World Cup 2027?','Nepal Points Scenario: 6 Is Safe','Beat Jersey, Oman + One Upset']:
+ [topic,nums[0]?topic+': The '+nums[0]+' Everyone Misses':'The Simple Truth About '+topic,'What Nobody Tells You About '+topic,topic+' Explained Simply','Watch This Before You Decide: '+topic];
+ titleOptions=[...new Set(base.map(x=>clean(x).slice(0,78)))].slice(0,5);
+ if(!$('thumbnailText').value)$('thumbnailText').value=(research.pack==='nepal-cricket-wc'?'3 WINS NEEDED?':topic.split(/\s+/).slice(0,4).join(' ').toUpperCase()).slice(0,42);
+ return titleOptions;
+}
+function renderTitles(){$('titleOptions').innerHTML=titleOptions.map((t,i)=>`<input value="${esc(t)}" data-title="${i}" aria-label="Title option ${i+1}">`).join('');
+ document.querySelectorAll('[data-title]').forEach(inp=>inp.oninput=()=>{titleOptions[+inp.dataset.title]=inp.value;autosave()});}
+function wordsOf(t){return clean(t).toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w))}
+function qualityReport(){
+ const text=scenes.map(s=>s.narration).join(' '),allWords=text.split(/\s+/).filter(Boolean),sentences=text.split(/[.!?]+/).map(clean).filter(Boolean);
+ const factWords=new Set(wordsOf(research.facts.join(' '))),used=new Set(wordsOf(text));
+ const coverage=factWords.size?[...factWords].filter(w=>used.has(w)).length/factWords.size:0;
+ const starts=scenes.map(s=>wordsOf(s.narration).slice(0,3).join(' ')),dupStarts=starts.length-new Set(starts).size;
+ const sceneWords=scenes.map(s=>s.narration.split(/\s+/).filter(Boolean).length);
+ const avgSentence=sentences.length?allWords.length/sentences.length:99;
+ const numbers=(text.match(/\b\d+(?:\.\d+)?%?\b/g)||[]).length;
+ const hook=scenes[0]?scenes[0].narration:'';const hookOk=hook.split(/\s+/).length<=34&&(/\?|\d|wait|but|secret|mistake|already|never|only/i.test(hook));
+ const transitions=scenes.slice(1).filter(s=>/^(but|now|so|that means|here|look|next|then|aba|hernu|finally|wait)/i.test(s.narration)).length;
+ const ctaOk=/follow|subscribe|comment|share|next update|tell me/i.test(scenes.at(-1)?.narration||'')||$('cta').value==='none';
+ const checks=[
+  ['3-second hook',hookOk,hookOk?'Specific/short opening':'Start with question, number or surprise'],
+  ['Fact coverage',coverage>=.28,Math.round(coverage*100)+'% of fact keywords used'],
+  ['Specific numbers/examples',numbers>=Math.max(2,scenes.length/2),numbers+' numbers in narration'],
+  ['One idea per scene',sceneWords.every(w=>w<=46),'Longest scene '+Math.max(0,...sceneWords)+' words'],
+  ['Natural readability',avgSentence>=6&&avgSentence<=16,'Average sentence '+avgSentence.toFixed(1)+' words'],
+  ['No repetition',dupStarts===0,dupStarts?dupStarts+' repeated scene openings':'Scene openings vary'],
+  ['Transitions / retention',transitions>=Math.max(1,scenes.length-3),transitions+' connected scene openings'],
+  ['Clear ending CTA',ctaOk,ctaOk?'Ending asks next action':'Add follow/comment/share ending']];
+ const score=Math.round(checks.filter(x=>x[1]).length/checks.length*100);
+ return{score,checks,coverage,numbers,avgSentence};
+}
+function renderQuality(){if(!scenes.length)return;const q=qualityReport();
+ $('qualityBox').innerHTML=`<div class="score">${q.score}/100</div><div class="small">${q.score>=85?'Ready to record.':q.score>=65?'Good, fix red items for stronger retention.':'Needs work before recording.'}</div>`+q.checks.map(x=>`<div class="check ${x[1]?'ok':'bad'}">${x[1]?'✅':'⚠️'} <b>${esc(x[0])}</b> — ${esc(x[2])}</div>`).join('');}
+const settingIds=['prompt','mode','category','audience','language','duration','style','format','goal','cta','hookStyle','tone','genre','tempo','volume','aiModel','useAI','autoResearch','voice','music','captions','rate','pitch','thumbnailText'];
+function projectData(){return{version:1,savedAt:new Date().toISOString(),settings:Object.fromEntries(settingIds.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),research,scenes,titleOptions}}
+function autosave(){if(restoring||!scenes.length)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('explainerStudioProject',JSON.stringify(projectData()));$('autosaveStatus').textContent='Autosaved '+new Date().toLocaleTimeString()+' in this browser.'}catch(e){$('autosaveStatus').textContent='Autosave unavailable: '+e.message}},350)}
+function applyProject(data){if(!data||!Array.isArray(data.scenes))throw new Error('Invalid project JSON');restoring=true;
+ Object.entries(data.settings||{}).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!v;else el.value=v});
+ research=data.research||research;titleOptions=data.titleOptions||[];analyzePrompt();renderResearch();$('format').onchange&&$('format').onchange();
+ setScenes(data.scenes);restoring=false;autosave();}
 
 function makeMeta(){$('meta').textContent=scenes.length+' scenes • actual '+totalDuration().toFixed(0)+' seconds (target '+$('duration').value+'s, adjusts to content) • '+(analysis?analysis.mode+' / '+analysis.category+' • ':'')+$('style').selectedOptions[0].text+' • '+$('format').selectedOptions[0].text+' • Music: '+currentGenre()+(lastAI?' • AI: '+lastAI:'')}
 function wrap(text,x,y,maxW,lh,maxLines=4){let words=String(text).split(/\s+/),lines=[],line='';for(let w of words){let t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return Math.min(lines.length,maxLines)}
@@ -568,8 +619,10 @@ function chooseVoice(){
 function speak(){
  if(!$('voice').checked||lastSpoken===scene||!window.speechSynthesis)return;lastSpoken=scene;speechSynthesis.cancel();
  let text=scenes[scene].narration.replace(/\n/g,' ');
- let u=new SpeechSynthesisUtterance(text);let v=chooseVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=$('language').value==='en'?'en-US':'en-IN';
- u.rate=+$('rate').value;u.pitch=+$('pitch').value;speechSynthesis.speak(u);
+ // Speak sentence-by-sentence: browser TTS sounds far more natural with real pauses.
+ text.split(/(?<=[.!?])\s+/).map(clean).filter(Boolean).forEach((part,idx)=>{
+  let u=new SpeechSynthesisUtterance(part);let v=chooseVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=$('language').value==='en'?'en-US':'en-IN';
+  u.rate=Math.max(.65,Math.min(1.45,+$('rate').value*(/\?$/.test(part)?.96:1)));u.pitch=+$('pitch').value+(idx%2?.015:-.01);speechSynthesis.speak(u)});
 }
 function applyTone(){let t=tones[$('tone').value]||tones.teacher;$('rate').value=t.rate;$('pitch').value=t.pitch;syncLabels()}
 function syncLabels(){$('rateVal').textContent='('+(+$('rate').value).toFixed(2)+'x)';$('pitchVal').textContent='('+(+$('pitch').value).toFixed(2)+')';$('tempoVal').textContent='('+$('tempo').value+' BPM)'}
@@ -597,7 +650,7 @@ function ensureAudio(){
  if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.connect(audio.destination);
   let len=audio.sampleRate*1;noiseBuf=audio.createBuffer(1,len,audio.sampleRate);let d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
  if(audio.state==='suspended')audio.resume();
- master.gain.value=muted?0:+$('volume').value*.5;
+ master.gain.value=muted?0:+$('volume').value*(playing&&$('voice').checked?.22:.5);
  return audio;
 }
 function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
@@ -667,19 +720,19 @@ function loop(){
  if(el>=total){pause(true);scene=scenes.length-1;renderScenes();draw(1);$('status').textContent='Finished. Record again or download script.';if(recorder&&recorder.state==='recording')recorder.stop();return}
  const cur=sceneAtTime(el);
  if(cur.i!==scene){scene=cur.i;renderScenes();speak()}
- draw(cur.prog);raf=requestAnimationFrame(loop);
+ draw(cur.prog);updateTimeline(el);raf=requestAnimationFrame(loop);
 }
 function play(){if(!scenes.length)generate();stopMusic();playing=true;startAt=performance.now()-pausedAt*1000;lastSpoken=-1;speak();startMusic();cancelAnimationFrame(raf);loop();$('status').textContent='Playing… '+(analysis&&analysis.mode==='song'?'🎵 Karaoke song mode':'')}
 function pause(done=false){if(playing)pausedAt=done?0:(performance.now()-startAt)/1000;playing=false;cancelAnimationFrame(raf);if(window.speechSynthesis)speechSynthesis.cancel();stopMusic();draw(currentProgress())}
 async function generate(extra=''){
- if(aiBusy)return;pause();
+ if(aiBusy)return;pause();titleOptions=[];$('thumbnailText').value='';
  let a=analyzePrompt();
  if(a.mode!=='song'&&a.mode!=='story'&&$('autoResearch').checked){
   $('status').textContent='🔎 Researching facts first…';
   try{await researchPrompt(false)}catch(e){}
   readEditedFacts();
  }
- if(a.category==='kids'&&$('style').value!=='kids')$('style').value='kids';
+ if(a.category==='kids')$('style').value='kids'; if(a.category==='sports'&&$('style').value==='vox'){$('style').value='sports';if($('tone').value==='teacher'){$('tone').value='sports';applyTone()}} if(a.category==='nepse'&&$('style').value==='vox')$('style').value='nepse';
  if(a.mode==='song'&&$('tone').value==='teacher'){$('tone').value=a.category==='kids'?'kids':'singer';applyTone()}
  if($('genre').value==='auto')$('tempo').value=(genres[currentGenre()]||genres.pop).bpm;
  syncLabels();
@@ -717,15 +770,25 @@ $('previewMusic').onclick=()=>{
  analysis=analysis||analyzePrompt();$('music').checked=true;previewing=true;$('previewMusic').textContent='⏹ Stop preview';startMusic();previewing=true;$('previewMusic').textContent='⏹ Stop preview';
  setTimeout(()=>{if(previewing&&!playing)stopMusic()},12000);
 };
-window.__studioTest={matchPack,nepalCricketScenes,knowledgePacks,parseAIScenes,normalizeScene,factScenes,totalDuration,getResearch:()=>research,getScenes:()=>scenes};
+window.__studioTest={matchPack,nepalCricketScenes,knowledgePacks,parseAIScenes,normalizeScene,factScenes,totalDuration,qualityReport,makeTitleOptions,projectData,aiScriptPrompt,getResearch:()=>research,getScenes:()=>scenes};
 function scriptText(){
- const lines=[$('prompt').value,'','Facts used:',...research.facts.map(f=>'- '+f),'','Sources:',...research.sources.map(x=>'- '+x.title+': '+x.url),'',
+ const q=qualityReport();const lines=[$('prompt').value,'','Title options:',...titleOptions.map(t=>'- '+t),'Thumbnail: '+$('thumbnailText').value,'Quality score: '+q.score+'/100','','Facts used:',...research.facts.map(f=>'- '+f),'','Sources:',...research.sources.map(x=>'- '+x.title+': '+x.url),'',
  'Mode: '+(analysis?analysis.mode:'')+' | Category: '+(analysis?analysis.category:'')+' | Tone: '+$('tone').value+' | Music: '+currentGenre()+' | Actual duration: '+totalDuration().toFixed(0)+'s'+(lastAI?' | AI model: '+lastAI:''),''];
  scenes.forEach((sc,i)=>{lines.push('Scene '+(i+1)+' ('+(sc.role||'')+' / '+sc.visual+' / '+(+sc.duration).toFixed(1)+'s): '+sc.title);
   if(sc.data&&sc.data.length)lines.push('Data: '+sc.data.map(d=>d.label+' = '+d.value).join('; '));
   lines.push(sc.narration,'')});
  return lines.join('\n');
 }
+
+$('scrubber').oninput=e=>{pause();const el=totalDuration()*e.target.value/1000;pausedAt=el;const cur=sceneAtTime(el);scene=cur.i;lastSpoken=-1;renderScenes();draw(cur.prog);updateTimeline(el)};
+$('regenTitles').onclick=()=>{titleOptions=[];$('thumbnailText').value='';makeTitleOptions();renderTitles();autosave()};
+$('copyTitles').onclick=async()=>{await navigator.clipboard.writeText(titleOptions.join('\n')+'\nThumbnail: '+$('thumbnailText').value);$('status').textContent='Titles copied.'};
+$('thumbnailText').oninput=autosave;
+settingIds.forEach(id=>{const el=$(id);if(el&&id!=='thumbnailText')el.addEventListener('change',autosave)});
+$('exportJson').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}));a.download='explainer-project.json';a.click()};
+$('importJsonBtn').onclick=()=>$('importJson').click();
+$('importJson').onchange=async e=>{try{applyProject(JSON.parse(await e.target.files[0].text()));$('status').textContent='Project imported.'}catch(err){$('status').textContent='Import failed: '+err.message}};
+$('newProject').onclick=()=>{localStorage.removeItem('explainerStudioProject');titleOptions=[];$('thumbnailText').value='';$('status').textContent='Saved project cleared. Current scenes remain until you generate.'};
 $('scriptDl').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scriptText()],{type:'text/plain'}));a.download=analysis&&analysis.mode==='song'?'song-lyrics.txt':'explainer-script.txt';a.click()};
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(scriptText());$('status').textContent='Script / lyrics copied.'};
 $('record').onclick=()=>{
@@ -741,7 +804,7 @@ $('record').onclick=()=>{
 };
 applyTone();
 // Initial preview from verified Nepal pack only; AI runs when user clicks Generate (no surprise API call on load).
-(function init(){const a=analyzePrompt();const pack=matchPack(a.prompt);if(pack){research={facts:pack.facts.slice(),sources:pack.sources.slice(),pack:pack.id,warning:'Groups are expected from seeding, not officially announced yet.',query:a.prompt,at:'verified pack '+pack.updated};renderResearch()}
+(function init(){try{const saved=JSON.parse(localStorage.getItem('explainerStudioProject')||'null');if(saved&&saved.scenes&&saved.scenes.length){applyProject(saved);$('status').textContent='Restored autosaved project. Generate for a fresh AI script.';return}}catch(e){} const a=analyzePrompt();const pack=matchPack(a.prompt);if(pack){research={facts:pack.facts.slice(),sources:pack.sources.slice(),pack:pack.id,warning:'Groups are expected from seeding, not officially announced yet.',query:a.prompt,at:'verified pack '+pack.updated};renderResearch()}
  setScenes(factScenes(a)||promptOnlyScenes(a));
  $('status').textContent='Preview uses researched facts only. Click Generate for PrazBot AI dynamic script.';})();
 setInterval(()=>{if(!playing)draw(currentProgress())},500);
