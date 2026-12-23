@@ -283,6 +283,64 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 .bk-meta a{display:inline-block;padding:6px 2px}
 @media(max-width:700px){.bk-kids,.bk-tools{grid-template-columns:1fr}.bk-thumb{max-height:320px;object-position:center 30%}.bk-actions a,.bk-actions button{flex:1 1 150px;text-align:center}.bk-kids{padding:16px}.bk-panel{padding:14px}}
 @media(prefers-reduced-motion:reduce){#breaktime *{animation:none!important;transition:none!important}}
+
+/* Break Time redesign: attractive, usable, mobile-first (visual only) */
+#breaktime{background:radial-gradient(900px 420px at 12% -5%,#dc143c55,transparent 60%),radial-gradient(900px 460px at 92% 0%,#5b479b66,transparent 62%),radial-gradient(700px 500px at 50% 110%,#f5b7002b,transparent 60%),linear-gradient(180deg,#081c52,#061a4a 45%,#041233);color:#fff}
+#breaktime .bk-hero{text-align:center;border:0;margin-bottom:26px;padding:6px 0 0}
+#breaktime .bk-hero .bk-kicker{display:inline-block;padding:5px 14px;border:1px solid #f5b70088;border-radius:999px;background:#f5b7001a}
+#breaktime .bk-hero h2{font-size:clamp(42px,7vw,68px);line-height:1.02;margin:12px 0 8px;letter-spacing:-.02em}
+#breaktime .bk-hero h2 em{font-style:normal;background:linear-gradient(92deg,#ffd34d,#ff7a59,#ff4d7e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#breaktime .bk-hero p{color:#dbe4ff;font-size:clamp(18px,2.4vw,22px);font-weight:600}
+.bk-hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.bk-hero-chips span{padding:7px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff33;font-weight:700;font-size:15px}
+#breaktime .bk-kids{position:relative;overflow:hidden;border:1px solid #f5b70099;border-radius:24px;padding:clamp(18px,3.5vw,32px);background:linear-gradient(120deg,#dc143c4d,#7b2d8b40 55%,#f5b70033),#0a2566;box-shadow:0 24px 50px #0007}
+#breaktime .bk-kids h3{font-size:clamp(30px,5vw,46px);line-height:1.05}
+#breaktime .bk-kids p{font-size:18px;max-width:52ch}
+#breaktime .bk-thumb{border-radius:20px;border:2px solid #ffffff55;box-shadow:0 18px 36px #0008;max-height:340px}
+#breaktime .bk-actions a,#breaktime .bk-actions button{transition:transform .15s,background .15s,border-color .15s}
+#breaktime .bk-actions a:hover,#breaktime .bk-actions button:hover{transform:translateY(-2px);border-color:#fff}
+#breaktime .bk-actions .primary{box-shadow:0 10px 24px #dc143c66}
+#breaktime .bk-panel{border-radius:20px;background:linear-gradient(160deg,#ffffff17,#ffffff08);border-color:#ffffff33;box-shadow:0 14px 30px #0005;padding:18px}
+#breaktime .bk-panel h3{display:flex;align-items:center;gap:10px;font-size:21px}
+#breaktime .bk-panel h3::before{content:"";width:10px;height:22px;border-radius:99px;background:linear-gradient(180deg,#ffd34d,#dc143c);flex:none}
+#breaktime .bk-search-panel{position:sticky;top:64px;z-index:6;background:linear-gradient(160deg,#122a6bee,#0a1f5cee);backdrop-filter:blur(10px)}
+#breaktime .bk-search input,#breaktime .bk-search select{min-height:50px;border-radius:14px;border-color:#ffffff44;background:#041233cc;font-size:17px}
+#breaktime .bk-search input::placeholder{color:#aebadd}
+#breaktime:has(#bkBrowse:not([hidden])) .bk-dir-head{display:none}
+.bk-dir-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 14px}
+.bk-dir-head h3{margin:0;font-size:clamp(24px,3.5vw,32px)}
+.bk-dir-head span{color:#c9d2ec;font-size:15px;font-weight:600}
+#breaktime .bk-directory{gap:14px}
+#breaktime .bk-entry{position:relative;flex-direction:column;align-items:flex-start;gap:12px;min-height:148px;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff30;box-shadow:0 12px 26px #0005;transition:transform .16s,border-color .16s,background .16s}
+#breaktime .bk-entry::after{content:"→";position:absolute;top:14px;right:16px;font-size:20px;font-weight:800;color:#ffffff99}
+#breaktime .bk-entry:hover{transform:translateY(-4px);border-color:var(--acc,#ffd34d);background:linear-gradient(160deg,#ffffff2b,#ffffff10)}
+#breaktime .bk-entry:active{transform:scale(.98)}
+#breaktime .bk-entry>span{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-size:27px;color:#fff;background:linear-gradient(145deg,var(--acc,#5b479b),#00000055);box-shadow:0 10px 20px #0006}
+#breaktime .bk-entry strong{font-size:20px}
+#breaktime .bk-entry small{color:#d3dcf7;font-size:14px;margin-top:3px}
+#breaktime .bk-entry:nth-child(1){--acc:#ff4d5e}#breaktime .bk-entry:nth-child(2){--acc:#3b82f6}#breaktime .bk-entry:nth-child(3){--acc:#a855f7}#breaktime .bk-entry:nth-child(4){--acc:#f59e0b}#breaktime .bk-entry:nth-child(5){--acc:#22c55e}#breaktime .bk-entry:nth-child(6){--acc:#06b6d4}#breaktime .bk-entry:nth-child(7){--acc:#ec4899}#breaktime .bk-entry:nth-child(8){--acc:#eab308}
+#breaktime .bk-back{border-radius:999px;background:#ffffff14;border-color:#ffffff44;color:#fff;font-weight:800;padding:10px 18px}
+#breaktime #bkHeading{font-size:clamp(28px,4.5vw,40px);margin:16px 0 4px}
+#breaktime .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:999px;padding:5px;background:#ffffff17;border:1px solid #ffffff2e}
+#breaktime .seg::-webkit-scrollbar{display:none}
+#breaktime .seg button{flex:1 0 auto;border-radius:999px;padding:8px 18px}
+#breaktime .seg button[aria-pressed=true]{background:linear-gradient(92deg,#ffd34d,#ff8a3d);color:#1a1200;box-shadow:0 6px 16px #f5b70055}
+#breaktime .bk-player{border-radius:22px;border-color:#ffffff44;box-shadow:0 24px 50px #0009}
+#breaktime .bk-card{border-radius:18px;background:linear-gradient(160deg,#ffffff1a,#ffffff07);border-color:#ffffff30;padding:14px 16px;min-height:72px;transition:transform .15s,border-color .15s}
+#breaktime .bk-card:hover{transform:translateY(-3px)}
+#breaktime .bk-card .av{width:46px;height:46px;background:linear-gradient(145deg,#7c5cff,#dc143c);box-shadow:0 8px 16px #0006}
+#breaktime .bk-chips button{border-color:#ffffff44;background:#ffffff12;padding:8px 16px}
+#breaktime .bk-chips button:hover{border-color:#ffd34d}
+#breaktime .bk-reel{border-radius:20px;border-color:#ffffff33;box-shadow:0 14px 28px #0007;transition:transform .16s,border-color .16s}
+#breaktime .bk-reel:hover{transform:translateY(-4px);border-color:#ffd34d}
+#breaktime .bk-paste{border-radius:20px;background:linear-gradient(160deg,#ffffff17,#ffffff08);border:1px solid #ffffff30;box-shadow:0 14px 30px #0005;padding:20px}
+#breaktime .bk-paste input{min-height:50px;border-radius:14px;border-color:#ffffff44;background:#041233cc}
+#breaktime .bk-paste button{min-height:50px;border-radius:14px;padding:10px 20px}
+#breaktime .bk-note{text-align:center;color:#aebadd}
+@media(max-width:800px){#breaktime .bk-entry{min-height:132px;padding:15px}#breaktime .bk-entry>span{width:48px;height:48px;font-size:24px;border-radius:14px}#breaktime .bk-search-panel{top:8px}}
+@media(max-width:700px){#breaktime .bk-kids{gap:18px}#breaktime .bk-thumb{aspect-ratio:16/11;max-height:280px;object-position:center 25%}#breaktime .bk-actions .primary{flex:1 1 100%}#breaktime .bk-panel{padding:16px}.bk-dir-head span{display:none}}
+@media(max-width:350px){#breaktime .bk-directory{grid-template-columns:repeat(2,minmax(0,1fr))}#breaktime .bk-entry strong{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#breaktime *{animation:none!important;transition:none!important}#breaktime .bk-entry:hover,#breaktime .bk-card:hover,#breaktime .bk-reel:hover,#breaktime .bk-actions a:hover{transform:none}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
@@ -427,7 +485,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 
 <section class="band brk" id="breaktime"><div class="wrap">
-  <div class="bk-hero"><h2>Break Time</h2><p>Relax. Watch. Play. Enjoy.</p></div>
+  <div class="bk-hero"><span class="bk-kicker">Watch • Play • Enjoy</span><h2>Break <em>Time</em></h2><p>Relax. Watch. Play. Enjoy.</p><div class="bk-hero-chips" aria-hidden="true"><span>◉ Live TV</span><span>▯ Shorts</span><span>🏆 Cricket</span><span>⭐ Kids Hero Team</span><span>🎮 Games</span></div></div>
   <div class="bk-engage" id="bkEngage">
     <article class="bk-kids" aria-labelledby="bkKidsTitle">
       <div><span class="bk-kicker">Featured • Kids & Family</span><h3 id="bkKidsTitle">Kids Hero Team</h3>
@@ -435,7 +493,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
       <div class="bk-actions"><button type="button" class="primary" id="bkKidsWatch">▶ Watch Complete Movie</button><a class="gold" href="https://www.youtube.com/@KidsHeroTeam?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a><a href="https://www.youtube.com/@KidsHeroTeam" target="_blank" rel="noopener">@KidsHeroTeam</a></div></div>
       <img class="bk-thumb" loading="lazy" decoding="async" width="405" height="720" alt="Kids Hero Team Complete Movie thumbnail" src="https://i.ytimg.com/vi/1ZfWgweHSyI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/1ZfWgweHSyI/hqdefault.jpg'">
     </article>
-    <div class="bk-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="kids">Kids</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" class="bk-searchmsg" role="status"></p><div class="bk-actions"><button type="button" id="bkClearSearch" hidden>Clear search</button></div></div>
+    <div class="bk-panel bk-search-panel"><h3>Find something fast</h3><div class="bk-search"><input id="bkSearch" type="search" placeholder="Search channels, categories, videos…" aria-label="Search Break Time"><select id="bkFilter" aria-label="Filter Break Time"><option value="">All</option><option value="live">Live</option><option value="nepali">Nepali</option><option value="kids">Kids</option><option value="cricket">Cricket</option><option value="music">Music</option><option value="shorts">Shorts</option><option value="games">Games</option></select></div><p id="bkSearchMsg" class="bk-searchmsg" role="status"></p><div class="bk-actions"><button type="button" id="bkClearSearch" hidden>Clear search</button></div></div>
     <div class="bk-tools">
       <div class="bk-panel"><div class="bk-panel-head"><h3>Continue watching</h3><button type="button" class="bk-clear" id="bkClearContinue" hidden>Clear</button></div><div class="bk-mini" id="bkContinue"><p>Videos you play will appear here on this device.</p></div></div>
       <div class="bk-panel"><div class="bk-panel-head"><h3>Favorites</h3><button type="button" class="bk-clear" id="bkClearFavorites" hidden>Clear</button></div><div class="bk-mini" id="bkFavorites"><p>Tap Favorite while watching to save it here.</p></div></div>
@@ -443,7 +501,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
       <div class="bk-panel"><h3>Quick poll</h3><p>What should we feature next?</p><div class="bk-poll" id="bkPoll"><button type="button" aria-pressed="false" data-vote="Kids Hero Team">Kids Hero Team</button><button type="button" aria-pressed="false" data-vote="Nepal Cricket">Nepal Cricket</button><button type="button" aria-pressed="false" data-vote="Nepali Music">Nepali Music</button><button type="button" aria-pressed="false" data-vote="Live TV">Live TV</button></div><p id="bkPollMsg" role="status"></p></div>
     </div>
   </div>
-<div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live" data-search="live tv channels streaming now"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Owner-curated live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news" data-search="nepali nepal television kantipur news"><span aria-hidden="true">▤</span><div><strong>News &amp; TV</strong><small>Kantipur TV HD · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="music" data-search="music songs lofi relax"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Lofi Girl · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="latest" data-search="entertainment latest videos nasa space kids hero team family"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest from 6 channels + Kids Hero Team</small></div></button><button type="button" class="bk-entry" data-bk-category="sports" data-search="sports cricket football live scores icc"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>3 cricket channels + live scores</small></div></button><button type="button" class="bk-entry" data-bk-category="games" data-search="games gully cricket play"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>2 games: Normal &amp; 3D</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts" data-search="shorts quick reels swipe"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Trending topics + your Liked</small></div></button><button type="button" class="bk-entry" data-bk-category="mine" data-search="my list saved videos favorites"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
+<div class="bk-dir-head"><h3>Browse categories</h3><span>Tap a card to start</span></div><div id="bkDirectory" class="bk-directory"><button type="button" class="bk-entry" data-bk-category="live" data-search="live tv channels streaming now"><span aria-hidden="true">◉</span><div><strong>Live TV</strong><small>Owner-curated live channels</small></div></button><button type="button" class="bk-entry" data-bk-category="news" data-search="nepali nepal television kantipur news"><span aria-hidden="true">▤</span><div><strong>News &amp; TV</strong><small>Kantipur TV HD · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="music" data-search="music songs lofi relax"><span aria-hidden="true">♫</span><div><strong>Music</strong><small>Lofi Girl · live &amp; latest</small></div></button><button type="button" class="bk-entry" data-bk-category="latest" data-search="entertainment latest videos nasa space kids hero team family"><span aria-hidden="true">▶</span><div><strong>Entertainment</strong><small>Latest from 6 channels + Kids Hero Team</small></div></button><button type="button" class="bk-entry" data-bk-category="sports" data-search="sports cricket football live scores icc"><span aria-hidden="true">🏆</span><div><strong>Sports</strong><small>3 cricket channels + live scores</small></div></button><button type="button" class="bk-entry" data-bk-category="games" data-search="games gully cricket play"><span aria-hidden="true">🎮</span><div><strong>Games</strong><small>2 games: Normal &amp; 3D</small></div></button><button type="button" class="bk-entry" data-bk-category="shorts" data-search="shorts quick reels swipe"><span aria-hidden="true">▯</span><div><strong>Shorts</strong><small>Trending topics + your Liked</small></div></button><button type="button" class="bk-entry" data-bk-category="mine" data-search="my list saved videos favorites"><span aria-hidden="true">☆</span><div><strong>My List</strong><small>Shared saved videos</small></div></button></div><div id="bkBrowse" hidden><button type="button" class="bk-back" id="bkBack">← Back to categories</button><h3 id="bkHeading" tabindex="-1">Watch</h3><p id="bkDescription" class="bk-description"></p><div id="bkSpecial" class="bk-special" hidden></div><div class="seg" role="group" aria-label="What to watch" id="bkTabs">
     <button type="button" data-k="live" aria-pressed="true">Live now</button>
     <button type="button" data-k="latest" aria-pressed="false">Latest videos</button>
     <button type="button" data-k="shorts" aria-pressed="false">Shorts</button>
