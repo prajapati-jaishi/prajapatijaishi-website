@@ -26,6 +26,7 @@ select{min-height:44px;padding:6px 10px;max-width:100%}
 select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066}
 .bar .grow{flex:1}
 .iconbtn{font:inherit;display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px;font-size:15px;font-weight:600;gap:6px;grid-auto-flow:column}
+.iconbtn[hidden]{display:none}
 .iconbtn:hover{border-color:var(--red)}
 .iconbtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .picks{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -93,14 +94,16 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .panel{display:block}.panel[hidden]{display:none}.panel textarea{width:100%;min-height:76px;padding:10px}.panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .smallbtn{font:inherit;font-size:14px;font-weight:650;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .smallbtn:hover,.smallbtn[aria-pressed=true]{border-color:var(--red);color:var(--red)}
-#routeInfo{width:100%;font-size:14px;color:var(--soft)}#routeInfo b{color:var(--ink)}
+#routeInfo:empty{display:none}#routeInfo{width:100%;font-size:14px;color:var(--soft)}#routeInfo b{color:var(--ink)}
 .acts{flex-wrap:wrap}.follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.follow button{font:inherit;font-size:14px;min-height:36px;padding:3px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .codewrap{position:relative}.codebar{display:flex;justify-content:space-between;gap:8px;background:#0b245c;color:#dbe6ff;border-radius:10px 10px 0 0;padding:5px 10px;font-size:13px}.codebar button{background:none;border:0;color:#fff;cursor:pointer;font:inherit}.bubble .codewrap pre{border-radius:0 0 10px 10px;margin:0 0 .6em}
 .bubble blockquote{border-left:4px solid var(--gold);margin:.5em 0;padding:.2em .8em;color:var(--soft)}.bubble hr{border:0;border-top:1px solid var(--line)}
 .starred{outline:2px solid #f5b70088}.msg.user .acts button{background:#ffffff22;color:#fff;border-color:#ffffff55}
-.preset{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:72px}}
-@media(max-width:640px){.bar .grow{display:none}.bar{padding:10px 12px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
+.toolsbar[hidden],.preset[hidden]{display:none}
+.preset{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}.preset button{flex:none}
+.acts details[open]{display:contents}.acts summary{list-style:none;font-size:13px;min-height:34px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer;display:inline-flex;align-items:center}.acts summary::-webkit-details-marker{display:none}.acts .more{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:96px}}
+@media(max-width:640px){.bar{padding:10px 12px;gap:6px;flex-wrap:nowrap}.bar .iconbtn{padding:0 8px;white-space:nowrap}.composer{gap:6px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazbot/"><link rel="stylesheet" href="/css/site-menu.css?v=1"></head>
@@ -109,7 +112,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 
 <section class="band head"><div class="wrap" style="max-width:1180px">
   <h1><span class="bot" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="#fff"/><circle cx="14.5" cy="13" r="1.6" fill="#fff"/><path d="M12 7V4M10 4h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>PrazBot</h1>
-  <p>One fast PrazBot Agent with conversation context. It uses PrazBot’s own unified AI engines — not Muse/Mate, which cannot be embedded here without separate API access and a key.</p>
+  <p>Free AI chat and pictures</p>
 </div></section>
 
 <main class="shell">
@@ -122,23 +125,23 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <label class="sr" for="model">Model</label>
     <select id="model" aria-label="Internal engine" hidden></select>
     <label class="sr" for="imodel">Image model</label>
-    <select id="imodel" aria-label="Internal image engine" hidden></select><span class="agentstatus" title="Unified agent ready"><span class="pulse"></span><b>PrazBot Agent</b></span>
+    <select id="imodel" aria-label="Internal image engine" hidden></select>
     <span class="grow"></span>
-    <button type="button" class="iconbtn" id="speakToggle" aria-pressed="false" title="Read replies aloud">🔊<span class="sr">Read replies aloud</span></button>
-    <button type="button" class="iconbtn" id="continueChat" title="Continue this conversation with context">↩ Continue</button><button type="button" class="iconbtn" id="newChat" title="Start a new chat; profile memory stays">＋ New chat</button>
+    <button type="button" class="iconbtn" id="newChat" title="Start a new chat; profile memory stays">＋ New</button>
+    <button type="button" class="iconbtn" id="optionsBtn" aria-expanded="false" aria-controls="optionsPanel">⚙ Options<span id="optionsOn" hidden> •<span class="sr"> changed</span></span></button>
   </div>
   <div class="picks" id="picks" hidden>
     <div class="tools"><span id="pickCount"></span><button type="button" data-pick="all">Select all</button><button type="button" data-pick="5">Fastest 5</button><button type="button" data-pick="none">Clear</button></div>
   </div>
 
-  <div class="toolsbar" aria-label="Advanced tools">
+  <div class="toolsbar" id="optionsPanel" role="group" aria-label="Options" hidden>
     <label class="sr" for="smartMode">Smart mode</label><select id="smartMode" title="Smart mode">
       <option value="auto">✨ Smart auto</option><option value="research">🔎 Research</option><option value="explain">🎓 Explain</option><option value="code">💻 Code</option><option value="write">✍️ Write</option><option value="translate">🌐 Translate</option><option value="math">➗ Math</option><option value="plan">🗓️ Plan</option><option value="business">💼 Business</option><option value="kids">🧒 Kids learning</option>
     </select>
     <label class="sr" for="lang">Language</label><select id="lang" title="Answer language"><option value="auto">Language: Auto</option><option value="English">English</option><option value="Nepali (Devanagari)">नेपाली</option><option value="Roman Nepali + English mix">Roman Nepali mix</option><option value="Hindi">Hindi</option></select>
     <label class="sr" for="lengthSel">Answer length</label><select id="lengthSel" title="Answer length"><option value="short">Short</option><option value="balanced" selected>Balanced</option><option value="detailed">Detailed</option><option value="deep">Deep research</option></select>
     <button type="button" class="smallbtn" id="enhanceBtn" title="Improve my prompt with AI">✨ Enhance prompt</button>
-    <button type="button" class="smallbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file">📎 File</button>
+    <button type="button" class="smallbtn" id="speakToggle" aria-pressed="false">🔊 Read replies aloud</button>
     <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.xml,.log,text/*">
     <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">🧠 Memory</button><button type="button" class="smallbtn" id="hfBtn" aria-expanded="false">🤗 Hugging Face</button>
     <button type="button" class="smallbtn" id="starFilter" aria-pressed="false">⭐ Starred</button>
@@ -146,12 +149,10 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <button type="button" class="smallbtn" id="exportBtn">⬇ Export</button>
     <button type="button" class="smallbtn" id="importBtn">⬆ Import</button>
     <input type="file" id="importInput" hidden accept=".json,application/json">
-    <div class="preset" id="imagePresets" hidden><span style="align-self:center;color:var(--soft)">Style:</span></div>
-    <div id="routeInfo" role="status">⚡ Agent ready — instant response, internal fast-lane routing, cache and Hugging Face tools combined.</div>
-    <div class="contextmeter" id="contextMeter" role="status" aria-live="polite"></div>
-    <div class="modelnote">Model note: PrazBot uses its own unified engines. Muse/Mate is a separate assistant and is not embedded in this website without API access/a key, so PrazBot will not pretend to be Muse.</div>
+    <div id="routeInfo" role="status"></div>
   </div>
   <div class="panel" id="memoryPanel" hidden>
+    <div class="contextmeter" id="contextMeter" role="status" aria-live="polite"></div>
     <b>Context & memory</b> <span style="color:var(--soft)">Saved only in this browser and sent with each chat request: profile memory + rolling summary of older messages + the last 16 messages.</span>
     <label for="profileText"><b>Your profile / preferences</b> <span style="color:var(--soft)">Kept across New chat</span></label>
     <textarea id="profileText" placeholder="Example: I am Prajapati, Nepali, prefer short practical Roman Nepali + English answers, working on Kids Hero Team and NEPSE…"></textarea>
@@ -165,23 +166,23 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <div class="row" id="hfChips"></div><div id="hfStatus" role="status" style="color:var(--soft);margin-top:8px">Try a category or search.</div><div class="hfgrid" id="hfResults"></div>
     <p style="color:var(--soft);font-size:14px">Direct HF inference needs a server-side token, so no key is exposed in your browser. Use discovered Spaces, or PrazBot’s built-in image/voice through its secure worker.</p>
   </div>
+  <div class="preset" id="imagePresets" role="group" aria-label="Picture style" hidden></div>
   <p class="notice" id="notice" hidden></p>
   <div id="log" aria-live="polite"></div>
   <form class="composer" id="form">
+    <button type="button" class="iconbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file">📎<span class="sr">Attach a file</span></button>
     <button type="button" class="iconbtn" id="mic" aria-pressed="false" title="Speak your question" hidden>🎤<span class="sr">Speak your question</span></button>
     <label class="sr" for="q">Message</label>
-    <textarea id="q" rows="1" placeholder="Ask PrazBot anything…" maxlength="12000"></textarea>
+    <textarea id="q" rows="1" placeholder="Ask me…" maxlength="12000"></textarea>
     <button class="btn red send" id="send" type="submit">Send</button>
   </form>
 </div>
 </main>
 
 <section class="info" aria-label="About PrazBot">
-  <div><h3>One agent, instant start</h3><p>PrazBot replies immediately, races internal engines in the background, cancels slow lanes, and caches repeat answers. No model picker, no waiting room.</p></div>
-  <div><h3>Why it was slow</h3><p>The free API returns the full answer at once, not word-by-word. Some engines queue or hang, and old compare/merge waited for every answer. The agent now uses staggered racing, timeouts and cache.</p></div>
-  <div><h3>Pictures and voice</h3><p>Make an image from a description, speak your question with the mic, and turn on 🔊 to hear replies.</p></div>
-  <div><h3>Context that follows you</h3><p>Each request includes your editable profile, a rolling summary of older messages, and the last 16 messages, so follow-ups like “make it shorter” or “what about Nepal?” keep the topic. New chat clears the conversation summary; profile memory stays until you clear it.</p></div><div><h3>Private and free</h3><p>No sign-up. Chat history and memory are saved in this browser; messages are sent to PrazBot’s AI engines to answer. Don't share passwords or personal details.</p></div>
-  <div><h3>Smart tools</h3><p>Research, code, translate, math, planning, prompt enhancer, file analysis, memory summary, starred answers, search, export and fact-check.</p></div><div><h3>Hugging Face inside</h3><p>Search live Hugging Face Models and Spaces for image, voice, translation and video tools without leaving PrazBot.</p></div>
+  <div><h3>Pictures and voice</h3><p>Tap Image to make a picture, or use the mic to speak your question.</p></div>
+  <div><h3>More tools</h3><p>Options has language, answer length, memory, search, export and Hugging Face.</p></div>
+  <div><h3>Private and free</h3><p>Chat history and memory are saved in this browser; messages are sent to PrazBot’s AI engines to answer. Don't share passwords or personal details.</p></div>
 </section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
@@ -275,7 +276,7 @@ function md(src) {
 function save() { store.set('history', history.slice(-80)); store.set('view', view.slice(-80)); store.set('memorySummary',memorySummary); store.set('profileMemory',profileMemory); store.set('rollingSummaryHash',rollingSummaryHash); updateContextMeter(); }
 function scroll() { log.scrollTop = log.scrollHeight; }
 function acts(text, v) {
-  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">🔊 Listen</button><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
+  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">🔊 Listen</button><details><summary>More</summary><div class="more"><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div></details></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
 }
 function lastUserText(){ const u=[...view].reverse().find(v=>v.type==='user'); return u?u.text:''; }
 function followUps(){
@@ -322,7 +323,7 @@ function emptyState() {
     ? ['Mount Everest at sunrise, watercolour', 'A cosy Kathmandu tea shop in the rain', 'A cricket match in a Himalayan village, illustration']
     : ['Explain NEPSE to a beginner', 'Plan a 5-day Nepal trip', 'Write a SQL query to find duplicate rows', 'नेपालको राजधानी कुन हो?'];
   log.innerHTML = `<div class="empty"><h2>${mode === 'image' ? 'Describe a picture' : 'Namaste! I\'m PrazBot'}</h2>
-    <p>${mode === 'image' ? 'Type what you want to see and PrazBot will draw it.' : 'Ask anything. I respond instantly, route internally, and keep our conversation.'}</p>
+    <p>${mode === 'image' ? 'Type what you want to see and PrazBot will draw it.' : 'Ask me anything.'}</p>
     <div class="sugg">${sugg.map(s => `<button type="button">${esc(s)}</button>`).join('')}</div></div>`;
   log.querySelectorAll('.sugg button').forEach(b => b.onclick = () => { q.value = b.textContent; form.requestSubmit(); });
 }
@@ -438,7 +439,7 @@ function routeModel(text, task){
 function currentTask(text){ return settings.smart==='auto'?classify(text):settings.smart; }
 function updateRoute(text){
   const task=currentTask(text||q.value||'hello'); const r=routeModel(text||q.value||'',task);
-  $id('routeInfo').innerHTML=`⚡ <b>PrazBot Agent</b> · ${esc(task)} · ${esc(settings.length)} · ${esc(settings.lang==='auto'?'auto language':settings.lang)} · internal engines hidden, fastest valid answer wins`;
+  $id('routeInfo').textContent='';
   return {task,route:r};
 }
 function systemPrompt(task){
@@ -622,13 +623,12 @@ modelSel.onchange = () => { store.set('model', modelSel.value); updateRoute(); }
 function setMode(m) {
   mode = m==='image'?'image':'chat';
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  modelSel.hidden=true; imodelSel.hidden=true; picks.hidden=true; $id('imagePresets').hidden=mode!=='image'; updateRoute();
-  q.placeholder = mode === 'image' ? 'Describe the picture you want…' : 'Ask PrazBot Agent anything…';
+  modelSel.hidden=true; imodelSel.hidden=true; picks.hidden=true; $id('imagePresets').hidden=mode!=='image'; $id('attachBtn').hidden=mode==='image'; updateRoute();
+  q.placeholder = mode === 'image' ? 'Describe a picture…' : 'Ask me…';
   redraw();
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
-$('#continueChat').onclick = () => { setMode('chat'); updateContextMeter(); $id('routeInfo').textContent=history.length?'↩ Continuing this chat with profile, rolling summary and last 16 messages as context.':'No previous chat yet — your first question starts the context.'; q.focus(); scroll(); };
 $('#newChat').onclick = () => {
   if (mode === 'image') view = view.filter(v => !(v.type === 'image' || (v.type === 'user' && v.img)));
   else {
@@ -670,7 +670,10 @@ form.addEventListener('submit', async e => {
 
 
 // ---------- advanced controls ----------
-function saveSettings(){ store.set('settings',settings); }
+function markOptions(){ $id('optionsOn').hidden=!(settings.smart!=='auto'||settings.lang!=='auto'||settings.length!=='balanced'||speakOn||starOnly||searchTerm); }
+function saveSettings(){ store.set('settings',settings); markOptions(); }
+$id('optionsBtn').onclick=()=>{ const p=$id('optionsPanel'); p.hidden=!p.hidden; $id('optionsBtn').setAttribute('aria-expanded',String(!p.hidden)); if(p.hidden)['memory','hf'].forEach(k=>{$id(k+'Panel').hidden=true;$id(k+'Btn').setAttribute('aria-expanded','false');}); };
+$id('optionsPanel').addEventListener('click',markOptions); $id('optionsPanel').addEventListener('input',markOptions); markOptions();
 $id('smartMode').value=settings.smart; $id('lang').value=settings.lang; $id('lengthSel').value=settings.length;
 $id('smartMode').onchange=e=>{settings.smart=e.target.value;saveSettings();updateRoute();};
 $id('lang').onchange=e=>{settings.lang=e.target.value;saveSettings();updateRoute();};
