@@ -56,3 +56,5 @@ tr.on td{color:var(--red);font-weight:800}
 .ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
 .lot{display:grid;grid-template-columns:1.2fr .8fr .9fr auto;gap:12px;align-items:end}
 @media(max-width:520px){.lot{grid-template-columns:1fr 1fr auto}.lot label:first-child{grid-column:1/-1}}
+
+.notes p,.notes li{max-width:72ch}.notes ul{padding-left:1.3em}.eg{overflow-x:auto;max-width:720px;margin:12px 0 16px;color:var(--ink)}.notes h3{color:var(--ink)}.eg th{font-size:14px;vertical-align:bottom;padding:9px 0;border-bottom:1px solid var(--line)}.eg :is(td,th):first-child{text-align:left}.eg :is(td,th){padding-right:14px}.eg :is(td,th):last-child{padding-right:0}.eg td:not(:first-child){white-space:nowrap}.eg :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
