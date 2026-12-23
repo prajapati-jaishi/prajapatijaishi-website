@@ -1,75 +1,385 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Explainer Video Studio — Prompt to Animated Video</title><meta name="description" content="Type a prompt and create an animated explainer video with script, scenes, voice, music and WebM download. Free, in your browser."><style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef2ff}a{color:#7dd3fc}header{padding:18px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;background:linear-gradient(120deg,#111c3f,#25124d);position:sticky;top:0;z-index:5}h1{margin:0;font-size:clamp(22px,4vw,38px)}header p{margin:4px 0 0;color:#b9c4e6}.back{white-space:nowrap;text-decoration:none;border:1px solid #ffffff33;padding:10px 14px;border-radius:999px;color:#fff}main{max-width:1400px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:18px}.card{background:#10182f;border:1px solid #ffffff1f;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0006}label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{width:100%;background:#0a1022;color:#fff;border:1px solid #ffffff2b;border-radius:12px;padding:12px;font:inherit}textarea{min-height:96px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer;background:#26345f;color:#fff;min-height:46px}button:hover{filter:brightness(1.15)}.primary{background:linear-gradient(135deg,#7c3aed,#06b6d4);font-size:17px;width:100%;margin-top:16px}.examples{display:flex;flex-wrap:wrap;gap:8px}.examples button{padding:9px 11px;font-size:13px}.checks{display:grid;gap:8px;margin-top:14px}.checks label{margin:0;font-weight:600;display:flex;gap:9px;align-items:center}.checks input{width:auto}.stage{display:flex;flex-direction:column;gap:14px}canvas{width:100%;height:auto;background:#111;border-radius:18px;border:1px solid #ffffff2b}canvas.portrait{max-width:430px;margin:auto}.controls{display:flex;flex-wrap:wrap;gap:9px}.controls button{flex:1;min-width:118px}.status{color:#a5f3fc;min-height:22px}.scenes{display:grid;gap:12px}.scene{background:#0b1226;border:1px solid #ffffff1c;border-radius:16px;padding:13px}.scene.active{outline:2px solid #22d3ee}.scene h3{margin:0 0 8px}.scene textarea{min-height:64px}.scene .row{grid-template-columns:70px 1fr}.small{color:#aebadd;font-size:13px;line-height:1.5}.pill{display:inline-block;background:#1e2b52;border-radius:999px;padding:4px 9px;margin:2px;font-size:12px}@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}header{padding:14px}.row{grid-template-columns:1fr 1fr}}@media(max-width:430px){.row{grid-template-columns:1fr}.controls button{min-width:44%}}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Explainer Video Studio — AI Prompt, Voice, Music & Songs</title>
+<meta name="description" content="Type a prompt and create animated explainer videos or songs with smart local script logic, many narrator tones, generated music genres, karaoke lyrics and WebM download. Free, no API key.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef2ff}a{color:#7dd3fc}
+header{padding:18px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;background:linear-gradient(120deg,#111c3f,#25124d);position:sticky;top:0;z-index:5}h1{margin:0;font-size:clamp(22px,4vw,38px)}header p{margin:4px 0 0;color:#b9c4e6}.back{white-space:nowrap;text-decoration:none;border:1px solid #ffffff33;padding:10px 14px;border-radius:999px;color:#fff}
+main{max-width:1420px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(330px,470px) 1fr;gap:18px}.card{background:#10182f;border:1px solid #ffffff1f;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0006}
+label{display:block;font-weight:700;margin:14px 0 6px}textarea,input,select{width:100%;background:#0a1022;color:#fff;border:1px solid #ffffff2b;border-radius:12px;padding:12px;font:inherit}textarea{min-height:96px;resize:vertical}input[type=range]{padding:0;accent-color:#22d3ee}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer;background:#26345f;color:#fff;min-height:46px}button:hover{filter:brightness(1.15)}button.smallBtn{min-height:38px;padding:8px 10px;font-size:13px}
+.primary{background:linear-gradient(135deg,#7c3aed,#06b6d4);font-size:17px;width:100%;margin-top:16px}.examples{display:flex;flex-wrap:wrap;gap:8px}.examples button{padding:9px 11px;font-size:13px}
+.checks{display:grid;gap:8px;margin-top:14px}.checks label{margin:0;font-weight:600;display:flex;gap:9px;align-items:center}.checks input{width:auto}
+.stage{display:flex;flex-direction:column;gap:14px}canvas{width:100%;height:auto;background:#111;border-radius:18px;border:1px solid #ffffff2b}canvas.portrait{max-width:430px;margin:auto}
+.controls{display:flex;flex-wrap:wrap;gap:9px}.controls button{flex:1;min-width:118px}.status{color:#a5f3fc;min-height:22px}.scenes{display:grid;gap:12px}.scene{background:#0b1226;border:1px solid #ffffff1c;border-radius:16px;padding:13px}.scene.active{outline:2px solid #22d3ee}.scene h3{margin:0 0 8px}.scene textarea{min-height:64px}.scene .row{grid-template-columns:70px 1fr}.scene .tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.small{color:#aebadd;font-size:13px;line-height:1.5}.pill{display:inline-block;background:#1e2b52;border:1px solid #ffffff22;border-radius:999px;padding:4px 9px;margin:2px;font-size:12px}.analysis{background:#0a1022;border:1px solid #ffffff1f;border-radius:14px;padding:12px;margin-top:12px}
+.volRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.volRow button{min-width:86px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}header{padding:14px}}@media(max-width:430px){.row{grid-template-columns:1fr}.controls button{min-width:44%}.scene .row{grid-template-columns:64px 1fr}}
 </style></head><body>
-<header><div><h1>🎬 Explainer Video Studio</h1><p>One prompt → script, animated scenes, voice, music, downloadable video. No cost, no API key.</p></div><a class="back" href="../../#apps">← Apps</a></header>
+<header><div><h1>🎬 Explainer Video Studio</h1><p>One prompt → smart script, scenes, narrator tone, music or song, downloadable video. No cost, no API key.</p></div><a class="back" href="../../#apps">← Apps</a></header>
 <main>
 <section class="card">
 <h2>1. Describe your video</h2>
 <div class="examples" id="examples"></div>
-<label for="prompt">Prompt / topic</label>
+<label for="prompt">Prompt / topic / song idea</label>
 <textarea id="prompt">Explain how Nepal can qualify for the Cricket World Cup, with points table and simple examples</textarea>
-<div class="row"><div><label>Audience</label><select id="audience"><option>Beginner</option><option>Kids</option><option>General</option><option>Expert</option></select></div>
+<div class="analysis" id="analysis"><b>🧠 Prompt understanding</b><div class="small">Generate to see intent, category, keywords and outline.</div></div>
+<div class="row"><div><label>Mode</label><select id="mode"><option value="auto">Auto detect</option><option value="explainer">Explainer</option><option value="song">🎵 Song / rhyme</option><option value="story">Story</option><option value="news">News report</option><option value="lesson">Lesson / tutorial</option><option value="promo">Promo / advertisement</option></select></div>
+<div><label>Category</label><select id="category"><option value="auto">Auto detect</option><option value="kids">Kids learning</option><option value="sports">Sports</option><option value="nepse">NEPSE / shares</option><option value="crypto">Crypto</option><option value="ai">AI technology</option><option value="oracle">Oracle / database</option><option value="news">News</option><option value="story">Story</option><option value="song">Song</option><option value="business">Business</option><option value="health">Health</option><option value="travel">Travel</option><option value="history">History</option><option value="science">Science</option><option value="motivation">Motivation</option><option value="general">General</option></select></div></div>
+<div class="row"><div><label>Audience</label><select id="audience"><option value="auto">Auto detect</option><option>Beginner</option><option>Kids</option><option>General</option><option>Expert</option></select></div>
 <div><label>Language</label><select id="language"><option value="en">English</option><option value="mix">Nepali + English mix</option><option value="ne">Roman Nepali</option></select></div></div>
 <div class="row"><div><label>Duration</label><select id="duration"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="180">3 minutes</option></select></div>
-<div><label>Visual style</label><select id="style"><option value="vox">Vox — bold charts</option><option value="kurz">Kurzgesagt — space shapes</option><option value="fern">Fern — clean documentary</option><option value="blue">3Blue1Brown — math board</option><option value="kids">Kids Learning — bright</option><option value="sports">Sports — stadium energy</option><option value="nepse">NEPSE — market charts</option></select></div></div>
+<div><label>Visual style</label><select id="style"><option value="vox">Vox — bold charts</option><option value="kurz">Kurzgesagt — space shapes</option><option value="fern">Fern — clean documentary</option><option value="blue">3Blue1Brown — math board</option><option value="kids">Kids Learning — bright</option><option value="sports">Sports — stadium energy</option><option value="nepse">NEPSE — market charts</option><option value="cinema">Cinematic — dark gold</option><option value="neon">Neon music video</option></select></div></div>
 <div class="row"><div><label>Format</label><select id="format"><option value="wide">16:9 YouTube</option><option value="portrait">9:16 Shorts / Reels</option></select></div>
-<div><label>Tone</label><select id="tone"><option>Simple and exciting</option><option>Educational</option><option>Funny</option><option>Serious documentary</option></select></div></div>
+<div><label>Goal</label><select id="goal"><option value="auto">Auto detect</option><option value="teach">Teach clearly</option><option value="viral">Go viral / hook</option><option value="sell">Sell / promote</option><option value="entertain">Entertain</option><option value="inspire">Inspire</option><option value="inform">Inform / news</option></select></div></div>
+
+<h2>2. Narrator tone & voice</h2>
+<div class="row"><div><label>Tone</label><select id="tone">
+<option value="energetic">⚡ Energetic</option><option value="calm">🌿 Calm</option><option value="teacher" selected>👩‍🏫 Teacher</option><option value="kids">🧒 Kids friendly</option><option value="storyteller">📖 Storyteller</option><option value="news">🎙️ News anchor</option><option value="sports">🏏 Sports commentator</option><option value="funny">😂 Funny</option><option value="serious">🎬 Serious documentary</option><option value="motivational">🔥 Motivational</option><option value="singer">🎤 Singer / rhyme</option>
+</select></div>
+<div><label>Voice</label><select id="voiceSelect"><option value="">Auto best voice</option></select></div></div>
+<div class="row"><div><label>Voice speed <span id="rateVal"></span></label><input type="range" id="rate" min="0.65" max="1.45" step="0.01" value="1"></div>
+<div><label>Voice pitch <span id="pitchVal"></span></label><input type="range" id="pitch" min="0.55" max="1.7" step="0.01" value="1"></div></div>
+
+<h2>3. Music / song</h2>
+<div class="row"><div><label>Music genre</label><select id="genre">
+<option value="auto">Auto from prompt</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="hiphop">Hip-hop beat</option><option value="lofi">Lo-fi chill</option><option value="classical">Classical piano</option><option value="folk">Nepali folk feel</option><option value="electronic">Electronic / EDM</option><option value="cinematic">Cinematic orchestra feel</option><option value="kidsrhyme">Kids rhyme</option><option value="devotional">Devotional / bhajan feel</option><option value="jazz">Jazz</option><option value="country">Country</option><option value="none">No music</option>
+</select></div>
+<div><label>Tempo <span id="tempoVal"></span></label><input type="range" id="tempo" min="55" max="165" step="1" value="104"></div></div>
+<label>Music volume</label><div class="volRow"><input type="range" id="volume" min="0" max="1" step="0.01" value="0.55"><button id="mute" type="button">🔊 Sound on</button></div>
+<button class="smallBtn" id="previewMusic" type="button" style="margin-top:10px">🎧 Preview music</button>
 <button class="primary" id="generate">✨ Generate script + scenes</button>
-<div class="checks"><label><input type="checkbox" id="voice" checked> Voice narration (browser voice)</label><label><input type="checkbox" id="music" checked> Background music (generated)</label><label><input type="checkbox" id="captions" checked> Show captions</label></div>
-<p class="small">Tip for monetization: use your own topic/script, edit scenes, add your real voice if possible, and make each video different. Voice from browser may not be included in recording on some phones; music is included when enabled.</p>
-<h2>2. Export</h2><div class="controls"><button id="record">⏺ Record video</button><button id="scriptDl">⬇ Script</button><button id="copy">Copy script</button></div><p class="status" id="status"></p>
+<div class="checks"><label><input type="checkbox" id="voice" checked> Voice narration (browser voice)</label><label><input type="checkbox" id="music" checked> Music / song beat (generated)</label><label><input type="checkbox" id="captions" checked> Show captions / karaoke lyrics</label></div>
+<p class="small">Smart logic runs locally in your browser: intent, category, keywords, outline, tone and music are chosen from your prompt. For monetization, edit scenes, use your own facts/voice when possible, and make each video different. Browser voice may not record on some phones; generated music is included in recording.</p>
+<h2>4. Export</h2><div class="controls"><button id="record">⏺ Record video</button><button id="scriptDl">⬇ Script / lyrics</button><button id="copy">Copy script</button></div><p class="status" id="status"></p>
 </section>
 <section class="stage">
 <div class="card"><h2>Preview</h2><canvas id="cv" width="1280" height="720"></canvas><div class="controls" style="margin-top:12px"><button id="play">▶ Play</button><button id="pause">⏸ Pause</button><button id="restart">↺ Restart</button><button id="prev">← Scene</button><button id="next">Scene →</button></div><p class="small" id="meta"></p></div>
-<div class="card"><h2>Editable scenes</h2><p class="small">Change any title or narration. Preview updates instantly.</p><div class="scenes" id="scenes"></div></div>
+<div class="card"><h2>Editable scenes</h2><p class="small">Change title, narration/lyrics or visual type. Regenerate one scene without changing others.</p><div class="controls" style="margin-bottom:10px"><button id="addScene">＋ Add scene</button><button id="shuffleVisuals">🎲 Shuffle visuals</button></div><div class="scenes" id="scenes"></div></div>
 </section></main>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-const styles={vox:{bg:'#f4d35e',ink:'#111827',a:'#ee6c4d',b:'#293241',c:'#98c1d9',font:'Arial Black,Arial'},kurz:{bg:'#0b1026',ink:'#ffffff',a:'#ffcc00',b:'#4cc9f0',c:'#f72585',font:'Arial'},fern:{bg:'#101820',ink:'#f8fafc',a:'#f2aa4c',b:'#5eead4',c:'#94a3b8',font:'Georgia'},blue:{bg:'#0b1220',ink:'#ffffff',a:'#58c4dd',b:'#83c167',c:'#ffff00',font:'Georgia'},kids:{bg:'#fff7d6',ink:'#263238',a:'#ff6b6b',b:'#4ecdc4',c:'#ffd93d',font:'Comic Sans MS,Arial'},sports:{bg:'#062e1f',ink:'#ffffff',a:'#22c55e',b:'#facc15',c:'#38bdf8',font:'Arial Black,Arial'},nepse:{bg:'#071526',ink:'#ffffff',a:'#22c55e',b:'#ef4444',c:'#38bdf8',font:'Arial'}};
-let scenes=[],scene=0,playing=false,startAt=0,pausedAt=0,raf=0,lastSpoken=-1,audio=null,musicNodes=[],recorder=null,chunks=[],recordDest=null;
-const examples=[['🏏 Nepal cricket','Explain how Nepal can qualify for the Cricket World Cup, with points table and simple examples','sports'],['📈 NEPSE basics','Explain NEPSE for beginners: what is share market, IPO, profit and risk','nepse'],['🤖 AI technology','Explain new AI technology in simple words with daily life examples','kurz'],['🔢 Kids counting','Teach kids counting 1 to 10 with colors, animals and fun examples','kids'],['🗄️ Oracle DBA','Explain what an Oracle DBA does every day in a bank','blue']];
-examples.forEach(([t,p,s])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('prompt').value=p;$('style').value=s;if(s==='kids')$('audience').value='Kids';generate()};$('examples').appendChild(b)});
-function clean(s){return s.replace(/\s+/g,' ').trim()}function titleCase(s){return clean(s).replace(/^explain\s+/i,'').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,72)}
-function topicKind(p){p=p.toLowerCase();if(/cricket|world cup|nepal.*match/.test(p))return'cricket';if(/nepse|share|ipo|stock|market/.test(p))return'nepse';if(/kids|count|color|abc|children/.test(p))return'kids';if(/\bai\b|artificial|technology|robot/.test(p))return'ai';if(/oracle|database|dba/.test(p))return'dba';return'general'}
-function makeScenes(){const p=clean($('prompt').value)||'Explain something interesting',kind=topicKind(p),dur=+$('duration').value,n=dur<=30?5:dur<=60?7:dur<=90?9:12,lang=$('language').value,aud=$('audience').value;
+const styles={vox:{bg:'#f4d35e',ink:'#111827',a:'#ee6c4d',b:'#293241',c:'#98c1d9',font:'Arial Black,Arial'},kurz:{bg:'#0b1026',ink:'#ffffff',a:'#ffcc00',b:'#4cc9f0',c:'#f72585',font:'Arial'},fern:{bg:'#101820',ink:'#f8fafc',a:'#f2aa4c',b:'#5eead4',c:'#94a3b8',font:'Georgia'},blue:{bg:'#0b1220',ink:'#ffffff',a:'#58c4dd',b:'#83c167',c:'#ffff00',font:'Georgia'},kids:{bg:'#fff7d6',ink:'#263238',a:'#ff6b6b',b:'#4ecdc4',c:'#ffd93d',font:'Comic Sans MS,Arial'},sports:{bg:'#062e1f',ink:'#ffffff',a:'#22c55e',b:'#facc15',c:'#38bdf8',font:'Arial Black,Arial'},nepse:{bg:'#071526',ink:'#ffffff',a:'#22c55e',b:'#ef4444',c:'#38bdf8',font:'Arial'},cinema:{bg:'#090909',ink:'#fff7e6',a:'#d4af37',b:'#8b5e34',c:'#f5f0e1',font:'Georgia'},neon:{bg:'#12001f',ink:'#ffffff',a:'#ff2fb3',b:'#00e5ff',c:'#b6ff00',font:'Arial Black,Arial'}};
+const tones={energetic:{rate:1.12,pitch:1.08,open:'Let us go! ',close:'That is the power move!'},calm:{rate:.88,pitch:.92,open:'Take a breath. ',close:'Slowly, clearly, it all makes sense.'},teacher:{rate:.96,pitch:1,open:'Let us learn step by step. ',close:'Remember this main point.'},kids:{rate:.94,pitch:1.35,open:'Hello friends! ',close:'Great job, superstar!'},storyteller:{rate:.9,pitch:.95,open:'Once, there was a question everyone asked. ',close:'And that is how the story changed.'},news:{rate:1.02,pitch:.9,open:'Breaking it down clearly. ',close:'That is the latest picture.'},sports:{rate:1.18,pitch:1.05,open:'What a moment this is! ',close:'The crowd can feel it!'},funny:{rate:1.05,pitch:1.15,open:'Okay, no boring lecture, promise. ',close:'See? Brain did not fall asleep.'},serious:{rate:.86,pitch:.78,open:'This matters more than it first appears. ',close:'The conclusion is clear.'},motivational:{rate:1.02,pitch:1.02,open:'You can understand this. You can do this. ',close:'Start today, one brave step.'},singer:{rate:.98,pitch:1.18,open:'Sing with me. ',close:'One more time, together!'}};
+const visuals=['chart','timeline','map','steps','comparison','character','lyrics','diagram'];
+let scenes=[],scene=0,playing=false,startAt=0,pausedAt=0,raf=0,lastSpoken=-1,analysis=null,seed=7,muted=false,previewing=false;
+let audio=null,master=null,recordDest=null,recorder=null,chunks=[],musicTimer=null,nextNoteTime=0,step16=0,noiseBuf=null;
+const examples=[
+['🏏 Nepal cricket','Explain how Nepal can qualify for the Cricket World Cup, with points table and simple examples','sports','sports','sports'],
+['📈 NEPSE basics','Explain NEPSE for beginners: what is share market, IPO, profit and risk','nepse','teacher','nepse'],
+['₿ Crypto song','Make a fun song about Bitcoin and crypto risk for beginners','neon','singer','crypto'],
+['🤖 AI technology','Explain new AI technology in simple words with daily life examples','kurz','energetic','ai'],
+['🔢 Kids counting song','Make a kids counting song 1 to 10 with colors and animals','kids','kids','kids'],
+['🗄️ Oracle DBA','Explain what an Oracle DBA does every day in a bank','blue','teacher','oracle'],
+['🇳🇵 Nepali folk song','Make a Nepali folk feel song about hills, river and home village','vox','singer','song'],
+['📰 News explainer','News explainer: why fuel prices change and how it affects families','fern','news','news']];
+examples.forEach(([t,p,s,tone,cat])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('prompt').value=p;$('style').value=s;$('tone').value=tone;$('category').value=cat;$('mode').value=/song|rhyme/i.test(p)?'song':'auto';applyTone();generate()};$('examples').appendChild(b)});
+function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function titleCase(s){return clean(s).replace(/^(please\s+)?(explain|make|create|teach|write|tell me about|how to)\s+/i,'').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,72)}
+function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+function pick(a){return a[Math.floor(rnd()*a.length)]}
+function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+const stop=new Set('the a an and or to of in for with on is are how what why make create explain teach write about please video song kids beginner beginners simple words daily life examples example'.split(' '));
+const catRules={kids:/kids|children|count|color|abc|nursery|rhyme|school|animal/,sports:/cricket|football|soccer|world cup|match|player|goal|wicket|premier league|nepal.*match/,nepse:/nepse|share|ipo|stock|market|dividend|investor/,crypto:/crypto|bitcoin|ethereum|coin|blockchain|wallet/,ai:/\bai\b|artificial intelligence|chatgpt|robot|machine learning|technology/,oracle:/oracle|database|dba|sql|backup|data guard|rac/,news:/news|breaking|election|government|price|fuel|politics|today/,story:/story|once upon|hero|adventure|character|villain/,song:/song|sing|lyrics|music|rhyme|bhajan|folk song|rap/,business:/business|startup|marketing|sell|brand|shop|money|income/,health:/health|doctor|exercise|food|sleep|body|disease/,travel:/travel|visit|tour|mountain|village|city|journey|himalaya/,history:/history|king|ancient|war|past|empire/,science:/science|space|planet|physics|chemistry|biology|earth|moon/,motivation:/motivation|success|habit|discipline|dream|confidence/};
+function analyzePrompt(){
+ const p=clean($('prompt').value),low=p.toLowerCase();
+ let scores={};Object.entries(catRules).forEach(([k,re])=>scores[k]=(low.match(new RegExp(re.source,'g'))||[]).length);
+ let detectedCat=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];detectedCat=detectedCat&&detectedCat[1]>0?detectedCat[0]:'general';
+ let category=$('category').value==='auto'?detectedCat:$('category').value;
+ let mode=$('mode').value;if(mode==='auto')mode=/song|sing|lyrics|rhyme|rap|bhajan/.test(low)?'song':/story|once upon|adventure/.test(low)?'story':/news|breaking|today|latest/.test(low)?'news':/teach|lesson|tutorial|learn|how to/.test(low)?'lesson':/sell|buy|promo|advertis|product|shop/.test(low)?'promo':'explainer';
+ if(category==='song'&&mode==='explainer')mode='song';
+ let intent=/compare|versus|vs\.?|difference/.test(low)?'compare':/how|steps|tutorial|learn/.test(low)?'how-to':/why|reason/.test(low)?'why':/song|sing/.test(low)?'create song':/story/.test(low)?'tell story':/sell|promo/.test(low)?'promote':/news|latest/.test(low)?'inform':'explain';
+ let audience=$('audience').value;if(audience==='auto')audience=category==='kids'||/kids|children|nursery/.test(low)?'Kids':/expert|advanced|dba|database|investor/.test(low)?'Expert':/beginner|simple|basics/.test(low)?'Beginner':'General';
+ let goal=$('goal').value;if(goal==='auto')goal=mode==='song'||mode==='story'?'entertain':mode==='news'?'inform':mode==='promo'?'sell':category==='motivation'?'inspire':/viral|hook|shorts|reel/.test(low)?'viral':'teach';
+ let words=low.replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w));
+ let freq={};words.forEach(w=>freq[w]=(freq[w]||0)+1);
+ let keywords=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+ let entities=[...new Set((p.match(/\b[A-Z][A-Za-z0-9]+(?:\s+[A-Z][A-Za-z0-9]+)*/g)||[]).concat(p.match(/\b\d+(?:\.\d+)?%?\b/g)||[]))].slice(0,8);
+ let topic=titleCase(p)||'Interesting Topic';
+ let outline=mode==='song'?['Intro hook','Verse 1','Chorus','Verse 2','Chorus repeat','Bridge','Final chorus','Outro']:mode==='story'?['Hook','Hero','Problem','Journey','Challenge','Turning point','Victory','Lesson']:mode==='news'?['Headline','What happened','Why it matters','Key numbers','Different views','What next','Summary']:['Hook','Problem','Core idea','Story / example','Data / proof','Steps','Common mistake','Lesson + CTA'];
+ analysis={prompt:p,category,mode,intent,audience,goal,keywords,entities,topic,outline};
+ seed=hash(p+category+mode+Date.now()%100000);
+ $('analysis').innerHTML='<b>🧠 Prompt understanding</b><div>'+[['Mode',mode],['Category',category],['Intent',intent],['Audience',audience],['Goal',goal]].map(x=>`<span class="pill">${x[0]}: ${esc(x[1])}</span>`).join('')+'</div><div class="small"><b>Keywords:</b> '+esc(keywords.join(', ')||'—')+'<br><b>Entities/numbers:</b> '+esc(entities.join(', ')||'—')+'<br><b>Outline:</b> '+esc(outline.join(' → '))+'</div>';
+ return analysis;
+}
 const banks={
-cricket:[['The Big Dream','Nepal cricket fans have one big dream: playing in the World Cup. But how does qualification really work?','🏏'],['Points Decide','Every win gives points. More points means higher position in the table. Net run rate can separate equal teams.','🏆'],['Top Teams Advance','Only the top teams move forward. One bad match can change everything, so every over matters.','📊'],['Win Big, Rise Fast','Winning is good. Winning by a big margin is even better because net run rate improves.','🚀'],['Fans Make Power','When Nepal plays, the whole country watches. That support gives players extra energy.','🇳🇵'],['The Final Step','Stay in the top group, win the key matches, and the World Cup door opens.','🌍']],
-nepse:[['What Is NEPSE?','NEPSE is Nepal stock market, where people buy and sell shares of companies.','📈'],['Share Means Ownership','Buying a share means owning a small part of a company. If company grows, value may grow.','🧩'],['IPO Explained','In an IPO, a company sells shares to public first time. Many people apply, few may get allotment.','🎟️'],['Profit and Risk','Price can go up or down. Never invest money you cannot afford to lose.','⚖️'],['Learn Before Buy','Check company profit, sector, news and your goal before buying.','🔍'],['Smart Investor','Start small, learn daily, diversify, and think long term.','🌱']],
-ai:[['AI Is Here','Artificial intelligence helps computers understand words, pictures, voice and patterns.','🤖'],['Daily Life Example','AI recommends videos, translates language, answers questions and helps create images.','📱'],['How It Learns','AI learns from huge examples. More good data usually means better answers.','🧠'],['AI Can Make Mistakes','AI sounds confident but can be wrong. Always check important facts.','⚠️'],['Jobs Will Change','People who learn AI tools can work faster and create new opportunities.','💼'],['Use It Wisely','Use AI as a helper, not a replacement for your own thinking.','✨']],
-kids:[['Let Us Count!','Hello friends! Today we count together. Ready? One, two, three!','🔢'],['1 2 3','One red apple, two blue birds, three yellow stars. Great job!','🍎'],['4 5 6','Four green frogs, five orange fish, six purple balloons.','🎈'],['7 8 9 10','Seven, eight, nine, ten! You counted to ten like a hero.','⭐'],['Colors Everywhere','Red, blue, green and yellow. Which color is your favorite?','🌈'],['You Did It!','Clap your hands! Counting is fun when we practice every day.','🎉']],
-dba:[['Guardian of Data','An Oracle DBA protects the database where bank money and customer records live.','🗄️'],['Backup Is Life','If system fails, backup and recovery bring data back safely.','💾'],['Performance Tuning','Slow query can slow whole bank. DBA finds bottleneck and fixes it.','⚡'],['Security First','Only right people should access right data. Security is daily work.','🔐'],['24/7 Responsibility','Banks never sleep, so database monitoring never stops.','🌙'],['Invisible Hero','When everything works smoothly, DBA did the job perfectly.','🦸']],
-general:[['The Big Question',p+'. Let us understand it in simple steps.','❓'],['Why It Matters','This topic matters because it affects daily life, decisions and future opportunities.','💡'],['Step One','Start with the basic idea. Break big problem into small easy parts.','1️⃣'],['Step Two','Look at a real example. Example makes difficult idea clear.','👀'],['Common Mistake','Many beginners rush. Slow understanding beats fast confusion.','⚠️'],['Final Takeaway','Remember the main point, practice it, and share what you learned.','✅']]};
-let base=banks[kind].slice();while(base.length<n)base.splice(base.length-1,0,['Deep Dive '+(base.length-4),'Let us look closer at '+titleCase(p)+'. Small details create big difference, especially for '+aud.toLowerCase()+' learners.','🔎']);
-scenes=base.slice(0,n).map((x,i)=>{let narration=x[1];if(lang==='mix')narration='Sathiharu, '+narration+' Bujhnu bhayo?';if(lang==='ne')narration='Namaskar sathiharu. '+narration.replace(/ is /g,' ho ').replace(/ and /g,' ra ');return{title:x[0],narration,icon:x[2],kind:['hook','diagram','chart','steps','compare','conclusion'][i%6]}});
-if(scenes[0])scenes[0].title=titleCase(p).slice(0,54)||scenes[0].title;scene=0;pausedAt=0;lastSpoken=-1;renderScenes();draw(0);$('meta').textContent=scenes.length+' scenes • '+dur+' seconds • '+$('style').selectedOptions[0].text+' • '+$('format').selectedOptions[0].text}
-function renderScenes(){$('scenes').innerHTML=scenes.map((s,i)=>`<div class="scene ${i===scene?'active':''}" data-i="${i}"><h3>Scene ${i+1} ${s.icon}</h3><div class="row"><input aria-label="icon" value="${s.icon}" data-f="icon"><input aria-label="title" value="${s.title.replace(/"/g,'&quot;')}" data-f="title"></div><label>Narration</label><textarea data-f="narration">${s.narration}</textarea></div>`).join('');document.querySelectorAll('.scene').forEach(el=>{el.onclick=()=>{scene=+el.dataset.i;pausedAt=scene*sceneDur();lastSpoken=-1;renderScenes();draw(0)};el.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{scenes[+el.dataset.i][inp.dataset.f]=inp.value;draw(currentProgress())})})}
+kids:[['Let Us Learn!','Hello friends! Today we learn with colors, sounds and happy movement.','🌈'],['Look and Say','Look carefully, say it loudly, and clap when you get it right.','👀'],['Count Together','One, two, three, four, five. Counting becomes easy when we sing.','🔢'],['Colors Everywhere','Red apple, blue sky, green leaf, yellow sun. Which color do you see?','🎨'],['Animals Join','The cat says meow, the dog says woof, and everyone dances.','🐶'],['You Did It!','Great job superstar. Practice a little every day and smile.','⭐']],
+sports:[['The Big Moment','One match can change the whole table. Fans feel every ball and every point.','🏏'],['Points Decide','Wins give points, margin changes net run rate, and pressure grows near the top.','🏆'],['Key Players','A calm batter, brave bowler and sharp fielder can turn the game in minutes.','🦸'],['Turning Point','One wicket, one boundary, one catch — suddenly momentum changes sides.','🔥'],['Fans Make Power','When the crowd roars, players find extra energy and belief.','🇳🇵'],['Final Whistle','Stay focused till the end. Champions finish the job.','🌍']],
+nepse:[['What Is NEPSE?','NEPSE is Nepal stock market, where people buy and sell shares of companies.','📈'],['Share Means Ownership','Buying a share means owning a small part of a company. Growth may raise value.','🧩'],['IPO Explained','In an IPO, a company sells shares to the public first time. Allotment is not guaranteed.','🎟️'],['Profit and Risk','Price can rise or fall. Never invest money you cannot afford to lose.','⚖️'],['Research First','Check profit, sector, management, news and your own goal before buying.','🔍'],['Smart Investor','Start small, diversify, learn daily and think long term.','🌱']],
+crypto:[['Digital Money?','Crypto is digital value recorded on a blockchain, without one central bank.','₿'],['Blockchain Basics','Transactions are grouped in blocks and copied across many computers.','⛓️'],['Wallet Safety','Your private key is your money. Never share seed phrase with anyone.','🔐'],['High Risk','Prices can jump or crash quickly. Hype is not research.','⚠️'],['Real Use','Payments, smart contracts and digital ownership are growing use cases.','🌐'],['Smart Rule','Learn first, invest small, and protect your wallet.','🛡️']],
+ai:[['AI Is Here','Artificial intelligence helps computers understand words, pictures, voice and patterns.','🤖'],['Daily Life','AI recommends videos, translates language, answers questions and creates images.','📱'],['How It Learns','AI learns from huge examples. Better data usually means better answers.','🧠'],['AI Can Be Wrong','AI sounds confident but can make mistakes. Check important facts.','⚠️'],['Jobs Change','People who learn AI tools can work faster and create new value.','💼'],['Use Wisely','Use AI as a helper, not a replacement for your thinking.','✨']],
+oracle:[['Guardian of Data','An Oracle DBA protects the database where bank money and customer records live.','🗄️'],['Backup Is Life','If a system fails, backup and recovery bring data back safely.','💾'],['Performance Tuning','One slow query can slow the whole bank. DBA finds the bottleneck.','⚡'],['Security First','Only the right people should access the right data.','🔐'],['High Availability','Data Guard and RAC keep service running during failure.','🛡️'],['Invisible Hero','When everything runs smoothly, the DBA did the job perfectly.','🦸']],
+news:[['Headline','Here is what happened, in clear and simple words.','📰'],['What Changed','The new decision affects prices, families, business and daily planning.','📌'],['Why It Matters','Small policy changes can create big effects at home and in markets.','💡'],['Key Numbers','Numbers tell the story: cost, percentage, time and who is affected.','📊'],['Different Views','Supporters see opportunity. Critics warn about risk and fairness.','⚖️'],['What Next','Watch the next announcement, deadline and real ground impact.','🔭']],
+story:[['Once Upon a Time','A small hero had a big dream and one difficult problem.','📖'],['The Journey Begins','With courage and a loyal friend, the hero took the first step.','🧭'],['The Challenge','A clever villain blocked the road and tested the hero heart.','🐉'],['Smart Idea','The hero did not fight with anger. The hero used kindness and brain.','💡'],['Victory','Teamwork opened the door that strength alone could not.','🏆'],['The Lesson','Courage, kindness and patience can change any ending.','❤️']],
+business:[['Problem First','Every good business solves a real problem for real people.','💼'],['Know Customer','Age, place, income and pain point decide your message.','🎯'],['Offer Value','People buy result, trust and convenience, not only product.','🎁'],['Marketing','Clear story, proof and regular content build attention.','📣'],['Money System','Track cost, price, profit and cash flow every week.','🧾'],['Grow Smart','Improve one thing, measure result, then scale.','🚀']],
+health:[['Body Signal','Your body gives signals every day. Listen before problem grows.','❤️'],['Food Power','Balanced food, water and sleep are basic medicine.','🥗'],['Move Daily','Walking, stretching and exercise protect heart and mood.','🏃'],['Sleep Repairs','Good sleep improves memory, energy and immunity.','🌙'],['Warning Signs','Persistent pain or sudden change needs medical advice.','🩺'],['Healthy Habit','Small daily habit beats one big promise.','🌿']],
+travel:[['Journey Begins','Every road has a story, a view and a surprise.','🧳'],['Place and People','Mountains are beautiful, but local people make place unforgettable.','🏔️'],['Food and Culture','Taste the food, respect culture, learn few local words.','🍲'],['Travel Smart','Plan budget, weather, safety and rest time.','🗺️'],['Hidden Gem','Sometimes best place is not famous. It is peaceful.','💎'],['Memory Forever','Photos fade, but feeling of journey stays.','📸']],
+history:[['Long Ago','History begins with people, power, land and belief.','🏛️'],['Turning Point','One decision changed the direction of a kingdom or country.','⚔️'],['Daily Life','Food, clothes, money and family show how people really lived.','🏺'],['Evidence','Coins, inscriptions, buildings and stories help us know truth.','🔎'],['Lesson','Past mistakes warn us. Past courage inspires us.','📜'],['Why Remember','A nation that forgets history repeats confusion.','🇳🇵']],
+science:[['Big Question','Science starts when someone asks: why does this happen?','🔬'],['Observe','Careful observation finds pattern hidden in nature.','👁️'],['Experiment','Test idea, measure result, repeat honestly.','🧪'],['Explanation','Theory connects evidence into clear understanding.','🧠'],['Real World','Science becomes medicine, phone, rocket and clean energy.','🚀'],['Keep Asking','Every answer creates a better next question.','✨']],
+motivation:[['Start Where You Are','You do not need perfect day. You need first honest step.','🔥'],['Discipline','Motivation starts. Discipline continues when mood changes.','⏰'],['Small Wins','One page, one workout, one call. Small wins build identity.','🏅'],['Failure Teaches','Failure is feedback, not final label.','🌱'],['Focus','Say no to distraction so yes becomes powerful.','🎯'],['Your Future','Future you is watching. Make that person proud.','🌅']],
+general:[['The Big Question','Let us understand this topic in simple, clear steps.','❓'],['Why It Matters','It affects daily life, decisions and future opportunities.','💡'],['Core Idea','Break the big idea into small easy parts.','🧩'],['Real Example','Example turns confusion into clear picture.','👀'],['Common Mistake','Many beginners rush. Slow understanding beats fast confusion.','⚠️'],['Final Takeaway','Remember main point, practice it, share what you learned.','✅']]};
+banks.song=banks.general;
+function langWrap(text){
+ const lang=$('language').value;
+ if(lang==='mix')return 'Sathiharu, '+text+' Bujhnu bhayo?';
+ if(lang==='ne')return 'Namaskar sathiharu. '+text.replace(/ is /g,' ho ').replace(/ and /g,' ra ').replace(/ you /g,' tapai ');
+ return text;
+}
+function toneWrap(text,i,n){
+ const t=tones[$('tone').value]||tones.teacher;
+ if(i===0)return t.open+text;
+ if(i===n-1)return text+' '+t.close;
+ return text;
+}
+function songScenes(a,n){
+ const topic=a.topic.replace(/^(Song|Make A Song About)\s+/i,''),kw=(a.keywords[0]||'dream'),kw2=(a.keywords[1]||'heart');
+ const chorus=`${topic}, sing it loud, sing it true,\n${kw} in my heart, shining through,\nStep by step, me and you,\n${topic}, our dream comes true!`;
+ const verses=[
+ ['🎤 Intro',`Hey hey, listen to the beat,\n${topic} makes the story sweet,\nClap your hands and move your feet,\nThis is our song, feel the heat!`,'🎵'],
+ ['🎵 Verse 1',`Morning light and a brand new day,\n${kw} is calling, come this way,\nSmall small steps, we find our way,\nHope is singing, do not delay.`,'🌅'],
+ ['🌟 Chorus',chorus,'⭐'],
+ ['🎵 Verse 2',`When the road is hard and long,\n${kw2} keeps us brave and strong,\nFriends together, right or wrong,\nLove will carry every song.`,'❤️'],
+ ['🌟 Chorus Again',chorus,'🎶'],
+ ['🌉 Bridge',`Slow it down, breathe in deep,\nPromises are ours to keep,\nStars above and dreams we keep,\nWake the hero from sleep.`,'🌙'],
+ ['🔥 Final Chorus',chorus+'\nOne more time, loud and free!','🔥'],
+ ['👋 Outro',`Thank you friends for singing along,\n${topic} is our happy song,\nShare the smile, pass it on,\nSee you soon, sing strong!`,'👋']];
+ let out=[];for(let i=0;i<n;i++){let v=verses[Math.min(i,verses.length-1)];if(i>=verses.length)v=['🎶 Encore',chorus,'🎵'];out.push({title:v[0],narration:langWrap(v[1]),icon:v[2],visual:'lyrics',role:a.outline[i]||'Song'})}
+ return out;
+}
+function makeScenes(){
+ const a=analyzePrompt(),dur=+$('duration').value,n=dur<=30?5:dur<=60?7:dur<=90?9:12;
+ if(a.mode==='song'){scenes=songScenes(a,n)}
+ else{
+  let base=(banks[a.category]||banks.general).slice();
+  // rotate by prompt hash for variety
+  let rot=hash(a.prompt)%base.length;base=base.slice(rot).concat(base.slice(0,rot));
+  let roles=a.outline;
+  scenes=[];
+  for(let i=0;i<n;i++){
+   let item=base[i%base.length];
+   let title=i===0?a.topic.slice(0,58):item[0];
+   let narration=item[1];
+   if(i===0)narration=`${a.topic}. ${narration}`;
+   if(a.keywords.length&&i>0&&i<n-1)narration+=` Focus on ${a.keywords[i%a.keywords.length]}${a.entities.length?' and '+a.entities[i%a.entities.length]:''}.`;
+   if(a.audience==='Kids')narration+=' Can you say it with me?';
+   if(a.audience==='Expert')narration+=' Check the details, assumptions and edge cases.';
+   if(a.goal==='viral'&&i===0)narration='Wait for the last part. '+narration;
+   if(a.goal==='sell'&&i===n-1)narration+=' Message now and start today.';
+   narration=toneWrap(langWrap(narration),i,n);
+   let visual=a.mode==='news'&&i===3?'chart':i===0?'character':visuals[(i+rot)%visuals.length];
+   if(a.category==='travel'&&i%3===1)visual='map';
+   if(a.category==='history')visual=i%2?'timeline':'map';
+   if(/compare|versus|vs/.test(a.prompt.toLowerCase())&&i%3===2)visual='comparison';
+   scenes.push({title,narration,icon:item[2],visual,role:roles[i]||'Scene'});
+  }
+ }
+ scene=0;pausedAt=0;lastSpoken=-1;renderScenes();draw(0);makeMeta();
+}
+function regenerateScene(i){
+ const a=analysis||analyzePrompt();seed=hash(a.prompt+i+Date.now());
+ if(a.mode==='song'){scenes[i]=songScenes(a,scenes.length)[i]||scenes[i]}
+ else{let base=banks[a.category]||banks.general,item=pick(base);scenes[i]={...scenes[i],title:item[0],icon:item[2],visual:pick(visuals),narration:toneWrap(langWrap(item[1]+(a.keywords.length?' Remember '+pick(a.keywords)+'.':'')),i,scenes.length)}}
+ renderScenes();draw(0);$('status').textContent='Scene '+(i+1)+' regenerated.';
+}
+function renderScenes(){
+ $('scenes').innerHTML=scenes.map((s,i)=>`<div class="scene ${i===scene?'active':''}" data-i="${i}"><h3>Scene ${i+1} ${esc(s.icon)} <span class="pill">${esc(s.role||'')}</span></h3><div class="row"><input aria-label="icon" value="${esc(s.icon)}" data-f="icon"><input aria-label="title" value="${esc(s.title)}" data-f="title"></div><label>Narration / lyrics</label><textarea data-f="narration">${esc(s.narration)}</textarea><label>Visual type</label><select data-f="visual">${visuals.map(v=>`<option value="${v}" ${v===s.visual?'selected':''}>${v}</option>`).join('')}</select><div class="tools"><button class="smallBtn" data-act="regen">↻ Regenerate scene</button><button class="smallBtn" data-act="del">Delete</button></div></div>`).join('');
+ document.querySelectorAll('.scene').forEach(el=>{
+  el.onclick=e=>{if(e.target.closest('button,input,textarea,select'))return;scene=+el.dataset.i;pausedAt=scene*sceneDur();lastSpoken=-1;renderScenes();draw(0)};
+  el.querySelectorAll('[data-f]').forEach(inp=>{inp.oninput=inp.onchange=()=>{scenes[+el.dataset.i][inp.dataset.f]=inp.value;draw(currentProgress())}});
+  el.querySelector('[data-act=regen]').onclick=()=>regenerateScene(+el.dataset.i);
+  el.querySelector('[data-act=del]').onclick=()=>{if(scenes.length>1){scenes.splice(+el.dataset.i,1);scene=Math.min(scene,scenes.length-1);renderScenes();draw(0);makeMeta()}};
+ });
+}
 function sceneDur(){return (+$('duration').value)/Math.max(1,scenes.length)}
-function wrap(text,x,y,maxW,lh,maxLines=4){let words=text.split(/\s+/),lines=[],line='';for(let w of words){let t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return Math.min(lines.length,maxLines)}
-function draw(prog=0){if(!scenes.length)return;const st=styles[$('style').value],W=cv.width,H=cv.height,s=scenes[scene],t=performance.now()/1000;ctx.fillStyle=st.bg;ctx.fillRect(0,0,W,H);
-for(let i=0;i<28;i++){ctx.globalAlpha=.16;ctx.fillStyle=[st.a,st.b,st.c][i%3];let x=(i*173+t*22*(i%3+1))%W,y=(i*97+Math.sin(t+i)*18)%H;ctx.beginPath();ctx.arc(x,y,12+(i%5)*9,0,7);ctx.fill()}ctx.globalAlpha=1;
-ctx.fillStyle=st.a;ctx.fillRect(0,0,W*(scene+prog)/scenes.length,10);
-const portrait=W<H,cx=W/2;ctx.textAlign='center';ctx.fillStyle=st.ink;ctx.font=`800 ${portrait?34:30}px Arial`;ctx.fillText('SCENE '+(scene+1)+' / '+scenes.length,cx,58);
-ctx.font=`${portrait?120:104}px Arial`;let bounce=Math.sin(t*3)*10;ctx.fillText(s.icon||'✨',cx,(portrait?300:245)+bounce);
-if(s.kind==='chart'||$('style').value==='nepse'||$('style').value==='vox'){for(let i=0;i<6;i++){let h=(70+((i*53)%130))*(0.35+0.65*Math.min(1,prog*1.6));ctx.fillStyle=[st.a,st.b,st.c][i%3];let bw=portrait?62:92,x=cx-3*bw+i*bw+8;ctx.fillRect(x,(portrait?610:500)-h,bw-16,h)}}
-else if(s.kind==='steps'){for(let i=0;i<4;i++){ctx.fillStyle=[st.a,st.b,st.c,st.a][i];ctx.beginPath();ctx.arc(cx-180+i*120,portrait?560:470,34+Math.sin(t*4+i)*4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 34px Arial';ctx.fillText(i+1,cx-180+i*120,(portrait?572:482))}}
-else{ctx.strokeStyle=st.b;ctx.lineWidth=8;ctx.beginPath();for(let x=0;x<=W*0.72;x+=12){let y=(portrait?560:470)+Math.sin(x/55+t*4)*34;x===0?ctx.moveTo(cx-W*.36+x,y):ctx.lineTo(cx-W*.36+x,y)}ctx.stroke()}
-ctx.fillStyle=st.ink;ctx.font=`900 ${portrait?58:64}px ${st.font}`;wrap(s.title,cx,portrait?430:360,W*.86,portrait?66:72,3);
-if($('captions').checked){ctx.fillStyle='rgba(0,0,0,.62)';let capH=portrait?190:118;ctx.fillRect(28,H-capH-24,W-56,capH);ctx.fillStyle='#fff';ctx.font=`600 ${portrait?34:30}px Arial`;wrap(s.narration,cx,H-capH+34,W*.84,portrait?42:38,4)}
-ctx.font='700 22px Arial';ctx.globalAlpha=.75;ctx.fillStyle=st.ink;ctx.fillText('Explainer Video Studio • prajapatijaishi.com.np',cx,H-18);ctx.globalAlpha=1}
+function makeMeta(){$('meta').textContent=scenes.length+' scenes • '+$('duration').value+' seconds • '+(analysis?analysis.mode+' / '+analysis.category+' • ':'')+$('style').selectedOptions[0].text+' • '+$('format').selectedOptions[0].text+' • Music: '+currentGenre()}
+function wrap(text,x,y,maxW,lh,maxLines=4){let words=String(text).split(/\s+/),lines=[],line='';for(let w of words){let t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return Math.min(lines.length,maxLines)}
+function drawVisual(st,s,prog,W,H,portrait,cx){
+ const y=portrait?600:485,t=performance.now()/1000;
+ ctx.save();ctx.lineWidth=7;ctx.strokeStyle=st.b;ctx.fillStyle=st.a;ctx.textAlign='center';
+ if(s.visual==='chart'){let labels=(analysis&&analysis.keywords.length?analysis.keywords:['A','B','C','D','E','F']);for(let i=0;i<6;i++){let h=(65+((i*47+scene*31)%135))*(.3+.7*Math.min(1,prog*1.7)),bw=portrait?70:105,x=cx-3*bw+i*bw+8;ctx.fillStyle=[st.a,st.b,st.c][i%3];ctx.fillRect(x,y-h,bw-16,h);ctx.fillStyle=st.ink;ctx.font='700 17px Arial';ctx.fillText(String(labels[i%labels.length]).slice(0,8),x+(bw-16)/2,y+24)}}
+ else if(s.visual==='timeline'){ctx.beginPath();ctx.moveTo(cx-W*.36,y-45);ctx.lineTo(cx+W*.36,y-45);ctx.stroke();for(let i=0;i<5;i++){let x=cx-W*.32+i*W*.16;ctx.fillStyle=[st.a,st.b,st.c][i%3];ctx.beginPath();ctx.arc(x,y-45,24+Math.sin(t*3+i)*3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 22px Arial';ctx.fillText(i+1,x,y-37)}}
+ else if(s.visual==='map'){ctx.globalAlpha=.28;ctx.fillStyle=st.b;ctx.beginPath();ctx.ellipse(cx,y-55,W*.34,105,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.setLineDash([12,10]);ctx.beginPath();for(let i=0;i<=40;i++){let x=cx-W*.3+i*W*.015,yy=y-35-Math.sin(i/6)*55;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)}ctx.stroke();ctx.setLineDash([]);[.12,.5,.88].forEach((p,i)=>{let x=cx-W*.3+p*W*.6,yy=y-35-Math.sin(p*40/6)*55;ctx.font='42px Arial';ctx.fillText(['📍','🏔️','🏁'][i],x,yy-18)})}
+ else if(s.visual==='steps'){for(let i=0;i<4;i++){let x=cx-190+i*127;ctx.fillStyle=[st.a,st.b,st.c,st.a][i];ctx.beginPath();ctx.arc(x,y-45,38+Math.sin(t*4+i)*4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 34px Arial';ctx.fillText(i+1,x,y-33);if(i<3){ctx.fillStyle=st.ink;ctx.font='800 34px Arial';ctx.fillText('›',x+63,y-33)}}}
+ else if(s.visual==='comparison'){[-1,1].forEach((side,i)=>{let x=cx+side*W*.19;ctx.fillStyle=i?st.b:st.a;ctx.globalAlpha=.9;roundRect(x-W*.16,y-145,W*.32,145,24);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='900 34px Arial';ctx.fillText(i?'AFTER':'BEFORE',x,y-88);ctx.font='54px Arial';ctx.fillText(i?'✅':'❌',x,y-25)});ctx.fillStyle=st.ink;ctx.font='900 38px Arial';ctx.fillText('VS',cx,y-62)}
+ else if(s.visual==='character'){ctx.font=`${portrait?150:130}px Arial`;ctx.fillText(s.icon||'🦸',cx,y-35+Math.sin(t*3)*10);ctx.fillStyle='rgba(255,255,255,.92)';roundRect(cx+70,y-185,portrait?250:330,82,22);ctx.fill();ctx.fillStyle='#111827';ctx.font='800 27px Arial';wrap(s.title,cx+70+(portrait?125:165),y-150,portrait?225:300,32,2)}
+ else if(s.visual==='lyrics'){let words=s.narration.replace(/\n/g,' ').split(/\s+/),active=Math.floor(prog*words.length);ctx.font=`900 ${portrait?38:40}px Arial`;let lines=[],line=[];words.forEach(w=>{line.push(w);if(line.join(' ').length>28){lines.push(line);line=[]}});if(line.length)lines.push(line);let shown=lines.slice(0,4),idx=0;shown.forEach((ln,li)=>{let total=ln.join(' '),x=cx-ctx.measureText(total).width/2;ctx.textAlign='left';ln.forEach(w=>{ctx.fillStyle=idx===active?st.a:st.ink;ctx.fillText(w,x,y-115+li*52);x+=ctx.measureText(w+' ').width;idx++})});ctx.textAlign='center'}
+ else{let pts=[[-.28,0],[0,-85],[.28,0],[0,35]];ctx.beginPath();pts.forEach((p,i)=>{let x=cx+p[0]*W,yy=y-55+p[1];i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)});ctx.closePath();ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle=[st.a,st.b,st.c,st.a][i];ctx.beginPath();ctx.arc(cx+p[0]*W,y-55+p[1],30,0,7);ctx.fill();ctx.font='30px Arial';ctx.fillText(['💡','🔍','✅','🎯'][i],cx+p[0]*W,y-45+p[1])})}
+ ctx.restore();
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(prog=0){
+ if(!scenes.length)return;const st=styles[$('style').value],W=cv.width,H=cv.height,s=scenes[scene],t=performance.now()/1000;
+ ctx.fillStyle=st.bg;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<30;i++){ctx.globalAlpha=.15;ctx.fillStyle=[st.a,st.b,st.c][i%3];let x=(i*173+t*24*(i%3+1))%W,y=(i*97+Math.sin(t+i)*18)%H;ctx.beginPath();ctx.arc(x,y,11+(i%5)*9,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle=st.a;ctx.fillRect(0,0,W*(scene+prog)/scenes.length,10);
+ const portrait=W<H,cx=W/2;ctx.textAlign='center';ctx.fillStyle=st.ink;ctx.font=`800 ${portrait?32:29}px Arial`;ctx.fillText((s.role||'SCENE').toUpperCase()+'  •  '+(scene+1)+' / '+scenes.length,cx,56);
+ if(s.visual!=='character'&&s.visual!=='lyrics'){ctx.font=`${portrait?105:92}px Arial`;ctx.fillText(s.icon||'✨',cx,(portrait?235:205)+Math.sin(t*3)*9)}
+ ctx.fillStyle=st.ink;ctx.font=`900 ${portrait?54:60}px ${st.font}`;wrap(s.title,cx,portrait?350:315,W*.86,portrait?62:68,3);
+ drawVisual(st,s,prog,W,H,portrait,cx);
+ if($('captions').checked&&s.visual!=='lyrics'){ctx.fillStyle='rgba(0,0,0,.62)';let capH=portrait?190:118;roundRect(28,H-capH-24,W-56,capH,18);ctx.fill();ctx.fillStyle='#fff';ctx.font=`600 ${portrait?33:29}px Arial`;wrap(s.narration,cx,H-capH+36,W*.84,portrait?41:37,4)}
+ ctx.font='700 21px Arial';ctx.globalAlpha=.75;ctx.fillStyle=st.ink;ctx.fillText('Explainer Video Studio • prajapatijaishi.com.np',cx,H-16);ctx.globalAlpha=1;
+}
 function currentProgress(){if(!playing)return Math.min(.99,(pausedAt%sceneDur())/sceneDur());let el=(performance.now()-startAt)/1000;return Math.min(.99,(el%sceneDur())/sceneDur())}
-function speak(){if(!$('voice').checked||lastSpoken===scene||!window.speechSynthesis)return;lastSpoken=scene;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(scenes[scene].narration);u.lang=$('language').value==='en'?'en-US':'en-IN';u.rate=.96;speechSynthesis.speak(u)}
-function startMusic(){if(!$('music').checked)return;stopMusic();audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let gain=audio.createGain();gain.gain.value=.045;gain.connect(audio.destination);if(recordDest)gain.connect(recordDest);musicNodes.push(gain);let notes=[261.6,329.6,392,523.3,392,329.6],i=0;let timer=setInterval(()=>{if(!playing)return;let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.7,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.55);o.connect(g);g.connect(gain);o.start();o.stop(audio.currentTime+.6)},520);musicNodes.push({stop:()=>clearInterval(timer)})}
-function stopMusic(){musicNodes.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});musicNodes=[]}
-function loop(){if(!playing)return;let el=(performance.now()-startAt)/1000,total=+$('duration').value;if(el>=total){pause(true);scene=scenes.length-1;draw(1);$('status').textContent='Finished. Record again or download script.';if(recorder&&recorder.state==='recording')recorder.stop();return}let ns=Math.min(scenes.length-1,Math.floor(el/sceneDur()));if(ns!==scene){scene=ns;renderScenes();speak()}draw((el%sceneDur())/sceneDur());raf=requestAnimationFrame(loop)}
-function play(){if(!scenes.length)generate();playing=true;startAt=performance.now()-pausedAt*1000;lastSpoken=-1;speak();startMusic();cancelAnimationFrame(raf);loop();$('status').textContent='Playing…'}
+function loadVoices(){
+ if(!window.speechSynthesis)return;let vs=speechSynthesis.getVoices(),sel=$('voiceSelect'),cur=sel.value;
+ sel.innerHTML='<option value="">Auto best voice</option>'+vs.map((v,i)=>`<option value="${i}">${esc(v.name)} — ${esc(v.lang)}</option>`).join('');
+ if(cur)sel.value=cur;
+}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function chooseVoice(){
+ if(!window.speechSynthesis)return null;let vs=speechSynthesis.getVoices();if($('voiceSelect').value!=='')return vs[+$('voiceSelect').value]||null;
+ let lang=$('language').value==='en'?'en':'en-IN';
+ return vs.find(v=>v.lang===lang&&/female|zira|samantha|google uk english female/i.test(v.name))||vs.find(v=>v.lang.startsWith(lang.slice(0,2)))||vs[0]||null;
+}
+function speak(){
+ if(!$('voice').checked||lastSpoken===scene||!window.speechSynthesis)return;lastSpoken=scene;speechSynthesis.cancel();
+ let text=scenes[scene].narration.replace(/\n/g,' ');
+ let u=new SpeechSynthesisUtterance(text);let v=chooseVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=$('language').value==='en'?'en-US':'en-IN';
+ u.rate=+$('rate').value;u.pitch=+$('pitch').value;speechSynthesis.speak(u);
+}
+function applyTone(){let t=tones[$('tone').value]||tones.teacher;$('rate').value=t.rate;$('pitch').value=t.pitch;syncLabels()}
+function syncLabels(){$('rateVal').textContent='('+(+$('rate').value).toFixed(2)+'x)';$('pitchVal').textContent='('+(+$('pitch').value).toFixed(2)+')';$('tempoVal').textContent='('+$('tempo').value+' BPM)'}
+// ---- Generated music engine ----
+const genres={
+pop:{bpm:112,root:60,chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],wave:'triangle',drums:'pop',bass:1,melody:.55},
+rock:{bpm:128,root:52,chords:[[0,7,12],[5,12,17],[7,14,19],[3,10,15]],wave:'sawtooth',drums:'rock',bass:1,melody:.35},
+hiphop:{bpm:88,root:48,chords:[[0,3,7],[10,14,17],[8,12,15],[7,10,14]],wave:'sine',drums:'hiphop',bass:1.4,melody:.28},
+lofi:{bpm:76,root:57,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],wave:'sine',drums:'lofi',bass:.8,melody:.42},
+classical:{bpm:82,root:60,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],wave:'triangle',drums:'none',bass:.55,melody:.75},
+folk:{bpm:104,root:62,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],wave:'triangle',drums:'folk',bass:.9,melody:.8,scale:[0,2,4,7,9]},
+electronic:{bpm:128,root:55,chords:[[0,3,7],[8,12,15],[10,14,17],[7,10,14]],wave:'square',drums:'edm',bass:1.2,melody:.6},
+cinematic:{bpm:72,root:50,chords:[[0,3,7],[8,12,15],[5,8,12],[7,10,14]],wave:'sawtooth',drums:'cinematic',bass:1,melody:.38},
+kidsrhyme:{bpm:116,root:65,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],wave:'triangle',drums:'kids',bass:.75,melody:.9,scale:[0,2,4,7,9]},
+devotional:{bpm:68,root:62,chords:[[0,4,7],[5,9,12],[0,4,7],[7,11,14]],wave:'sine',drums:'devotional',bass:.6,melody:.65,scale:[0,2,4,7,9]},
+jazz:{bpm:96,root:58,chords:[[0,4,7,11],[2,5,9,12],[7,11,14,17],[9,12,16,19]],wave:'triangle',drums:'jazz',bass:1,melody:.62,swing:.18},
+country:{bpm:108,root:57,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],wave:'triangle',drums:'country',bass:1,melody:.55}};
+function currentGenre(){
+ let g=$('genre').value;if(g!=='auto')return g;
+ if(!analysis)return'pop';
+ if(analysis.mode==='song')return analysis.category==='kids'?'kidsrhyme':/folk|nepali|village|hills/.test(analysis.prompt.toLowerCase())?'folk':'pop';
+ return{kids:'kidsrhyme',sports:'electronic',nepse:'lofi',crypto:'electronic',ai:'electronic',oracle:'lofi',news:'cinematic',story:'cinematic',business:'pop',health:'lofi',travel:'folk',history:'cinematic',science:'electronic',motivation:'rock',general:'pop'}[analysis.category]||'pop';
+}
+function ensureAudio(){
+ if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.connect(audio.destination);
+  let len=audio.sampleRate*1;noiseBuf=audio.createBuffer(1,len,audio.sampleRate);let d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
+ if(audio.state==='suspended')audio.resume();
+ master.gain.value=muted?0:+$('volume').value*.5;
+ return audio;
+}
+function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
+function toneAt(freq,time,dur,type='sine',vol=.2,attack=.01){
+ let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,time);
+ g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+attack);g.gain.exponentialRampToValueAtTime(.001,time+dur);
+ o.connect(g);g.connect(master);o.start(time);o.stop(time+dur+.05);
+}
+function noiseAt(time,dur,vol,filterFreq,type='highpass'){
+ let src=audio.createBufferSource();src.buffer=noiseBuf;let f=audio.createBiquadFilter();f.type=type;f.frequency.value=filterFreq;
+ let g=audio.createGain();g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(.001,time+dur);
+ src.connect(f);f.connect(g);g.connect(master);src.start(time);src.stop(time+dur+.02);
+}
+function kick(time,vol=.5){let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(150,time);o.frequency.exponentialRampToValueAtTime(45,time+.16);g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(.001,time+.22);o.connect(g);g.connect(master);o.start(time);o.stop(time+.25)}
+function scheduleStep(step,time){
+ let gname=currentGenre();if(gname==='none')return;let g=genres[gname]||genres.pop;
+ let bar=Math.floor(step/16),s16=step%16,chord=g.chords[bar%g.chords.length],root=g.root;
+ let songBoost=analysis&&analysis.mode==='song'?1.25:1;
+ // chords on beat 1 and 3 (pad/pluck)
+ if(s16===0||s16===8)chord.forEach(n=>toneAt(midiHz(root+n),time,gname==='cinematic'||gname==='devotional'?1.8:.75,g.wave,.055*songBoost,.04));
+ // bass
+ let bassSteps=g.drums==='hiphop'?[0,6,10]:g.drums==='edm'?[0,4,8,12]:[0,8];
+ if(bassSteps.includes(s16))toneAt(midiHz(root-12+chord[0]),time,.32,'sine',.20*g.bass,.008);
+ if(g.drums==='country'&&[4,12].includes(s16))toneAt(midiHz(root-5+chord[0]),time,.25,'triangle',.12,.008);
+ // drums
+ let d=g.drums;
+ if(d!=='none'){
+  if((d==='edm'&&s16%4===0)||(['pop','rock','country','folk','kids'].includes(d)&&[0,8].includes(s16))||(d==='hiphop'&&[0,7,10].includes(s16))||(d==='lofi'&&[0,10].includes(s16))||(d==='cinematic'&&s16===0)||(d==='devotional'&&[0,6,10].includes(s16))||(d==='jazz'&&[0,8].includes(s16)))kick(time,d==='cinematic'?.28:.42);
+  if(['pop','rock','country','kids'].includes(d)&&[4,12].includes(s16))noiseAt(time,.14,.20,1400,'bandpass');
+  if(d==='hiphop'&&[4,12].includes(s16))noiseAt(time,.16,.22,1200,'bandpass');
+  if(d==='lofi'&&[4,12].includes(s16))noiseAt(time,.10,.10,900,'bandpass');
+  if(d==='folk'&&[4,8,12,14].includes(s16))noiseAt(time,.07,.10,2600,'highpass');
+  if(d==='devotional'&&s16%4===2)noiseAt(time,.18,.045,5200,'highpass');
+  if(d==='jazz'&&s16%2===0)noiseAt(time,.05,.055,6500,'highpass');
+  else if(['pop','rock','edm','kids','country'].includes(d)&&s16%2===0)noiseAt(time,.035,.055,7000,'highpass');
+  if(d==='hiphop'&&s16%2===1)noiseAt(time,.03,.04,7500,'highpass');
+ }
+ // melody: deterministic pattern from prompt + bar
+ let scale=g.scale||[0,2,4,7,9,12];
+ let pattern=[0,-1,2,-1,4,-1,2,1,0,-1,2,4,5,-1,4,2];
+ let idx=pattern[(s16+bar*3)%16];
+ if(idx>=0&&((step*37+hash(analysis?analysis.prompt:'x'))%100)/100<g.melody*songBoost){
+  let note=root+12+scale[idx%scale.length]+(idx>=scale.length?12:0);
+  toneAt(midiHz(note),time,gname==='classical'?.55:.38,gname==='classical'?'triangle':g.wave,gname==='rock'?.07:.11*songBoost,.012);
+ }
+}
+function startMusic(){
+ if(!$('music').checked||currentGenre()==='none')return;
+ ensureAudio();stopMusic(true);
+ if(recordDest){try{master.connect(recordDest)}catch(e){}}
+ step16=0;nextNoteTime=audio.currentTime+.06;
+ let tick=()=>{
+  let g=genres[currentGenre()]||genres.pop,bpm=+$('tempo').value||g.bpm,spb=60/bpm/4;
+  while(nextNoteTime<audio.currentTime+.22){
+   let t=nextNoteTime+((g.swing&&step16%2===1)?spb*g.swing:0);
+   scheduleStep(step16,t);nextNoteTime+=spb;step16++;
+  }
+ };
+ tick();musicTimer=setInterval(tick,90);
+}
+function stopMusic(keepMaster=false){
+ if(musicTimer)clearInterval(musicTimer);musicTimer=null;previewing=false;$('previewMusic').textContent='🎧 Preview music';
+ if(master&&recordDest&&!keepMaster){try{master.disconnect(recordDest)}catch(e){}}
+}
+function loop(){
+ if(!playing)return;let el=(performance.now()-startAt)/1000,total=+$('duration').value;
+ if(el>=total){pause(true);scene=scenes.length-1;draw(1);$('status').textContent='Finished. Record again or download script.';if(recorder&&recorder.state==='recording')recorder.stop();return}
+ let ns=Math.min(scenes.length-1,Math.floor(el/sceneDur()));
+ if(ns!==scene){scene=ns;renderScenes();speak()}
+ draw((el%sceneDur())/sceneDur());raf=requestAnimationFrame(loop);
+}
+function play(){if(!scenes.length)generate();stopMusic();playing=true;startAt=performance.now()-pausedAt*1000;lastSpoken=-1;speak();startMusic();cancelAnimationFrame(raf);loop();$('status').textContent='Playing… '+(analysis&&analysis.mode==='song'?'🎵 Karaoke song mode':'')}
 function pause(done=false){if(playing)pausedAt=done?0:(performance.now()-startAt)/1000;playing=false;cancelAnimationFrame(raf);if(window.speechSynthesis)speechSynthesis.cancel();stopMusic();draw(currentProgress())}
-function generate(){pause();makeScenes();$('status').textContent='Script ready. Edit scenes, then Play or Record.'}
-$('generate').onclick=generate;$('play').onclick=play;$('pause').onclick=()=>pause();$('restart').onclick=()=>{pause();scene=0;pausedAt=0;renderScenes();play()};$('prev').onclick=()=>{scene=Math.max(0,scene-1);pausedAt=scene*sceneDur();renderScenes();draw(0)};$('next').onclick=()=>{scene=Math.min(scenes.length-1,scene+1);pausedAt=scene*sceneDur();renderScenes();draw(0)};
-$('format').onchange=()=>{let p=$('format').value==='portrait';cv.width=p?720:1280;cv.height=p?1280:720;cv.className=p?'portrait':'';draw(0);makeMeta()};function makeMeta(){$('meta').textContent=scenes.length+' scenes • '+$('duration').value+' seconds • '+$('style').selectedOptions[0].text+' • '+$('format').selectedOptions[0].text}
+function generate(){
+ pause();
+ let a=analyzePrompt();
+ // smart defaults from prompt (only when user left auto-ish choices)
+ if(a.category==='kids'&&$('style').value!=='kids')$('style').value='kids';
+ if(a.mode==='song'){$('style').value=$('style').value==='kids'?'kids':'neon';if($('tone').value==='teacher'){$('tone').value=a.category==='kids'?'kids':'singer';applyTone()}}
+ if($('genre').value==='auto')$('tempo').value=(genres[currentGenre()]||genres.pop).bpm;
+ syncLabels();makeScenes();
+ $('status').textContent='Script ready: '+a.mode+' • '+a.category+' • music '+currentGenre()+'. Edit scenes, then Play or Record.';
+}
+$('generate').onclick=generate;$('play').onclick=play;$('pause').onclick=()=>pause();
+$('restart').onclick=()=>{pause();scene=0;pausedAt=0;renderScenes();play()};
+$('prev').onclick=()=>{scene=Math.max(0,scene-1);pausedAt=scene*sceneDur();renderScenes();draw(0)};
+$('next').onclick=()=>{scene=Math.min(scenes.length-1,scene+1);pausedAt=scene*sceneDur();renderScenes();draw(0)};
+$('addScene').onclick=()=>{scenes.splice(scene+1,0,{title:'New Scene',narration:'Write narration or lyrics here.',icon:'✨',visual:'diagram',role:'Extra'});renderScenes();draw(0);makeMeta()};
+$('shuffleVisuals').onclick=()=>{scenes.forEach(s=>s.visual=visuals[Math.floor(Math.random()*visuals.length)]);renderScenes();draw(0)};
+$('format').onchange=()=>{let p=$('format').value==='portrait';cv.width=p?720:1280;cv.height=p?1280:720;cv.className=p?'portrait':'';draw(0);makeMeta()};
 ['style','captions'].forEach(id=>$(id).onchange=()=>draw(0));
-function scriptText(){return $('prompt').value+'\n\n'+scenes.map((s,i)=>`Scene ${i+1}: ${s.title}\n${s.narration}`).join('\n\n')}
-$('scriptDl').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scriptText()],{type:'text/plain'}));a.download='explainer-script.txt';a.click()};
-$('copy').onclick=async()=>{await navigator.clipboard.writeText(scriptText());$('status').textContent='Script copied.'};
-$('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!cv.captureStream||!window.MediaRecorder){$('status').textContent='Recording not supported in this browser. Try Chrome/Edge.';return}let stream=cv.captureStream(30);if($('music').checked){audio=audio||new(window.AudioContext||window.webkitAudioContext)();recordDest=audio.createMediaStreamDestination();recordDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}chunks=[];let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='explainer-video.webm';a.click();$('record').textContent='⏺ Record video';$('status').textContent='Video downloaded: explainer-video.webm';recordDest=null};scene=0;pausedAt=0;renderScenes();recorder.start(250);$('record').textContent='⏹ Stop recording';$('status').textContent='Recording full video…';play()};
-generate();setInterval(()=>{if(!playing)draw(currentProgress())},500);
+$('tone').onchange=applyTone;
+['rate','pitch','tempo'].forEach(id=>$(id).oninput=syncLabels);
+$('genre').onchange=()=>{let g=genres[currentGenre()];if(g)$('tempo').value=g.bpm;syncLabels();makeMeta();if(playing||previewing)startMusic()};
+$('volume').oninput=()=>{if(master)master.gain.value=muted?0:+$('volume').value*.5};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Muted':'🔊 Sound on';if(master)master.gain.value=muted?0:+$('volume').value*.5};
+$('previewMusic').onclick=()=>{
+ if(previewing){stopMusic();return}
+ if(currentGenre()==='none'){$('status').textContent='Choose a music genre first.';return}
+ analysis=analysis||analyzePrompt();$('music').checked=true;previewing=true;$('previewMusic').textContent='⏹ Stop preview';startMusic();previewing=true;$('previewMusic').textContent='⏹ Stop preview';
+ setTimeout(()=>{if(previewing&&!playing)stopMusic()},12000);
+};
+function scriptText(){return $('prompt').value+'\nMode: '+(analysis?analysis.mode:'')+' | Category: '+(analysis?analysis.category:'')+' | Tone: '+$('tone').value+' | Music: '+currentGenre()+'\n\n'+scenes.map((s,i)=>`Scene ${i+1} (${s.role||''} / ${s.visual}): ${s.title}\n${s.narration}`).join('\n\n')}
+$('scriptDl').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scriptText()],{type:'text/plain'}));a.download=analysis&&analysis.mode==='song'?'song-lyrics.txt':'explainer-script.txt';a.click()};
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(scriptText());$('status').textContent='Script / lyrics copied.'};
+$('record').onclick=()=>{
+ if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ if(!cv.captureStream||!window.MediaRecorder){$('status').textContent='Recording not supported in this browser. Try Chrome/Edge.';return}
+ let stream=cv.captureStream(30);
+ if($('music').checked&&currentGenre()!=='none'){ensureAudio();recordDest=audio.createMediaStreamDestination();recordDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+ chunks=[];let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+ recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=analysis&&analysis.mode==='song'?'explainer-song.webm':'explainer-video.webm';a.click();$('record').textContent='⏺ Record video';$('status').textContent='Video downloaded with generated music.';stopMusic();recordDest=null};
+ scene=0;pausedAt=0;renderScenes();recorder.start(250);$('record').textContent='⏹ Stop recording';$('status').textContent='Recording full video with music…';play();
+};
+applyTone();generate();setInterval(()=>{if(!playing)draw(currentProgress())},500);
 </script></body></html>
