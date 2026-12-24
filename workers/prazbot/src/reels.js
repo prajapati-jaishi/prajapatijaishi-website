@@ -29,15 +29,18 @@ export function parseFeed(xml) {
 
 async function feed(id) {
   const tries = [`playlist_id=UUSH${id.slice(2)}`, `channel_id=${id}`];
+  const status = [];
   for (const q of tries) {
     try {
-      const r = await fetch('https://www.youtube.com/feeds/videos.xml?' + q, { cf: { cacheTtl: 1800, cacheEverything: true } });
+      // Only good answers are cached; a failed one is asked again next time.
+      const r = await fetch('https://www.youtube.com/feeds/videos.xml?' + q, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 1800, '300-599': -1 } } });
+      status.push(`${r.status} ${r.headers.get('cf-cache-status') || ''}`.trim());
       if (!r.ok) continue;
       const items = parseFeed(await r.text());
-      if (items.length) return { items, shorts: q.startsWith('playlist') };
-    } catch {}
+      if (items.length) return { items, shorts: q.startsWith('playlist'), status };
+    } catch { status.push('error'); }
   }
-  return { items: [], shorts: false };
+  return { items: [], shorts: false, status };
 }
 
 export function rank(items, now = Date.now()) {
@@ -49,14 +52,27 @@ export function rank(items, now = Date.now()) {
   return pool.sort((a, b) => score(b) - score(a)).filter(v => (seen[v.channel] = (seen[v.channel] || 0) + 1) <= 4).slice(0, PER_TOPIC);
 }
 
-async function reels(origin, topic, debug) {
+// When YouTube refuses a whole topic, show the last good list, kept in KV (rewritten at most every 30 minutes).
+async function lastGood(out, env, ctx) {
+  if (!env.LIVE) return;
+  const old = (await env.LIVE.get('reels', 'json').catch(() => null)) || {}, now = Date.now();
+  let changed = false;
+  for (const t of Object.keys(out)) {
+    if (!out[t].length) out[t] = old[t]?.items || [];
+    else if (!(now - old[t]?.at < 18e5)) { old[t] = { at: now, items: out[t] }; changed = true; }
+  }
+  if (changed) { const save = env.LIVE.put('reels', JSON.stringify(old)).catch(() => {}); ctx?.waitUntil ? ctx.waitUntil(save) : await save; }
+}
+
+async function reels(origin, topic, debug, env, ctx) {
   const names = topic && TOPICS[topic] ? [topic] : Object.keys(TOPICS);
   const out = {}, src = {};
   await Promise.all(names.map(async t => {
     const feeds = await Promise.all(TOPICS[t].map(feed));
-    if (debug) feeds.forEach((f, i) => { src[TOPICS[t][i]] = { channel: f.items[0]?.channel || null, count: f.items.length, shorts: f.shorts }; });
+    if (debug) feeds.forEach((f, i) => { src[TOPICS[t][i]] = { channel: f.items[0]?.channel || null, count: f.items.length, shorts: f.shorts, status: f.status }; });
     out[t] = rank(feeds.flatMap(f => f.items.map(v => ({ ...v, short: f.shorts }))));
   }));
+  await lastGood(out, env, ctx);
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   return new Response(JSON.stringify({ updated: new Date().toISOString(), topics: out, ...(debug ? { sources: src } : {}) }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=900', 'Access-Control-Allow-Origin': allow, Vary: 'Origin' }
@@ -218,7 +234,7 @@ export default {
     if (url.hostname === 'watch.prajapatijaishi.com.np') return url.pathname === '/' ? watchPage(url) : Response.redirect(SITE + '/#breaktime', 302);
     if (url.pathname === '/saved') return saved(request, env, request.headers.get('Origin') || '');
     if (url.pathname === '/live') return live(request, env, request.headers.get('Origin') || '');
-    if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'));
+    if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'), env, ctx);
     return prazbot.fetch(request, env, ctx);
   }
 };

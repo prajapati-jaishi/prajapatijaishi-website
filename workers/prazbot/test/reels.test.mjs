@@ -84,3 +84,17 @@ test('/saved keeps videos for everyone; add and remove need the passcode', async
   d = await (await post({ pass: 'pw', action: 'remove', sid: d.items[0].sid })).json();
   assert.equal(d.items.length, 0);
 });
+
+test('/reels keeps the last good list when YouTube refuses', async () => {
+  const store = {};
+  const env = { LIVE: { get: async k => store[k] ? JSON.parse(store[k]) : null, put: async (k, v) => { store[k] = v; } } };
+  const realFetch = globalThis.fetch;
+  const get = async () => (await (await worker.fetch(new Request('https://x.workers.dev/reels?topic=cricket'), env)).json()).topics.cricket;
+  try {
+    globalThis.fetch = async () => new Response(xml(6));
+    const good = await get();
+    globalThis.fetch = async () => new Response('', { status: 429 });
+    assert.ok(good.length > 0);
+    assert.deepEqual(await get(), good);
+  } finally { globalThis.fetch = realFetch; }
+});
