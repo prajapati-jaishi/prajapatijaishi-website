@@ -80,6 +80,7 @@
   var TOPICS = { oracle: 'Oracle guides', databases: 'Database guides', systems: 'Linux and cloud guides', code: 'Code and AI guides' };
   function topic() {
     var hash = location.hash.slice(1), name = TOPICS[hash] ? hash : '';
+    $('browse').classList.toggle('one-topic', Boolean(name));
     $('guidesTitle').textContent = TOPICS[name] || 'All guides';
     rows.forEach(function (a) { a.hidden = Boolean(name) && a.dataset.topic !== name; });
     document.querySelectorAll('[data-for]').forEach(function (s) { s.hidden = s.dataset.for !== (name || 'oracle'); });

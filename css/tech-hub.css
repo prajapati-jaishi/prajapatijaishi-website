@@ -28,6 +28,7 @@ footer.band{background:none;border-top:1px solid var(--line);color:var(--soft)}
 .th-wait{margin:0;padding:12px 0;border-top:1px solid var(--line);color:var(--soft)}
 .th-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:4px}
 body:not(.two-cols) #news.few .th-item:nth-child(n+4){display:none}
+body:not(.two-cols) .one-topic .th-guides{order:-1} /* a chosen topic starts with its guides */
 .th-side{display:grid;align-content:start;gap:40px}
 .th-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:44px;margin-bottom:8px}
 .th-row{display:block;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
@@ -79,6 +80,7 @@ nav.toc a{display:inline;padding:4px 0;color:var(--soft);text-decoration:none}
 nav.toc a:is(:hover,[aria-current]){background:none;color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
 .next a{border:1px solid var(--line);border-radius:8px}
 .next a:hover,.cards a:hover{border-color:var(--soft)}
+.guide:not(.toc-beside) article.post{max-width:calc(780px + 2*max(5vw,16px))}
 article.post .cards h3{margin-top:0}
 body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important}
 /* On wide screens the contents list stays beside the text while you read. */
@@ -96,8 +98,8 @@ body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important
 .th-menu a.lesson{min-height:36px;font-size:15px}
 .th-menu a:hover{background:#ffffff12}
 .th-menu a[aria-current]{background:#818cf826;color:#a5b4fc;font-weight:600}
-.th-slide{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
-.th-slide i{width:8px;height:8px;border:solid var(--gold);border-width:2px 2px 0 0;rotate:45deg}
+.th-slide{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.th-slide i{width:8px;height:8px;border:solid #f5b700;border-width:2px 2px 0 0;rotate:45deg}
 .th-slide:focus-visible{outline-offset:-3px}
 @media(max-width:999px){.side-open::before{content:"";position:fixed;inset:var(--bar) 0 0;z-index:19;background:#0009}}
 @media(min-width:1000px){
