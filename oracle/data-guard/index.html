@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Data Guard, step by step</title>
+<meta name="description" content="A free seven-lesson Oracle Data Guard course: concepts, preparing the primary, RMAN duplicate, broker, switchover, failover and troubleshooting on 19c.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/">
+<meta property="og:title" content="Oracle Data Guard, step by step">
+<meta property="og:description" content="A free seven-lesson Oracle Data Guard course: concepts, preparing the primary, RMAN duplicate, broker, switchover, failover and troubleshooting on 19c.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=2">
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=1"></script>
+<section class="band head"><div class="wrap" style="max-width:1040px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a></p>
+  <h1>Oracle Data Guard, step by step</h1>
+  <p>Seven lessons that take one database from no protection to a tested standby. Free to read and copy.</p>
+</div></section>
+<article class="post" style="max-width:1040px">
+<div class="cards"><a href="/oracle/data-guard/how-it-works/"><span class="tag">Lesson 1</span><h3>How Data Guard works</h3><p>Before you type a command, know what moves between the two sites and what you lose if one of them disappears.</p></a><a href="/oracle/data-guard/prepare-primary/"><span class="tag">Lesson 2</span><h3>Prepare the primary</h3><p>Most failed standby builds trace back to something skipped here. Work down the list and check each item.</p></a><a href="/oracle/data-guard/build-standby/"><span class="tag">Lesson 3</span><h3>Build the standby</h3><p>RMAN copies the running primary over the network. You need no backup files and no outage.</p></a><a href="/oracle/data-guard/broker/"><span class="tag">Lesson 4</span><h3>Set up the broker</h3><p>The broker turns a pile of parameters into one configuration you can check with a single command.</p></a><a href="/oracle/data-guard/switchover/"><span class="tag">Lesson 5</span><h3>Do a switchover</h3><p>A switchover is a planned swap with no data loss. Practise it until it is boring.</p></a><a href="/oracle/data-guard/failover/"><span class="tag">Lesson 6</span><h3>Fail over and recover</h3><p>The primary is gone and people are calling. This is the order to do things in.</p></a><a href="/oracle/data-guard/monitor-troubleshoot/"><span class="tag">Lesson 7</span><h3>Monitor and troubleshoot</h3><p>"The standby is behind." Find out which half is broken, then fix that half.</p></a></div>
+<h2 id="need">What you need</h2>
+<ul><li>Two Linux machines or virtual machines with the same Oracle 19c Enterprise Edition release update.</li><li>A small database on the first one, and only the software on the second.</li><li>Comfort with SQL*Plus, and basic RMAN. Start with <a href="/oracle/rman-backup-scripts/">RMAN backup scripts</a> if you need it.</li></ul>
+<p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

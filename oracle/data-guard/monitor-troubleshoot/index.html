@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor and troubleshoot Oracle Data Guard: lag, gaps and errors</title>
+<meta name="description" content="Find out why a Data Guard standby is behind: check transport and apply lag, resolve archive gaps, roll a standby forward with RMAN, and fix common errors.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/monitor-troubleshoot/">
+<meta property="og:title" content="Monitor and troubleshoot Oracle Data Guard: lag, gaps and errors">
+<meta property="og:description" content="Find out why a Data Guard standby is behind: check transport and apply lag, resolve archive gaps, roll a standby forward with RMAN, and fix common errors.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/monitor-troubleshoot/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Monitor and troubleshoot Oracle Data Guard: lag, gaps and errors", "description": "Find out why a Data Guard standby is behind: check transport and apply lag, resolve archive gaps, roll a standby forward with RMAN, and fix common errors.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/monitor-troubleshoot/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=1"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Monitor and troubleshoot Oracle Data Guard: lag, gaps and errors</h1>
+  <p>"The standby is behind." Find out which half is broken, then fix that half.</p>
+  <p class="meta">Lesson 7 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#daily">A daily check</a></li><li><a href="#split">Transport or apply?</a></li><li><a href="#gap">Archive gaps</a></li><li><a href="#roll">The logs are gone: roll forward</a></li><li><a href="#errors">Common errors</a></li><li><a href="#habits">Habits that prevent most of this</a></li></ol></nav>
+<h2 id="daily">A daily check</h2>
+<p>In DGMGRL:</p><pre><code>SHOW CONFIGURATION;
+SHOW DATABASE npb_pkr;</code></pre><p>Or with SQL on the standby, which is easy to put in a monitoring script:</p><pre><code>SELECT name, value, datum_time
+FROM   v$dataguard_stats
+WHERE  name IN ('transport lag', 'apply lag');
+
+SELECT role, thread#, sequence#, action
+FROM   v$dataguard_process
+ORDER  BY role;</code></pre><p>Alert on both lags, on <code>DATUM_TIME</code> going stale, and on recovery area space at both sites. A full recovery area stops transport on the standby, and stops the whole database on the primary.</p>
+<h2 id="split">Transport or apply?</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Transport lag</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Apply lag</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Look at</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">High</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">High</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Network, listener, password file, standby disk space</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Low</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">High</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Apply stopped, a delay set, slow standby storage</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Low</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Low</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Nothing. Check that your alert is reading fresh data</td></tr></table></div><p>For transport, ask the primary what error it sees:</p><pre><code>SELECT dest_id, status, error, gap_status
+FROM   v$archive_dest_status
+WHERE  dest_id = 2;</code></pre><p>The broker normally uses destination 2; adjust it if yours differs. For apply, look in the standby alert log. The broker also writes <code>drc&lt;SID&gt;.log</code> in the same directory.</p>
+<h2 id="gap">Archive gaps</h2>
+<p>A gap means some redo never arrived. When the link returns, Data Guard fetches the missing logs without help. Step in only if it stays stuck:</p><pre><code>-- on the standby
+SELECT thread#, low_sequence#, high_sequence# FROM v$archive_gap;</code></pre><p>If the primary still has those logs, copy them over and register each one:</p><pre><code>ALTER DATABASE REGISTER LOGFILE '/u03/fra/manual/1_4821_1122334455.arc';</code></pre><p>Run the gap query again afterwards. It shows one gap at a time.</p><p>To stop it happening again, tell RMAN on the primary not to delete logs the standby still needs:</p><pre><code>CONFIGURE ARCHIVELOG DELETION POLICY TO APPLIED ON ALL STANDBY;</code></pre>
+<h2 id="roll">The logs are gone: roll forward</h2>
+<p>If the missing logs were deleted, you do not need to rebuild. RMAN can bring across only the changed blocks. Stop apply in the broker, keep the standby mounted, and connect RMAN to the <b>standby</b>:</p><pre><code>EDIT DATABASE npb_pkr SET STATE='APPLY-OFF';</code></pre><pre><code>rman target sys@NPB_PKR
+
+RECOVER STANDBY DATABASE FROM SERVICE NPB_KTM;</code></pre><p>When it finishes, confirm that the data file and standby redo log paths in the standby control file are the Pokhara ones, and correct them if not. Then set <code>APPLY-ON</code> and watch the lag fall.</p><pre><code>SELECT name FROM v$datafile
+UNION ALL
+SELECT member FROM v$logfile;</code></pre>
+<h2 id="errors">Common errors</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What you see</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What it means</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What to do</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-16191</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Primary cannot log in to the standby</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Copy the password file again</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-16766</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Redo apply has stopped</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Read the standby alert log, fix the cause, set <code>APPLY-ON</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-16853</code> / <code>ORA-16855</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Apply lag / transport lag is over its threshold</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Use the table above to find which half is slow</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-16857</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">The standby has been cut off from its redo source</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Check network, listener and the primary's destination error</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-01111</code> with a file called <code>UNNAMED</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A data file was added while the standby could not create it</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">See below</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-26040</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Blocks were loaded with <code>NOLOGGING</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Stop apply, run <code>RECOVER DATABASE NONLOGGED BLOCK</code> in RMAN on the standby, restart apply</td></tr></table></div><p>For the <code>UNNAMED</code> file, create it under its proper name on the standby. Use the exact names from your alert log:</p><pre><code>ALTER SYSTEM SET standby_file_management = MANUAL;
+ALTER DATABASE CREATE DATAFILE
+  '/u01/app/oracle/product/19c/dbhome_1/dbs/UNNAMED00012'
+  AS '/u02/oradata/PKR/users02.dbf';
+ALTER SYSTEM SET standby_file_management = AUTO;</code></pre><p>Then turn apply back on in DGMGRL.</p>
+<h2 id="habits">Habits that prevent most of this</h2>
+<ul><li>Add a standby redo log group on both sides whenever you add an online group.</li><li>Keep disk space on the standby equal to the primary.</li><li>Run <code>VALIDATE DATABASE</code> weekly, not only before a switchover.</li><li>Do a real switchover at least once or twice a year.</li><li>Keep the failover steps somewhere you can read when the primary site is down.</li></ul>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/oracle-data-guard-redo-transport-services.html" rel="noopener">Redo transport services</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/troubleshooting-oracle-data-guard-broker.html" rel="noopener">Troubleshooting the broker</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovery-advanced.html" rel="noopener">RMAN advanced recovery</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/examples-of-using-oracle-data-guard.html" rel="noopener">Data Guard scenarios</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/failover/">Back: Fail over and recover</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
