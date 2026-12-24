@@ -81,7 +81,7 @@ async function reels(origin, topic, debug, env, ctx) {
 
 
 // Live now: the owner's own channel list, kept in Workers KV (env.LIVE) so every visitor sees it.
-// Adding or removing needs the passcode in the LIVE_PASS secret.
+// Only the owner's admin account can add or remove: see `admin` at the end of this file.
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
 const CH_ID = /^UC[\w-]{22}$/;
 
@@ -124,18 +124,16 @@ async function liveState(id) {
 
 async function readList(env) { return (await env.LIVE?.get('channels', 'json')) || []; }
 
-async function live(request, env, origin) {
+async function live(request, env, origin, owner = false) {
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   const reply = (obj, status = 200, cache = 'no-store') => new Response(status === 204 ? null : JSON.stringify(obj), { status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin' } });
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' } });
   if (request.method === 'OPTIONS') return reply(null, 204);
   if (!env.LIVE) return reply({ error: 'Live list storage is not set up.' }, 503);
   const list = await readList(env);
   if (request.method === 'GET') return reply({ channels: await Promise.all(list.map(liveState)) });
-  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !owner) return reply({ error: 'Not found' }, 404);
   let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
-  if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
-  if (body.action === 'check') return reply({ ok: true });
   if (body.action === 'remove') {
     await env.LIVE.put('channels', JSON.stringify(list.filter(id => id !== body.id)));
   } else if (body.action === 'add') {
@@ -191,7 +189,7 @@ export async function watchPage(url) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 
-// Saved videos (Break time "My list"): kept in the same KV store for every visitor; add/remove need LIVE_PASS.
+// Saved videos (Break time "My list"): kept in the same KV store for every visitor; only the owner's admin account can add or remove.
 const FB = /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\/[^\s"<>]{1,400}$/;
 export function cleanItem(it) {
   if (!it || typeof it !== 'object') return null;
@@ -205,17 +203,16 @@ export function cleanItem(it) {
   return o && { ...o, n, t, sid: crypto.randomUUID().slice(0, 8) };
 }
 
-async function saved(request, env, origin) {
+async function saved(request, env, origin, owner = false) {
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   const reply = (obj, status = 200) => new Response(status === 204 ? null : JSON.stringify(obj), { status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin' } });
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' } });
   if (request.method === 'OPTIONS') return reply(null, 204);
   if (!env.LIVE) return reply({ error: 'Storage is not set up.' }, 503);
   const items = (await env.LIVE.get('saved', 'json')) || [];
   if (request.method === 'GET') return reply({ items });
-  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !owner) return reply({ error: 'Not found' }, 404);
   let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
-  if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
   let next;
   if (body.action === 'remove') next = items.filter(i => i.sid !== body.sid);
   else if (body.action === 'add') {
@@ -227,6 +224,14 @@ async function saved(request, env, origin) {
   await env.LIVE.put('saved', JSON.stringify(next));
   return reply({ items: next });
 }
+
+// Private entry for the praz-central Worker, which checks the signed-in admin account first.
+// Only a service binding can reach it; the public address serves the default export below.
+export const admin = {
+  fetch(request, env) {
+    return (new URL(request.url).pathname === '/live' ? live : saved)(request, env, SITE, true);
+  }
+};
 
 export default {
   async fetch(request, env, ctx) {

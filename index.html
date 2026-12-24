@@ -364,7 +364,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   <details class="bt-add"><summary>Play or share your own link</summary>
     <form id="btForm"><label for="btUrl">YouTube, TikTok or Facebook video link</label>
       <div><input id="btUrl" type="text" inputmode="url" autocomplete="off" required><button type="submit">Play</button><button type="button" id="btLink">Get share link</button></div>
-      <fieldset><legend>Site owner</legend><div><input id="btName" type="text" maxlength="40" placeholder="Name to show" aria-label="Name to show"><input id="btPw" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="current-password"><button type="button" id="btKeep">Save for everyone</button><button type="button" id="btAddCh">Add as a channel</button></div></fieldset>
+      <fieldset id="btOwner" hidden><legend>Site owner</legend><div><input id="btName" type="text" maxlength="40" placeholder="Name to show" aria-label="Name to show"><button type="button" id="btKeep">Save for everyone</button><button type="button" id="btAddCh">Add as a channel</button></div></fieldset>
       <p id="btMsg" role="status"></p></form></details>
 </div></section>
 
@@ -650,6 +650,6 @@ $('launchNepal').onclick=()=>{rememberOrigin('nepal');unlock();begin(28.2,84.1,'
 flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()=>mode==='galaxy'&&i<stops.length-1?destination(i+1):mode==='launch'?destination(0):returning();$('tourPrev').onclick=()=>{if(mode==='galaxy')destination(Math.max(0,i-1))};$('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){sky.pause();if(speech)speech.cancel()}else{sky.play();say(narration)}};$('tourVoice').onclick=()=>{voice=!voice;spaceSound.setMuted(!voice);$('snd').textContent=voice?'🔊':'🔇';$('tourVoice').textContent=voice?'🔊':'🔇';$('tourVoice').setAttribute('aria-label',voice?'Mute tour sound':'Enable tour sound');if(!voice&&speech){voiceSeq++;speaking=false;clearTimeout(voiceTimer);speech.cancel()}else if(voice)say(narration)};$('tourLink').addEventListener('click',finish);window.addEventListener('hashchange',()=>{if(active)finish()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)finish()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)finish();else if(!prompt.hidden)$('launchCancel').click()}});
 })();
 </script>
-<script src="/js/break-time.js?v=1" defer></script>
+<script src="/js/break-time.js?v=2" defer></script>
 <script src="/js/site-menu.js?v=3" defer></script>
 </body></html>

@@ -1,6 +1,7 @@
 import {registrationAllowed,provisionUser,registrationLimit} from './registration.mjs';
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
 import {isAdmin,listBroadcasts,writeBroadcast} from './broadcasts.mjs';
+import {writeBreakTime} from './break-time.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
@@ -137,7 +138,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
       const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
       return reply({matches:rows.results});
     }
-    if(req.method==='POST'){const result=await writeBroadcast(env,user.id,path,req)??await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
+    if(req.method==='POST'){const result=await writeBroadcast(env,user.id,path,req)??await writeBreakTime(env,user.id,path,req)??await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
     if(req.method==='GET'){const detail=await ownedDetail(env,user.id,path);if(detail!==null)return reply(detail);}
     return reply({error:'not found'},404);
   }catch{return reply({error:'service unavailable'},503)}

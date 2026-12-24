@@ -1,6 +1,6 @@
 // Break time (#breaktime on the home page): scores, popular videos and channels on one screen.
 (function(){
-  var API='https://prazbot.prajapatijaishi.workers.dev/',FEED=API+'reels',PASS='pj-break-pass';
+  var API='https://prazbot.prajapatijaishi.workers.dev/',FEED=API+'reels',ACCOUNT='https://api.prajapatijaishi.com.np/v1/';
   // Channels shown on the page. live:true opens the current stream, otherwise the newest uploads play.
   // The owner can add more from the page itself (kept on the server).
   var CH=[
@@ -156,12 +156,11 @@
   }
 
   // ---- Channels, and videos saved on this device or by the owner for everyone
-  var extra=[],shared=[],chan=[],saved=[];
-  function pass(){try{return localStorage.getItem(PASS)||''}catch(e){return''}}
+  var extra=[],shared=[],chan=[],saved=[],owner=null;
   function row(attr,i,title,sub,rm){var b='<button type="button" class="bt-row" '+attr+'="'+i+'"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></button>';return rm?'<div class="bt-pair">'+b+'<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove '+esc(title)+'">×</button></div>':b}
   function drawChannels(){
     chan=extra.map(function(c){return{n:c.name||'YouTube channel',id:c.id,t:'Live',live:true,own:true}}).concat(CH.filter(function(c){return!extra.some(function(x){return x.id===c.id})}));
-    $('btChannels').innerHTML=chan.map(function(c,i){return row('data-c',i,c.n,c.t,c.own&&pass())}).join('')+row('data-kids',0,'Kids Hero Team','Nepali superhero movie and 6 parts');
+    $('btChannels').innerHTML=chan.map(function(c,i){return row('data-c',i,c.n,c.t,c.own&&owner)}).join('')+row('data-kids',0,'Kids Hero Team','Nepali superhero movie and 6 parts');
   }
   var FAV='pj-break-favorites',LIKES='pj-shorts-likes',liked=get(LIKES,{});if(!liked||typeof liked!=='object'||Array.isArray(liked))liked={};
   function favs(){var v=get(FAV,[]);return Array.isArray(v)?v.filter(function(x){return x&&typeof x.title==='string'&&typeof x.url==='string'&&/^https:\/\//.test(x.url)}):[]}
@@ -171,7 +170,7 @@
       .concat(favs().map(function(f){var it=parse(f.url);return it&&!it.bad?{it:Object.assign(it,{n:f.title}),n:f.title,sub:'Saved on this device',url:f.url}:null}))
       .concat(Object.keys(liked).map(function(k){var it=liked[k];return it&&it.k?{it:it,n:it.n||'Video',sub:it.c||'Liked on this device',like:k}:null})).filter(Boolean);
     $('btSaved').hidden=!saved.length;
-    $('btSavedList').innerHTML=saved.map(function(x,i){return row('data-s',i,x.n,x.sub,!x.sid||pass())}).join('');
+    $('btSavedList').innerHTML=saved.map(function(x,i){return row('data-s',i,x.n,x.sub,!x.sid||owner)}).join('');
   }
   function saveLabel(){if(!cur)return;var w=src(cur).w,on=favs().some(function(x){return x.url===w});$('btSave').textContent=on?'Saved':'Save';$('btSave').setAttribute('aria-pressed',String(on))}
   $('btSave').addEventListener('click',function(){var w=src(cur).w,f=favs(),rest=f.filter(function(x){return x.url!==w});if(rest.length===f.length)rest=[{title:cur.n,url:w}].concat(f).slice(0,20);put(FAV,rest);saveLabel();drawSaved()});
@@ -194,16 +193,19 @@
     fetch(API+'saved').then(json).then(function(d){shared=d.items||[];drawSaved()}).catch(function(){});
   }
 
-  // ---- Paste a link. Adding things for every visitor needs the owner's passcode.
+  // ---- Paste a link. Only the owner's signed-in admin account can add things for every visitor; the server checks it.
+  function admin(){
+    if(!get('pj-signed-in',0)){owner=null;ownerTools();return}
+    fetch(ACCOUNT+'me',{credentials:'include',cache:'no-store'}).then(json).then(function(d){owner=d.admin===true?d.user.id:null}).catch(function(){owner=null}).then(ownerTools);
+  }
+  function ownerTools(){$('btOwner').hidden=!owner;drawChannels();drawSaved()}
   function send(path,body,done){
-    var typed=$('btPw').value.trim();body.pass=typed||pass();
-    document.querySelector('.bt-add').open=true;
-    if(!body.pass){msg.textContent='Enter the owner passcode first.';$('btPw').focus();return}
-    msg.textContent='Saving…';
-    fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
-      if(!r.ok){if(r.status===403)try{localStorage.removeItem(PASS)}catch(e){}msg.textContent=d.error||'Something went wrong.'}
-      else{try{localStorage.setItem(PASS,body.pass)}catch(e){}$('btPw').value='';if(path==='live')extra=d.channels||[];else shared=d.items||[];if(body.action==='add')$('btUrl').value=$('btName').value='';msg.textContent=done}
-      drawChannels();drawSaved();
+    document.querySelector('.bt-add').open=true;msg.textContent='Saving…';
+    fetch(ACCOUNT+'break-time/'+path,{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json','X-Expected-Owner':owner},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
+      if(!r.ok){msg.textContent=[401,403,412].indexOf(r.status)>-1?'Please sign in again with your admin account.':r.status===429?'Too many tries. Wait a minute and try again.':r.status===400&&d.error||'Something went wrong. Try again.';return}
+      if(path==='live')extra=d.channels||[];else shared=d.items||[];
+      if(body.action==='add')$('btUrl').value=$('btName').value='';
+      msg.textContent=done;drawChannels();drawSaved();
     })}).catch(function(){msg.textContent='Could not reach the server. Try again.'});
   }
   function fromBox(){
@@ -292,7 +294,7 @@
   function open(){
     if(!isOpen()){clearTimeout(timer);return}
     $('btDate').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
-    if(!started){started=true;drawChannels();drawSaved();loadLists()}
+    if(!started){started=true;drawChannels();drawSaved();loadLists();admin();document.addEventListener('pj-session',admin);try{localStorage.removeItem('pj-break-pass')}catch(e){}}
     loadVideos();loadScores();
   }
   addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadScores()});
