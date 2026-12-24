@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a physical standby with RMAN active duplicate</title>
+<meta name="description" content="Create an Oracle 19c physical standby with RMAN DUPLICATE FROM ACTIVE DATABASE: password file, auxiliary instance, script, checks and common errors.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/build-standby/">
+<meta property="og:title" content="Build a physical standby with RMAN active duplicate">
+<meta property="og:description" content="Create an Oracle 19c physical standby with RMAN DUPLICATE FROM ACTIVE DATABASE: password file, auxiliary instance, script, checks and common errors.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/build-standby/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Build a physical standby with RMAN active duplicate", "description": "Create an Oracle 19c physical standby with RMAN DUPLICATE FROM ACTIVE DATABASE: password file, auxiliary instance, script, checks and common errors.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/build-standby/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Build a physical standby with RMAN active duplicate</h1>
+  <p>RMAN copies the running primary over the network. You need no backup files and no outage.</p>
+  <p class="meta">Lesson 3 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#host">Prepare the standby host</a></li><li><a href="#nomount">Start an empty instance</a></li><li><a href="#duplicate">Run the duplicate</a></li><li><a href="#verify">Check the result</a></li><li><a href="#errors">When it fails</a></li></ol></nav>
+<h2 id="host">Prepare the standby host</h2>
+<p>As the <code>oracle</code> user on Pokhara:</p><pre><code>mkdir -p /u02/oradata/PKR /u03/fra /u01/app/oracle/admin/npb_pkr/adump</code></pre><p>If the primary is a container database, also create a directory for <code>pdbseed</code> and for each PDB. RMAN does not create file system directories for you.</p><p>Copy the password file from Kathmandu. A new one made with the same password is a common source of login errors, so copy the real one:</p><pre><code>scp ktm-db1:/u01/app/oracle/product/19c/dbhome_1/dbs/orapwnpbank \
+    /u01/app/oracle/product/19c/dbhome_1/dbs/orapwnpbank</code></pre>
+<h2 id="nomount">Start an empty instance</h2>
+<p>RMAN needs an instance to talk to. One line of parameters is enough, because the real server parameter file comes from the primary.</p><pre><code>export ORACLE_SID=npbank
+echo "db_name=npbank" &gt; /tmp/initnpbank.ora
+sqlplus / as sysdba
+STARTUP NOMOUNT PFILE='/tmp/initnpbank.ora'
+EXIT</code></pre><p>Prove both logins before going further. If either fails, the duplicate will too:</p><pre><code>sqlplus sys@NPB_KTM as sysdba
+sqlplus sys@NPB_PKR as sysdba</code></pre>
+<h2 id="duplicate">Run the duplicate</h2>
+<pre><code>rman target sys@NPB_KTM auxiliary sys@NPB_PKR</code></pre><pre><code>RUN {
+  ALLOCATE CHANNEL p1 DEVICE TYPE DISK;
+  ALLOCATE CHANNEL p2 DEVICE TYPE DISK;
+  ALLOCATE AUXILIARY CHANNEL s1 DEVICE TYPE DISK;
+  ALLOCATE AUXILIARY CHANNEL s2 DEVICE TYPE DISK;
+  DUPLICATE TARGET DATABASE
+    FOR STANDBY
+    FROM ACTIVE DATABASE
+    DORECOVER
+    SPFILE
+      SET db_unique_name='npb_pkr'
+      SET control_files='/u02/oradata/PKR/control01.ctl','/u03/fra/control02.ctl'
+      SET db_file_name_convert='/u02/oradata/KTM/','/u02/oradata/PKR/'
+      SET log_file_name_convert='/u02/oradata/KTM/','/u02/oradata/PKR/'
+      SET audit_file_dest='/u01/app/oracle/admin/npb_pkr/adump'
+      SET fal_server='NPB_KTM';
+}</code></pre><ul><li><code>FOR STANDBY</code> keeps the same DBID. Leave it out and you get an unrelated clone.</li><li><code>DORECOVER</code> applies the redo made during the copy.</li><li>The <code>CONVERT</code> pairs rewrite the paths. If your paths are identical on both hosts, drop them and add <code>NOFILENAMECHECK</code> instead.</li></ul><div class="note warn">Read the target and auxiliary lines before you press Enter. The auxiliary is the one that gets overwritten. Never use <code>NOFILENAMECHECK</code> when both databases share a host or storage.</div><p>For a large database, run it inside <code>screen</code> or <code>tmux</code> so a dropped SSH session does not end the copy.</p>
+<h2 id="verify">Check the result</h2>
+<p>RMAN leaves the standby mounted, with nothing applying redo yet. That is expected; the broker starts it in the next lesson.</p><pre><code>SELECT name, db_unique_name, database_role, open_mode FROM v$database;
+
+SELECT group#, thread#, bytes/1024/1024 AS mb, status FROM v$standby_log;</code></pre><p>Expect <code>PHYSICAL STANDBY</code>, <code>MOUNTED</code>, and four standby log groups. Then switch on flashback here too, while apply is still stopped:</p><pre><code>ALTER DATABASE FLASHBACK ON;</code></pre>
+<h2 id="errors">When it fails</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Error</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Usual cause</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-12514</code> or <code>ORA-12528</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">No static listener entry on the standby, or the wrong service name</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-01017</code> or <code>ORA-01031</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Password file missing, misnamed or not copied from the primary</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>RMAN-05001</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">File names clash with the target. Fix the convert settings, or use <code>NOFILENAMECHECK</code> on a separate host</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ORA-17628</code> or <code>ORA-19505</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A directory is missing or not writable on the standby</td></tr></table></div><p>After a failure, shut the auxiliary down, remove the partial files <b>on Pokhara only</b>, delete the copied <code>spfilenpbank.ora</code>, start in <code>NOMOUNT</code> again and rerun.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/creating-data-guard-standby-database-using-RMAN.html" rel="noopener">Creating a standby with RMAN</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/creating-oracle-data-guard-physical-standby.html" rel="noopener">Creating a physical standby</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/broker/">Next: Set up the broker</a><a href="/oracle/data-guard/prepare-primary/">Back: Prepare the primary</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

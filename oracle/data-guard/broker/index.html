@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up the Data Guard broker with DGMGRL</title>
+<meta name="description" content="Configure the Oracle Data Guard broker with DGMGRL: create the configuration, add the standby, validate it, and change protection mode.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/broker/">
+<meta property="og:title" content="Set up the Data Guard broker with DGMGRL">
+<meta property="og:description" content="Configure the Oracle Data Guard broker with DGMGRL: create the configuration, add the standby, validate it, and change protection mode.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/broker/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Set up the Data Guard broker with DGMGRL", "description": "Configure the Oracle Data Guard broker with DGMGRL: create the configuration, add the standby, validate it, and change protection mode.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/broker/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Set up the Data Guard broker with DGMGRL</h1>
+  <p>The broker turns a pile of parameters into one configuration you can check with a single command.</p>
+  <p class="meta">Lesson 4 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#why">Why bother with it</a></li><li><a href="#start">Start it on both databases</a></li><li><a href="#create">Create the configuration</a></li><li><a href="#validate">Validate before you trust it</a></li><li><a href="#mode">Raise the protection mode</a></li><li><a href="#daily">Commands you will use</a></li></ol></nav>
+<h2 id="why">Why bother with it</h2>
+<p>You can run Data Guard with SQL alone. But then two parameter files must stay in agreement through every role change, and every switchover is a manual script. The broker stores the setup once, applies it on both sides, and reports one status.</p><div class="note">Once the broker is running, make transport and apply changes <b>only</b> through DGMGRL. If you change those settings with <code>ALTER SYSTEM</code>, the two disagree and the broker reports a warning.</div>
+<h2 id="start">Start it on both databases</h2>
+<pre><code>ALTER SYSTEM SET dg_broker_start = TRUE SCOPE=BOTH;</code></pre><p>Run that in Kathmandu and in Pokhara. Both must be using a server parameter file.</p>
+<h2 id="create">Create the configuration</h2>
+<pre><code>dgmgrl sys@NPB_KTM
+
+CREATE CONFIGURATION npb_dg AS
+  PRIMARY DATABASE IS npb_ktm
+  CONNECT IDENTIFIER IS NPB_KTM;
+
+ADD DATABASE npb_pkr AS
+  CONNECT IDENTIFIER IS NPB_PKR;
+
+ENABLE CONFIGURATION;</code></pre><p>The database names are <code>DB_UNIQUE_NAME</code> values. The connect identifiers are your <code>tnsnames.ora</code> aliases and must resolve on both hosts. Enabling starts both transport and apply. Give it a minute, then:</p><pre><code>SHOW CONFIGURATION;
+SHOW DATABASE npb_pkr;</code></pre><p>You want <code>SUCCESS</code>, with transport lag and apply lag close to zero. A warning in the first minute or two is normal while the gap from the build is filled.</p>
+<h2 id="validate">Validate before you trust it</h2>
+<pre><code>VALIDATE DATABASE npb_pkr;
+VALIDATE NETWORK CONFIGURATION FOR ALL;
+VALIDATE STATIC CONNECT IDENTIFIER FOR ALL;</code></pre><p><code>SHOW</code> tells you how things are now. <code>VALIDATE</code> tells you whether a role change would work, including missing standby redo logs and flashback being off. The static identifier check catches the listener mistake that otherwise appears halfway through your first switchover.</p>
+<h2 id="mode">Raise the protection mode</h2>
+<p>To move to zero data loss, change transport on both databases first, so the setting is right after a role change too:</p><pre><code>EDIT DATABASE npb_ktm SET PROPERTY LogXptMode='SYNC';
+EDIT DATABASE npb_pkr SET PROPERTY LogXptMode='SYNC';
+EDIT CONFIGURATION SET PROTECTION MODE AS MAXAVAILABILITY;
+SHOW CONFIGURATION;</code></pre><p>Compare <code>log file sync</code> waits before and after. If commits become too slow, set the protection mode back to <code>MAXPERFORMANCE</code> first and then the transport back to <code>ASYNC</code>.</p>
+<h2 id="daily">Commands you will use</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Task</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Command</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Pause apply</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>EDIT DATABASE npb_pkr SET STATE='APPLY-OFF';</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Resume apply</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>EDIT DATABASE npb_pkr SET STATE='APPLY-ON';</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Pause transport</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>EDIT DATABASE npb_ktm SET STATE='TRANSPORT-OFF';</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Resume transport</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>EDIT DATABASE npb_ktm SET STATE='TRANSPORT-ON';</code></td></tr></table></div><p>Note which database each one names: apply belongs to the standby, transport to the primary.</p><details class="qa"><summary>ADD DATABASE fails with ORA-16698. What do you do?</summary><div><p>A remote <code>LOG_ARCHIVE_DEST_n</code> is already set on that database. Clear it, then add the database again so the broker owns the setting.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/examples-using-data-guard-broker-DGMGRL-utility.html" rel="noopener">DGMGRL scenarios</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/troubleshooting-oracle-data-guard-broker.html" rel="noopener">Troubleshooting the broker</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/switchover/">Next: Do a switchover</a><a href="/oracle/data-guard/build-standby/">Back: Build the standby</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
