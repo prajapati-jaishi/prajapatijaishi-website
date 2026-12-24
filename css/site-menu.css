@@ -10,7 +10,7 @@
 .sitebar .sb-btn:hover,.sitebar details[open] .sb-btn{border-color:#a5b4fc;color:#a5b4fc}
 .sitebar :is(a,summary):focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
 .sitebar details{position:relative;margin:0;padding:0;border:0;background:none}
-.sitebar .sb-list{position:absolute;left:auto;margin:0;gap:0;opacity:1;right:0;top:calc(100% + 8px);width:min(210px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;display:grid;padding:8px;background:#15223e;border:1px solid #2c3d5e;border-radius:12px;box-shadow:0 8px 28px #0006;font-size:16px}
+.sitebar .sb-list{position:absolute;left:auto;margin:0;gap:0;opacity:1;right:0;top:calc(100% + 16px);width:min(210px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:thin;scrollbar-color:#5a70a0 #15223e;overscroll-behavior:contain;display:grid;padding:8px;background:#15223e;border:1px solid #5a70a0;border-radius:12px;box-shadow:0 8px 28px #0009;font-size:16px}
 .sitebar .sb-list a{padding:11px 12px;border-radius:8px}
 .sitebar .sb-list a:hover,.sitebar .sb-list :is(.cur,[aria-current=page]){background:#818cf826;color:#a5b4fc}
 @media(max-width:400px){.sitebar .sb-brand{gap:7px;font-size:16px}.sitebar .sb-brand b{width:30px;height:30px;font-size:13px}.sitebar .sb-btn{padding:0 9px}}

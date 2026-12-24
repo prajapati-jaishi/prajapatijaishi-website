@@ -11,15 +11,20 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
   });
 });
 
-// The menu's account item reads "Sign in" (opens the account page) or, when signed in, "Sign out" (signs out here).
+// The menu's account item reads "Sign in" (opens the account page) or, when signed in, "Sign out" (signs out here),
+// with "My dashboard" above it.
 (function () {
   var links = [].slice.call(document.querySelectorAll('.sitebar .sb-list a[href="/account/"], nav.site a[href="/account/"], details.menu a[href="/account/"]'));
   if (!links.length) return;
   var client, signedIn = false, busy = false;
+  var dashboards = links.map(function (a) {
+    var d = a.cloneNode(); d.textContent = 'My dashboard'; a.removeAttribute('aria-current'); return d;
+  });
   function label(text) { links.forEach(function (a) { a.textContent = text; }); }
   function render(signed) {
     signedIn = signed; label(signed ? 'Sign out' : 'Sign in');
-    links.forEach(function (a) { if (signed) { a.setAttribute('role', 'button'); a.removeAttribute('aria-current'); } else a.removeAttribute('role'); });
+    links.forEach(function (a) { if (signed) a.setAttribute('role', 'button'); else a.removeAttribute('role'); });
+    dashboards.forEach(function (d, i) { if (signed) links[i].before(d); else d.remove(); });
   }
   function api() {
     return client || (client = import('/js/auth-client.mjs').then(function (m) { return m.createAuthClient('https://api.prajapatijaishi.com.np'); }));
@@ -39,7 +44,6 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
     busy = false; render(false);
     // These pages show saved account data, so load them again without it.
     if (/^\/(account|apps\/prazinvest)\//.test(location.pathname)) location.reload();
-    else window.dispatchEvent(new Event('site-signout'));
   }
   links.forEach(function (a) {
     a.addEventListener('click', function (e) { if (signedIn) { e.preventDefault(); e.stopPropagation(); signOut(); } }); // the menu stays open to show the result

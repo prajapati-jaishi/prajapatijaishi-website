@@ -210,7 +210,7 @@ html,body{background:#040c26}
 .hint .jh{display:none}.stage:has(.flying) .hint .jh{display:inline}.stage:has(.flying) .hint .nh{display:none}
 .stage:not(:has(.flying)) .me .ring{animation-duration:2.5s}
 .hint b{display:inline-block;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.stage-ui::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(900px,100vw);height:calc(100% + 80px);translate:-50% 0;background:radial-gradient(closest-side,#040c26b3,#040c2600);pointer-events:none}
+.stage-ui::before{content:"";position:absolute;z-index:-1;left:50%;top:0;width:min(900px,100%);height:100%;translate:-50% 0;background:radial-gradient(closest-side,#040c26b3,#040c2600);pointer-events:none}
 .me::after{content:"";position:absolute;z-index:0;left:50%;top:88%;width:30%;height:0;translate:-50% 0;border-radius:40% 40% 50% 50%/20% 20% 80% 80%;background:linear-gradient(#fff,#f5b700 25%,#dc143c 65%,#dc143c00);filter:blur(2px);opacity:0;transition:height .8s,opacity .8s}
 .me.boost::after{height:48%;opacity:1;animation:flame .11s infinite alternate}
 .me.boost{rotate:-4deg;transition:translate .4s ease-out,rotate .8s}
@@ -257,10 +257,9 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui{top:12px;bottom:65px;padding:12px}.stage .hint{bottom:12px}}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
 .stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 480px),168px)} 
-/* Opening screen: the shared bar sits over the scene, with Sign in just below it. */
+/* Opening screen: the shared bar sits over the scene. */
 .stage>.sitebar{position:absolute;inset:0 0 auto}.stage.guided>.sitebar{visibility:hidden}
-.stage .account-top{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 65px);right:12px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;border:1px solid #ffffff50;border-radius:999px;background:#101d3be6;color:white;font-size:14px;font-weight:700;text-decoration:none}.stage .account-top:hover{background:#a61035}.stage .account-top:focus-visible{outline:3px solid #f5d478;outline-offset:3px}.stage.guided .account-top{visibility:hidden}.stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
-.stage .account-menu{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 117px);right:12px;z-index:6;width:190px;padding:6px;background:#101d3b;color:white;border:1px solid #ffffff50;border-radius:12px;box-shadow:0 8px 24px #0005}.stage .account-menu[hidden],.stage.guided .account-menu{display:none!important}.account-menu a,.account-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;color:white;text-decoration:none;font:inherit;text-align:left;border-radius:8px;cursor:pointer}.account-menu a:hover,.account-menu button:hover{background:#ffffff20}.account-menu p{font-size:12px;margin:0 8px}.account-menu p:empty{display:none}.stage .account-top.is-signed-in{width:44px;padding:0;justify-content:center}
+.stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
 /* Break Time engagement */
 .bk-engage{display:grid;gap:14px;margin:0 0 22px}
@@ -377,13 +376,11 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 </style>
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
-<link rel="stylesheet" href="/css/site-menu.css?v=2"></head>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
 <div class="stage" id="home">
   <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a><a href="/#about">About Me</a></nav></details></div>
   <canvas id="sky3d" aria-hidden="true"></canvas>
-  <a href="/account/" class="account-top" aria-label="Sign in or open my account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span id="account-top-label">Sign in</span></a>
-  <div id="account-menu" class="account-menu" hidden><a href="/account/">My dashboard</a><a href="/account/#preferences">Settings</a><button type="button" id="account-menu-logout">Sign out</button><p id="account-menu-status" role="status"></p></div>
   <div class="stage-ui">
     <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
       <span class="ring" aria-hidden="true"></span>
@@ -1233,22 +1230,7 @@ photo.addEventListener('click',choose);photo.addEventListener('keydown',e=>{if(e
 $('launchNepal').onclick=()=>{rememberOrigin('nepal');unlock();begin(28.2,84.1,'Nepal')};$('launchCancel').onclick=()=>{request++;prompt.hidden=true;photo.focus()};$('launchLocal').onclick=()=>{rememberOrigin('local');unlock();locate(true)};function locate(first){const id=++request;if(!navigator.geolocation){begin(28.2,84.1,'Nepal');return}navigator.geolocation.getCurrentPosition(p=>{if(id===request)begin(p.coords.latitude,p.coords.longitude,'Your location')},()=>{if(id===request){if(first)rememberOrigin('nepal');begin(28.2,84.1,'Nepal')}},{enableHighAccuracy:false,timeout:8000,maximumAge:0})}
 flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()=>mode==='galaxy'&&i<stops.length-1?destination(i+1):mode==='launch'?destination(0):returning();$('tourPrev').onclick=()=>{if(mode==='galaxy')destination(Math.max(0,i-1))};$('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){sky.pause();if(speech)speech.cancel()}else{sky.play();say(narration)}};$('tourVoice').onclick=()=>{voice=!voice;spaceSound.setMuted(!voice);$('snd').textContent=voice?'🔊':'🔇';$('tourVoice').textContent=voice?'🔊':'🔇';$('tourVoice').setAttribute('aria-label',voice?'Mute tour sound':'Enable tour sound');if(!voice&&speech){voiceSeq++;speaking=false;clearTimeout(voiceTimer);speech.cancel()}else if(voice)say(narration)};$('tourLink').addEventListener('click',finish);window.addEventListener('hashchange',()=>{if(active)finish()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)finish()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)finish();else if(!prompt.hidden)$('launchCancel').click()}});
 })();
-</script><script type="module">
-import {createAuthClient} from '/js/auth-client.mjs';
-const client=createAuthClient('https://api.prajapatijaishi.com.np');
-const trigger=document.querySelector('.account-top'),label=document.getElementById('account-top-label'),menu=document.getElementById('account-menu'),logout=document.getElementById('account-menu-logout'),status=document.getElementById('account-menu-status');
-let signedIn=false,checking=false,leaving=false;
-function closeMenu(){menu.hidden=true;if(signedIn)trigger.setAttribute('aria-expanded','false');}
-function render(signed){signedIn=signed;trigger.classList.toggle('is-signed-in',signed);label.hidden=signed;trigger.setAttribute('aria-label',signed?'Open account menu':'Sign in or open my account');if(signed){trigger.setAttribute('role','button');trigger.setAttribute('aria-controls','account-menu');trigger.setAttribute('aria-expanded',String(!menu.hidden));}else{closeMenu();trigger.removeAttribute('role');trigger.removeAttribute('aria-controls');trigger.removeAttribute('aria-expanded');}}
-async function refresh(){if(checking||leaving)return;checking=true;try{const data=await client.me();render(Boolean(data.user&&typeof data.user.id==='string'));}catch{render(false);}finally{checking=false;}}
-trigger.addEventListener('click',e=>{if(!signedIn)return;e.preventDefault();menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
-trigger.addEventListener('keydown',e=>{if(signedIn&&e.key===' '){e.preventDefault();trigger.click();}});
-document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!trigger.contains(e.target))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();trigger.focus();}});
-logout.addEventListener('click',async()=>{if(leaving||checking)return;leaving=true;logout.disabled=true;status.textContent='Signing out…';try{await client.logout();render(false);status.textContent='';trigger.focus();}catch(e){if(e.status===401){render(false);status.textContent='';}else status.textContent='Sign-out failed. Please retry.';}finally{leaving=false;logout.disabled=false;}});
-window.addEventListener('pageshow',refresh);window.addEventListener('site-signout',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();
 </script>
-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -1309,5 +1291,5 @@ window.addEventListener('pageshow',refresh);window.addEventListener('site-signou
   renderAll();syncCurrent();
 })();
 </script>
-<script src="/js/site-menu.js?v=2" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
 </body></html>
