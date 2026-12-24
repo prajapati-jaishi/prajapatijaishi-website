@@ -44,8 +44,11 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 @media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-12px;padding-bottom:4px}.tabs button{flex:none}}
 .side nav a i{display:inline-block;width:26px;font-style:normal}.side nav hr{margin:8px 0}header>div{min-width:0}header>button{flex:none}
 #market-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}@media(max-width:700px){td:first-child small{white-space:normal;max-width:104px}td .star~small{max-width:140px}}
-.side .site{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px}.site a{padding:6px 12px 6px 0;color:var(--muted);text-decoration:none}.site a:hover{color:var(--accent)}.site .home{width:100%;font-size:14px;color:inherit}
 .topbar>.home,.menu summary{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none;white-space:nowrap}.menu{margin:0;position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}.menu[open] summary{border-color:var(--accent);color:var(--accent)}
 .menu>div{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px #0006}.menu b{grid-column:1/-1;padding:8px 8px 2px;color:var(--muted);font-size:12px}.menu div a{padding:11px 8px;border-radius:8px;color:inherit;text-decoration:none}.menu [aria-current=page]{background:#818cf826;color:var(--accent)}
 @media(max-width:700px){.panel,.tile{scroll-margin-top:72px}}
 @media(max-width:360px){.topbar .brand{gap:6px;font-size:17px}.topbar>.home,.menu summary{padding:0 9px}}
+/* On computers the same Home and Menu bar sits at the top right. The side menu has the PrazInvest sections, so Menu lists only the website. */
+@media(min-width:701px){.topbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;position:fixed;inset:0 0 auto 220px;z-index:6;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:16px}
+.topbar .brand,.menu b,.menu [data-nav]{display:none}main{padding-top:81px}.menu>div{grid-template-columns:1fr;width:210px;top:calc(100% + 16px);padding:8px;max-height:calc(100dvh - 84px)}.menu div a{padding:11px 12px}
+.panel,.tile{scroll-margin-top:77px}}

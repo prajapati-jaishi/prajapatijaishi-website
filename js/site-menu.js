@@ -14,7 +14,7 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
 // The menu's account item reads "Sign in" (opens the account page) or, when signed in, "Sign out" (signs out here),
 // with "My dashboard" above it.
 (function () {
-  var links = [].slice.call(document.querySelectorAll('.sitebar .sb-list a[href="/account/"], nav.site a[href="/account/"], details.menu a[href="/account/"]'));
+  var links = [].slice.call(document.querySelectorAll('.sitebar .sb-list a[href="/account/"], details.menu a[href="/account/"]'));
   if (!links.length) return;
   var client, signedIn = false, busy = false;
   var dashboards = links.map(function (a) {
@@ -49,10 +49,8 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
     a.addEventListener('click', function (e) { if (signedIn) { e.preventDefault(); e.stopPropagation(); signOut(); } }); // the menu stays open to show the result
     a.addEventListener('keydown', function (e) { if (signedIn && e.key === ' ') { e.preventDefault(); signOut(); } });
   });
-  // Ask only when the item can be seen: when a menu opens, or at once where the side menu is always shown.
+  // Ask only when a menu opens.
   document.querySelectorAll('.sitebar details, details.menu').forEach(function (menu) {
     menu.addEventListener('toggle', function () { if (menu.open) check(); });
   });
-  function checkIfShown() { if (!document.hidden && links.some(function (a) { return a.closest('nav.site') && a.offsetParent; })) check(); }
-  window.addEventListener('pageshow', checkIfShown); document.addEventListener('visibilitychange', checkIfShown);
 })();
