@@ -1,6 +1,6 @@
 // Break time (#breaktime on the home page): scores, popular videos and channels on one screen.
 (function(){
-  var API='https://prazbot.prajapatijaishi.workers.dev/',FEED=API+'reels',PASS='pj-break-pass';
+  var API='https://prazbot.prajapatijaishi.workers.dev/',FEED=API+'reels',ACCOUNT='https://api.prajapatijaishi.com.np/v1/';
   // Channels shown on the page. live:true opens the current stream, otherwise the newest uploads play.
   // The owner can add more from the page itself (kept on the server).
   var CH=[
@@ -124,9 +124,9 @@
   $('btSwipe').addEventListener('click',function(){watch(list.find(function(v){return v.tall}),list)});
 
   // ---- Scores: ESPN's public feed, same source as the Live scores app.
-  // Nepal first, then other national teams, then live matches; at most two per tournament.
+  // Nepal first, then other national teams, then live matches. Two per tournament come first, the rest follow on later pages.
   var NATIONS=/^(afghanistan|argentina|australia|bangladesh|belgium|brazil|croatia|england|france|germany|india|ireland|italy|morocco|netherlands|new zealand|pakistan|portugal|scotland|south africa|spain|sri lanka|united states|usa|uruguay|west indies|zimbabwe)( women)?$/i;
-  var games={},timer=0;
+  var games={},timer=0,PER=5,scorePage=0,scoresOff=get('pj-break-scores',1)===0;
   function state(e){return e.status||(e.fullStatus&&e.fullStatus.type&&e.fullStatus.type.state)||'pre'}
   function nepal(e){return(e.competitors||[]).some(function(c){return/nepal/i.test(c.displayName+' '+(c.location||''))})}
   function national(e){var c=e.competitors||[];return c.length>1&&c.every(function(t){return NATIONS.test(t.displayName)})}
@@ -137,31 +137,40 @@
       if(off(e))return;var s=state(e),gap=Math.abs(Date.parse(e.date)-Date.now())/36e5;
       out.push({e:e,s:s,l:l.shortName||l.name,o:(nepal(e)?0:national(e)?1000:2000)+(s==='in'?0:100+Math.min(gap,800))});
     })});
-    var n={};return out.sort(function(a,b){return a.o-b.o}).filter(function(m){return(n[m.l]=(n[m.l]||0)+1)<=2});
+    var n={};return out.sort(function(a,b){return a.o-b.o}).map(function(m){n[m.l]=(n[m.l]||0)+1;if(n[m.l]>2&&!nepal(m.e))m.o+=5000;return m});
   }
   function drawScores(){
-    var c=games.cricket||[],f=games.soccer||[],pick=c.slice(0,Math.max(3,6-f.length)).concat(f.slice(0,Math.max(3,6-c.length))).sort(function(a,b){return a.o-b.o});
+    var all=(games.cricket||[]).concat(games.soccer||[]).sort(function(a,b){return a.o-b.o}),pages=Math.ceil(all.length/PER);
+    scorePage=Math.min(scorePage,Math.max(0,pages-1));
+    var pick=all.slice(scorePage*PER,scorePage*PER+PER),nav=$('btPages'),h='';
+    for(var i=0;i<pages;i++)h+='<button type="button" data-p="'+i+'" aria-label="Page '+(i+1)+'"'+(i===scorePage?' aria-current="page"':'')+'>'+(i+1)+'</button>';
+    nav.hidden=pages<2;if(nav.innerHTML!==h)nav.innerHTML=h;
     $('btScores').innerHTML=pick.map(function(m){
       var e=m.e,fs=e.fullStatus||{},sum=m.s==='pre'?'':fs.longSummary||(fs.type&&fs.type.detail)||e.summary||'';
+      if(/^Match scheduled/.test(sum))sum='';
       var when=m.s==='in'?'Live':m.s==='post'?'Result':new Date(e.date).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
       return'<div class="bt-m"><small><span>'+esc(m.l)+'</span><span class="st '+esc(m.s)+'">'+esc(when)+'</span></small>'+
         (e.competitors||[]).slice().sort(function(a,b){return(a.order||0)-(b.order||0)}).map(function(t){return'<div class="bt-t'+(t.winner?' w':'')+'"><span>'+esc(t.displayName)+'</span><span>'+esc(m.s==='pre'?'':t.score)+'</span></div>'}).join('')+
         (sum?'<p>'+esc(sum)+'</p>':'')+'</div>'}).join('')||'<p class="bt-empty">'+(games.failed===2?'Scores could not load right now.':'No matches right now.')+'</p>';
   }
   function loadScores(){
-    clearTimeout(timer);if(!isOpen()||document.hidden)return;var failed=0;
+    clearTimeout(timer);if(!isOpen()||document.hidden||scoresOff)return;var failed=0;
     Promise.all(['cricket','soccer'].map(function(s){
       return fetch('https://site.web.api.espn.com/apis/v2/scoreboard/header?sport='+s+'&lang=en&region=us').then(json).then(function(d){games[s]=matches(d)}).catch(function(){failed++});
     })).then(function(){games.failed=failed;drawScores();clearTimeout(timer);timer=setTimeout(loadScores,60000)});
   }
 
+  function showScores(){$('btScoresBox').hidden=scoresOff;var b=$('btScoresToggle');b.textContent=scoresOff?'Show':'Hide';b.setAttribute('aria-expanded',String(!scoresOff))}
+  $('btScoresToggle').addEventListener('click',function(){scoresOff=!scoresOff;put('pj-break-scores',scoresOff?0:1);showScores();loadScores()});
+  $('btPages').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;scorePage=+b.dataset.p;drawScores();$('btPages').querySelector('[data-p="'+scorePage+'"]').focus({preventScroll:true})});
+  showScores();
+
   // ---- Channels, and videos saved on this device or by the owner for everyone
-  var extra=[],shared=[],chan=[],saved=[];
-  function pass(){try{return localStorage.getItem(PASS)||''}catch(e){return''}}
+  var extra=[],shared=[],chan=[],saved=[],owner=null;
   function row(attr,i,title,sub,rm){var b='<button type="button" class="bt-row" '+attr+'="'+i+'"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></button>';return rm?'<div class="bt-pair">'+b+'<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove '+esc(title)+'">×</button></div>':b}
   function drawChannels(){
     chan=extra.map(function(c){return{n:c.name||'YouTube channel',id:c.id,t:'Live',live:true,own:true}}).concat(CH.filter(function(c){return!extra.some(function(x){return x.id===c.id})}));
-    $('btChannels').innerHTML=chan.map(function(c,i){return row('data-c',i,c.n,c.t,c.own&&pass())}).join('')+row('data-kids',0,'Kids Hero Team','Nepali superhero movie and 6 parts');
+    $('btChannels').innerHTML=chan.map(function(c,i){return row('data-c',i,c.n,c.t,c.own&&owner)}).join('')+row('data-kids',0,'Kids Hero Team','Nepali superhero movie and 6 parts');
   }
   var FAV='pj-break-favorites',LIKES='pj-shorts-likes',liked=get(LIKES,{});if(!liked||typeof liked!=='object'||Array.isArray(liked))liked={};
   function favs(){var v=get(FAV,[]);return Array.isArray(v)?v.filter(function(x){return x&&typeof x.title==='string'&&typeof x.url==='string'&&/^https:\/\//.test(x.url)}):[]}
@@ -171,7 +180,7 @@
       .concat(favs().map(function(f){var it=parse(f.url);return it&&!it.bad?{it:Object.assign(it,{n:f.title}),n:f.title,sub:'Saved on this device',url:f.url}:null}))
       .concat(Object.keys(liked).map(function(k){var it=liked[k];return it&&it.k?{it:it,n:it.n||'Video',sub:it.c||'Liked on this device',like:k}:null})).filter(Boolean);
     $('btSaved').hidden=!saved.length;
-    $('btSavedList').innerHTML=saved.map(function(x,i){return row('data-s',i,x.n,x.sub,!x.sid||pass())}).join('');
+    $('btSavedList').innerHTML=saved.map(function(x,i){return row('data-s',i,x.n,x.sub,!x.sid||owner)}).join('');
   }
   function saveLabel(){if(!cur)return;var w=src(cur).w,on=favs().some(function(x){return x.url===w});$('btSave').textContent=on?'Saved':'Save';$('btSave').setAttribute('aria-pressed',String(on))}
   $('btSave').addEventListener('click',function(){var w=src(cur).w,f=favs(),rest=f.filter(function(x){return x.url!==w});if(rest.length===f.length)rest=[{title:cur.n,url:w}].concat(f).slice(0,20);put(FAV,rest);saveLabel();drawSaved()});
@@ -194,16 +203,19 @@
     fetch(API+'saved').then(json).then(function(d){shared=d.items||[];drawSaved()}).catch(function(){});
   }
 
-  // ---- Paste a link. Adding things for every visitor needs the owner's passcode.
+  // ---- Paste a link. Only the owner's signed-in admin account can add things for every visitor; the server checks it.
+  function admin(){
+    if(!get('pj-signed-in',0)){owner=null;ownerTools();return}
+    fetch(ACCOUNT+'me',{credentials:'include',cache:'no-store'}).then(json).then(function(d){owner=d.admin===true?d.user.id:null}).catch(function(){owner=null}).then(ownerTools);
+  }
+  function ownerTools(){$('btOwner').hidden=!owner;drawChannels();drawSaved()}
   function send(path,body,done){
-    var typed=$('btPw').value.trim();body.pass=typed||pass();
-    document.querySelector('.bt-add').open=true;
-    if(!body.pass){msg.textContent='Enter the owner passcode first.';$('btPw').focus();return}
-    msg.textContent='Saving…';
-    fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
-      if(!r.ok){if(r.status===403)try{localStorage.removeItem(PASS)}catch(e){}msg.textContent=d.error||'Something went wrong.'}
-      else{try{localStorage.setItem(PASS,body.pass)}catch(e){}$('btPw').value='';if(path==='live')extra=d.channels||[];else shared=d.items||[];if(body.action==='add')$('btUrl').value=$('btName').value='';msg.textContent=done}
-      drawChannels();drawSaved();
+    document.querySelector('.bt-add').open=true;msg.textContent='Saving…';
+    fetch(ACCOUNT+'break-time/'+path,{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json','X-Expected-Owner':owner},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){
+      if(!r.ok){msg.textContent=[401,403,412].indexOf(r.status)>-1?'Please sign in again with your admin account.':r.status===429?'Too many tries. Wait a minute and try again.':r.status===400&&d.error||'Something went wrong. Try again.';return}
+      if(path==='live')extra=d.channels||[];else shared=d.items||[];
+      if(body.action==='add')$('btUrl').value=$('btName').value='';
+      msg.textContent=done;drawChannels();drawSaved();
     })}).catch(function(){msg.textContent='Could not reach the server. Try again.'});
   }
   function fromBox(){
@@ -292,7 +304,7 @@
   function open(){
     if(!isOpen()){clearTimeout(timer);return}
     $('btDate').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
-    if(!started){started=true;drawChannels();drawSaved();loadLists()}
+    if(!started){started=true;drawChannels();drawSaved();loadLists();admin();document.addEventListener('pj-session',admin);try{localStorage.removeItem('pj-break-pass')}catch(e){}}
     loadVideos();loadScores();
   }
   addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadScores()});

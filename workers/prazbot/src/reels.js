@@ -29,15 +29,18 @@ export function parseFeed(xml) {
 
 async function feed(id) {
   const tries = [`playlist_id=UUSH${id.slice(2)}`, `channel_id=${id}`];
+  const status = [];
   for (const q of tries) {
     try {
-      const r = await fetch('https://www.youtube.com/feeds/videos.xml?' + q, { cf: { cacheTtl: 1800, cacheEverything: true } });
+      // Only good answers are cached; a failed one is asked again next time.
+      const r = await fetch('https://www.youtube.com/feeds/videos.xml?' + q, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 1800, '300-599': -1 } } });
+      status.push(`${r.status} ${r.headers.get('cf-cache-status') || ''}`.trim());
       if (!r.ok) continue;
       const items = parseFeed(await r.text());
-      if (items.length) return { items, shorts: q.startsWith('playlist') };
-    } catch {}
+      if (items.length) return { items, shorts: q.startsWith('playlist'), status };
+    } catch { status.push('error'); }
   }
-  return { items: [], shorts: false };
+  return { items: [], shorts: false, status };
 }
 
 export function rank(items, now = Date.now()) {
@@ -49,14 +52,27 @@ export function rank(items, now = Date.now()) {
   return pool.sort((a, b) => score(b) - score(a)).filter(v => (seen[v.channel] = (seen[v.channel] || 0) + 1) <= 4).slice(0, PER_TOPIC);
 }
 
-async function reels(origin, topic, debug) {
+// When YouTube refuses a whole topic, show the last good list, kept in KV (rewritten at most every 30 minutes).
+async function lastGood(out, env, ctx) {
+  if (!env.LIVE) return;
+  const old = (await env.LIVE.get('reels', 'json').catch(() => null)) || {}, now = Date.now();
+  let changed = false;
+  for (const t of Object.keys(out)) {
+    if (!out[t].length) out[t] = old[t]?.items || [];
+    else if (!(now - old[t]?.at < 18e5)) { old[t] = { at: now, items: out[t] }; changed = true; }
+  }
+  if (changed) { const save = env.LIVE.put('reels', JSON.stringify(old)).catch(() => {}); ctx?.waitUntil ? ctx.waitUntil(save) : await save; }
+}
+
+async function reels(origin, topic, debug, env, ctx) {
   const names = topic && TOPICS[topic] ? [topic] : Object.keys(TOPICS);
   const out = {}, src = {};
   await Promise.all(names.map(async t => {
     const feeds = await Promise.all(TOPICS[t].map(feed));
-    if (debug) feeds.forEach((f, i) => { src[TOPICS[t][i]] = { channel: f.items[0]?.channel || null, count: f.items.length, shorts: f.shorts }; });
+    if (debug) feeds.forEach((f, i) => { src[TOPICS[t][i]] = { channel: f.items[0]?.channel || null, count: f.items.length, shorts: f.shorts, status: f.status }; });
     out[t] = rank(feeds.flatMap(f => f.items.map(v => ({ ...v, short: f.shorts }))));
   }));
+  await lastGood(out, env, ctx);
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   return new Response(JSON.stringify({ updated: new Date().toISOString(), topics: out, ...(debug ? { sources: src } : {}) }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=900', 'Access-Control-Allow-Origin': allow, Vary: 'Origin' }
@@ -65,7 +81,7 @@ async function reels(origin, topic, debug) {
 
 
 // Live now: the owner's own channel list, kept in Workers KV (env.LIVE) so every visitor sees it.
-// Adding or removing needs the passcode in the LIVE_PASS secret.
+// Only the owner's admin account can add or remove: see `admin` at the end of this file.
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
 const CH_ID = /^UC[\w-]{22}$/;
 
@@ -108,18 +124,16 @@ async function liveState(id) {
 
 async function readList(env) { return (await env.LIVE?.get('channels', 'json')) || []; }
 
-async function live(request, env, origin) {
+async function live(request, env, origin, owner = false) {
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   const reply = (obj, status = 200, cache = 'no-store') => new Response(status === 204 ? null : JSON.stringify(obj), { status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin' } });
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' } });
   if (request.method === 'OPTIONS') return reply(null, 204);
   if (!env.LIVE) return reply({ error: 'Live list storage is not set up.' }, 503);
   const list = await readList(env);
   if (request.method === 'GET') return reply({ channels: await Promise.all(list.map(liveState)) });
-  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !owner) return reply({ error: 'Not found' }, 404);
   let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
-  if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
-  if (body.action === 'check') return reply({ ok: true });
   if (body.action === 'remove') {
     await env.LIVE.put('channels', JSON.stringify(list.filter(id => id !== body.id)));
   } else if (body.action === 'add') {
@@ -175,7 +189,7 @@ export async function watchPage(url) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 
-// Saved videos (Break time "My list"): kept in the same KV store for every visitor; add/remove need LIVE_PASS.
+// Saved videos (Break time "My list"): kept in the same KV store for every visitor; only the owner's admin account can add or remove.
 const FB = /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\/[^\s"<>]{1,400}$/;
 export function cleanItem(it) {
   if (!it || typeof it !== 'object') return null;
@@ -189,17 +203,16 @@ export function cleanItem(it) {
   return o && { ...o, n, t, sid: crypto.randomUUID().slice(0, 8) };
 }
 
-async function saved(request, env, origin) {
+async function saved(request, env, origin, owner = false) {
   const allow = ALLOWED.test(origin) ? origin : 'https://prajapatijaishi.com.np';
   const reply = (obj, status = 200) => new Response(status === 204 ? null : JSON.stringify(obj), { status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin' } });
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' } });
   if (request.method === 'OPTIONS') return reply(null, 204);
   if (!env.LIVE) return reply({ error: 'Storage is not set up.' }, 503);
   const items = (await env.LIVE.get('saved', 'json')) || [];
   if (request.method === 'GET') return reply({ items });
-  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !owner) return reply({ error: 'Not found' }, 404);
   let body; try { body = await request.json(); } catch { return reply({ error: 'Bad request.' }, 400); }
-  if (!env.LIVE_PASS || body.pass !== env.LIVE_PASS) return reply({ error: 'Wrong passcode.' }, 403);
   let next;
   if (body.action === 'remove') next = items.filter(i => i.sid !== body.sid);
   else if (body.action === 'add') {
@@ -212,13 +225,21 @@ async function saved(request, env, origin) {
   return reply({ items: next });
 }
 
+// Private entry for the praz-central Worker, which checks the signed-in admin account first.
+// Only a service binding can reach it; the public address serves the default export below.
+export const admin = {
+  fetch(request, env) {
+    return (new URL(request.url).pathname === '/live' ? live : saved)(request, env, SITE, true);
+  }
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === 'watch.prajapatijaishi.com.np') return url.pathname === '/' ? watchPage(url) : Response.redirect(SITE + '/#breaktime', 302);
     if (url.pathname === '/saved') return saved(request, env, request.headers.get('Origin') || '');
     if (url.pathname === '/live') return live(request, env, request.headers.get('Origin') || '');
-    if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'));
+    if (request.method === 'GET' && url.pathname === '/reels') return reels(request.headers.get('Origin') || '', url.searchParams.get('topic'), url.searchParams.has('debug'), env, ctx);
     return prazbot.fetch(request, env, ctx);
   }
 };

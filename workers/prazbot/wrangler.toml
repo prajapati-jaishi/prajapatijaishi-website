@@ -7,7 +7,7 @@ workers_dev = true
 [ai]
 binding = "AI"
 
-# Break time "Live now" channels and "My list" (passcode in the LIVE_PASS secret).
+# Break time "Live now" channels and "My list" (changed only through praz-central, by the admin account).
 [[kv_namespaces]]
 binding = "LIVE"
 id = "0cf45c4f08f44e688b2bef991959db3b"

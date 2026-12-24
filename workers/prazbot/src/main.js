@@ -3,6 +3,7 @@ import { cricket } from './cricket.js';
 // reels.js (Break time), which passes the rest on to PrazBot (index.js).
 import reels from './reels.js';
 import { handleNepse } from './nepse.js';
+export { admin } from './reels.js';
 
 export default {
   async fetch(request, env, ctx) {
