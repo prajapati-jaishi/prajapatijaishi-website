@@ -44,6 +44,7 @@ input:focus,select:focus{border-color:var(--blue);outline:3px solid #f5b70066}
 .grid .c.now{background:var(--red);color:#fff}.grid .c.now b,.grid .c.now span{color:#fff}
 .grid .e{background:transparent}
 .note{font-size:14px;color:var(--soft)}
+.notes{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 56px;color:var(--soft);font-size:16px}.notes h2{font-size:24px;color:var(--ink);margin-top:28px}.notes h3{font-size:19px;margin-top:20px}.notes table{width:100%;border-collapse:collapse}.notes td{padding:9px 0;border-bottom:1px solid var(--line)}.notes p,.notes li{max-width:72ch}.notes ul{padding-left:1.3em}.eg{overflow-x:auto;max-width:720px;margin:12px 0 16px;color:var(--ink)}.notes h3{color:var(--ink)}.eg th{font-size:14px;vertical-align:bottom;padding:9px 0;border-bottom:1px solid var(--line)}.eg :is(td,th):first-child{text-align:left}.eg :is(td,th){padding-right:14px}.eg :is(td,th):last-child{padding-right:0}.eg td:not(:first-child){white-space:nowrap}.eg :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="/css/site-menu.css?v=2"></head>
 <body>
@@ -92,8 +93,32 @@ input:focus,select:focus{border-color:var(--blue);outline:3px solid #f5b70066}
   <p class="note">Covers BS 2000 to 2090 (April 1943 to April 2034). Saturday, Nepal's weekly holiday, is in red. Conversions use the open-source nepali-date-converter tables (MIT licence).</p>
 </main>
 
+<section class="notes">
+  <h2 id="how-the-two-calendars-differ">How the two calendars differ</h2>
+<p>Nepal's official calendar is Bikram Sambat (BS). The year begins on 1 Baisakh, in the middle of April. BS is 57 years ahead of the English calendar (AD) from then until the end of December, and 56 years ahead from January until the Nepali new year.</p>
+<p>That is why subtracting 57 is only a rough guide. It does not give you the month or day, and it is a year out for part of each year.</p>
+<h2 id="examples">Examples</h2>
+<div class="eg"><table><tbody><tr><td>Nepali date (BS)</td><td>English date (AD)</td></tr><tr><td>1 Baisakh 2050</td><td>13 April 1993</td></tr><tr><td>17 Poush 2056</td><td>1 January 2000</td></tr><tr><td>1 Shrawan 2083</td><td>17 July 2026</td></tr><tr><td>8 Poush 2083</td><td>23 December 2026</td></tr><tr><td>1 Baisakh 2084</td><td>14 April 2027</td></tr></tbody></table></div>
+<p>1 Shrawan is also the first day of Nepal's fiscal year, so 2083/84 began on 17 July 2026.</p>
+<h2 id="why-there-is-no-simple-formula">Why there is no simple formula</h2>
+<p>English months have fixed lengths. Nepali months have 29 to 32 days, and the length of the same month can change from one year to the next. For example, Aswin has 31 days in 2083 but 30 days in 2084. A converter therefore needs a table of month lengths for every year. This one covers 2000 to 2090 BS.</p>
+<h2 id="the-twelve-months">The twelve months</h2>
+<div class="eg"><table><tbody><tr><td>Month</td><td>Usually starts in</td></tr><tr><td>Baisakh</td><td>mid-April</td></tr><tr><td>Jestha</td><td>mid-May</td></tr><tr><td>Asar</td><td>mid-June</td></tr><tr><td>Shrawan</td><td>mid-July</td></tr><tr><td>Bhadra</td><td>mid-August</td></tr><tr><td>Aswin</td><td>mid-September</td></tr><tr><td>Kartik</td><td>mid-October</td></tr><tr><td>Mangsir</td><td>mid-November</td></tr><tr><td>Poush</td><td>mid-December</td></tr><tr><td>Magh</td><td>mid-January</td></tr><tr><td>Falgun</td><td>mid-February</td></tr><tr><td>Chaitra</td><td>mid-March</td></tr></tbody></table></div>
+<h2 id="common-questions">Common questions</h2>
+<h3>Which date should I write on a form?</h3>
+<p>Use the calendar the form asks for, and write BS or AD beside the date if there is room. For a passport, visa or university form, copy the date from your official document instead of converting it again.</p>
+<h3>My documents show two different birth dates. Why?</h3>
+<p>A date may have been converted by hand or typed wrongly years ago. This page can show you which conversion matches, but only the office that issued the document can correct it.</p>
+<h3>Does the date change at the same time everywhere?</h3>
+<p>No. Nepal is 5 hours and 45 minutes ahead of UTC, so it can already be tomorrow in Nepal while it is still today in the United States. The "today" shown on this page follows the clock on your own device.</p>
+<h3>Are future dates certain?</h3>
+<p>Future years come from calculated tables. The official calendar for a coming year can differ, so check it before you book something important far ahead.</p>
+<h3>Does this show festivals and public holidays?</h3>
+<p>No. It shows dates and marks Saturday, the weekly holiday. Festivals such as Dashain and Tihar follow the moon, so their dates move each year.</p>
+</section>
+
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+  <span>Built by Prajapati Jaishi</span><span><a href="../../index.html#apps">More apps</a> · <a href="../../about/index.html">About</a> · <a href="../../contact/index.html">Contact</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
 </div></footer>
 
 <script src="nepali-date-converter.umd.js"></script>
