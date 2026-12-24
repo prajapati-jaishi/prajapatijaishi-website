@@ -4,6 +4,7 @@
 import prazbot from './index.js';
 
 export const TOPICS = {
+  nepal: ['UC3yDoaqQzOd1bNP74ZrGPTA'],
   cricket: ['UCt2JXOLNxqry7B_4rRZME3Q', 'UCkd4takjjF1EGD1TKIK2QiA', 'UCkBY0aHJP9BwjZLDYxAQrKg'],
   football: ['UCZ7wY7MRDSygp63HIEfdQZA', 'UCpcTrCXblq78GZrTUTLWeBw', 'UCG5qGWdu8nIRZqJ_GgDwQ-w', 'UCyGa1YEx9ST66rYrJTGIKOw'],
   funny: ['UCRijo3ddMTht_IHyNSNXpNQ', 'UCkAGrHCLFmlK3H2kd6isipg', 'UCq8DICunczvLuJJq414110A'],
