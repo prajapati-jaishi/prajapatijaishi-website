@@ -7,7 +7,7 @@
   var rows = [].slice.call(document.querySelectorAll('.th-row'));
   // Everything the search reads: the guides on this page and the lessons in the side menu.
   var sources = rows.map(function (a) { return { href: a.href, title: a.querySelector('b').textContent, about: a.querySelector('span').textContent }; })
-    .concat([].map.call(document.querySelectorAll('.th-menu .lesson'), function (a) { return { href: a.href, title: 'Data Guard: ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }));
+    .concat([].map.call(document.querySelectorAll('.th-menu [data-course] a:not(:first-of-type)'), function (a) { return { href: a.href, title: a.parentNode.dataset.course + ': ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }));
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function copyButton(code, cls) {

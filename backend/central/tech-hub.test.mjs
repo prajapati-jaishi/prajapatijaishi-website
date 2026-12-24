@@ -31,10 +31,14 @@ test('guides have what the search and the contents list read', () => {
 test('every side menu entry opens a page that shows the menu', () => {
   assert.ok(menu.length > 10);
   for (const href of menu) {
-    const [path, hash] = href.slice(1).split('#'), file = path + 'index.html';
+    const [path, hash] = href.slice(1).split('#'), file = path.endsWith('.html') ? path : path + 'index.html';
     assert.ok(existsSync(new URL(file, root)), href);
     const s = read(file);
     assert.match(s, /<\/details><\/div>\s*<script src="\/js\/tech-hub-menu\.js/, href);
     if (hash) assert.ok(s.includes(`id="${hash}"`) || rows.some(r => r.topic === hash), href);
   }
+});
+
+test('every Oracle guide is in the side menu under Oracle', () => {
+  for (const {path} of rows.filter(r => r.topic === 'oracle')) assert.ok(menu.includes('/' + path.replace(/index\.html$/, '')), path);
 });
