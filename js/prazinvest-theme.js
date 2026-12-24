@@ -5,26 +5,27 @@
   function apply() { body.classList.toggle('light', light); var b = document.getElementById('theme'); if (b) b.textContent = light ? '☾ Dark' : '☀ Light'; }
   body.classList.toggle('light', light);
   document.addEventListener('DOMContentLoaded', apply);
-  // The side menu on computers. Pinned, it stays open on every PrazInvest page; there is only room for that from 1000px.
-  var PIN = 'prazinvest-pin', wide = matchMedia('(min-width:1000px)'), pinned = false;
-  try { pinned = localStorage.getItem(PIN) === '1'; } catch (e) {}
-  function held() { return pinned && wide.matches; }
+  // The side menu on computers. From 1000px it is pinned beside the page unless the visitor unpins it; that choice is
+  // remembered on every PrazInvest page. Narrower windows have no room, so there it slides over the page and closes again.
+  var PIN = 'prazinvest-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
+  try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
   function slide(open, focus) {
     body.classList.toggle('side-open', open);
-    var b = document.querySelector('.slide'), p = document.querySelector('.pin');
-    if (b) { b.setAttribute('aria-expanded', String(open)); if (focus) b.focus(); }
-    if (p) { p.setAttribute('aria-pressed', String(pinned)); p.textContent = pinned ? 'Pinned' : 'Pin menu'; }
+    var b = document.querySelector('.slide'); if (!b) return;
+    b.setAttribute('aria-expanded', String(open)); b.textContent = !wide.matches ? 'Side menu' : open ? 'Pinned' : 'Pin menu';
+    if (focus) b.focus();
   }
-  function pin(on) { pinned = on; try { on ? localStorage.setItem(PIN, '1') : localStorage.removeItem(PIN); } catch (e) {} }
-  if (held()) slide(true);
-  document.addEventListener('DOMContentLoaded', function () { slide(held()); });
-  wide.addEventListener('change', function () { slide(held()); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('side-open') && !held()) slide(false, true); });
+  function reset() { slide(pinned && wide.matches); }
+  reset();
+  document.addEventListener('DOMContentLoaded', reset);
+  wide.addEventListener('change', reset);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('side-open') && !wide.matches) slide(false, true); });
   document.addEventListener('click', function (e) {
     var open = body.classList.contains('side-open'), t = e.target;
-    if (t.closest && t.closest('.slide')) { if (open && held()) pin(false); slide(!open); } // Hiding a pinned menu unpins it.
-    else if (t.closest && t.closest('.pin')) { pin(!pinned); slide(true); }
-    else if (open && !held() && t.closest && (!t.closest('.side') || t.closest('a'))) slide(false); // Closes after a choice or a click outside it.
+    if (t.closest && t.closest('.slide')) {
+      if (wide.matches) { pinned = !open; try { localStorage.setItem(PIN, pinned ? '1' : '0'); } catch (x) {} }
+      slide(!open);
+    } else if (open && !wide.matches && t.closest && (!t.closest('.side') || t.closest('a'))) slide(false); // Closes after a choice or a click outside it.
     var menu = document.querySelector('.menu[open]'); // The phone menu closes after a choice or a tap outside it.
     if (menu && e.target.closest && !e.target.closest('.menu summary') && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
     if (!e.target.closest || !e.target.closest('#theme')) return;
