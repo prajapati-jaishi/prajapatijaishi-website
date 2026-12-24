@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read an Oracle AWR report and use ASH</title>
+<meta name="description" content="How to read an Oracle AWR report in ten minutes, use ASH to explain a short spike, and what to use without the Diagnostics Pack.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/performance/awr-ash/">
+<meta property="og:title" content="Read an Oracle AWR report and use ASH">
+<meta property="og:description" content="How to read an Oracle AWR report in ten minutes, use ASH to explain a short spike, and what to use without the Diagnostics Pack.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/performance/awr-ash/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Read an Oracle AWR report and use ASH", "description": "How to read an Oracle AWR report in ten minutes, use ASH to explain a short spike, and what to use without the Diagnostics Pack.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/performance/awr-ash/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/performance/">Performance tuning</a></p>
+  <h1>Read an Oracle AWR report and use ASH</h1>
+  <p>An AWR report is long. You need about five parts of it.</p>
+  <p class="meta">Lesson 2 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#license">Check the licence</a></li><li><a href="#create">Make a useful report</a></li><li><a href="#read">Read it in this order</a></li><li><a href="#ash">ASH for short problems</a></li><li><a href="#check">Check yourself</a></li></ol></nav>
+<h2 id="license">Check the licence</h2>
+<pre><code>SHOW PARAMETER control_management_pack_access</code></pre><div class="note warn">AWR, ASH and ADDM belong to the Diagnostics Pack, an extra-cost option of Enterprise Edition that is not available on Standard Edition 2. Oracle does not block the views if you lack it, so using them by accident is easy. Without the pack, install <b>Statspack</b>, which is free and answers many of the same questions.</div>
+<h2 id="create">Make a useful report</h2>
+<p>Choose the shortest period that contains the problem. A bad ten minutes disappears inside an eight-hour report.</p><pre><code>EXEC DBMS_WORKLOAD_REPOSITORY.CREATE_SNAPSHOT;
+
+@?/rdbms/admin/awrrpt.sql
+@?/rdbms/admin/awrddrpt.sql   -- compare two periods</code></pre><p>Make a second report for the same hour on a good day. The comparison often gives the answer by itself. Check how long history is kept:</p><pre><code>SELECT snap_interval, retention FROM dba_hist_wr_control;</code></pre>
+<h2 id="read">Read it in this order</h2>
+<ol><li><b>Header.</b> DB time divided by elapsed time gives average active sessions. Compare with CPUs.</li><li><b>Load profile.</b> Compare with the good day. Did the work grow, or did the same work get slower?</li><li><b>Top foreground events.</b> Look at <code>% DB time</code> and at the average wait, not at the number of waits.</li><li><b>SQL ordered by elapsed time.</b> Is one statement most of the total? Check elapsed time per execution.</li><li><b>SQL ordered by gets and reads.</b> Statements that touch far more data than they return.</li></ol><p>Leave the buffer cache hit ratio until last. A bad query run often enough gives an excellent ratio.</p>
+<h2 id="ash">ASH for short problems</h2>
+<p>ASH samples active sessions every second, so it can show a two-minute spike that AWR averages away.</p><pre><code>SELECT NVL(event, 'ON CPU') AS event, sql_id, COUNT(*) AS secs
+FROM   v$active_session_history
+WHERE  sample_time BETWEEN TIMESTAMP '2026-12-24 10:15:00'
+                       AND TIMESTAMP '2026-12-24 10:20:00'
+GROUP  BY NVL(event, 'ON CPU'), sql_id
+ORDER  BY secs DESC FETCH FIRST 15 ROWS ONLY;</code></pre><p>Each row counts as roughly one second of a session's time. For older periods use <code>DBA_HIST_ACTIVE_SESS_HISTORY</code>, which keeps one sample in ten, so multiply by 10.</p>
+<h2 id="check">Check yourself</h2>
+<details class="qa"><summary>DB time is 600 minutes in a 60 minute report on 8 CPUs. What does that say?</summary><div><p>About 10 sessions were active on average, more than the 8 CPUs. Look at whether they were on CPU, which means the host is overloaded, or waiting on something else.</p></div></details><details class="qa"><summary>The top event is <code>db file sequential read</code> at 0.4 ms average. Is storage the problem?</summary><div><p>No. 0.4 ms is fast. Something is asking for too many reads, so look at the SQL.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_XPLAN.html" rel="noopener">DBMS_XPLAN reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html" rel="noopener">Oracle Database licensing</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/performance/execution-plans/">Next: Read execution plans</a><a href="/oracle/performance/method/">Back: A tuning method</a><a href="/oracle/performance/">All Performance tuning lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

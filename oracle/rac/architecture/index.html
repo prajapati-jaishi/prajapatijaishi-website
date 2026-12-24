@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle RAC architecture explained</title>
+<meta name="description" content="How Oracle RAC works: instances and shared storage, Cache Fusion, the private interconnect, SCAN and VIPs, voting disks and the OCR.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rac/architecture/">
+<meta property="og:title" content="Oracle RAC architecture explained">
+<meta property="og:description" content="How Oracle RAC works: instances and shared storage, Cache Fusion, the private interconnect, SCAN and VIPs, voting disks and the OCR.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rac/architecture/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle RAC architecture explained", "description": "How Oracle RAC works: instances and shared storage, Cache Fusion, the private interconnect, SCAN and VIPs, voting disks and the OCR.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rac/architecture/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rac/">RAC</a></p>
+  <h1>Oracle RAC architecture explained</h1>
+  <p>Two servers, two instances, one set of data files. Everything else exists to keep them from disagreeing.</p>
+  <p class="meta">Lesson 1 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#idea">The idea</a></li><li><a href="#fusion">Cache Fusion</a></li><li><a href="#networks">Three kinds of address</a></li><li><a href="#cluster">How the cluster stays honest</a></li><li><a href="#check">Check yourself</a></li></ol></nav>
+<h2 id="idea">The idea</h2>
+<p>Each node runs its own instance with its own memory. All of them open the same database on shared storage. If a node dies, the others carry on.</p><div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Shared</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">One per instance</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Data files, control files, spfile</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">SGA and background processes</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Password file</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Redo thread</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Undo tablespace</td></tr></table></div><div class="note">RAC protects you from losing a server. It does not protect you from losing the storage, the building, or the data. For that you need <a href="/oracle/data-guard/">Data Guard</a> and <a href="/oracle/rman/">backups</a>. In 19c, RAC is not available with Standard Edition 2, and with Enterprise Edition it is an extra-cost option.</div>
+<h2 id="fusion">Cache Fusion</h2>
+<p>Suppose node 1 has changed a block that node 2 now needs. Node 1 sends it straight from memory over the private network, instead of writing it to disk first. That is <b>Cache Fusion</b>, and waits with names starting <code>gc</code> are its cost.</p><p>It works very well until many sessions on different nodes change the same few blocks. An application that is slow on one node because of contention is usually slower on two.</p>
+<h2 id="networks">Three kinds of address</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Address</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Purpose</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Private interconnect</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Traffic between nodes. Must be fast, redundant and used for nothing else.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">VIP, one per node</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Moves to another node if its own fails, so clients get an error at once instead of waiting for a timeout</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">SCAN, one name for the cluster</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">What applications connect to. Resolves to three addresses in DNS.</td></tr></table></div><p>Because applications use the SCAN name, you can add or remove nodes without changing connection strings.</p>
+<h2 id="cluster">How the cluster stays honest</h2>
+<ul><li><b>OCR</b>: the cluster's configuration. Which databases, services and addresses exist, and where they run.</li><li><b>Voting disks</b>: where nodes prove they are alive. A node must reach more than half of them.</li></ul><p>If the nodes lose sight of each other, both might write to the same files. To prevent this <b>split brain</b>, the cluster keeps one side and restarts the other. That is called eviction. It looks dramatic, and it is protecting your data.</p>
+<h2 id="check">Check yourself</h2>
+<details class="qa"><summary>Why use an odd number of voting disks?</summary><div><p>Because a node needs a majority. Three disks survive losing one. Four also survive losing only one, so the fourth adds nothing.</p></div></details><details class="qa"><summary>Will moving to RAC make a slow report faster?</summary><div><p>Not by itself. One session still runs on one instance. RAC adds room for more sessions.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/ensuring-application-continuity.html" rel="noopener">Ensuring application continuity</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/server-control-utility-reference.html" rel="noopener">SRVCTL reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/oracle-clusterware-control-crsctl-utility-reference.html" rel="noopener">CRSCTL reference</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rac/daily-commands/">Next: Daily commands</a><a href="/oracle/rac/">All RAC lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

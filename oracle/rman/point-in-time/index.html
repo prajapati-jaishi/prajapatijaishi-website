@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle point-in-time recovery: undo a human mistake</title>
+<meta name="description" content="Recover from a wrong DELETE, a dropped table or a bad release in Oracle using flashback features, RMAN table recovery, PDB and database point-in-time recovery.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rman/point-in-time/">
+<meta property="og:title" content="Oracle point-in-time recovery: undo a human mistake">
+<meta property="og:description" content="Recover from a wrong DELETE, a dropped table or a bad release in Oracle using flashback features, RMAN table recovery, PDB and database point-in-time recovery.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rman/point-in-time/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle point-in-time recovery: undo a human mistake", "description": "Recover from a wrong DELETE, a dropped table or a bad release in Oracle using flashback features, RMAN table recovery, PDB and database point-in-time recovery.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rman/point-in-time/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rman/">RMAN backup and recovery</a></p>
+  <h1>Oracle point-in-time recovery: undo a human mistake</h1>
+  <p>Nothing is broken, but the data is wrong. Pick the tool that rewinds the least.</p>
+  <p class="meta">Lesson 4 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#ladder">Smallest tool first</a></li><li><a href="#flashback">Rows and tables</a></li><li><a href="#table">Recover one table from backup</a></li><li><a href="#pdb">Rewind one PDB</a></li><li><a href="#database">Rewind the whole database</a></li></ol></nav>
+<h2 id="ladder">Smallest tool first</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What happened</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Try first</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Wrong <code>UPDATE</code> or <code>DELETE</code>, minutes ago</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Flashback query</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Table dropped</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Recycle bin</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Damage older than undo</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">RMAN table recovery</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">One PDB is wrong</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">PDB point-in-time recovery</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Failed release across the whole database</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Flashback Database, then database point-in-time recovery</td></tr></table></div><p>First, stop the application or the job that is doing the damage. Undo is being overwritten while you think.</p>
+<h2 id="flashback">Rows and tables</h2>
+<pre><code>-- See the rows as they were
+SELECT * FROM bank.accounts
+AS OF TIMESTAMP TO_TIMESTAMP('2026-12-24 10:15:00','YYYY-MM-DD HH24:MI:SS')
+WHERE branch_id = 12;
+
+-- Keep a copy before undo expires
+CREATE TABLE bank.accounts_before AS
+SELECT * FROM bank.accounts
+AS OF TIMESTAMP TO_TIMESTAMP('2026-12-24 10:15:00','YYYY-MM-DD HH24:MI:SS');
+
+-- Dropped table
+FLASHBACK TABLE bank.accounts TO BEFORE DROP;</code></pre><p>Repair from the copy with a <code>MERGE</code> that the application owner has checked. If the query returns <code>ORA-01555</code>, undo is gone and you move down the table above. Indexes come back from the recycle bin with system-made names, so rename them.</p>
+<h2 id="table">Recover one table from backup</h2>
+<p>RMAN builds a small temporary database from backups, exports the table from it and imports it back. You never touch the live data files.</p><pre><code>RECOVER TABLE BANK.ACCOUNTS OF PLUGGABLE DATABASE npbpdb
+  UNTIL TIME "TO_DATE('2026-12-24 10:15:00','YYYY-MM-DD HH24:MI:SS')"
+  AUXILIARY DESTINATION '/u04/aux'
+  REMAP TABLE 'BANK'.'ACCOUNTS':'ACCOUNTS_RECOVERED';</code></pre><p>Connect to the root, locally. For a non-CDB, leave out the <code>OF PLUGGABLE DATABASE</code> part. The auxiliary directory needs room for <code>SYSTEM</code>, <code>SYSAUX</code>, undo and the table's tablespace. It does not work for tables owned by <code>SYS</code>, or ones in <code>SYSTEM</code> or <code>SYSAUX</code>.</p>
+<h2 id="pdb">Rewind one PDB</h2>
+<pre><code>ALTER PLUGGABLE DATABASE npbpdb CLOSE IMMEDIATE;
+RUN {
+  SET UNTIL TIME "TO_DATE('2026-12-24 10:15:00','YYYY-MM-DD HH24:MI:SS')";
+  RESTORE PLUGGABLE DATABASE npbpdb;
+  RECOVER PLUGGABLE DATABASE npbpdb;
+}
+ALTER PLUGGABLE DATABASE npbpdb OPEN RESETLOGS;</code></pre><p>The other PDBs stay open throughout. Everything written to this PDB after the chosen time is discarded.</p>
+<h2 id="database">Rewind the whole database</h2>
+<p>Before a risky release, make a guaranteed restore point:</p><pre><code>CREATE RESTORE POINT before_release GUARANTEE FLASHBACK DATABASE;
+
+-- only if it goes wrong
+SHUTDOWN IMMEDIATE
+STARTUP MOUNT
+FLASHBACK DATABASE TO RESTORE POINT before_release;
+ALTER DATABASE OPEN RESETLOGS;
+
+-- after you have accepted the release
+DROP RESTORE POINT before_release;</code></pre><div class="note warn">A forgotten guaranteed restore point fills the recovery area and stops the database. Put its removal in the release checklist.</div><p>With no restore point and no flashback logs, use <code>SET UNTIL TIME</code>, <code>RESTORE DATABASE</code> and <code>RECOVER DATABASE</code> with the database mounted, then open with <code>RESETLOGS</code>. Not sure about the time? Open <code>READ ONLY</code> first and look at the data before committing to it.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-data-repair-concepts.html?embed=1" rel="noopener">RMAN data repair concepts</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovering-tables-partitions.html" rel="noopener">Recovering tables and partitions</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovery-advanced.html" rel="noopener">RMAN advanced recovery</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rman/restore-recover/">Back: Restore after a failure</a><a href="/oracle/rman/">All RMAN backup and recovery lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

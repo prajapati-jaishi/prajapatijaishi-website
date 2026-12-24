@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an ASM disk group and add disks online</title>
+<meta name="description" content="Prepare disks for Oracle ASM, create a disk group with failure groups, add and remove disks online, and control rebalance speed.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/asm/disk-groups/">
+<meta property="og:title" content="Create an ASM disk group and add disks online">
+<meta property="og:description" content="Prepare disks for Oracle ASM, create a disk group with failure groups, add and remove disks online, and control rebalance speed.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/asm/disk-groups/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Create an ASM disk group and add disks online", "description": "Prepare disks for Oracle ASM, create a disk group with failure groups, add and remove disks online, and control rebalance speed.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/asm/disk-groups/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/asm/">ASM</a></p>
+  <h1>Create an ASM disk group and add disks online</h1>
+  <p>Add storage in the middle of the day without anyone noticing.</p>
+  <p class="meta">Lesson 2 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#prepare">Prepare the disks</a></li><li><a href="#create">Create a disk group</a></li><li><a href="#add">Add disks</a></li><li><a href="#watch">Watch the rebalance</a></li><li><a href="#drop">Take a disk out</a></li></ol></nav>
+<h2 id="prepare">Prepare the disks</h2>
+<p>ASM needs device names that survive a reboot, and the right ownership. With udev, a rule per disk looks like this:</p><pre><code># /etc/udev/rules.d/99-oracle-asm.rules
+KERNEL=="sd*", ENV{ID_SERIAL}=="36000c29f1a2b3c4d", SYMLINK+="oracleasm/data01", OWNER="grid", GROUP="asmadmin", MODE="0660"</code></pre><pre><code>udevadm control --reload-rules
+udevadm trigger
+ls -lL /dev/oracleasm/</code></pre><div class="note warn">Before giving a disk to ASM, prove it is empty and that it is the one you think. Check its serial number with the storage team and look for existing use with <code>lsblk</code> and <code>blkid</code>. This is where people overwrite live data.</div>
+<h2 id="create">Create a disk group</h2>
+<p>Connect to the ASM instance as the grid owner, with <code>sqlplus / as sysasm</code>:</p><pre><code>SELECT path, header_status, os_mb FROM v$asm_disk ORDER BY path;
+
+CREATE DISKGROUP data NORMAL REDUNDANCY
+  FAILGROUP shelf1 DISK '/dev/oracleasm/data01', '/dev/oracleasm/data02'
+  FAILGROUP shelf2 DISK '/dev/oracleasm/data03', '/dev/oracleasm/data04'
+  ATTRIBUTE 'au_size' = '4M',
+            'compatible.asm' = '19.0.0',
+            'compatible.rdbms' = '19.0.0';</code></pre><p><code>CANDIDATE</code>, <code>PROVISIONED</code> or <code>FORMER</code> disks are available. <code>MEMBER</code> means it belongs to a disk group already. <code>au_size</code> cannot be changed later, and the <code>compatible</code> values can only go up.</p><p>On a cluster, mount the new group on the other nodes too: <code>srvctl start diskgroup -diskgroup data</code>.</p>
+<h2 id="add">Add disks</h2>
+<pre><code>ALTER DISKGROUP data
+  ADD FAILGROUP shelf1 DISK '/dev/oracleasm/data05'
+      FAILGROUP shelf2 DISK '/dev/oracleasm/data06'
+  REBALANCE POWER 4;</code></pre><p>Add all the new disks in <b>one</b> statement, so the data moves once. Add equally to each failure group, otherwise the extra space cannot be mirrored.</p>
+<h2 id="watch">Watch the rebalance</h2>
+<pre><code>SELECT group_number, operation, pass, state, power, sofar, est_work, est_minutes
+FROM   gv$asm_operation;
+
+ALTER DISKGROUP data REBALANCE POWER 8;   -- faster, more I/O</code></pre><p>No rows means it has finished. Higher power is quicker but competes with users, so use a low value by day.</p>
+<h2 id="drop">Take a disk out</h2>
+<pre><code>ALTER DISKGROUP data DROP DISK data_0001 REBALANCE POWER 4;
+
+-- changed your mind, while it is still running
+ALTER DISKGROUP data UNDROP DISKS;</code></pre><p>The disk name is from <code>V$ASM_DISK.NAME</code>, not the path. Wait until the rebalance is finished <b>and</b> <code>HEADER_STATUS</code> shows <code>FORMER</code> before anyone unplugs it. To swap storage, add the new disks and drop the old ones in the same statement.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/capacity-diskgroups.html" rel="noopener">Managing capacity in disk groups</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/admin-asm-diskgroups.html" rel="noopener">Administering disk groups</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/asm/daily-care/">Next: Monitor space</a><a href="/oracle/asm/how-it-works/">Back: How ASM works</a><a href="/oracle/asm/">All ASM lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

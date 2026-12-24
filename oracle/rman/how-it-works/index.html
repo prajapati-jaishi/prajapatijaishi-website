@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Oracle RMAN backups and recovery work</title>
+<meta name="description" content="Understand Oracle RMAN before you need it: restore versus recover, backup sets, incrementals, the control file, and why archived redo decides what you can save.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rman/how-it-works/">
+<meta property="og:title" content="How Oracle RMAN backups and recovery work">
+<meta property="og:description" content="Understand Oracle RMAN before you need it: restore versus recover, backup sets, incrementals, the control file, and why archived redo decides what you can save.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rman/how-it-works/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How Oracle RMAN backups and recovery work", "description": "Understand Oracle RMAN before you need it: restore versus recover, backup sets, incrementals, the control file, and why archived redo decides what you can save.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rman/how-it-works/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rman/">RMAN backup and recovery</a></p>
+  <h1>How Oracle RMAN backups and recovery work</h1>
+  <p>Four ideas explain almost every RMAN command you will ever run.</p>
+  <p class="meta">Lesson 1 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#two-steps">Restore, then recover</a></li><li><a href="#files">What must be protected</a></li><li><a href="#kinds">Kinds of backup</a></li><li><a href="#catalog">Where RMAN keeps its records</a></li><li><a href="#check">Check yourself</a></li></ol></nav>
+<h2 id="two-steps">Restore, then recover</h2>
+<p>These two words are not interchangeable.</p><ul><li><b>Restore</b> copies data files back from a backup. They are now old.</li><li><b>Recover</b> replays redo to bring those old files forward in time.</li></ul><p>So a backup alone returns you to last night. A backup <em>plus every archived log since</em> returns you to a second before the failure. If one log in the chain is missing, recovery stops there.</p>
+<h2 id="files">What must be protected</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">File</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">If you lose it</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Data files</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Restore and recover them</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Control file</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">RMAN loses its map. Use the autobackup.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Server parameter file</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">The instance cannot start normally. Use the autobackup.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Archived redo logs</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">You cannot recover past the gap</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Online redo logs</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Losing the current group can lose committed data, so multiplex them</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Password file, wallet, network files</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">RMAN does not back these up. Copy them yourself.</td></tr></table></div><div class="note warn">Losing a TDE wallet means losing the encrypted data, however good the backups are. Store the wallet separately from the backups it unlocks.</div>
+<h2 id="kinds">Kinds of backup</h2>
+<ul><li><b>Level 0</b>: every used block. The base for incrementals.</li><li><b>Level 1 differential</b>: blocks changed since the last level 1 or 0. This is the default.</li><li><b>Level 1 cumulative</b>: blocks changed since the last level 0. Bigger to take, quicker to restore.</li></ul><p>A plain <code>BACKUP DATABASE</code> has the same contents as a level 0, but it cannot be the base for a level 1. Use <code>INCREMENTAL LEVEL 0</code> if incrementals will follow.</p>
+<h2 id="catalog">Where RMAN keeps its records</h2>
+<p>Backup history lives in the control file, for at least the number of days set by <code>CONTROL_FILE_RECORD_KEEP_TIME</code>. Set it longer than your retention period:</p><pre><code>ALTER SYSTEM SET control_file_record_keep_time = 35 SCOPE=BOTH;</code></pre><p>A recovery catalog is an extra copy of that history in another database. It is worth having with many databases or a standby. Do not put it inside the database it protects.</p>
+<h2 id="check">Check yourself</h2>
+<details class="qa"><summary>Last night's backup is good, but one archived log from 10:00 today was deleted. The disk fails at 15:00. How far can you recover?</summary><div><p>To the start of the missing log, around 10:00. Everything after it is lost unless another copy of that log exists, for example on a standby.</p></div></details><details class="qa"><summary>Why switch on control file autobackup?</summary><div><p>Without the control file, RMAN does not know which backups exist. The autobackup can be found with only the DBID and the location.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-data-repair-concepts.html?embed=1" rel="noopener">RMAN data repair concepts</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovering-tables-partitions.html" rel="noopener">Recovering tables and partitions</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovery-advanced.html" rel="noopener">RMAN advanced recovery</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rman/backup-strategy/">Next: Plan a backup strategy</a><a href="/oracle/rman/">All RMAN backup and recovery lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

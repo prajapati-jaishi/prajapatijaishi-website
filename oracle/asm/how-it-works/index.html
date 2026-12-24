@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle ASM explained: disk groups, extents and redundancy</title>
+<meta name="description" content="What Oracle ASM does, how it spreads and mirrors data across disks, how failure groups work, and which redundancy level to choose.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/asm/how-it-works/">
+<meta property="og:title" content="Oracle ASM explained: disk groups, extents and redundancy">
+<meta property="og:description" content="What Oracle ASM does, how it spreads and mirrors data across disks, how failure groups work, and which redundancy level to choose.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/asm/how-it-works/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle ASM explained: disk groups, extents and redundancy", "description": "What Oracle ASM does, how it spreads and mirrors data across disks, how failure groups work, and which redundancy level to choose.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/asm/how-it-works/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/asm/">ASM</a></p>
+  <h1>Oracle ASM explained: disk groups, extents and redundancy</h1>
+  <p>ASM is a volume manager and file system that understands Oracle files. That is why it can move data while the database runs.</p>
+  <p class="meta">Lesson 1 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#pieces">The pieces</a></li><li><a href="#stripe">Spreading and rebalancing</a></li><li><a href="#redundancy">Choose redundancy</a></li><li><a href="#layout">A simple layout</a></li><li><a href="#look">Look at yours</a></li></ol></nav>
+<h2 id="pieces">The pieces</h2>
+<ul><li><b>ASM instance</b>, named <code>+ASM</code>: a small instance that keeps the map of where data lives. It mounts disk groups, not databases.</li><li><b>Disk group</b>: a pool of disks, used like a single destination such as <code>+DATA</code>.</li><li><b>Allocation unit</b>: the piece ASM hands out, 1 MB by default, often set to 4 MB.</li><li><b>Failure group</b>: disks that would fail together, for example those behind one controller.</li></ul><p>The database asks ASM where the pieces are, then reads and writes the disks directly. ASM is not in the data path.</p>
+<h2 id="stripe">Spreading and rebalancing</h2>
+<p>Every file is spread evenly over all disks in the group. Add a disk and ASM moves a fair share onto it. Remove one and it moves the data off first. Both happen online, and this is called a <b>rebalance</b>.</p><p>So use disks of the same size and speed in a group. A small or slow one holds everybody back.</p>
+<h2 id="redundancy">Choose redundancy</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Level</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Copies</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Minimum failure groups</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Choose it when</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">External</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">1</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">1</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A storage array already protects the disks</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Normal</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">2</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">2</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">ASM does the mirroring</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">High</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">3</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">3</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A second failure during repair is not acceptable</td></tr></table></div><p>ASM mirrors pieces of files, not whole disks, and never puts both copies in the same failure group. If you do not define failure groups, each disk becomes its own. That is wrong when several disks share a shelf, because losing the shelf could take both copies.</p><div class="note warn">External redundancy means ASM has no second copy. If the array loses a disk for good, the whole disk group is lost.</div>
+<h2 id="layout">A simple layout</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Disk group</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Contents</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>+DATA</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Data files, one control file, online redo</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>+RECO</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Recovery area: archived logs, backups, second control file and redo copy</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>+OCR</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Cluster files, when running RAC</td></tr></table></div><p>Two or three groups are enough. Many small groups mean free space stuck in the wrong place.</p>
+<h2 id="look">Look at yours</h2>
+<pre><code>SELECT name, type, state, total_mb, free_mb, usable_file_mb
+FROM   v$asm_diskgroup;</code></pre><pre><code>asmcmd lsdg
+asmcmd ls -l +DATA</code></pre>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/capacity-diskgroups.html" rel="noopener">Managing capacity in disk groups</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/admin-asm-diskgroups.html" rel="noopener">Administering disk groups</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/asm/disk-groups/">Next: Create groups, add disks</a><a href="/oracle/asm/">All ASM lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
