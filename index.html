@@ -257,7 +257,8 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 @media(max-height:620px){.stage .stage-ui{top:12px;bottom:65px;padding:12px}.stage .hint{bottom:12px}}
  .stage~.sheet:not(.on) #pj-analytics-footer{visibility:hidden}body:has(.stage) #pj-analytics-toggle{display:none!important}  /* Separate identity and navigation with responsive breathing room. */
 .stage .stage-ui{justify-content:safe center}.stage .stage-ui .pills{margin-top:clamp(24px,calc(100dvh - 480px),168px)} 
-/* Opening screen: the shared bar sits over the scene. */
+/* Opening screen: the shared bar sits over the scene, without Home because this is home. */
+.stage>.sitebar>.sb-btn{display:none}
 .stage>.sitebar{position:absolute;inset:0 0 auto}.stage.guided>.sitebar{visibility:hidden}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
