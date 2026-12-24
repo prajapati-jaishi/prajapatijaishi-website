@@ -1,4 +1,4 @@
-// Break time (#breaktime on the home page): scores, popular videos, channels and games on one screen.
+// Break time (#breaktime on the home page): scores, popular videos and channels on one screen.
 (function(){
   var API='https://prazbot.prajapatijaishi.workers.dev/',FEED=API+'reels',PASS='pj-break-pass';
   // Channels shown on the page. live:true opens the current stream, otherwise the newest uploads play.

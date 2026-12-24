@@ -1,4 +1,4 @@
-/* Break time (#breaktime on the home page): scores, popular videos, channels and games on one screen. */
+/* Break time (#breaktime on the home page): scores, popular videos and channels on one screen. */
 .brk{background:#0b142b;color:#edf1ff;--panel:#15223e;--soft:#a5b2cc;--line:#2c3d5e}
 .brk [hidden]{display:none!important}
 .brk h3{margin:0;font-size:22px;line-height:1.2}
