@@ -95,8 +95,12 @@ body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important
 .side-open .th-menu{translate:0 0;visibility:visible;box-shadow:8px 0 28px #0006}
 .th-menu b{display:block;margin-top:12px;padding:14px 12px 4px;border-top:1px solid var(--line);font-size:15px;color:#fff}
 .th-menu a{display:flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:9px;opacity:1;white-space:normal;color:#d6def5;text-decoration:none}
-.th-menu a.lesson{min-height:36px;font-size:15px}
-.th-menu a:hover{background:#ffffff12}
+.th-menu summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:6px 14px 6px 12px;border-radius:9px;color:#d6def5;cursor:pointer;list-style:none}
+.th-menu summary::-webkit-details-marker{display:none}
+.th-menu summary::after{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;rotate:-45deg}
+.th-menu details[open] summary{color:#fff;font-weight:600}.th-menu details[open] summary::after{rotate:45deg}
+.th-menu details a{min-height:36px;margin-left:12px;font-size:15px}
+.th-menu :is(a,summary):hover{background:#ffffff12}
 .th-menu a[aria-current]{background:#818cf826;color:#a5b4fc;font-weight:600}
 .th-slide{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .th-slide i{width:8px;height:8px;border:solid #f5b700;border-width:2px 2px 0 0;rotate:45deg}

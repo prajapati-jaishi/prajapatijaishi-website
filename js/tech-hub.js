@@ -7,7 +7,8 @@
   var rows = [].slice.call(document.querySelectorAll('.th-row'));
   // Everything the search reads: the guides on this page and the lessons in the side menu.
   var sources = rows.map(function (a) { return { href: a.href, title: a.querySelector('b').textContent, about: a.querySelector('span').textContent }; })
-    .concat([].map.call(document.querySelectorAll('.th-menu .lesson'), function (a) { return { href: a.href, title: 'Data Guard: ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }));
+    .concat([].map.call(document.querySelectorAll('.th-menu [data-course] a:not(:first-of-type)'), function (a) { return { href: a.href, title: a.parentNode.dataset.course + ': ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }))
+    .filter(function (x, i, all) { return all.findIndex(function (y) { return y.href.replace(/index\.html$/, '') === x.href.replace(/index\.html$/, ''); }) === i; }); // a guide can also be part of a course
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function copyButton(code, cls) {
