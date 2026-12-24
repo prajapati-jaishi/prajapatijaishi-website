@@ -59,6 +59,8 @@ function snapshot(){
   // Never upload guest career totals. Bound commentary independently of match length.
   x.fours=x.state.fours;x.sixes=x.state.sixes;
   x.feed=x.feed.slice(0,10);
+  // Shots only draw the wagon wheel. Short numbers keep long matches under the size limit.
+  for(const p of x.state.shots){p.phi=Math.round(p.phi*10)/10;p.d=Math.round(p.d*10)/10;}
   engine.validate(x);
   return x;
 }
