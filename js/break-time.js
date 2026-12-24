@@ -147,6 +147,7 @@
     nav.hidden=pages<2;if(nav.innerHTML!==h)nav.innerHTML=h;
     $('btScores').innerHTML=pick.map(function(m){
       var e=m.e,fs=e.fullStatus||{},sum=m.s==='pre'?'':fs.longSummary||(fs.type&&fs.type.detail)||e.summary||'';
+      if(/^Match scheduled/.test(sum))sum='';
       var when=m.s==='in'?'Live':m.s==='post'?'Result':new Date(e.date).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
       return'<div class="bt-m"><small><span>'+esc(m.l)+'</span><span class="st '+esc(m.s)+'">'+esc(when)+'</span></small>'+
         (e.competitors||[]).slice().sort(function(a,b){return(a.order||0)-(b.order||0)}).map(function(t){return'<div class="bt-t'+(t.winner?' w':'')+'"><span>'+esc(t.displayName)+'</span><span>'+esc(m.s==='pre'?'':t.score)+'</span></div>'}).join('')+
