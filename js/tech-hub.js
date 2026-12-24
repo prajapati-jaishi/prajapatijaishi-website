@@ -1,11 +1,13 @@
-// Tech Hub: topic tabs, search inside every guide, scripts to copy and interview practice.
+// Tech Hub: topics, search inside every guide, scripts to copy and interview practice.
 // Nothing is indexed by hand: the guides listed on the page are read in the visitor's browser, so a new guide
 // only needs a row in techhub/index.html to appear in the search.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var rows = [].slice.call(document.querySelectorAll('.th-row'));
-  var tabs = [].slice.call(document.querySelectorAll('.th-tabs button'));
+  // Everything the search reads: the guides on this page and the lessons in the side menu.
+  var sources = rows.map(function (a) { return { href: a.href, title: a.querySelector('b').textContent, about: a.querySelector('span').textContent }; })
+    .concat([].map.call(document.querySelectorAll('.th-menu .lesson'), function (a) { return { href: a.href, title: 'Data Guard: ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }));
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function copyButton(code, cls) {
@@ -74,17 +76,26 @@
   $('moreNews').addEventListener('click', function () { newsAll = !newsAll; drawNews(newsOn); });
 
   // Topics: each has its own guides, headlines and popular sites. "All" also shows the Oracle tools.
-  function topic(name) {
-    if (!tabs.some(function (b) { return b.dataset.topic === name; })) name = '';
-    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.topic === name)); });
+  // The side menu picks the topic through the address: /techhub/#databases.
+  var TOPICS = { oracle: 'Oracle guides', databases: 'Database guides', systems: 'Linux and cloud guides', code: 'Code and AI guides' };
+  function topic() {
+    var hash = location.hash.slice(1), name = TOPICS[hash] ? hash : '';
+    $('guidesTitle').textContent = TOPICS[name] || 'All guides';
     rows.forEach(function (a) { a.hidden = Boolean(name) && a.dataset.topic !== name; });
     document.querySelectorAll('[data-for]').forEach(function (s) { s.hidden = s.dataset.for !== (name || 'oracle'); });
     var want = NEWS[name] ? name : 'ai';
     if (want !== newsOn) drawNews(want);
+    if (hash && !name && $(hash)) $(hash).scrollIntoView();
+    else if (hash) scrollTo(0, 0);
   }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { topic(b.dataset.topic); history.replaceState(null, '', b.dataset.topic ? '#' + b.dataset.topic : location.pathname + location.search); }); });
-  topic(location.hash.slice(1));
-  addEventListener('hashchange', function () { topic(location.hash.slice(1)); });
+  // Choosing from the menu also leaves a search. "All guides" on this page has no hash, so it needs no reload either.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.th-menu a'); if (!a || a.pathname !== '/techhub/') return;
+    if (q.value) { q.value = ''; search(); }
+    if (!a.hash) { e.preventDefault(); history.pushState(null, '', '/techhub/'); dispatchEvent(new HashChangeEvent('hashchange')); scrollTo(0, 0); }
+    else if (a.hash === location.hash) topic();
+  });
+  addEventListener('hashchange', topic); addEventListener('popstate', topic);
 
   // Reading a guide: one entry for the guide, one for each section and one for each question.
   var pages = {};
@@ -95,9 +106,8 @@
     }).then(function (html) { return parse(new DOMParser().parseFromString(html, 'text/html'), href); }).catch(function (e) { delete pages[href]; throw e; }));
   }
   function parse(doc, href) {
-    var row = rows.find(function (a) { return a.href === href; });
-    var guide = row.querySelector('b').textContent;
-    var now = { kind: 'Guide', title: guide, guide: guide, href: href, text: row.querySelector('span').textContent + ' ', code: [] }, all = [now];
+    var source = sources.find(function (x) { return x.href === href; }), guide = source.title;
+    var now = { kind: 'Guide', title: guide, guide: guide, href: href, text: source.about + ' ', code: [] }, all = [now];
     [].forEach.call(doc.querySelector('article.post').children, function (n) {
       if (n.matches('nav,aside,.next')) return;
       if (n.matches('h2')) {
@@ -172,7 +182,7 @@
     $('browse').hidden = Boolean(text); $('results').hidden = !text;
     if (!text) return;
     if (!$('hits').children.length) $('count').textContent = 'Searching the guides…';
-    Promise.all(rows.map(function (a) { return load(a.href).catch(function () { return null; }); })).then(function (list) {
+    Promise.all(sources.map(function (a) { return load(a.href).catch(function () { return null; }); })).then(function (list) {
       if (mine !== turn) return;
       var failed = list.filter(function (x) { return !x; }).length;
       var found = [].concat.apply([], list.filter(Boolean)).map(function (e) { return { e: e, s: score(e, terms) }; })
@@ -183,7 +193,7 @@
       $('hits').replaceChildren.apply($('hits'), shown.map(function (x) { return hit(x.e, terms); }));
     });
   }
-  q.addEventListener('focus', function () { rows.forEach(function (a) { load(a.href).catch(function () {}); }); }, { once: true });
+  q.addEventListener('focus', function () { sources.forEach(function (a) { load(a.href).catch(function () {}); }); }, { once: true });
   q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 120); });
   document.querySelector('.th-try').addEventListener('click', function (e) { if (e.target.matches('button')) { q.value = e.target.textContent; search(); } });
   $('clear').addEventListener('click', function () { q.value = ''; search(); q.focus(); });
@@ -193,6 +203,7 @@
   });
   var asked = new URLSearchParams(location.search).get('q');
   if (asked) { q.value = asked; search(); }
+  topic();
 
   // Scripts to copy
   load(new URL('/oracle/dba-sql-scripts/index.html', location.href).href).then(function (all) {
