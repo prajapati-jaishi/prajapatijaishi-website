@@ -1,0 +1,95 @@
+/* Tech Hub (/techhub/) and its guides (/techhub/*.html, /oracle/): the same dark look as the home page sections. Load after site.css and article.css. */
+:root{color-scheme:dark;--bg:#0b142b;--ink:#edf1ff;--soft:#a5b2cc;--panel:#15223e;--line:#2c3d5e}
+[hidden]{display:none!important}
+:is(button,a,input,summary):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer.band{background:none;border-top:1px solid var(--line);color:var(--soft)}
+.done{color:#4bd6a5}
+
+/* The hub page */
+.hub{padding-block:clamp(28px,4vw,56px)}
+.hub h1{margin:0 0 8px;font-size:clamp(30px,4vw,44px)}
+.hub h2{margin:0;font-size:22px;line-height:1.2}
+.hub small{font-size:15px;color:var(--soft)}
+.hub button,.hub input{font:inherit}
+.th-intro{margin:0 0 20px;color:var(--soft)}
+.th-find{display:block;margin-bottom:6px;font-weight:600}
+#q{width:100%;min-height:52px;padding:10px 16px;border:1px solid #5a6e96;border-radius:10px;background:#081022;color:#fff;font-size:18px}
+#q::placeholder{color:#93a1bf}
+.th-try{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:4px 0 32px;color:var(--soft)}
+.th-try button{min-height:44px;padding:0;border:0;background:none;color:var(--gold);font-weight:600;cursor:pointer}
+.th-try button:hover{text-decoration:underline;text-underline-offset:3px}
+.th-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+/* Guides on the left, the rest on the right. On phones: news, guides, then the rest. */
+@media(min-width:900px){
+  .th-cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:40px 48px}
+  .th-guides{grid-column:1;grid-row:1/3}.th-news,.th-side{grid-column:2}
+}
+#news{min-height:300px}
+.th-item{display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
+.th-item b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.th-wait{margin:0;padding:12px 0;border-top:1px solid var(--line);color:var(--soft)}
+.th-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:4px}
+@media(max-width:899px){#news.few .th-item:nth-child(n+4){display:none}}
+.th-side{display:grid;align-content:start;gap:40px}
+.th-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:44px;margin-bottom:8px}
+.th-tabs{display:flex;gap:4px;margin:0 -8px;max-width:calc(100% + 16px);overflow-x:auto;scrollbar-width:none}
+.th-tabs button{flex:none;min-height:44px;padding:4px 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft);font-weight:600;cursor:pointer}
+.th-tabs button[aria-pressed=true]{color:#fff;border-color:var(--red)}
+.th-row{display:block;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
+.th-row b,.th-hit b{display:block;font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.th-row span{display:block;color:var(--soft);line-height:1.45}
+.th-row small{display:block;margin-top:2px;color:#93a1bf}
+a:hover>b,.th-hit a:hover b{text-decoration:underline;text-underline-offset:3px}
+.th-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:600}
+.th-btn{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#fff;font-weight:600;cursor:pointer}
+.th-btn:hover{border-color:var(--soft)}
+.th-script{border-top:1px solid var(--line)}
+.th-script summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 0;font-weight:600;line-height:1.35;cursor:pointer;list-style:none}
+.th-script summary::-webkit-details-marker{display:none}
+.th-script summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--soft);border-width:0 2px 2px 0;rotate:45deg}
+.th-script[open] summary::after{rotate:225deg}
+.th-script pre{margin:0 0 12px;max-height:320px;overflow:auto}
+.th-ask{margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.4}
+.th-acts{display:flex;flex-wrap:wrap;gap:8px}
+#practice{padding-top:12px;border-top:1px solid var(--line)}
+#answer{margin-bottom:12px;color:#d6def5}
+.th-more{margin:0;padding:0;list-style:none}
+.th-more li{border-top:1px solid var(--line)}
+.th-more a{display:block;padding:9px 0;text-decoration:none}
+.th-more b{display:block;font-weight:600;line-height:1.35}
+#count{margin:0 0 8px;color:var(--soft)}
+.th-hit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.th-hit a{text-decoration:none}
+.th-hit p{margin:2px 0 0;max-width:80ch;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}
+.th-hit p.code{font:14.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.th-hit small{display:block;color:#93a1bf}
+.th-hit mark{background:#f5b70038;color:#fff;border-radius:3px}
+
+/* Guide pages */
+.head{background:none;padding-block:clamp(28px,4vw,56px) 0}
+.head h1{max-width:26ch;font-size:clamp(30px,4vw,44px)}
+.head p,.crumbs,.meta{color:var(--soft)}
+.head :last-child{margin-bottom:0}
+article.post{padding-top:28px}
+article.post h2,article.post h3{scroll-margin-top:80px}
+article.post a:not(.next a,.cards a,.toc a){color:var(--gold)}
+pre{background:#081022;border:1px solid var(--line)}
+.warn{border-left-color:#ff6b81}
+.tag,details.qa[open] summary{color:#ff8095}
+details.qa{scroll-margin-top:80px}
+.toc{display:block;overflow:visible}
+.toc ol{padding-left:1.4em}
+nav.toc a,.next a{opacity:1;white-space:normal}
+nav.toc a{display:inline;padding:4px 0;color:var(--soft);text-decoration:none}
+nav.toc a:is(:hover,[aria-current]){background:none;color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+.next a{border:1px solid var(--line);border-radius:8px}
+.next a:hover,.cards a:hover{border-color:var(--soft)}
+article.post .cards h3{margin-top:0}
+body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important}
+/* On wide screens the contents list stays beside the text while you read. */
+@media(min-width:1100px){
+  .guide .head .wrap{max-width:1120px!important}
+  .guide article.post{max-width:none;padding-left:max(5vw,calc(50% - 560px));padding-right:calc(max(5vw,calc(50% - 560px)) + 360px)}
+  .guide .toc{float:right;position:sticky;top:88px;width:300px;margin:0 -360px 0 0;padding:0 0 0 20px;max-height:calc(100dvh - 110px);overflow-y:auto;background:none;border-left:1px solid var(--line);border-radius:0;font-size:15.5px;line-height:1.4}
+  .guide .toc li{margin-bottom:8px}
+}
