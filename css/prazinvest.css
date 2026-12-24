@@ -48,7 +48,8 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 .menu>div{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px #0006}.menu b{grid-column:1/-1;padding:8px 8px 2px;color:var(--muted);font-size:12px}.menu div a{padding:11px 8px;border-radius:8px;color:inherit;text-decoration:none}.menu [aria-current=page]{background:#818cf826;color:var(--accent)}
 @media(max-width:700px){.panel,.tile{scroll-margin-top:72px}}
 @media(max-width:360px){.topbar .brand{gap:6px;font-size:17px}.topbar>.home,.menu summary{padding:0 9px}}
-/* On computers the same Home and Menu bar sits at the top. The Sections button slides the side menu in over the page; it is hidden until then.
+/* On computers the same Home and Menu bar sits at the top. The Sections button slides the side menu in; it is hidden until then.
+   Where there is room (1000px) it moves the page over instead, and Pin keeps it open on every PrazInvest page.
    The side menu has the PrazInvest sections, so Menu lists only the website. */
 .slide{display:none}
 @media(min-width:701px){.topbar{display:flex;align-items:center;gap:8px;position:fixed;inset:0 0 auto;margin:0;z-index:6;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:16px}
@@ -59,4 +60,8 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 body.side-open::before{content:"";position:fixed;inset:61px 0 0;z-index:5;background:#0008}
 .menu>div{grid-template-columns:1fr;width:210px;top:calc(100% + 16px);padding:8px;max-height:calc(100dvh - 84px)}.menu div a{padding:11px 12px}
 .panel,.tile{scroll-margin-top:77px}}
-@media(prefers-reduced-motion:reduce){.side,.slide::before{transition:none!important}}
+.pin{display:none}
+@media(min-width:1000px){body{transition:padding-left .25s ease-out}body.side-open{padding-left:250px}body.side-open::before{content:none}.side-open .side{box-shadow:none}
+.side .pin{display:flex;align-items:center;gap:8px;align-self:flex-start;min-height:40px;margin:0 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer}
+.pin::before{content:"📌" / "";transition:rotate .2s;rotate:45deg}.pin:hover,.pin[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.pin[aria-pressed=true]{background:#818cf826}.pin[aria-pressed=true]::before{rotate:0deg}}
+@media(prefers-reduced-motion:reduce){body,.pin::before,.side,.slide::before{transition:none!important}}
