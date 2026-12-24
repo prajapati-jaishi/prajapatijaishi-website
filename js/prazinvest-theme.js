@@ -12,7 +12,7 @@
   function slide(open, focus) {
     body.classList.toggle('side-open', open);
     var b = document.querySelector('.slide'); if (!b) return;
-    b.setAttribute('aria-expanded', String(open)); b.textContent = !wide.matches ? 'Side menu' : open ? 'Pinned' : 'Pin menu';
+    b.setAttribute('aria-expanded', String(open)); b.title = !wide.matches ? '' : open ? 'Unpin and hide the side menu' : 'Show and pin the side menu';
     if (focus) b.focus();
   }
   function reset() { slide(pinned && wide.matches); }

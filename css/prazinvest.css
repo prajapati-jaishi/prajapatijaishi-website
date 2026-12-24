@@ -49,7 +49,7 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 @media(max-width:700px){.panel,.tile{scroll-margin-top:72px}}
 @media(max-width:360px){.topbar .brand{gap:6px;font-size:17px}.topbar>.home,.menu summary{padding:0 9px}}
 /* On computers the same Home and Menu bar sits at the top. The side menu has the PrazInvest sections, so Menu lists only the website.
-   From 1000px the side menu sits beside the page, and the pin button hides or shows it. Narrower windows have no room, so it slides over the page. */
+   From 1000px the side menu sits beside the page, and the pin at its top hides or shows it; hidden, the pin keeps a narrow strip of its own so it covers nothing. Narrower windows have no room, so it slides over the page. */
 .slide{display:none}
 @media(min-width:701px){.topbar{display:flex;align-items:center;gap:8px;position:fixed;inset:0 0 auto;margin:0;z-index:6;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:16px}
 .topbar .brand{margin:0 auto 0 6px;font-size:20px}.menu b,.menu [data-nav]{display:none}main{margin:0 auto;padding-top:81px}
@@ -59,6 +59,7 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 body.side-open::before{content:"";position:fixed;inset:61px 0 0;z-index:5;background:#0008}
 .menu>div{grid-template-columns:1fr;width:210px;top:calc(100% + 16px);padding:8px;max-height:calc(100dvh - 84px)}.menu div a{padding:11px 12px}
 .panel,.tile{scroll-margin-top:77px}}
-@media(min-width:1000px){body{transition:padding-left .25s ease-out}body.side-open{padding-left:250px}body.side-open::before{content:none}.side-open .side{box-shadow:none}
-.topbar .slide::before{content:"📌" / "";font-size:16px;rotate:45deg}.side-open .slide::before{rotate:0deg}}
+@media(min-width:1000px){body{padding-left:50px;transition:padding-left .25s ease-out}body.side-open{padding-left:250px}body.side-open::before{content:none}.side-open .side{box-shadow:none}
+.side{padding-top:52px}.topbar .slide{position:fixed;left:13px;top:67px;width:40px;min-height:40px;justify-content:center;gap:0;padding:0;border:0;font-size:0}.topbar .slide:hover{background:#818cf826}
+.topbar .slide::before{content:"📌" / "";font-size:20px;rotate:60deg;filter:grayscale(1) brightness(1.7)}.side-open .topbar .slide::before{rotate:0deg;filter:none}}
 @media(prefers-reduced-motion:reduce){body,.side,.slide::before{transition:none!important}}
