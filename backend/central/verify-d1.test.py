@@ -3,7 +3,7 @@ spec=importlib.util.spec_from_file_location("verify",pathlib.Path(__file__).with
 v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
 class SchemaTests(unittest.TestCase):
  def test_all_migrations(self):
-  self.assertEqual(sum(len(v.expected(n)) for n in v.NAMES),13)
+  self.assertEqual(sum(len(v.expected(n)) for n in v.NAMES),14)
  def test_missing_table(self):
   s=v.expected("users");actual=dict(s);actual.pop("account_deletions");self.assertEqual(v.compare(s,actual),["account_deletions"])
  def test_index_drift(self):

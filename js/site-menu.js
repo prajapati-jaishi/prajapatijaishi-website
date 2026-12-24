@@ -54,3 +54,6 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
     menu.addEventListener('toggle', function () { if (menu.open) check(); });
   });
 })();
+
+// The message icon beside the Menu.
+import('/js/messages.mjs').catch(function () {});

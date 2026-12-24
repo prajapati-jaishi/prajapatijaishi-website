@@ -1,0 +1,33 @@
+/* Message icon in the top bar, and the panel it opens. */
+.msg-btn{position:relative;flex:none;display:grid;place-items:center;width:44px;min-height:0;height:44px;margin:0;padding:0;border:1px solid #2c3d5e;border-radius:9px;background:none;color:inherit;cursor:pointer}
+.msg-btn:hover{border-color:#a5b4fc;color:#a5b4fc}
+.msg-btn:focus-visible,.msg-panel :focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+.msg-btn svg{display:block;width:22px;height:22px}
+.msg-btn i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#dc143c;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;box-sizing:border-box}
+.msg-btn i[hidden]{display:none}
+.msg-panel{position:fixed;inset:68px 12px auto auto;width:min(380px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 84px);margin:0;padding:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#5a70a0 #15223e;overscroll-behavior:contain;background:#15223e;border:1px solid #5a70a0;border-radius:14px;box-shadow:0 8px 28px #0009;color:#edf1ff;font:16px/1.5 system-ui,sans-serif;text-align:left}
+.msg-panel::backdrop{background:#0006}
+.msg-panel *{box-sizing:border-box}
+.msg-panel [hidden]{display:none}
+.msg-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;background:#15223e;border-bottom:1px solid #2c3d5e}
+.msg-panel h2{margin:0;padding:0;border:0;font:700 18px/1.4 system-ui,sans-serif;color:inherit}
+.msg-panel button{flex:none;width:auto;min-height:44px;margin:0;padding:0 14px;border:1px solid #5a70a0;border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer}
+.msg-panel .msg-close{width:44px;padding:0;border:0;font-size:22px}
+.msg-panel form{display:grid;gap:8px;margin:0;padding:14px 16px;background:#1b2b4d;border:0;border-bottom:1px solid #2c3d5e;border-radius:0}
+.msg-panel label{display:block;margin:0;font-weight:600;color:inherit}
+.msg-panel textarea{display:block;width:100%;min-height:96px;margin:0;padding:10px;resize:vertical;border:1px solid #5a70a0;border-radius:9px;background:#0f1a31;color:#edf1ff;font:inherit}
+.msg-send span{white-space:nowrap}
+.msg-send{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b9c5e2;font-size:14px}
+.msg-panel .msg-send button{border-color:#dc143c;background:#dc143c;color:#fff;font-weight:700}
+.msg-panel button:disabled{opacity:.6;cursor:default}
+.msg-status{margin:0;padding:12px 16px 0;color:#b9c5e2;font-size:15px}
+.msg-status:empty{display:none}
+.msg-list{list-style:none;margin:0;padding:4px 16px 12px}
+.msg-list li{margin:0;padding:12px 0;border-bottom:1px solid #2c3d5e}
+.msg-list li:last-child{border:0}
+.msg-list p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;font-size:16px}
+.msg-list a{color:#a5b4fc;text-decoration:underline}
+.msg-foot{display:flex;align-items:center;justify-content:space-between;min-height:24px;margin-top:4px;color:#b9c5e2;font-size:14px}
+.msg-panel .msg-foot button{padding:0 10px;border:0;color:#ff9db0;font-size:14px}
+@media(max-width:360px){.topbar:has(.msg-btn) .brand b{display:none}}
+@media print{.msg-btn,.msg-panel{display:none}}

@@ -1,5 +1,6 @@
 import {registrationAllowed,provisionUser,registrationLimit} from './registration.mjs';
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
+import {isAdmin,listBroadcasts,writeBroadcast} from './broadcasts.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
@@ -58,6 +59,15 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
   // Use Cloudflare-provided client IP, never caller-supplied forwarding headers.
   const ip=req.headers.get('CF-Connecting-IP');
   if(!ip || !env.AUTH_LIMITER) return reply({error:'service unavailable'},503);
+  // Public site messages. Their own limiter keeps page views from using up the sign-in allowance.
+  if(path==='/v1/broadcasts'&&req.method==='GET'){
+    try{
+      if(!env.BROADCAST_LIMITER||!(await env.BROADCAST_LIMITER.limit({key:ip})).success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
+      const data=await listBroadcasts(env);
+      headers['Cache-Control']='public, max-age=60';
+      return reply(data);
+    }catch{return reply({error:'service unavailable'},503);}
+  }
   try {
     const {success}=await env.AUTH_LIMITER.limit({key:ip});
     if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
@@ -118,7 +128,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     const expected=req.headers.get('X-Expected-Owner');
     // Browser data calls must bind to the account shown in the UI. Bearer clients remain compatible.
     if((expected!==null&&expected!==user.id)||(cookie&&path!=='/v1/me'&&expected!==user.id))return reply({error:'account changed'},412);
-    if(path==='/v1/me'&&req.method==='GET')return reply({user});
+    if(path==='/v1/me'&&req.method==='GET')return reply({user,...(isAdmin(env,user.id)?{admin:true}:{})});
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
       return reply({portfolios:rows.results});
@@ -127,7 +137,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
       const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
       return reply({matches:rows.results});
     }
-    if(req.method==='POST'){const result=await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
+    if(req.method==='POST'){const result=await writeBroadcast(env,user.id,path,req)??await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
     if(req.method==='GET'){const detail=await ownedDetail(env,user.id,path);if(detail!==null)return reply(detail);}
     return reply({error:'not found'},404);
   }catch{return reply({error:'service unavailable'},503)}
