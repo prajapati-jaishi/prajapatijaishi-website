@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle RAC commands every DBA needs: srvctl and crsctl</title>
+<meta name="description" content="Check, start and stop Oracle RAC 19c safely with srvctl and crsctl, check OCR and voting disks, and patch one node at a time.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rac/daily-commands/">
+<meta property="og:title" content="Oracle RAC commands every DBA needs: srvctl and crsctl">
+<meta property="og:description" content="Check, start and stop Oracle RAC 19c safely with srvctl and crsctl, check OCR and voting disks, and patch one node at a time.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rac/daily-commands/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle RAC commands every DBA needs: srvctl and crsctl", "description": "Check, start and stop Oracle RAC 19c safely with srvctl and crsctl, check OCR and voting disks, and patch one node at a time.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rac/daily-commands/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rac/">RAC</a></p>
+  <h1>Oracle RAC commands every DBA needs: srvctl and crsctl</h1>
+  <p>Two tools cover almost everything. Know which one to reach for.</p>
+  <p class="meta">Lesson 2 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#which">srvctl or crsctl?</a></li><li><a href="#health">A two-minute health check</a></li><li><a href="#startstop">Start and stop</a></li><li><a href="#files">Look after the cluster files</a></li><li><a href="#patch">Patch one node at a time</a></li></ol></nav>
+<h2 id="which">srvctl or crsctl?</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Tool</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">For</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Run as</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>srvctl</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Databases, instances, services, listeners, VIPs</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>oracle</code> or <code>grid</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>crsctl</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">The cluster software itself</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>grid</code> to look, <code>root</code> to start and stop</td></tr></table></div><div class="note">Do not stop a RAC database with <code>SHUTDOWN</code> in SQL*Plus out of habit. Use <code>srvctl</code>, so that the cluster knows you meant it.</div>
+<h2 id="health">A two-minute health check</h2>
+<pre><code>crsctl check cluster -all
+crsctl stat res -t
+srvctl status database -db npbank -v
+srvctl status scan_listener
+olsnodes -n -s -t</code></pre><p>In <code>crsctl stat res -t</code>, compare the target with the state. A resource whose target is <code>ONLINE</code> and whose state is <code>OFFLINE</code> needs attention.</p><pre><code>SELECT inst_id, instance_name, host_name, status, startup_time
+FROM   gv$instance ORDER BY inst_id;</code></pre>
+<h2 id="startstop">Start and stop</h2>
+<pre><code>srvctl stop instance -db npbank -instance npbank1 -stopoption immediate
+srvctl start instance -db npbank -instance npbank1
+
+srvctl stop database -db npbank
+srvctl start database -db npbank</code></pre><p>For the whole cluster stack on one node, as <code>root</code>:</p><pre><code>crsctl stop crs
+crsctl start crs</code></pre>
+<h2 id="files">Look after the cluster files</h2>
+<pre><code>ocrcheck
+ocrconfig -showbackup
+crsctl query css votedisk</code></pre><p>The cluster backs up the OCR automatically. Make one yourself before any cluster change, as <code>root</code>: <code>ocrconfig -manualbackup</code>. Run <code>ocrcheck</code> as root too, or it skips part of the check.</p>
+<h2 id="patch">Patch one node at a time</h2>
+<ol><li>Check that the patch is marked rolling, and read its README.</li><li>Move services off the node and let sessions finish.</li><li>Patch that node, start it, and check it.</li><li>Repeat on the next node.</li><li>Run <code>datapatch -verbose</code> once, from one node, when all are done.</li></ol><pre><code># as root, on one node
+$GRID_HOME/OPatch/opatchauto apply /u01/stage/&lt;patch_number&gt; -analyze
+$GRID_HOME/OPatch/opatchauto apply /u01/stage/&lt;patch_number&gt;
+
+# confirm no node is left behind
+crsctl query crs activeversion -f</code></pre><p>The upgrade state should read <code>NORMAL</code> at the end. If it still says <code>ROLLING PATCH</code>, a node was missed.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/ensuring-application-continuity.html" rel="noopener">Ensuring application continuity</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/server-control-utility-reference.html" rel="noopener">SRVCTL reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/oracle-clusterware-control-crsctl-utility-reference.html" rel="noopener">CRSCTL reference</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rac/services-failover/">Next: Services and failover</a><a href="/oracle/rac/architecture/">Back: RAC architecture</a><a href="/oracle/rac/">All RAC lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

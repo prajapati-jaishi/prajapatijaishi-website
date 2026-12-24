@@ -14,7 +14,37 @@
       ['/oracle/data-guard/switchover/', '5. Switchover'],
       ['/oracle/data-guard/failover/', '6. Failover'],
       ['/oracle/data-guard/monitor-troubleshoot/', '7. Monitor and troubleshoot']] },
-    { name: 'Backup and recovery', pages: [['/oracle/rman-backup-scripts/', 'RMAN backup scripts']] },
+    { name: 'Backup and recovery', course: true, pages: [
+      ['/oracle/rman/', 'Course overview'],
+      ['/oracle/rman/how-it-works/', '1. How RMAN works'],
+      ['/oracle/rman/backup-strategy/', '2. Plan a backup strategy'],
+      ['/oracle/rman/restore-recover/', '3. Restore after a failure'],
+      ['/oracle/rman/point-in-time/', '4. Undo a human mistake'],
+      ['/oracle/rman-backup-scripts/', 'RMAN backup scripts']] },
+    { name: 'Multitenant', course: true, pages: [
+      ['/oracle/multitenant/', 'Course overview'],
+      ['/oracle/multitenant/containers/', '1. Containers explained'],
+      ['/oracle/multitenant/create-clone/', '2. Create and clone PDBs'],
+      ['/oracle/multitenant/users-resources/', '3. Users and resource limits'],
+      ['/oracle/multitenant/move-maintain/', '4. Move, back up and patch']] },
+    { name: 'Performance tuning', course: true, pages: [
+      ['/oracle/performance/', 'Course overview'],
+      ['/oracle/performance/method/', '1. A tuning method'],
+      ['/oracle/performance/awr-ash/', '2. Read AWR and ASH'],
+      ['/oracle/performance/execution-plans/', '3. Read execution plans'],
+      ['/oracle/performance/fix-sql/', '4. Fix slow SQL safely']] },
+    { name: 'ASM', course: true, pages: [
+      ['/oracle/asm/', 'Course overview'],
+      ['/oracle/asm/how-it-works/', '1. How ASM works'],
+      ['/oracle/asm/disk-groups/', '2. Create groups, add disks'],
+      ['/oracle/asm/daily-care/', '3. Monitor space'],
+      ['/oracle/asm/disk-failure/', '4. Handle a failed disk']] },
+    { name: 'RAC', course: true, pages: [
+      ['/oracle/rac/', 'Course overview'],
+      ['/oracle/rac/architecture/', '1. RAC architecture'],
+      ['/oracle/rac/daily-commands/', '2. Daily commands'],
+      ['/oracle/rac/services-failover/', '3. Services and failover'],
+      ['/oracle/rac/troubleshoot/', '4. Troubleshoot RAC']] },
     { name: 'Administration', pages: [
       ['/techhub/oracle-daily-health-check.html', 'Daily health check'],
       ['/oracle/dba-sql-scripts/', '14 everyday SQL scripts'],

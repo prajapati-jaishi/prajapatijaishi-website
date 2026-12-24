@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan an Oracle RMAN backup strategy</title>
+<meta name="description" content="Turn recovery targets into an RMAN plan: retention, channels, block change tracking, archived log handling, and checks that prove a backup can be restored.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rman/backup-strategy/">
+<meta property="og:title" content="Plan an Oracle RMAN backup strategy">
+<meta property="og:description" content="Turn recovery targets into an RMAN plan: retention, channels, block change tracking, archived log handling, and checks that prove a backup can be restored.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rman/backup-strategy/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plan an Oracle RMAN backup strategy", "description": "Turn recovery targets into an RMAN plan: retention, channels, block change tracking, archived log handling, and checks that prove a backup can be restored.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rman/backup-strategy/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rman/">RMAN backup and recovery</a></p>
+  <h1>Plan an Oracle RMAN backup strategy</h1>
+  <p>Start from how much you can lose and how long you can be down, then work backwards.</p>
+  <p class="meta">Lesson 2 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#targets">From targets to schedule</a></li><li><a href="#configure">Configure it once</a></li><li><a href="#bct">Make incrementals fast</a></li><li><a href="#run">The backup</a></li><li><a href="#prove">Prove it</a></li></ol></nav>
+<h2 id="targets">From targets to schedule</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Question</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What it decides</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">How much data can we lose?</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">How often archived logs are backed up and copied off the server</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">How long can we be down?</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Cumulative or differential, channels, or a standby instead</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">How far back might we need to go?</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Retention window and long-term copies</td></tr></table></div><p>A common starting point is a weekly level 0, a daily level 1, and archived logs every hour or less.</p>
+<h2 id="configure">Configure it once</h2>
+<pre><code>CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 14 DAYS;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE DEVICE TYPE DISK PARALLELISM 4 BACKUP TYPE TO COMPRESSED BACKUPSET;
+SHOW ALL;</code></pre><ul><li>A recovery window promises you can return to any point in the last 14 days. RMAN keeps older backups when that promise needs them.</li><li>More channels help only until the disk or the network is full. Test 2, 4 and 8.</li><li>Parallel backup needs Enterprise Edition.</li></ul>
+<h2 id="bct">Make incrementals fast</h2>
+<p>Without help, a level 1 reads every block to find the changed ones. Block change tracking keeps a small map instead. It is an Enterprise Edition feature.</p><pre><code>ALTER DATABASE ENABLE BLOCK CHANGE TRACKING
+  USING FILE '/u02/oradata/NPBANK/bct.dbf';
+
+SELECT status, filename FROM v$block_change_tracking;</code></pre><p>It starts helping after the next level 0.</p>
+<h2 id="run">The backup</h2>
+<pre><code>BACKUP INCREMENTAL LEVEL 1 DATABASE PLUS ARCHIVELOG;
+DELETE NOPROMPT OBSOLETE;
+BACKUP ARCHIVELOG ALL NOT BACKED UP 2 TIMES;</code></pre><p>Get a copy off the server. A backup on the same storage as the database fails with it. Keep at least one copy that an attacker with database host access cannot delete.</p><div class="note warn">Never remove archived logs with <code>rm</code>. RMAN still believes they exist and the next backup fails. If it has already happened, run <code>CROSSCHECK ARCHIVELOG ALL;</code> and take a new backup, because your recovery chain now has a hole.</div>
+<h2 id="prove">Prove it</h2>
+<pre><code>RESTORE DATABASE PREVIEW SUMMARY;
+RESTORE DATABASE VALIDATE;
+RESTORE ARCHIVELOG FROM TIME 'SYSDATE-1' VALIDATE;
+REPORT NEED BACKUP;</code></pre><p><code>PREVIEW</code> shows which backups would be used. <code>VALIDATE</code> reads them without writing anything. Both are useful, but neither replaces a real restore to another server. Do one every quarter and record how long it took.</p><pre><code>SELECT session_key, input_type, status, start_time, end_time,
+       ROUND(output_bytes/1024/1024/1024, 1) AS out_gb
+FROM   v$rman_backup_job_details
+ORDER  BY start_time DESC FETCH FIRST 10 ROWS ONLY;</code></pre>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-data-repair-concepts.html?embed=1" rel="noopener">RMAN data repair concepts</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovering-tables-partitions.html" rel="noopener">Recovering tables and partitions</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovery-advanced.html" rel="noopener">RMAN advanced recovery</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rman/restore-recover/">Next: Restore after a failure</a><a href="/oracle/rman/how-it-works/">Back: How RMAN works</a><a href="/oracle/rman/">All RMAN backup and recovery lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

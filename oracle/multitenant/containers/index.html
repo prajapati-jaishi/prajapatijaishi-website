@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Multitenant explained: CDB, PDB and the root</title>
+<meta name="description" content="What a CDB and PDB are, what they share, how to tell which container you are in, and how applications should connect.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/multitenant/containers/">
+<meta property="og:title" content="Oracle Multitenant explained: CDB, PDB and the root">
+<meta property="og:description" content="What a CDB and PDB are, what they share, how to tell which container you are in, and how applications should connect.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/multitenant/containers/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle Multitenant explained: CDB, PDB and the root", "description": "What a CDB and PDB are, what they share, how to tell which container you are in, and how applications should connect.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/multitenant/containers/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/multitenant/">Multitenant</a></p>
+  <h1>Oracle Multitenant explained: CDB, PDB and the root</h1>
+  <p>One instance, one set of background processes, many databases. Know what is shared and what is not.</p>
+  <p class="meta">Lesson 1 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#picture">The parts</a></li><li><a href="#shared">Shared or separate?</a></li><li><a href="#where">Know where you are</a></li><li><a href="#connect">Connect through a service</a></li><li><a href="#license">Licensing</a></li></ol></nav>
+<h2 id="picture">The parts</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Container</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Number</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Purpose</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>CDB$ROOT</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">1</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Oracle's own dictionary and the common users. No application data.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>PDB$SEED</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">2</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A read-only template for new PDBs</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Your PDBs</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">3 and up</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">What the application sees as its database</td></tr></table></div><p>To an application, a PDB is an ordinary database. To the operating system, there is only one instance.</p>
+<h2 id="shared">Shared or separate?</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Shared by all PDBs</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Separate in each PDB</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Memory and background processes</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Data files, <code>SYSTEM</code>, <code>SYSAUX</code>, temp</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Redo logs and archived logs</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Local users, roles and objects</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Control files and spfile</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Undo, when local undo is on</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Oracle version and patch level</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Many parameter values</td></tr></table></div><p>Two results follow. One busy PDB can slow the others, so set limits. And patching the container patches everyone, so those applications need a shared maintenance window.</p>
+<h2 id="where">Know where you are</h2>
+<pre><code>SHOW CON_NAME
+SHOW PDBS
+
+ALTER SESSION SET CONTAINER = npbpdb;
+
+SELECT sys_context('USERENV','CON_NAME') AS container FROM dual;</code></pre><div class="note warn">Running a script in the root by mistake is the classic multitenant error. Put a container check at the top of every deployment script and stop if it is wrong.</div><p>Views starting with <code>CDB_</code> show all open containers when queried from the root, with a <code>CON_ID</code> column. <code>DBA_</code> views show only the current one.</p>
+<h2 id="connect">Connect through a service</h2>
+<pre><code>sqlplus app_user@//db-host:1521/npbpdb</code></pre><p>Each PDB registers a service with its own name. For applications, make a separate service rather than using the default:</p><pre><code>ALTER SESSION SET CONTAINER = npbpdb;
+EXEC DBMS_SERVICE.CREATE_SERVICE('npb_app','npb_app');
+EXEC DBMS_SERVICE.START_SERVICE('npb_app');
+ALTER PLUGGABLE DATABASE SAVE STATE;</code></pre><p><code>SAVE STATE</code> makes the PDB open, with that service running, after the next restart. Without it, PDBs stay mounted after a restart. On RAC or Oracle Restart, use <code>srvctl add service -pdb</code> instead.</p>
+<h2 id="license">Licensing</h2>
+<p>In 19c you may have up to three user-created PDBs in a container database without the Multitenant option. The seed does not count. You can stop an accidental fourth:</p><pre><code>ALTER SYSTEM SET max_pdbs = 3;</code></pre>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/multi/cloning-a-pdb.html" rel="noopener">Cloning a PDB</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html" rel="noopener">Oracle Database licensing</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovering-tables-partitions.html" rel="noopener">Recovering tables and partitions</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/multitenant/create-clone/">Next: Create and clone PDBs</a><a href="/oracle/multitenant/">All Multitenant lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
