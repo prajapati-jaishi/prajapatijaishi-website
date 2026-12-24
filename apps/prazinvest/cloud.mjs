@@ -16,7 +16,19 @@ async function connect() {
     const id = me.user.id, result = await sync.load(id); if (g !== request) return;
     owner = id; $('cloud-status').textContent = result.portfolios.length ? 'Signed in. Choose a portfolio.' : 'Signed in. Create a portfolio in My Account first.';
     for (const p of result.portfolios) node('button', p.name + ' · ' + p.currency, $('cloud-list')).onclick = () => openPortfolio(p);
-  } catch { if (g === request) $('cloud-status').textContent = 'Sign in to see portfolios saved in your account, or carry on as a guest.'; }
+  } catch (e) {
+    if (g !== request) return;
+    if (e.status === 401) { $('cloud-status').textContent = 'Sign in to see portfolios saved in your account, or carry on as a guest.'; return; }
+    $('cloud-status').textContent = 'Your saved portfolios could not be loaded just now.';
+    node('button', 'Try again', $('cloud-list')).onclick = connect;
+  }
+}
+// Coming back to the page keeps the open portfolio, unless the account has changed or signed out.
+async function check() {
+  const id = owner; if (!id) return connect();
+  let now = id;
+  try { now = (await auth.me()).user.id; } catch (e) { if (e.status === 401) now = null; }
+  if (owner === id && now !== id) connect();
 }
 function holdings(box, p, rows) {
   // The account returns the latest 100 transactions, so a full page may be missing older ones.
@@ -42,7 +54,12 @@ async function openPortfolio(p) {
     node('h3', 'Saved watchlist', box); node('p', d.watchlist.map(w => w.symbol).join(' · ') || 'No saved symbols', box);
     const more = document.createElement('details'); node('summary', 'Recent transactions (' + d.transactions.length + ')', more); box.append(more);
     for (const t of d.transactions) node('p', [t.trade_date, t.kind, t.symbol, t.quantity_decimal, '@', t.unit_price_decimal, t.currency].join(' '), more);
-  } catch { if (g === request) { box.replaceChildren(); node('p', 'Portfolio unavailable. Sign in again or retry.', box); } }
+  } catch (e) {
+    if (g !== request) return;
+    if (e.status === 401 || sync.loaded?.(id) === false) { connect(); return; }
+    box.replaceChildren(); node('p', 'This portfolio could not be loaded just now. Choose it again to retry.', box);
+  }
 }
 window.addEventListener('pagehide', clearCloud); window.addEventListener('pageshow', connect);
-document.addEventListener('visibilitychange', () => { if (document.hidden) clearCloud(); else connect(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+window.addEventListener('storage', e => { if (e.key === 'pj-signed-in') connect(); }); // signed in or out in another tab
