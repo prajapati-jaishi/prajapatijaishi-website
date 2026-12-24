@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepare the primary database for Oracle Data Guard</title>
+<meta name="description" content="Get an Oracle 19c primary ready for Data Guard: archivelog, force logging, flashback, standby redo logs, network and listener setup.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/prepare-primary/">
+<meta property="og:title" content="Prepare the primary database for Oracle Data Guard">
+<meta property="og:description" content="Get an Oracle 19c primary ready for Data Guard: archivelog, force logging, flashback, standby redo logs, network and listener setup.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/prepare-primary/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Prepare the primary database for Oracle Data Guard", "description": "Get an Oracle 19c primary ready for Data Guard: archivelog, force logging, flashback, standby redo logs, network and listener setup.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/prepare-primary/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=1"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Prepare the primary database for Oracle Data Guard</h1>
+  <p>Most failed standby builds trace back to something skipped here. Work down the list and check each item.</p>
+  <p class="meta">Lesson 2 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#lab">The lab</a></li><li><a href="#logging">Archivelog, force logging and flashback</a></li><li><a href="#srl">Add standby redo logs</a></li><li><a href="#params">Set the parameters</a></li><li><a href="#network">Names and listeners</a></li><li><a href="#check">Ready to build?</a></li></ol></nav>
+<h2 id="lab">The lab</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)"></th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Primary</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Standby</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Host</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>ktm-db1</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>pkr-db1</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>DB_NAME</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>npbank</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>npbank</code> (must match)</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>DB_UNIQUE_NAME</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>npb_ktm</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>npb_pkr</code> (must differ)</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Data files</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>/u02/oradata/KTM</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>/u02/oradata/PKR</code></td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Recovery area</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>/u03/fra</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>/u03/fra</code></td></tr></table></div><p>Both hosts run the same operating system and the same 19c release update, on a file system with no Grid Infrastructure. Pokhara has the Oracle software installed and no database.</p>
+<h2 id="logging">Archivelog, force logging and flashback</h2>
+<pre><code>SELECT log_mode, force_logging, flashback_on, db_unique_name
+FROM   v$database;</code></pre><p>If the database is not in archivelog mode, you need a short outage:</p><pre><code>SHUTDOWN IMMEDIATE
+STARTUP MOUNT
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;</code></pre><pre><code>ALTER DATABASE FORCE LOGGING;
+ALTER DATABASE FLASHBACK ON;</code></pre><ul><li><b>Force logging</b> matters because a <code>NOLOGGING</code> load generates no usable redo, so the standby ends up with unreadable blocks.</li><li><b>Flashback</b> matters later: it lets you turn a failed primary into a standby without rebuilding it. It uses recovery area space, so size that first.</li></ul>
+<h2 id="srl">Add standby redo logs</h2>
+<p>Look at what you have:</p><pre><code>SELECT thread#, group#, bytes/1024/1024 AS mb FROM v$log ORDER BY 1, 2;</code></pre><p>The rule: the same size as the online logs, and one more group than the online logs, for each thread. Three online groups of 1 GB means four standby groups of 1 GB.</p><pre><code>ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 11 ('/u02/oradata/KTM/srl11.log') SIZE 1G;
+ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 12 ('/u02/oradata/KTM/srl12.log') SIZE 1G;
+ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 13 ('/u02/oradata/KTM/srl13.log') SIZE 1G;
+ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 14 ('/u02/oradata/KTM/srl14.log') SIZE 1G;</code></pre><p>The primary does not use them today. It will after a switchover, and having them now means RMAN creates them on the standby for you.</p>
+<h2 id="params">Set the parameters</h2>
+<pre><code>ALTER SYSTEM SET standby_file_management = AUTO SCOPE=BOTH;
+ALTER SYSTEM SET remote_login_passwordfile = EXCLUSIVE SCOPE=SPFILE;
+SHOW PARAMETER log_archive_dest</code></pre><p><code>EXCLUSIVE</code> is the usual value already; a change needs a restart.</p><div class="note">Many guides have you set <code>LOG_ARCHIVE_DEST_2</code> by hand. This course uses the broker, which sets the remote destination itself. If one is already there, the broker refuses to add the standby with <code>ORA-16698</code>, so leave it empty.</div>
+<h2 id="network">Names and listeners</h2>
+<p>Put both entries in <code>tnsnames.ora</code> on <b>both</b> hosts:</p><pre><code>NPB_KTM =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = ktm-db1)(PORT = 1521))
+    (CONNECT_DATA = (SERVER = DEDICATED)(SERVICE_NAME = npb_ktm)))
+
+NPB_PKR =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = pkr-db1)(PORT = 1521))
+    (CONNECT_DATA = (SERVER = DEDICATED)(SERVICE_NAME = npb_pkr)))</code></pre><p>A database that is down cannot register itself with the listener, yet RMAN and the broker both need to reach it in that state. A static entry solves this. On Pokhara, in <code>listener.ora</code>:</p><pre><code>SID_LIST_LISTENER =
+  (SID_LIST =
+    (SID_DESC =
+      (GLOBAL_DBNAME = npb_pkr)
+      (ORACLE_HOME = /u01/app/oracle/product/19c/dbhome_1)
+      (SID_NAME = npbank))
+    (SID_DESC =
+      (GLOBAL_DBNAME = npb_pkr_DGMGRL)
+      (ORACLE_HOME = /u01/app/oracle/product/19c/dbhome_1)
+      (SID_NAME = npbank)))</code></pre><p>On Kathmandu add the matching <code>npb_ktm_DGMGRL</code> entry. If <code>DB_DOMAIN</code> is set, append it to these names. Then reload and test from each side:</p><pre><code>lsnrctl reload
+lsnrctl status
+tnsping NPB_PKR
+tnsping NPB_KTM</code></pre><p>Open port 1521 in both directions. The standby becomes the sender after a switchover.</p>
+<h2 id="check">Ready to build?</h2>
+<ul><li><code>LOG_MODE</code> is <code>ARCHIVELOG</code> and <code>FORCE_LOGGING</code> is <code>YES</code>.</li><li><code>V$STANDBY_LOG</code> shows one more group than <code>V$LOG</code> per thread.</li><li><code>tnsping</code> works both ways.</li><li>Pokhara has room for the data files and the recovery area.</li></ul><details class="qa"><summary>Why must DB_NAME match but DB_UNIQUE_NAME differ?</summary><div><p>A physical standby is the same database, so it keeps the name and DBID. The unique name is how Data Guard tells the two copies apart.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/creating-oracle-data-guard-physical-standby.html" rel="noopener">Creating a physical standby</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/oracle-data-guard-redo-transport-services.html" rel="noopener">Redo transport services</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/build-standby/">Next: Build the standby</a><a href="/oracle/data-guard/how-it-works/">Back: How Data Guard works</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

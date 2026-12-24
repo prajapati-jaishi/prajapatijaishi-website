@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Data Guard failover, reinstate and fast-start failover</title>
+<meta name="description" content="What to do when the primary is lost: decide on failover, run it with DGMGRL, reinstate the old primary with flashback, and automate it with an observer.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/failover/">
+<meta property="og:title" content="Oracle Data Guard failover, reinstate and fast-start failover">
+<meta property="og:description" content="What to do when the primary is lost: decide on failover, run it with DGMGRL, reinstate the old primary with flashback, and automate it with an observer.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/failover/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle Data Guard failover, reinstate and fast-start failover", "description": "What to do when the primary is lost: decide on failover, run it with DGMGRL, reinstate the old primary with flashback, and automate it with an observer.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/failover/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=1"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Oracle Data Guard failover, reinstate and fast-start failover</h1>
+  <p>The primary is gone and people are calling. This is the order to do things in.</p>
+  <p class="meta">Lesson 6 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#decide">Should you fail over?</a></li><li><a href="#rescue">Save the last redo if you can</a></li><li><a href="#run">Run the failover</a></li><li><a href="#reinstate">Bring the old primary back</a></li><li><a href="#fsfo">Automate it with fast-start failover</a></li><li><a href="#check">Check yourself</a></li></ol></nav>
+<h2 id="decide">Should you fail over?</h2>
+<p>A failover can lose data and leaves you without a standby, so take two minutes to decide.</p><ul><li>Can the primary come back faster than you can fail over? An instance crash usually recovers by itself.</li><li>Is it really down, or is only your network path to it down? If applications can still reach it, failing over gives you <b>two</b> primaries taking changes.</li><li>Who has the authority to accept data loss? Have that name written down in advance.</li></ul><p>Check how far behind the standby was:</p><pre><code>SELECT name, value, time_computed, datum_time
+FROM   v$dataguard_stats
+WHERE  name IN ('transport lag', 'apply lag');</code></pre><div class="note">If <code>DATUM_TIME</code> has stopped moving, the standby has lost contact with the primary and the lag shown is old.</div>
+<h2 id="rescue">Save the last redo if you can</h2>
+<p>If the old primary can still be mounted, but not opened, push its remaining redo across first:</p><pre><code>STARTUP MOUNT
+ALTER SYSTEM FLUSH REDO TO npb_pkr;</code></pre><p>If that succeeds, you may lose nothing. Afterwards make sure the old primary stays closed to applications.</p>
+<h2 id="run">Run the failover</h2>
+<p>Connect to the <b>standby</b>:</p><pre><code>dgmgrl sys@NPB_PKR
+
+FAILOVER TO npb_pkr;</code></pre><p>This applies all the redo that arrived before changing role. There is also <code>FAILOVER TO npb_pkr IMMEDIATE;</code>, which skips that step and usually loses data. Keep it for when the normal form cannot complete.</p><p>Then check that the application service is up, let users in, and take a backup. You are now running with no standby.</p>
+<h2 id="reinstate">Bring the old primary back</h2>
+<p>With flashback enabled beforehand, the old primary can rewind to just before the failover and rejoin as a standby. When its host is healthy:</p><pre><code>-- on ktm-db1
+STARTUP MOUNT</code></pre><pre><code>-- connected to the new primary
+dgmgrl sys@NPB_PKR
+
+REINSTATE DATABASE npb_ktm;
+SHOW CONFIGURATION;</code></pre><p><code>ORA-16661</code> means the database is waiting to be reinstated. <code>ORA-16795</code> means it cannot be, for example because flashback was off or its logs do not go back far enough. In that case build it again using <a href="../build-standby/">lesson 3</a>, with the roles reversed.</p><div class="note warn">Changes that never left the old primary are discarded when it is reinstated. If the business may need them, take a copy of the old primary first.</div>
+<h2 id="fsfo">Automate it with fast-start failover</h2>
+<p>An <b>observer</b> is a small client that watches both databases and starts the failover for you. Put it on a third site. If it sits next to the primary, losing that site loses both.</p><pre><code>EDIT DATABASE npb_ktm SET PROPERTY FastStartFailoverTarget='npb_pkr';
+EDIT CONFIGURATION SET PROPERTY FastStartFailoverThreshold=30;
+ENABLE FAST_START FAILOVER OBSERVE ONLY;</code></pre><p>Then on the observer host:</p><pre><code>dgmgrl sys@NPB_KTM
+START OBSERVER obs1;</code></pre><ul><li>Flashback must be on at both sites.</li><li>The threshold is how many seconds the primary must be out of reach. The default is 30. Too low, and a network blip causes a failover.</li><li>In Maximum Performance mode, <code>FastStartFailoverLagLimit</code> caps how much data an automatic failover may lose.</li></ul><p>Observe-only mode reports what it <em>would</em> have done. Run that way for a few weeks. When you agree with its decisions, disable it and enable it for real:</p><pre><code>DISABLE FAST_START FAILOVER;
+ENABLE FAST_START FAILOVER;
+SHOW FAST_START FAILOVER;</code></pre>
+<h2 id="check">Check yourself</h2>
+<details class="qa"><summary>What is the difference between switchover and failover?</summary><div><p>A switchover is planned, needs both databases and loses nothing. A failover is for when the primary is lost, may lose data, and leaves the old primary needing to be reinstated or rebuilt.</p></div></details><details class="qa"><summary>What single setting saves a rebuild after failover?</summary><div><p>Flashback Database, enabled on the primary before the failure.</p></div></details>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/using-data-guard-broker-to-manage-switchovers-failovers.html" rel="noopener">Broker switchover and failover</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/examples-using-data-guard-broker-DGMGRL-utility.html" rel="noopener">DGMGRL scenarios</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/examples-of-using-oracle-data-guard.html" rel="noopener">Data Guard scenarios</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/monitor-troubleshoot/">Next: Monitor and troubleshoot</a><a href="/oracle/data-guard/switchover/">Back: Do a switchover</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
