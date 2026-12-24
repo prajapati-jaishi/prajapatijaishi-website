@@ -22,6 +22,7 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
   });
   function label(text) { links.forEach(function (a) { a.textContent = text; }); }
   function render(signed) {
+    document.dispatchEvent(new CustomEvent('pj-session', { detail: signed })); // the message icon follows this
     signedIn = signed; label(signed ? 'Sign out' : 'Sign in');
     links.forEach(function (a) { if (signed) a.setAttribute('role', 'button'); else a.removeAttribute('role'); });
     dashboards.forEach(function (d, i) { if (signed) links[i].before(d); else d.remove(); });

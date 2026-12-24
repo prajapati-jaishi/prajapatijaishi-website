@@ -1,5 +1,6 @@
 /* Message icon in the top bar, and the panel it opens. */
 .msg-btn{position:relative;flex:none;display:grid;place-items:center;width:44px;min-height:0;height:44px;margin:0;padding:0;border:1px solid #2c3d5e;border-radius:9px;background:none;color:inherit;cursor:pointer}
+.msg-btn[hidden]{display:none}
 .msg-btn:hover{border-color:#a5b4fc;color:#a5b4fc}
 .msg-btn:focus-visible,.msg-panel :focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
 .msg-btn svg{display:block;width:22px;height:22px}
@@ -29,5 +30,5 @@
 .msg-list a{color:#a5b4fc;text-decoration:underline}
 .msg-foot{display:flex;align-items:center;justify-content:space-between;min-height:24px;margin-top:4px;color:#b9c5e2;font-size:14px}
 .msg-panel .msg-foot button{padding:0 10px;border:0;color:#ff9db0;font-size:14px}
-@media(max-width:360px){.topbar:has(.msg-btn) .brand b{display:none}}
+@media(max-width:360px){.topbar:has(.msg-btn:not([hidden])) .brand b{display:none}}
 @media print{.msg-btn,.msg-panel{display:none}}

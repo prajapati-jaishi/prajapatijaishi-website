@@ -1,5 +1,5 @@
-// Message icon beside the Menu: everyone can read the site's messages, and an admin account can also send and delete them.
-// The server decides who is an admin. This page only shows or hides the box.
+// Message icon beside the Menu: signed-in people can read the site's messages, and an admin account can also send and delete them.
+// The server decides who may read and who is an admin. This page only shows or hides the icon and the box.
 const API='https://api.prajapatijaishi.com.np',SEEN='pj-messages-seen',CACHE='pj-messages';
 const store={get(s,k){try{return s().getItem(k);}catch{return null;}},set(s,k,v){try{s().setItem(k,v);}catch{}}};
 const local=()=>localStorage,tab=()=>sessionStorage;
@@ -27,15 +27,26 @@ function withLinks(text){
  return p;
 }
 
+// Remembered for five minutes per tab, signed out (list: null) included, so most page views ask the server nothing.
+const remember=list=>store.set(tab,CACHE,JSON.stringify({at:Date.now(),list}));
+let turn=0;
+function show(list){
+ messages=list??[];
+ for(const b of buttons)b.hidden=!list;
+ if(list)badge();else{owner=null;form.hidden=true;text.value='';count.textContent='0 / 1000';sendId=null;render();if(panel.open)panel.close();}
+}
 async function load(fresh){
+ const mine=++turn;
  if(!fresh){
-  try{const c=JSON.parse(store.get(tab,CACHE));if(Date.now()-c.at<300000&&Array.isArray(c.list)){messages=c.list;return;}}catch{}
+  try{const c=JSON.parse(store.get(tab,CACHE));if(Date.now()-c.at<300000&&(c.list===null||Array.isArray(c.list)))return show(c.list);}catch{}
  }
- const res=await fetch(API+'/v1/broadcasts',{credentials:'omit',cache:fresh?'reload':'default'});
- if(!res.ok)throw Error('messages unavailable');
- const data=await res.json();
- if(!Array.isArray(data.broadcasts))throw Error('messages unavailable');
- messages=data.broadcasts;store.set(tab,CACHE,JSON.stringify({at:Date.now(),list:messages}));
+ const res=await fetch(API+'/v1/broadcasts',{credentials:'include',cache:'no-store'});
+ const data=res.ok?await res.json():null;
+ if(mine!==turn)return; // signed in or out meanwhile
+ if(res.status===401){remember(null);return show(null);}
+ if(!Array.isArray(data?.broadcasts))throw Error('messages unavailable');
+ owner=data.admin===true?data.user:null;form.hidden=!owner;
+ remember(data.broadcasts);show(data.broadcasts);
 }
 
 async function post(path,data){
@@ -68,19 +79,13 @@ function deleteButton(m){
  b.addEventListener('click',async()=>{
   if(!sure){sure=true;b.textContent='Tap again to delete';return;}
   b.disabled=true;
-  try{await post('/v1/broadcasts/delete',{id:m.id});messages=messages.filter(x=>x!==m);store.set(tab,CACHE,JSON.stringify({at:Date.now(),list:messages}));status.textContent='Message deleted.';render();badge();close.focus();}
+  try{await post('/v1/broadcasts/delete',{id:m.id});messages=messages.filter(x=>x!==m);remember(messages);status.textContent='Message deleted.';render();badge();close.focus();}
   catch(e){b.disabled=false;sure=false;b.textContent='Delete';status.textContent=problem(e);}
  });
  return b;
 }
-async function checkAdmin(){
- let next=null;
- try{const res=await fetch(API+'/v1/me',{credentials:'include',cache:'no-store'});if(res.ok){const d=await res.json();if(d.admin===true)next=d.user.id;}}catch{}
- if(next!==owner){owner=next;render();}
- form.hidden=!owner;
-}
 async function open(){
- panel.showModal();render();status.textContent=messages.length?'':'Loading…';void checkAdmin();
+ panel.showModal();render();status.textContent=messages.length?'':'Loading…';
  try{await load(true);render();status.textContent=messages.length?'':'No messages yet.';markSeen();}
  catch{status.textContent='Messages could not be loaded. Please try again later.';}
 }
@@ -92,7 +97,7 @@ form.addEventListener('submit',async e=>{
  try{
   await post('/v1/broadcasts',{id:sendId??=crypto.randomUUID(),body});
   sendId=null;text.value='';count.textContent='0 / 1000';
-  status.textContent='Sent. Everyone who visits the site can read it.';
+  status.textContent='Sent. Everyone who signs in can read it.';
   try{await load(true);render();markSeen();}catch{}
  }catch(e){status.textContent=problem(e);}
  finally{send.disabled=false;text.readOnly=false;}
@@ -105,13 +110,17 @@ if(bars.length){
  const css=make('link',{rel:'stylesheet',href:'/css/messages.css'});
  css.addEventListener('load',async()=>{
   for(const menu of bars){
-   const b=make('button',{type:'button',className:'msg-btn'});
+   const b=make('button',{type:'button',className:'msg-btn',hidden:true});
    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><i hidden></i>';
    b.setAttribute('aria-label','Messages');b.setAttribute('aria-haspopup','dialog');
    b.addEventListener('click',open);buttons.push(b);menu.before(b);
   }
   document.body.append(panel);
-  try{await load(false);badge();}catch{} // offline: the icon still opens the panel
+  document.addEventListener('pj-session',e=>{
+   if(!e.detail){turn++;remember(null);show(null);}
+   else if(buttons[0].hidden)load(true).catch(()=>{});
+  });
+  load(false).catch(()=>{}); // offline: no icon until the next page
  });
  document.head.append(css);
 }

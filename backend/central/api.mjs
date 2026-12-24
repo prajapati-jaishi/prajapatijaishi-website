@@ -59,17 +59,11 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
   // Use Cloudflare-provided client IP, never caller-supplied forwarding headers.
   const ip=req.headers.get('CF-Connecting-IP');
   if(!ip || !env.AUTH_LIMITER) return reply({error:'service unavailable'},503);
-  // Public site messages. Their own limiter keeps page views from using up the sign-in allowance.
-  if(path==='/v1/broadcasts'&&req.method==='GET'){
-    try{
-      if(!env.BROADCAST_LIMITER||!(await env.BROADCAST_LIMITER.limit({key:ip})).success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
-      const data=await listBroadcasts(env);
-      headers['Cache-Control']='public, max-age=60';
-      return reply(data);
-    }catch{return reply({error:'service unavailable'},503);}
-  }
+  // Every page of a signed-in reader asks for messages, so these reads get their own limiter instead of the sign-in allowance.
+  const messages=path==='/v1/broadcasts'&&req.method==='GET',limiter=messages?env.BROADCAST_LIMITER:env.AUTH_LIMITER;
+  if(!limiter)return reply({error:'service unavailable'},503);
   try {
-    const {success}=await env.AUTH_LIMITER.limit({key:ip});
+    const {success}=await limiter.limit({key:ip});
     if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
   }catch{return reply({error:'service unavailable'},503);}
   const bearer=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];
@@ -125,6 +119,8 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
         return reply(status===202?{accepted:true}:{error:'deletion rejected'},status);
       }
     }
+    // Signed-in readers only. The messages are the same for every account, so no owner check is needed.
+    if(messages)return reply({...await listBroadcasts(env),user:user.id,...(isAdmin(env,user.id)?{admin:true}:{})});
     const expected=req.headers.get('X-Expected-Owner');
     // Browser data calls must bind to the account shown in the UI. Bearer clients remain compatible.
     if((expected!==null&&expected!==user.id)||(cookie&&path!=='/v1/me'&&expected!==user.id))return reply({error:'account changed'},412);

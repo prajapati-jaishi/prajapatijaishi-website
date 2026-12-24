@@ -1,5 +1,5 @@
 import {id,exact,bad,body,change} from './owned-write.mjs';
-// Site-wide messages: anyone may read them, only the accounts in the ADMIN_USER_IDS secret may write them.
+// Site-wide messages: any signed-in account may read them, only the accounts in the ADMIN_USER_IDS secret may write them.
 // Display names are chosen by the account holder, so they never decide who is an admin.
 export function isAdmin(env,userId){
  return typeof env.ADMIN_USER_IDS==='string'&&typeof userId==='string'&&userId!==''&&env.ADMIN_USER_IDS.split(',').map(s=>s.trim()).includes(userId);

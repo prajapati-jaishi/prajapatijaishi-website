@@ -22,9 +22,9 @@ async function setup(extra={}){
  const call=(path,who,data,origin=ORIGIN)=>api.fetch(new Request('https://example.test'+path,{method:data?'POST':'GET',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',...(who?{Authorization:'Bearer '+tokens[who],'X-Expected-Owner':who}:{}),...(data?{'Content-Type':'application/json'}:{})},...(data?{body:JSON.stringify(data)}:{})}),env);
  return {call,env};
 }
-const list=async call=>(await (await call('/v1/broadcasts')).json()).broadcasts;
+const list=async(call,who='member')=>(await (await call('/v1/broadcasts',who)).json()).broadcasts;
 
-test('admin sends and deletes; anyone reads without signing in',async()=>{
+test('admin sends and deletes; every signed-in account can read',async()=>{
  const {call}=await setup();
  assert.deepEqual(await list(call),[]);
  assert.equal((await call('/v1/broadcasts','admin',{id:'m1',body:'  Hello <b>all</b> '})).status,201);
@@ -57,8 +57,17 @@ test('bad messages are refused',async()=>{
  for(const data of [{id:'m',body:'  '},{id:'m',body:'x'.repeat(1001)},{id:'m',body:5},{id:'a b',body:'x'},{body:'x'},{id:'m',body:'x',user:'y'}])assert.equal((await call('/v1/broadcasts','admin',data)).status,400,JSON.stringify(data).slice(0,60));
  assert.equal((await call('/v1/broadcasts','admin',{id:'m',body:'x'.repeat(1000)})).status,201);
 });
-test('reading has its own rate limit and may be cached for a minute',async()=>{
+test('signed-out visitors cannot read messages',async()=>{
+ const {call}=await setup();
+ await call('/v1/broadcasts','admin',{id:'m1',body:'Members only'});
+ const res=await call('/v1/broadcasts');assert.equal(res.status,401);assert.doesNotMatch(await res.text(),/Members only/);
+ const read=await call('/v1/broadcasts','member');assert.equal(read.status,200);assert.equal(read.headers.get('Cache-Control'),'no-store');
+ const member=await read.json(),admin=await (await call('/v1/broadcasts','admin')).json();
+ assert.equal(member.user,'member');assert.equal('admin' in member,false);assert.equal(admin.admin,true);
+});
+test('reading has its own rate limit',async()=>{
  const {call,env}=await setup({AUTH_LIMITER:{limit:async()=>{throw Error('not used');}}});
- const res=await call('/v1/broadcasts');assert.equal(res.status,200);assert.equal(res.headers.get('Cache-Control'),'public, max-age=60');
- env.BROADCAST_LIMITER={limit:async()=>({success:false})};assert.equal((await call('/v1/broadcasts')).status,429);
+ assert.equal((await call('/v1/broadcasts','member')).status,200);
+ env.BROADCAST_LIMITER={limit:async()=>({success:false})};assert.equal((await call('/v1/broadcasts','member')).status,429);
+ delete env.BROADCAST_LIMITER;assert.equal((await call('/v1/broadcasts','member')).status,503);
 });
