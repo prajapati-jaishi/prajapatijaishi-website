@@ -123,17 +123,21 @@
   $('btMore').addEventListener('click',function(){var n=shown;shown+=8;drawVideos();var next=$('btVideos').querySelector('[data-v="'+n+'"]');if(next)next.focus({preventScroll:true})});
   $('btSwipe').addEventListener('click',function(){watch(list.find(function(v){return v.tall}),list)});
 
-  // ---- Scores: ESPN's public feed, same source as the Live scores app. Nepal first, then live matches.
+  // ---- Scores: ESPN's public feed, same source as the Live scores app.
+  // Nepal first, then other national teams, then live matches; at most two per tournament.
+  var NATIONS=/^(afghanistan|argentina|australia|bangladesh|belgium|brazil|croatia|england|france|germany|india|ireland|italy|morocco|netherlands|new zealand|pakistan|portugal|scotland|south africa|spain|sri lanka|united states|usa|uruguay|west indies|zimbabwe)( women)?$/i;
   var games={},timer=0;
   function state(e){return e.status||(e.fullStatus&&e.fullStatus.type&&e.fullStatus.type.state)||'pre'}
   function nepal(e){return(e.competitors||[]).some(function(c){return/nepal/i.test(c.displayName+' '+(c.location||''))})}
+  function national(e){var c=e.competitors||[];return c.length>1&&c.every(function(t){return NATIONS.test(t.displayName)})}
+  function off(e){return/cancell?ed|postponed|abandoned/i.test([e.summary,((e.fullStatus||{}).type||{}).detail].join(' '))}
   function matches(d){
     var out=[],leagues=(((d.sports||[])[0])||{}).leagues||[];
     leagues.forEach(function(l){(l.events||[]).forEach(function(e){
-      var s=state(e),gap=Math.abs(Date.parse(e.date)-Date.now())/36e5;
-      out.push({e:e,s:s,l:l.shortName||l.name,o:(nepal(e)?0:1000)+(s==='in'?0:100+Math.min(gap,800))});
+      if(off(e))return;var s=state(e),gap=Math.abs(Date.parse(e.date)-Date.now())/36e5;
+      out.push({e:e,s:s,l:l.shortName||l.name,o:(nepal(e)?0:national(e)?1000:2000)+(s==='in'?0:100+Math.min(gap,800))});
     })});
-    return out.sort(function(a,b){return a.o-b.o});
+    var n={};return out.sort(function(a,b){return a.o-b.o}).filter(function(m){return(n[m.l]=(n[m.l]||0)+1)<=2});
   }
   function drawScores(){
     var c=games.cricket||[],f=games.soccer||[],pick=c.slice(0,Math.max(3,6-f.length)).concat(f.slice(0,Math.max(3,6-c.length))).sort(function(a,b){return a.o-b.o});
