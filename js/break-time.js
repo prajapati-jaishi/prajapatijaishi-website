@@ -124,9 +124,9 @@
   $('btSwipe').addEventListener('click',function(){watch(list.find(function(v){return v.tall}),list)});
 
   // ---- Scores: ESPN's public feed, same source as the Live scores app.
-  // Nepal first, then other national teams, then live matches; at most two per tournament.
+  // Nepal first, then other national teams, then live matches. Two per tournament come first, the rest follow on later pages.
   var NATIONS=/^(afghanistan|argentina|australia|bangladesh|belgium|brazil|croatia|england|france|germany|india|ireland|italy|morocco|netherlands|new zealand|pakistan|portugal|scotland|south africa|spain|sri lanka|united states|usa|uruguay|west indies|zimbabwe)( women)?$/i;
-  var games={},timer=0;
+  var games={},timer=0,PER=5,scorePage=0,scoresOff=get('pj-break-scores',1)===0;
   function state(e){return e.status||(e.fullStatus&&e.fullStatus.type&&e.fullStatus.type.state)||'pre'}
   function nepal(e){return(e.competitors||[]).some(function(c){return/nepal/i.test(c.displayName+' '+(c.location||''))})}
   function national(e){var c=e.competitors||[];return c.length>1&&c.every(function(t){return NATIONS.test(t.displayName)})}
@@ -137,10 +137,14 @@
       if(off(e))return;var s=state(e),gap=Math.abs(Date.parse(e.date)-Date.now())/36e5;
       out.push({e:e,s:s,l:l.shortName||l.name,o:(nepal(e)?0:national(e)?1000:2000)+(s==='in'?0:100+Math.min(gap,800))});
     })});
-    var n={};return out.sort(function(a,b){return a.o-b.o}).filter(function(m){return(n[m.l]=(n[m.l]||0)+1)<=2});
+    var n={};return out.sort(function(a,b){return a.o-b.o}).map(function(m){n[m.l]=(n[m.l]||0)+1;if(n[m.l]>2&&!nepal(m.e))m.o+=5000;return m});
   }
   function drawScores(){
-    var c=games.cricket||[],f=games.soccer||[],pick=c.slice(0,Math.max(3,6-f.length)).concat(f.slice(0,Math.max(3,6-c.length))).sort(function(a,b){return a.o-b.o});
+    var all=(games.cricket||[]).concat(games.soccer||[]).sort(function(a,b){return a.o-b.o}),pages=Math.ceil(all.length/PER);
+    scorePage=Math.min(scorePage,Math.max(0,pages-1));
+    var pick=all.slice(scorePage*PER,scorePage*PER+PER),nav=$('btPages'),h='';
+    for(var i=0;i<pages;i++)h+='<button type="button" data-p="'+i+'" aria-label="Page '+(i+1)+'"'+(i===scorePage?' aria-current="page"':'')+'>'+(i+1)+'</button>';
+    nav.hidden=pages<2;if(nav.innerHTML!==h)nav.innerHTML=h;
     $('btScores').innerHTML=pick.map(function(m){
       var e=m.e,fs=e.fullStatus||{},sum=m.s==='pre'?'':fs.longSummary||(fs.type&&fs.type.detail)||e.summary||'';
       var when=m.s==='in'?'Live':m.s==='post'?'Result':new Date(e.date).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -149,11 +153,16 @@
         (sum?'<p>'+esc(sum)+'</p>':'')+'</div>'}).join('')||'<p class="bt-empty">'+(games.failed===2?'Scores could not load right now.':'No matches right now.')+'</p>';
   }
   function loadScores(){
-    clearTimeout(timer);if(!isOpen()||document.hidden)return;var failed=0;
+    clearTimeout(timer);if(!isOpen()||document.hidden||scoresOff)return;var failed=0;
     Promise.all(['cricket','soccer'].map(function(s){
       return fetch('https://site.web.api.espn.com/apis/v2/scoreboard/header?sport='+s+'&lang=en&region=us').then(json).then(function(d){games[s]=matches(d)}).catch(function(){failed++});
     })).then(function(){games.failed=failed;drawScores();clearTimeout(timer);timer=setTimeout(loadScores,60000)});
   }
+
+  function showScores(){$('btScoresBox').hidden=scoresOff;var b=$('btScoresToggle');b.textContent=scoresOff?'Show':'Hide';b.setAttribute('aria-expanded',String(!scoresOff))}
+  $('btScoresToggle').addEventListener('click',function(){scoresOff=!scoresOff;put('pj-break-scores',scoresOff?0:1);showScores();loadScores()});
+  $('btPages').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;scorePage=+b.dataset.p;drawScores();$('btPages').querySelector('[data-p="'+scorePage+'"]').focus({preventScroll:true})});
+  showScores();
 
   // ---- Channels, and videos saved on this device or by the owner for everyone
   var extra=[],shared=[],chan=[],saved=[],owner=null;

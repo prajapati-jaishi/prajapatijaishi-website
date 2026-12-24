@@ -188,7 +188,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
 </style>
-<link rel="stylesheet" href="/css/break-time.css?v=1">
+<link rel="stylesheet" href="/css/break-time.css?v=2">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
 <link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
@@ -347,8 +347,8 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   </div>
 
   <div class="bt-cols">
-    <section class="bt-scores" aria-labelledby="btScoresH"><div class="bt-bar"><h3 id="btScoresH">Scores</h3><a href="apps/live-scores/index.html">All scores</a></div>
-      <div id="btScores"><p class="bt-empty">Loading scores…</p></div></section>
+    <section class="bt-scores" aria-labelledby="btScoresH"><div class="bt-bar"><h3 id="btScoresH">Scores</h3><button type="button" id="btScoresToggle" aria-expanded="true" aria-controls="btScoresBox">Hide</button></div>
+      <div id="btScoresBox"><div id="btScores"><p class="bt-empty">Loading scores…</p></div><nav class="bt-pages" id="btPages" aria-label="Score pages" hidden></nav><a class="bt-all" href="apps/live-scores/index.html">Full scorecards</a></div></section>
 
     <section class="bt-videos" aria-labelledby="btVideosH"><div class="bt-bar"><h3 id="btVideosH">Popular now</h3>
       <div class="bt-tabs" id="btTabs" role="group" aria-label="Video topic"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="sports" aria-pressed="false">Sports</button><button type="button" data-t="money" aria-pressed="false">Money and tech</button><button type="button" data-t="fun" aria-pressed="false">Fun</button></div></div>
