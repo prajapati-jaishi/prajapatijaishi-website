@@ -55,8 +55,7 @@
 @keyframes fold-letter{0%{opacity:0;transform:rotateX(-90deg)}55%{opacity:1;transform:rotateX(18deg)}to{transform:none}}
 @keyframes fold-fan{from{opacity:0;transform:translateY(-14px) rotate(-6deg) scale(.92)}to{opacity:1;transform:none}}
 
-.apps{background:var(--deep);color:#fff}
-.apps .lead{color:#c9d2ec}
+.apps .lead{color:#a5b2cc}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:28px}
 .app{display:flex;flex-direction:column;gap:10px;background:#0e2a6b;border:1px solid #2a4590;border-radius:16px;padding:22px;text-decoration:none;color:#fff;min-height:220px}
 a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s}
@@ -69,7 +68,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 
 
 /* PrazInvest section */
-.shub{background:#0b142b;color:#edf1ff;--panel:#15223e;--ink:#edf1ff;--soft:#a5b2cc;--line:#2c3d5e}
+.shub,.apps{background:#0b142b;color:#edf1ff;--panel:#15223e;--ink:#edf1ff;--soft:#a5b2cc;--line:#2c3d5e}
 .shub .lead{color:#e6d3da}
 .shub .app{background:var(--panel);border-color:var(--line)}.shub .app .ico{background:#4f56d3}.shub .app .tag{color:#a5b4fc}
 .shl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px;padding:0;list-style:none}
@@ -220,7 +219,7 @@ html,body{background:#040c26}
 .js .sheet{display:none;position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain}
 .js .sheet.on{display:block;transform-origin:50% 0;animation:sheet-in .75s cubic-bezier(.2,.85,.25,1) both}
 @keyframes sheet-in{from{opacity:0;transform:perspective(1400px) rotateX(-55deg) translateY(-40px)}to{opacity:1;transform:none}}
-.js .sheet main>section{display:none}
+.js .sheet main>section{display:none;padding-top:40px;scroll-margin-top:80px}
 .js .sheet main>section.on{display:block;animation:rise .6s .15s both}
 .js .sheet main>section.contact.on{display:block}
 .sheet nav a.cur{background:#ffffff26;opacity:1}
@@ -231,17 +230,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 /* Homepage quick access and responsive layout */
 .stage .tagline{margin:10px auto 0;color:#a9c8ff;font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-.stage .featured{max-width:560px;margin:20px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.featured a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:8px;border:1px solid #ffffff40;border-radius:12px;background:#08163bd9;color:#fff;text-decoration:none;font-size:14px;font-weight:800}
-.featured a span{font-size:12px;font-weight:400;color:#c9d6ff}
-.featured a:hover,.featured a:focus-visible{border-color:#fff;background:#19336c}
-.stage.trip .featured,.stage.trip .tagline{visibility:hidden;opacity:0}
+.stage.trip .tagline{visibility:hidden;opacity:0}
 .pills a{color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-@media(max-width:700px){.stage-ui{top:max(12px,env(safe-area-inset-top));bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px}.stage.trip .stage-ui{overflow:visible}.stage .me{width:96px}.stage h1{font-size:clamp(32px,9vw,48px);margin:8px 0 4px}.stage .role{font-size:16px}.stage .intro{font-size:14px;margin-top:8px}.pills{margin-top:16px;gap:6px}.pills a{padding:8px 13px;font-size:14px}.stage .featured{margin-top:12px;gap:6px}.featured a{font-size:13px;min-height:60px}.featured a span{font-size:11px}}
+@media(max-width:700px){.stage-ui{top:max(12px,env(safe-area-inset-top));bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px}.stage.trip .stage-ui{overflow:visible}.stage .me{width:96px}.stage h1{font-size:clamp(32px,9vw,48px);margin:8px 0 4px}.stage .role{font-size:16px}.stage .intro{font-size:14px;margin-top:8px}.pills{margin-top:16px;gap:6px}.pills a{padding:8px 13px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.stage h1,.stage .role,.stage .intro,.pills,.hint,.me{animation:none}}
-.app-groups{display:grid;gap:32px}.app-group{min-width:0}.app-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}.app-group-heading h3{margin:0;font-size:clamp(21px,3vw,27px)}.app-group-heading span{color:var(--soft);font-size:14px;white-space:nowrap}@media(max-width:480px){.app-groups{gap:24px}}
-.app-category{font:inherit;text-align:left;color:inherit;cursor:pointer;width:100%}.app-category-back{justify-self:start;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.app-category-grid{width:100%}
-.pi-hero{padding:24px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.pi-hero h2{margin:0 0 8px}.pi-hero h2{display:flex;align-items:center}.pi-hero h2 img{margin-right:12px}.pi-hero h2 span{color:#818cf8}.pi-hero p{margin:0;color:var(--soft)}.pi-heading{margin:24px 0 12px;font-size:22px}.pi-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pi-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:96px;font:inherit;cursor:pointer;width:100%}.pi-entry strong,.pi-entry small{display:block;line-height:1.3}.pi-entry small{color:var(--soft);font-size:14px;margin-top:5px}.pi-icon{font-size:25px;flex:none;color:#818cf8}.pi-arrow{margin-left:auto;color:#818cf8;font-size:24px}.pi-entry:hover{border-color:#818cf8}@media(max-width:760px){.pi-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-entry{padding:12px;gap:8px;min-height:88px}.pi-entry strong{font-size:16px}.pi-entry small{font-size:12px}.pi-icon{font-size:20px}}@media(max-width:350px){.pi-directory{grid-template-columns:1fr}}
+.pi-hero{padding:24px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.pi-hero h2{margin:0 0 8px}.pi-hero h2{display:flex;align-items:center}.pi-hero h2 img{margin-right:12px}.pi-hero h2 span{color:#818cf8}.pi-hero p{margin:0;color:var(--soft)}.pi-heading{margin:24px 0 12px;font-size:22px}.pi-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pi-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:96px;font:inherit;cursor:pointer;width:100%}.pi-entry strong,.pi-entry small{display:block;line-height:1.3}.pi-entry small{color:var(--soft);font-size:14px;margin-top:5px}.pi-icon{font-size:25px;flex:none;color:#818cf8}.pi-icon svg{display:block}.pi-arrow{margin-left:auto;color:#818cf8;font-size:24px}.pi-entry:hover{border-color:#818cf8}@media(max-width:760px){.pi-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-entry{padding:12px;gap:8px;min-height:88px}.pi-entry strong{font-size:16px}.pi-entry small{font-size:12px}.pi-icon{font-size:20px}}@media(max-width:350px){.pi-directory{grid-template-columns:1fr}}
 .about-hero{display:flex;align-items:center;gap:24px;padding:24px;border:1px solid var(--line);background:var(--panel);border-radius:18px}.about-hero img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--up)}.about-hero h2{margin:0 0 8px}.about-role{color:var(--up);font-weight:700;margin:0}.about-origin{color:var(--soft);margin:4px 0 0}.about-story,.about-expertise,.about-projects,.about-vision{margin-top:32px}.about-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}.about-metrics div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.about-metrics b{display:block;font-size:28px;color:var(--up)}.about-metrics span{color:var(--soft);font-size:14px}.about-expertise h3{margin-top:20px}.about-projects .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-vision{border-left:3px solid var(--up);padding-left:18px}@media(max-width:600px){.about-hero{flex-direction:column;text-align:center;gap:12px;padding:20px}.about-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.about-projects .grid{grid-template-columns:1fr}}
 #breaktime [hidden]{display:none!important}.bk-hero{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}.bk-hero h2{margin:0 0 8px}.bk-hero p{color:var(--soft);margin:0}.bk-directory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}.bk-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:94px;font:inherit;cursor:pointer}.bk-entry>span{font-size:26px;color:#9b87e9}.bk-entry strong,.bk-entry small{display:block;line-height:1.3}.bk-entry small{font-size:13px;color:var(--soft);margin-top:5px}.bk-entry:hover{border-color:#9b87e9}.bk-back{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}@media(max-width:800px){.bk-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-entry{padding:12px;gap:8px}}@media(max-width:350px){.bk-directory{grid-template-columns:1fr}}
 #breaktime .bk-description{color:inherit;opacity:.85;margin:8px 0 16px;max-width:65ch}#breaktime .bk-special{margin:16px 0}#breaktime .bk-feature{display:block;padding:20px;border:1px solid #9b87e9;border-radius:14px;color:inherit;text-decoration:none;background:#ffffff0c}#breaktime .bk-feature strong,#breaktime .bk-feature small{display:block}#breaktime .bk-feature small{margin-top:8px;opacity:.85}#breaktime .bk-card{animation:none;background:#ffffff0c;border-color:#ffffff30}#breaktime .bk-card .av{background:#5b479b}#breaktime .bk-card:hover,#breaktime .bk-card.on{border-color:#b9a8ff}#breaktime .bk-empty{grid-column:1/-1;padding:18px;border:1px dashed #ffffff40;border-radius:12px}#breaktime .bk-chips button{min-height:44px}#breaktime .bk-reel{overflow:hidden}#breaktime .bk-reel img{object-fit:cover}#breaktime .bk-card:focus-visible,#breaktime .bk-entry:focus-visible,#breaktime .bk-feature:focus-visible{outline:3px solid #b9a8ff;outline-offset:3px}@media(max-width:600px){#breaktime .bk-cards{grid-template-columns:1fr;gap:10px}#breaktime .bk-reels{grid-template-columns:repeat(2,minmax(0,1fr))}#breaktime .bk-paste input{min-width:0;width:100%;flex:1 1 100%}#breaktime .bk-paste button{flex:1 1 120px}}
@@ -249,7 +242,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.app{min-width:0;overflow-wrap:anywhere}}
 #universeTour{bottom: max(12px,env(safe-area-inset-bottom)) !important;width:min(96%,560px)!important;padding:8px 12px!important;background:linear-gradient(0deg,rgba(5,10,24,.94),rgba(5,10,24,.48))!important;border:0!important;border-radius:12px!important}#universeTour h2{font-size:clamp(19px,4vw,25px);line-height:1.15}#universeTour #tourText{font-size:clamp(13px,3.5vw,16px);line-height:1.3;margin:4px 0!important}#universeTour #tourCount{font-size:11px}#universeTour #tourLink{font-size:14px;padding:4px 12px!important}#universeTour button{padding:4px 9px!important;font-size:12px!important;min-height:44px!important}#universeTour>div{gap:4px!important;margin-top:4px!important} .stage.guided #universeTour{box-shadow:none} 
 #universeTour[hidden]{display:none!important}#universeTour button{font:600 14px Mukta,sans-serif;color:white;background:#1c3058;border:1px solid #829bd0;border-radius:18px;padding:8px 12px;min-height:44px;cursor:pointer}.stage.guided .stage-ui,.stage.guided .hint{visibility:hidden}.stage.guided #universeTour{visibility:visible}
- .stage .stage-ui{top:50%;transform:translateY(-50%);padding:12px 20px}.stage .universe-invite{color:#f5d478;font-size:15px;font-weight:700;margin:16px auto 0}.stage .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;gap:8px;margin:18px auto 0}.stage .pills a{border-radius:14px;padding:8px 12px;background:#101d3bb0;box-shadow:none;border:1px solid #ffffff38}.stage .pills a:last-child{grid-column:1/-1}.stage .pills a:hover{background:#ffffff30}.app-featured-links .featured{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.app-featured-links .featured a{flex:1 1 140px}.stage .hint[hidden]{display:none!important}@media(max-height:620px){.stage .me{width:90px}.stage .stage-ui{top:46%}.stage .universe-invite{margin:8px auto}.stage .pills{margin-top:8px;gap:4px}.stage .pills a{padding:4px 8px}}  
+ .stage .stage-ui{top:50%;transform:translateY(-50%);padding:12px 20px}.stage .universe-invite{color:#f5d478;font-size:15px;font-weight:700;margin:16px auto 0}.stage .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;gap:8px;margin:18px auto 0}.stage .pills a{border-radius:14px;padding:8px 12px;background:#101d3bb0;box-shadow:none;border:1px solid #ffffff38}.stage .pills a:last-child{grid-column:1/-1}.stage .pills a:hover{background:#ffffff30}.stage .hint[hidden]{display:none!important}@media(max-height:620px){.stage .me{width:90px}.stage .stage-ui{top:46%}.stage .universe-invite{margin:8px auto}.stage .pills{margin-top:8px;gap:4px}.stage .pills a{padding:4px 8px}}  
 .stage .stage-ui{top:max(24px,env(safe-area-inset-top));bottom:100px;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding:20px 16px 12px;z-index:2}
 .stage .stage-ui>*{flex-shrink:0}.stage .pills{width:min(100%,340px)}.stage .hint{bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));padding:0 16px;z-index:3}.stage .hint b{font-size:clamp(12px,3.5vw,15px)}
 body:has(.stage) #pj-analytics-toggle{top:max(12px,env(safe-area-inset-top));bottom:auto;right:12px;background:#101d3be6;color:white;border:1px solid #ffffff50;border-radius:50%;width:44px;height:44px;padding:0;margin:0;font-size:22px}
@@ -473,21 +466,43 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 
 
-<section class="band apps" id="apps"><div class="wrap"><div class="app-featured-links"><div class="featured" aria-label="Featured apps">
-      <a href="apps/ipo-checker/index.html">IPO Center<span>Issues and allotments</span></a>
-      <a href="apps/nepse-calculator/index.html">NEPSE Calculator<span>Plan your trades</span></a>
-      <a href="apps/gully-cricket/index.html">Gully Cricket — Normal<span>Play the original game</span></a>
-    </div></div>
+<section class="band apps" id="apps"><div class="wrap">
   <h2>Apps for real-life problems</h2>
   <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
-  <div class="app-groups" id="appgrid"></div>
+  <h3 class="pi-heading">Share market</h3><div class="pi-directory">
+    <a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><polyline points="4,18 10,12 14,15 20,6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>PrazInvest</strong><small>NEPSE portfolio, IPO results and world markets</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/nepse-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>NEPSE share calculator</strong><small>Buy cost, sale proceeds and break-even</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/ipo-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v10M7 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><strong>IPO calculator</strong><small>Amount blocked, odds and listing profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/broker-commission/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 18L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Broker commission</strong><small>Your slab and every fee on a trade</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/capital-gains/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Capital gains tax</strong><small>Tax on a sale, purchase by purchase</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/sip-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><strong>SIP calculator</strong><small>What a monthly investment could become</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+  </div>
+  <h3 class="pi-heading">Everyday tools</h3><div class="pi-directory">
+    <a class="pi-entry" href="/apps/loan-emi/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Loan EMI planner</strong><small>Instalment, interest and payoff date</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/nepali-date/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 4v4M15 4v4" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Nepali date converter</strong><small>Bikram Sambat and English dates</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/remittance/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><strong>Remittance helper</strong><small>Compare what reaches your family in NPR</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/nepal-time/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><strong>Nepal time planner</strong><small>Find a good time to call Nepal</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/prazbot/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="14.5" cy="13" r="1.6" fill="currentColor"/><path d="M12 7V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>PrazBot</strong><small>Free AI chat and pictures</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/explainer-video/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="currentColor"/><path d="M8 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></span><span><strong>Explainer Video Studio</strong><small>Turn one prompt into a video</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+  </div>
+  <h3 class="pi-heading">Sports and games</h3><div class="pi-directory">
+    <a class="pi-entry" href="/apps/live-scores/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Live cricket and football</strong><small>Scores, with Nepal matches first</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/gully-cricket/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19l9-9 3 3-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l3-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="2.5" fill="currentColor"/></svg></span><span><strong>Gully Cricket</strong><small>The original cricket game</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/gully-cricket-3d/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19l9-9 3 3-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l3-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="2.5" fill="currentColor"/></svg></span><span><strong>Gully Cricket 3D (beta)</strong><small>Pick teams and play two innings</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+  </div>
 </div></section>
 
 <section class="band shub" id="sharehub"><div class="wrap"><div class="pi-hero"><h2><img src="/img/prazinvest.svg" alt="" width="44" height="44">Praz<span>Invest</span></h2><p>Invest Locally. Think Globally.</p></div>
   <h3 class="pi-heading">Nepal</h3><div class="pi-directory"><a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true">◈</span><span><strong>My Dashboard</strong><small>Portfolio value, risk and dividends</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#holdings"><span class="pi-icon" aria-hidden="true">▤</span><span><strong>Holdings</strong><small>NEPSE shares, costs and profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#market-workspace"><span class="pi-icon" aria-hidden="true">↗</span><span><strong>Market</strong><small>Indices, sectors, screener and alerts</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#technical"><span class="pi-icon" aria-hidden="true">⌁</span><span><strong>Charts</strong><small>Any NEPSE stock or index</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/ipo-checker/"><span class="pi-icon" aria-hidden="true">✓</span><span><strong>IPO Center</strong><small>Open issues and bulk result checker</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
   <h3 class="pi-heading">World</h3><div class="pi-directory"><a class="pi-entry" href="/apps/global-portfolio/"><span class="pi-icon" aria-hidden="true">◐</span><span><strong>Global Portfolio</strong><small>Stocks, gold and crypto in USD and NPR</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/global-markets/"><span class="pi-icon" aria-hidden="true">◉</span><span><strong>Global Markets</strong><small>US stocks, metals, crypto and forex</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/account/#investment"><span class="pi-icon" aria-hidden="true">◎</span><span><strong>Cloud portfolios</strong><small>Sign in to see saved portfolios</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
   <h3 class="pi-heading">Calculators</h3>
-  <div class="grid" id="sharegrid"></div>
+  <div class="pi-directory">
+    <a class="pi-entry" href="/apps/nepse-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>NEPSE share calculator</strong><small>Buy cost, sale proceeds and break-even</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/ipo-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v10M7 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><strong>IPO calculator</strong><small>Amount blocked, odds and listing profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/broker-commission/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 18L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Broker commission</strong><small>Your slab and every fee on a trade</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/capital-gains/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Capital gains tax</strong><small>Tax on a sale, purchase by purchase</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+    <a class="pi-entry" href="/apps/sip-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><strong>SIP calculator</strong><small>What a monthly investment could become</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
+  </div>
   <h3 class="pi-heading">Official sites</h3>
   <ul class="shl">
     <li><a href="https://www.nepalstock.com/" target="_blank" rel="noopener">NEPSE<small>Live market, indices and floor sheet</small></a></li>
@@ -548,75 +563,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 </div></footer>
 </div>
 
-<script>
-{
-  // Add a new app here and it appears in the hub.
-  const apps=[
-    {name:'PrazInvest dashboard',desc:'Track NEPSE holdings with live prices, compare with the market, screen stocks, set alerts and see any chart.',href:'apps/prazinvest/index.html',share:true,invest:true,icon:'chart'},
-    {name:'Global Portfolio',desc:'Track stocks, ETFs, metals and crypto in USD and NPR.',href:'apps/global-portfolio/index.html',share:true,invest:true,icon:'chart'},
-    {name:'Global Markets',desc:'Explore international market quotes and charts.',href:'apps/global-markets/index.html',share:true,invest:true,icon:'grow'},
-    {name:'NEPSE share calculator',desc:'Exact cost to buy, what you take home when you sell, profit after tax and your break-even price.',href:'apps/nepse-calculator/index.html',share:true,icon:'chart'},
-    {name:'IPO Center',desc:'Open and upcoming issues in Nepal, and a guided CDSC result check for all your BOID accounts.',href:'apps/ipo-checker/index.html',share:true,invest:true,icon:'ipo'},
-    {name:'IPO calculator',desc:'Amount blocked, your chance in the 10-unit lottery and profit after fees and tax if you sell after listing.',href:'apps/ipo-calculator/index.html',share:true,icon:'ipo'},
-    {name:'Broker commission',desc:'Which commission slab your trade falls in, every fee on one side, and the full cost of a round trip.',href:'apps/broker-commission/index.html',share:true,icon:'pct'},
-    {name:'Capital gains tax',desc:'Add your purchases with dates and see the 5% or 3.75% tax on a sale, lot by lot.',href:'apps/capital-gains/index.html',share:true,icon:'tax'},
-    {name:'SIP calculator',desc:'What a monthly mutual fund SIP could grow to, with a yearly step-up, or compare a lump sum.',href:'apps/sip-calculator/index.html',share:true,icon:'grow'},
-    {name:'Live cricket and football',desc:'Live scores from around the world, Nepal matches first, plus where to watch each game legally.',href:'apps/live-scores/index.html',icon:'live'},
-    {name:'Gully Cricket — Normal',desc:'Play the original cricket game.',href:'apps/gully-cricket/index.html',icon:'bat'},
-    {name:'Gully Cricket — 3D (Beta)',desc:'Experimental 3D cricket with team selection and two innings.',href:'apps/gully-cricket-3d/index.html',icon:'bat'},
-    {name:'Loan EMI planner',desc:'Monthly instalment, total interest, payoff date and how much an extra payment saves, for home, car or personal loans.',href:'apps/loan-emi/index.html',icon:'cal'},
-    {name:'Nepali date converter',desc:'Convert between Bikram Sambat and English dates, with today in both calendars and a month view.',href:'apps/nepali-date/index.html',icon:'date'},
-    {name:'PrazBot AI chat',desc:'One chatbot with 12+ free AI models: chat, compare answers side by side, merge them into one, make pictures and hear replies.',href:'apps/prazbot/index.html',icon:'bot'},
-    {name:'Explainer Video Studio',desc:'Type one prompt to create script, animated scenes, voice, music and downloadable explainer video — free in your browser.',href:'apps/explainer-video/index.html',icon:'video'},
-    {name:'Remittance helper',desc:'Compare what your family receives in NPR across rates and fees before you send money home.',icon:'send',soon:true}
-  ];
-  const ic={
-    chart:'<polyline points="4,18 10,12 14,15 20,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
-    cal:'<rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M9 4v4M15 4v4" stroke="#fff" stroke-width="2"/>',
-    date:'<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    live:'<circle cx="12" cy="12" r="3" fill="#fff"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    bat:'<path d="M5 19l9-9 3 3-9 9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l3-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="2.5" fill="#fff"/>',
-    bot:'<rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="#fff"/><circle cx="14.5" cy="13" r="1.6" fill="#fff"/><path d="M12 7V4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    ipo:'<path d="M12 4v10M7 9l5 5 5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
-    pct:'<path d="M6 18L18 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="#fff" stroke-width="2"/>',
-    tax:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    grow:'<path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
-    send:'<path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
-    video:'<rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="#fff"/><path d="M8 9.5l4 2.5-4 2.5z" fill="#fff"/>'
-  };
-  const card=a=>{
-    const inner=`<span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[a.icon]}</svg></span><h3>${a.name}</h3><p>${a.desc}</p><span class="tag">${a.soon?'Coming next':'Open app →'}</span>`;
-    return a.soon?`<div class="app soon">${inner}</div>`:`<a class="app" href="${a.href}">${inner}</a>`;
-  };
-  const groups=[
-    ['Investment & Trading',a=>a.share&&a.name!=='SIP calculator'],
-    ['Personal Finance',a=>['SIP calculator','Loan EMI planner','Remittance helper'].includes(a.name)],
-    ['AI & Technology',a=>['bot','video'].includes(a.icon)],
-    ['Sports & Entertainment',a=>['live','bat'].includes(a.icon)],
-    ['Everyday Utilities',a=>a.icon==='date']
-  ];
-  const grouped=new Set();
-  const sections=groups.map(([name,test])=>{const items=apps.filter(a=>!grouped.has(a)&&test(a));items.forEach(a=>grouped.add(a));return [name,items]});
-  const remaining=apps.filter(a=>!grouped.has(a));if(remaining.length)sections.push(['Other Apps',remaining]);
-  const appRoot=document.getElementById('appgrid');
-  const visibleGroups=sections.filter(([,items])=>items.length);
-  const groupIcons=['chart','cal','bot','bat','date'];
-  function showCategories(focusIndex){
-    appRoot.innerHTML='<div class="grid app-category-grid">'+visibleGroups.map(([name,items],i)=>`<button type="button" class="app app-category" data-category="${i}"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">${ic[groupIcons[i]||'cal']}</svg></span><h3>${name}</h3><p>${items.length} apps</p><span class="tag">Explore category →</span></button>`).join('')+'</div>';
-    if(Number.isInteger(focusIndex))appRoot.querySelector('[data-category="'+focusIndex+'"]')?.focus();
-  }
-  function showCategory(i){
-    const group=visibleGroups[i];if(!group)return;
-    appRoot.innerHTML=`<button type="button" class="app-category-back" data-back="${i}">← Back to Categories</button><section class="app-group" aria-labelledby="app-category-title"><div class="app-group-heading"><h3 id="app-category-title" tabindex="-1">${group[0]}</h3><span>${group[1].length} apps</span></div><div class="grid">${group[1].map(card).join('')}</div></section>`;
-    appRoot.querySelector('#app-category-title').focus();
-  }
-  appRoot.addEventListener('click',e=>{const b=e.target.closest('[data-category],[data-back]');if(!b)return;if(b.hasAttribute('data-back'))showCategories(Number(b.dataset.back));else showCategory(Number(b.dataset.category))});
-  window.addEventListener('hashchange',()=>{if(location.hash==='#apps')showCategories()});
-  showCategories();
-  document.getElementById('sharegrid').innerHTML=apps.filter(a=>a.share&&!a.invest).map(card).join('');
-  document.getElementById('yr').textContent=new Date().getFullYear();
-}
-</script>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
 <script>
 (function(){
   document.querySelectorAll('#career .job').forEach(function(job){
