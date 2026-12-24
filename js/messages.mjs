@@ -38,7 +38,7 @@ function show(list){
 async function load(fresh){
  const mine=++turn;
  if(!fresh){
-  try{const c=JSON.parse(store.get(tab,CACHE));if(Date.now()-c.at<300000&&(c.list===null||Array.isArray(c.list)))return show(c.list);}catch{}
+  try{const c=JSON.parse(store.get(tab,CACHE));if(Date.now()-c.at<300000&&(c.list===null?!store.get(local,'pj-signed-in'):Array.isArray(c.list)))return show(c.list);}catch{}
  }
  const res=await fetch(API+'/v1/broadcasts',{credentials:'include',cache:'no-store'});
  const data=res.ok?await res.json():null;

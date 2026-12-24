@@ -21,8 +21,16 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
     var d = a.cloneNode(); d.textContent = 'My dashboard'; a.removeAttribute('aria-current'); return d;
   });
   function label(text) { links.forEach(function (a) { a.textContent = text; }); }
-  function render(signed) {
-    document.dispatchEvent(new CustomEvent('pj-session', { detail: signed })); // the message icon follows this
+  // Remembers on this device only that someone is signed in, never who, so every page and tab shows it at once.
+  // The server still decides: the check below corrects it, and no account data depends on it.
+  var KEY = 'pj-signed-in';
+  function remembered() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function render(signed) { document.dispatchEvent(new CustomEvent('pj-session', { detail: signed })); } // the message icon follows this too
+  document.addEventListener('pj-session', function (e) {
+    try { if (e.detail) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (x) {}
+    show(e.detail);
+  });
+  function show(signed) {
     signedIn = signed; label(signed ? 'Sign out' : 'Sign in');
     links.forEach(function (a) { if (signed) a.setAttribute('role', 'button'); else a.removeAttribute('role'); });
     dashboards.forEach(function (d, i) { if (signed) links[i].before(d); else d.remove(); });
@@ -50,7 +58,10 @@ document.querySelectorAll('.sitebar details').forEach(function (menu) {
     a.addEventListener('click', function (e) { if (signedIn) { e.preventDefault(); e.stopPropagation(); signOut(); } }); // the menu stays open to show the result
     a.addEventListener('keydown', function (e) { if (signedIn && e.key === ' ') { e.preventDefault(); signOut(); } });
   });
-  // Ask only when a menu opens.
+  if (remembered()) { show(true); check(); }
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(remembered()); }); // signed in or out in another tab
+  window.addEventListener('pageshow', function (e) { if (e.persisted && remembered() !== signedIn) render(remembered()); });
+  // A visitor who is not known to be signed in is checked only when a menu opens.
   document.querySelectorAll('.sitebar details, details.menu').forEach(function (menu) {
     menu.addEventListener('toggle', function () { if (menu.open) check(); });
   });
