@@ -9,7 +9,7 @@ function element(){
   return {textContent:'',children:[],style:{},classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},
     getContext:()=>({}),setAttribute:noop,addEventListener:noop,scrollIntoView:noop,
     querySelector:element,querySelectorAll:()=>[],append(n){this.children.push(n)},
-    prepend(n){this.children.unshift(n)},replaceChildren(...nodes){this.children=nodes},
+    get lastChild(){return {remove:()=>this.children.pop()}},prepend(n){this.children.unshift(n)},replaceChildren(...nodes){this.children=nodes},
     set innerHTML(html){this.children=html?[element(),element()]:[]}};
 }
 function game(dir,both=false,superOver=false){
@@ -21,7 +21,7 @@ function game(dir,both=false,superOver=false){
   runInNewContext(script.slice(0,script.lastIndexOf('setAir(R.aerial);setSnd();setLang();setStyle();size();'))+`
     buildBG=()=>{};R.muted=true;voiceOn=false;
     startMatch({mode:superOver?'super':'quick',team:'NEP',opp:'IND',overs:superOver?1:5,diff:superOver?'easy':'normal',venue:'stadium',both,inn:1});
-    window.test={state:()=>S,resumeSaved,runup,finishBall,nextBall,finish,second:()=>startMatch(S.next2)};
+    window.test={start:c=>startMatch(c),simOver:typeof simOver==='function'?simOver:null,setField,state:()=>S,resumeSaved,runup,finishBall,nextBall,finish,second:()=>startMatch(S.next2)};
   }`,{window,document,both,superOver,structuredClone,addEventListener:noop,performance,location:{},navigator:{},setTimeout:noop,requestAnimationFrame:noop,
     matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>{writes.push(k);storage.set(k,v)},removeItem:k=>{writes.push(k);storage.delete(k)}}});
@@ -99,6 +99,67 @@ for(const dir of ['gully-cricket','gully-cricket-3d']){
     assert.deepEqual(g.writes,[]);
   });
 }
+
+// The 3D game also bowls, plays full matches and has no-balls, free hits, ratings and more grounds.
+const base3d={team:'NEP',opp:'IND',batDiff:'hard',bowlDiff:'easy',diff:'hard',pitch:'dusty',weather:'dew',light:'dusk'};
+const setups3d=[
+  {...base3d,mode:'quick',overs:1,venue:'lakeside',role:'bat'},
+  {...base3d,mode:'quick',overs:5,venue:'coastal',role:'bowl',oppScore:{r:200,w:2,b:30}},
+  {...base3d,mode:'super',overs:1,venue:'desert',role:'bat'},
+  ...['bat','bowl'].map(role=>({...base3d,mode:'match',overs:10,venue:'himalaya',role,full:true,first:true,inn:1}))
+];
+test('gully-cricket-3d reopens every supported mode at any point of play',()=>{
+  const events=[{runs:0},{runs:1},{runs:2},{runs:3},{runs:4},{runs:6},{wide:true},{noBall:true,runs:0},{noBall:true,runs:1},
+    {noBall:true,runs:6},{runout:true,runs:0,who:'str'},{runout:true,runs:1,who:'non'},{runout:true,noBall:true,runs:1,who:'str'},{out:'bowled'},{out:'caught'}];
+  for(const setup of setups3d)for(let seed=0;seed<8;seed++){
+    const g=game('gully-cricket-3d');
+    let n=seed*7919+1;
+    const random=k=>(n=n*48271%2147483647)%k;
+    g.start(setup);
+    for(let i=0;i<150 && g.state().state!=='end';i++){
+      const s=g.state();
+      // Change bowler, preset and dragged fielders as the bowling panel does.
+      if(s.role==='bowl' && !random(4)){s.bw=s.bowlers[random(s.bowlers.length)];g.setField();}
+      if(!random(9)){s.customField=s.fielders.slice(1).map(f=>({x:f.x/2,y:f.y/2,name:f.name}));g.setField();}
+      if(!random(9)){s.customField=null;s.fieldPreset=['attacking','death'][random(2)];g.setField();}
+      const e={...events[random(events.length)],text:'t',textNe:'t'};
+      if(e.out)e.how=e.out==='caught'?'c †'+s.fielders[0].player+' b '+s.bw.short:'b '+s.bw.short;
+      if(e.runout)e.fielder=s.fielders[1].player;
+      g.finishBall(e);
+      const done=s.runs>=s.target || s.wk>=s.L.wk || s.legal>=s.L.overs*6;
+      if(!done){
+        const x=g.read(),{runs,wk,legal,freeHit}=x.state;
+        g.restore(x);
+        const r=g.state();
+        assert.deepEqual([r.runs,r.wk,r.legal,r.freeHit,r.role],[runs,wk,legal,freeHit??false,setup.role]);
+        assert.equal(r.bw,r.bowlers[x.bw]);
+      }
+      g.nextBall();
+      if(g.state().state!=='end'){g.runup();g.restore(g.read());}
+      if(g.state().state!=='end' && !random(12)){g.simOver();if(g.read()){g.restore(g.read());g.nextBall();}}
+    }
+    if(setup.full && g.state().next2){
+      g.second();
+      const s=g.state();
+      assert.equal(s.userTeam.code,'NEP');
+      assert.notEqual(s.role,setup.role);
+      g.restore(g.read());
+      assert.equal(g.state().target,s.target);
+    }
+  }
+});
+test('gully-cricket-3d keeps finished matches and changed 3D details out',()=>{
+  const g=game('gully-cricket-3d');
+  g.start(setups3d[1]);
+  g.finishBall({noBall:true,runs:4,text:'t',textNe:'t'});
+  g.validate(g.read());
+  for(const mutate of [s=>s.role='bat',s=>s.freeHit='yes',s=>s.reviews.bat=9,s=>s.bat[0].batR=101,s=>s.cfg.pitch='<b>',
+    s=>s.cfg.venue='nowhere',s=>s.customField=[{x:900,y:0,name:'cover'}],s=>s.over[0][0]='6Nb',s=>s.userTeam.c1='red',
+    s=>s.intent='x',s=>s.cfg.mode='nets',s=>s.runs=s.target,s=>s.L.boundary=1,s=>s.legal=30]){
+    const x=g.read();mutate(x.state);
+    assert.throws(()=>g.validate(x),String(mutate));
+  }
+});
 
 // Drive the real panel handlers with a delayed transport and a selectable history.
 for(const dir of ['gully-cricket','gully-cricket-3d']){
