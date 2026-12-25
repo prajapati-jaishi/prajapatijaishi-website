@@ -1,6 +1,100 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DBA scenario interview: slow database | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/slow-database-interview.html"><meta name="description" content="Start by establishing scope, timing, business impact and recent changes. Separate database waits from application, network and storage symptoms. Use evidence before recommending a fix."></head><body><main><a href="index.html">← Tech Hub</a><h1>DBA scenario interview: slow database</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="interview"><p>Intermediate</p><h3>Concept</h3><p>Start by establishing scope, timing, business impact and recent changes. Separate database waits from application, network and storage symptoms. Use evidence before recommending a fix.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>SELECT event, wait_class, COUNT(*) AS sessions
-FROM v$session
-WHERE status = 'ACTIVE' AND type = 'USER'
-GROUP BY event, wait_class
-ORDER BY sessions DESC;</code></pre><h3>Practice and troubleshooting</h3><p>Practice explaining a slowdown after a release. Compare SQL plans and workload baselines, check blocking, then propose a reversible action and validate recovery. The query is a snapshot, not historical proof.</p><h3>Interview question</h3><p>Would you restart immediately? No; preserve evidence and assess impact first.</p><p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/tgdba/">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBA scenario interview: slow database | Prajapati Jaishi</title>
+<meta name="description" content="Start by establishing scope, timing, business impact and recent changes. Separate database waits from application, network and storage symptoms. Use evidence before recommending a fix.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/slow-database-interview.html">
+<meta property="og:title" content="DBA scenario interview: slow database | Prajapati Jaishi">
+<meta property="og:description" content="Start by establishing scope, timing, business impact and recent changes. Separate database waits from application, network and storage symptoms. Use evidence before recommending a fix.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/slow-database-interview.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>DBA scenario interview: slow database</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>"The database is slow. What do you do?" is one of the most common DBA interview questions. The interviewer is not waiting for one magic command. They want to see whether you work in a sensible order and avoid making things worse. Here is one way to answer it.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#the-scenario">The scenario</a></li><li><a href="#step-1-ask-before-you-type">Ask before you type</a></li><li><a href="#step-2-see-what-sessions-are-waiting-for">See what sessions are waiting for</a></li><li><a href="#step-3-rule-out-blocking">Rule out blocking</a></li><li><a href="#step-4-find-the-sql-and-compare-its-plan">Find the SQL and compare its plan</a></li><li><a href="#step-5-make-the-smallest-safe-change">Make the smallest safe change</a></li><li><a href="#step-6-confirm-and-write-it-down">Confirm and write it down</a></li><li><a href="#a-sample-answer">A sample answer</a></li><li><a href="#answers-that-lose-marks">Answers that lose marks</a></li><li><a href="#follow-up-questions-to-prepare-for">Follow-up questions to prepare for</a></li></ol></nav>
+<h2 id="the-scenario">The scenario</h2>
+<p>It is 10:15. The service desk says the payments application is slow. A new release went out last night. Your manager wants an update in ten minutes.</p>
+<h2 id="step-1-ask-before-you-type">Step 1: Ask before you type</h2>
+<ul>
+<li>Is everything slow, or one screen, one report or one branch?</li>
+<li>When did it start, and is it constant or does it come and go?</li>
+<li>What changed? Think of releases, statistics, parameters, data loads and storage work.</li>
+<li>What is the business impact right now?</li>
+</ul>
+<p>"One screen since 09:00" points to a query or a lock. "Everything, for everyone" points to the server, storage or the whole instance.</p>
+<h2 id="step-2-see-what-sessions-are-waiting-for">Step 2: See what sessions are waiting for</h2>
+<pre><code>SELECT event, wait_class, COUNT(*) AS sessions
+FROM   v$session
+WHERE  status = 'ACTIVE' AND type = 'USER' AND wait_class &lt;&gt; 'Idle'
+GROUP  BY event, wait_class
+ORDER  BY sessions DESC;</code></pre>
+<p>Run it several times, because each run is only a snapshot. For sessions that are on the CPU, the event column shows their last wait, so check the <code>state</code> column too: anything other than <code>WAITING</code> means the session is not waiting now.</p>
+<ul>
+<li><code>enq: TX - row lock contention</code>: one session is blocking others.</li>
+<li><code>db file sequential read</code>: many single-block reads, often through an index.</li>
+<li><code>log file sync</code>: commits are waiting, so look at redo storage and how often the application commits.</li>
+<li>Mostly on CPU: look for the SQL using it.</li>
+</ul>
+<h2 id="step-3-rule-out-blocking">Step 3: Rule out blocking</h2>
+<pre><code>SELECT sid, serial#, username, blocking_session, seconds_in_wait, sql_id
+FROM   v$session
+WHERE  blocking_session IS NOT NULL;</code></pre>
+<p>If rows come back, follow the chain to the first blocker. My guide to <a href="../oracle/blocking-sessions/index.html">blocking sessions</a> covers that in detail.</p>
+<h2 id="step-4-find-the-sql-and-compare-its-plan">Step 4: Find the SQL and compare its plan</h2>
+<pre><code>SELECT sql_id, plan_hash_value, executions,
+       ROUND(elapsed_time/1e6/NULLIF(executions,0), 3) AS sec_per_exec,
+       ROUND(buffer_gets/NULLIF(executions,0))         AS gets_per_exec
+FROM   v$sqlstats
+WHERE  sql_id = '&amp;sql_id';</code></pre>
+<p>Two plan hash values for the same statement, one fast and one slow, suggest a plan change. AWR and ASH show the history, but they need the Diagnostics Pack licence. Saying that in an interview shows you have thought about real sites. Statspack is an option without it.</p>
+<h2 id="step-5-make-the-smallest-safe-change">Step 5: Make the smallest safe change</h2>
+<p>Choose something you can undo. That might be ending one confirmed blocker, going back to a known good plan with a SQL plan baseline, or rolling back the release. Change one thing, then measure. If you change three things and it improves, you will not know which one worked.</p>
+<h2 id="step-6-confirm-and-write-it-down">Step 6: Confirm and write it down</h2>
+<p>Check with the users as well as the wait events. Then record the timeline, the evidence, the cause, the fix and how to catch it earlier next time.</p>
+<h2 id="a-sample-answer">A sample answer</h2>
+<p>"First I would find out who is affected, since when, and what changed. Then I would look at active sessions and their waits, and check for blocking. If one statement stands out, I would compare its current plan with the earlier one. I would choose a fix I can reverse, confirm with the users that it helped, and keep my manager updated on the way."</p>
+<h2 id="answers-that-lose-marks">Answers that lose marks</h2>
+<ul>
+<li><strong>"I would restart the database."</strong> It throws away the evidence and the cached data, and the problem usually returns.</li>
+<li><strong>"I would add an index."</strong> Perhaps, but nothing has shown that an index is the problem.</li>
+<li><strong>"I would gather statistics on everything."</strong> That can change many plans in the middle of an incident.</li>
+</ul>
+<h2 id="follow-up-questions-to-prepare-for">Follow-up questions to prepare for</h2>
+<ul>
+<li>What if there are no waits at all? The time may be spent in the application or network.</li>
+<li>What if it was slow yesterday and is fine now? You need history, from AWR, ASH or Statspack.</li>
+<li>How would you explain it to a manager? Give the impact, what you know, the next step and the time of the next update.</li>
+</ul>
+<p>Official reference: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/tgdba/">docs.oracle.com</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a><a href="linux-health-checks.html">Linux health checks for database servers</a><a href="oracle-daily-health-check.html">Oracle daily health check: read-only SQL</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

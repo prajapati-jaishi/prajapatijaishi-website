@@ -17,14 +17,10 @@
 <link rel="stylesheet" href="../../css/site.css">
 <link rel="stylesheet" href="../../css/tool.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SIP calculator Nepal", "description": "SIP calculator for Nepal mutual funds: monthly investment, expected return and yearly step-up, with a year-by-year table. Compare with a one-time lump sum.", "url": "https://prajapatijaishi.com.np/apps/sip-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NPR"}, "author": {"@type": "Person", "name": "Prajapati Jaishi"}}</script>
-</head>
+<link rel="stylesheet" href="/css/app-page.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
-</div></header>
-<section class="band head"><div class="wrap" style="max-width:1040px">
-  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../../index.html#apps">Apps</a> › SIP calculator</p>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<section class="band head"><div class="wrap">
   <h1>SIP calculator</h1>
   <p>See what a monthly investment in a mutual fund SIP could grow to, with an optional yearly increase.</p>
 </div></section>
@@ -49,15 +45,39 @@
 </div></div></div>
 <aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
 <section class="notes">
-  <h2>About SIP in Nepal</h2>
-  <p>A systematic investment plan (SIP) puts a fixed amount into an open-ended mutual fund every month. Several Nepali fund managers offer SIPs, usually from a few hundred rupees a month. Buying every month means you buy more units when prices are low and fewer when they are high.</p>
-  <p>Returns are not guaranteed: the return you enter is an assumption, and NAVs can fall. The calculator compounds monthly at the rate equivalent to your yearly return and ignores fund fees and tax on dividends.</p>
+  <h2 id="how-a-sip-works">How a SIP works</h2>
+<p>A systematic investment plan (SIP) puts a fixed amount into an open-ended mutual fund every month. Each payment buys units at that day's net asset value (NAV). When the NAV is low, the same money buys more units, and when it is high, it buys fewer.</p>
+<p>Many Nepali funds start at Rs 1,000 a month, and some accept less. Check the minimum with the fund manager.</p>
+<h2 id="example-rs-5-000-a-month-for-10-years">Example: Rs 5,000 a month for 10 years</h2>
+<p>You pay in Rs 6,00,000 in total. What it becomes depends on the return, which nobody knows in advance:</p>
+<div class="eg"><table><thead><tr><th>Return per year</th><th>Estimated value</th><th>Growth</th></tr></thead><tbody><tr><td>5%</td><td>Rs 7,74,960</td><td>Rs 1,74,960</td></tr><tr><td>10%</td><td>Rs 10,07,288</td><td>Rs 4,07,288</td></tr><tr><td>12%</td><td>Rs 11,20,179</td><td>Rs 5,20,179</td></tr></tbody></table></div>
+<p>Try a low figure as well as a hopeful one. A plan that works only at 12% is a fragile plan.</p>
+<h2 id="time-matters-more-than-it-seems">Time matters more than it seems</h2>
+<p>At 10% a year, the same Rs 5,000 a month grows to Rs 10,07,288 in 10 years and Rs 36,19,934 in 20 years. You pay in twice as much, but the result is about 3.6 times larger, because the earlier growth has longer to grow.</p>
+<h2 id="raising-the-amount-each-year">Raising the amount each year</h2>
+<p>If you start at Rs 5,000 and add 10% to the monthly amount each year, you pay in Rs 9,56,245 over 10 years. At a 10% return, that becomes about Rs 14,90,286. Set the yearly increase above to match the raise you expect.</p>
+<h2 id="what-the-calculator-leaves-out">What the calculator leaves out</h2>
+<ul>
+<li><strong>Ups and downs.</strong> It uses the same return every month. Real funds rise and fall, and you can get back less than you put in.</li>
+<li><strong>Charges.</strong> Funds can take an exit load if you leave early, often 1.5% in the first year or so, and there may be a small DP charge on each payment.</li>
+<li><strong>Tax.</strong> Capital gains tax applies when you sell units at a profit, and cash dividends are taxed too. Ask the fund manager for the current rates.</li>
+<li><strong>Inflation.</strong> Rs 10 lakh in ten years will buy less than it does today.</li>
+</ul>
+<h2 id="common-questions">Common questions</h2>
+<h3>Is a SIP safer than investing once?</h3>
+<p>It spreads your buying over time, so you do not put everything in on one bad day. It does not protect you from a loss. If the market mostly rises, investing once at the start would have done better.</p>
+<h3>What return should I enter?</h3>
+<p>Look at the fund's history over several years, including a bad one, and enter something lower than the best figure. Past returns do not promise future ones.</p>
+<h3>What if I miss a month?</h3>
+<p>Rules differ between funds. Usually that payment is not invested, but ask what happens after several missed payments.</p>
+<h3>Can I stop or take the money out?</h3>
+<p>With an open-ended fund you can normally sell units back to the fund at the current NAV, less any exit load.</p>
+  <p>Estimates only, not investment advice. The calculator compounds monthly at the rate equal to your yearly return.</p>
   <h2>More share-market tools</h2>
   <div class="more"><a href="../nepse-calculator/index.html">NEPSE buy/sell calculator</a><a href="../ipo-calculator/index.html">IPO calculator</a><a href="../broker-commission/index.html">Broker commission</a><a href="../capital-gains/index.html">Capital gains tax</a></div>
 </section>
-<footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>© 2026 Prajapati Jaishi</span>
-  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+<footer class="band"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span><span><a href="/#apps">Apps</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
 </div></footer>
 <script src="../shared/nepse-fees.js"></script>
 <script>
@@ -87,5 +107,6 @@ $('f').addEventListener('input',render);$('f').addEventListener('submit',e=>e.pr
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
 </body>
 </html>

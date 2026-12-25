@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restore and recover an Oracle database with RMAN</title>
+<meta name="description" content="Step-by-step RMAN recovery for a lost data file, a corrupt block, a lost control file and spfile, and a complete server loss.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rman/restore-recover/">
+<meta property="og:title" content="Restore and recover an Oracle database with RMAN">
+<meta property="og:description" content="Step-by-step RMAN recovery for a lost data file, a corrupt block, a lost control file and spfile, and a complete server loss.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rman/restore-recover/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Restore and recover an Oracle database with RMAN", "description": "Step-by-step RMAN recovery for a lost data file, a corrupt block, a lost control file and spfile, and a complete server loss.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rman/restore-recover/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rman/">RMAN backup and recovery</a></p>
+  <h1>Restore and recover an Oracle database with RMAN</h1>
+  <p>Find the scenario that matches, and restore the smallest thing that fixes it.</p>
+  <p class="meta">Lesson 3 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#first">Before you type</a></li><li><a href="#datafile">One data file is lost</a></li><li><a href="#block">A few blocks are corrupt</a></li><li><a href="#control">Control file or spfile is lost</a></li><li><a href="#server">The whole server is lost</a></li></ol></nav>
+<h2 id="first">Before you type</h2>
+<ol><li>Stop and write down the exact error and the time.</li><li>Find out what is damaged. Restoring a whole database for one bad file wastes hours.</li><li>Copy anything that still exists before overwriting it, above all the online redo logs.</li></ol><pre><code>SELECT file#, error, online_status, change# FROM v$recover_file;
+SELECT file#, block#, blocks, corruption_type FROM v$database_block_corruption;</code></pre><div class="note">Older notes suggest <code>LIST FAILURE</code> and <code>REPAIR FAILURE</code>. That feature, Data Recovery Advisor, is deprecated from 19c, so learn the manual steps.</div>
+<h2 id="datafile">One data file is lost</h2>
+<p>The database can stay open unless the file belongs to <code>SYSTEM</code> or the active undo tablespace.</p><pre><code>ALTER DATABASE DATAFILE 7 OFFLINE;
+RESTORE DATAFILE 7;
+RECOVER DATAFILE 7;
+ALTER DATABASE DATAFILE 7 ONLINE;</code></pre><p>If the original disk is gone, put the file somewhere else:</p><pre><code>RUN {
+  SET NEWNAME FOR DATAFILE 7 TO '/u04/oradata/NPBANK/users01.dbf';
+  RESTORE DATAFILE 7;
+  SWITCH DATAFILE 7;
+  RECOVER DATAFILE 7;
+}</code></pre>
+<h2 id="block">A few blocks are corrupt</h2>
+<p><code>ORA-01578</code> names the file and block. Repair only those, with the file still online:</p><pre><code>VALIDATE DATABASE;
+RECOVER CORRUPTION LIST;
+-- or one block
+RECOVER DATAFILE 7 BLOCK 1842;</code></pre><p>Then look for the cause. Corruption usually comes from storage, and it tends to come back.</p>
+<h2 id="control">Control file or spfile is lost</h2>
+<p>If one multiplexed control file survives, shut down, copy it over the lost one and start. If all are gone:</p><pre><code>rman target /
+SET DBID 1234567890;
+STARTUP FORCE NOMOUNT;
+RESTORE SPFILE FROM AUTOBACKUP;
+STARTUP FORCE NOMOUNT;
+RESTORE CONTROLFILE FROM AUTOBACKUP;
+ALTER DATABASE MOUNT;
+RECOVER DATABASE;
+ALTER DATABASE OPEN RESETLOGS;</code></pre><p>Skip the spfile lines if you still have it. If the autobackup is not in the default place, name the piece: <code>RESTORE CONTROLFILE FROM '/backup/c-1234567890-...';</code>. Keep every DBID in your runbook, because you cannot query it when the database is gone.</p>
+<h2 id="server">The whole server is lost</h2>
+<ol><li>Install the same Oracle version and patch level on the new host.</li><li>Bring back the password file, wallet and network files.</li><li>Restore the spfile and control file as above.</li><li>If the backups are in a new path, run <code>CATALOG START WITH '/backup/npbank/';</code>.</li><li>Run <code>RESTORE DATABASE;</code> then <code>RECOVER DATABASE;</code>.</li><li>Open with <code>RESETLOGS</code> and take a new full backup.</li></ol><p>Recovery will usually end by asking for a log that does not exist. That is the end of the redo you have, and opening with <code>RESETLOGS</code> is then expected.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-data-repair-concepts.html?embed=1" rel="noopener">RMAN data repair concepts</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovering-tables-partitions.html" rel="noopener">Recovering tables and partitions</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-recovery-advanced.html" rel="noopener">RMAN advanced recovery</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rman/point-in-time/">Next: Undo a human mistake</a><a href="/oracle/rman/backup-strategy/">Back: Plan a backup strategy</a><a href="/oracle/rman/">All RMAN backup and recovery lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

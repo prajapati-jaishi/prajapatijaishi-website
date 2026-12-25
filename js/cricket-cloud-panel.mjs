@@ -113,5 +113,6 @@ button('disconnect').onclick=clear;
 select.onchange=controls;
 window.addEventListener('pj-cloud-exit',clear);
 window.addEventListener('pagehide',clear);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+// Another tab signed out. Only looking at another tab keeps the match open.
+window.addEventListener('storage',e=>{if(e.key==='pj-signed-in' && !e.newValue)clear();});
 controls();

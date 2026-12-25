@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor Oracle ASM space and use asmcmd</title>
+<meta name="description" content="Daily Oracle ASM checks: what USABLE_FILE_MB really means, finding what fills a disk group, asmcmd commands, and moving files between groups.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/asm/daily-care/">
+<meta property="og:title" content="Monitor Oracle ASM space and use asmcmd">
+<meta property="og:description" content="Daily Oracle ASM checks: what USABLE_FILE_MB really means, finding what fills a disk group, asmcmd commands, and moving files between groups.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/asm/daily-care/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Monitor Oracle ASM space and use asmcmd", "description": "Daily Oracle ASM checks: what USABLE_FILE_MB really means, finding what fills a disk group, asmcmd commands, and moving files between groups.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/asm/daily-care/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/asm/">ASM</a></p>
+  <h1>Monitor Oracle ASM space and use asmcmd</h1>
+  <p>Free space in ASM is not always space you can use.</p>
+  <p class="meta">Lesson 3 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#space">Read free space correctly</a></li><li><a href="#balance">Is the group balanced?</a></li><li><a href="#asmcmd">asmcmd for everyday work</a></li><li><a href="#move">Move a data file to another group</a></li><li><a href="#alerts">What to alert on</a></li></ol></nav>
+<h2 id="space">Read free space correctly</h2>
+<pre><code>SELECT name, type, total_mb, free_mb,
+       required_mirror_free_mb, usable_file_mb,
+       ROUND(100 * (1 - free_mb/total_mb), 1) AS pct_used
+FROM   v$asm_diskgroup ORDER BY name;</code></pre><ul><li><code>FREE_MB</code> is raw space, before mirroring.</li><li><code>REQUIRED_MIRROR_FREE_MB</code> is the room needed to rebuild full mirroring after the worst failure the group can survive.</li><li><code>USABLE_FILE_MB</code> is what is safely left for new files. For normal redundancy it is free minus required, divided by two.</li></ul><div class="note warn">A negative <code>USABLE_FILE_MB</code> does not stop the database. It means that after a disk failure there may not be room to restore mirroring. Add space soon.</div>
+<h2 id="balance">Is the group balanced?</h2>
+<pre><code>SELECT g.name AS disk_group, d.name AS disk, d.failgroup, d.total_mb,
+       ROUND(100 * (1 - d.free_mb/d.total_mb), 1) AS pct_used
+FROM   v$asm_disk d JOIN v$asm_diskgroup g ON g.group_number = d.group_number
+ORDER  BY g.name, pct_used DESC;</code></pre><p>The percentages should be within a few points of each other. If not, run a manual rebalance. One full disk gives <code>ORA-15041</code> even when the group has free space.</p>
+<h2 id="asmcmd">asmcmd for everyday work</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Command</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Use</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>lsdg</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Disk groups and space</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>lsdsk -k -G DATA</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Disks with size and failure group</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>du +DATA/NPBANK</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Space used by one database</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>find +DATA "*.dbf"</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Find files</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>cp +DATA/x.dbf /tmp/x.dbf</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Copy between ASM and a file system</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>lsct</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Which databases are connected</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>lsop</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Running rebalances</td></tr></table></div><div class="note warn"><code>rm</code> in asmcmd has no recycle bin. ASM refuses to delete a file that is open, but a file belonging to a stopped database is not protected.</div>
+<h2 id="move">Move a data file to another group</h2>
+<p>Since 12c this works while the file is in use:</p><pre><code>ALTER DATABASE MOVE DATAFILE '+DATA/NPBANK/DATAFILE/users.259.1187654321' TO '+DATA2';</code></pre><p>It needs room for a second copy while it runs. Online move is an Enterprise Edition feature. A temp file cannot be moved this way: add a new one and drop the old.</p>
+<h2 id="alerts">What to alert on</h2>
+<ul><li><code>USABLE_FILE_MB</code> below a week of growth.</li><li>Any disk that is not <code>ONLINE</code>, or any group not <code>MOUNTED</code>.</li><li><code>READ_ERRS</code> or <code>WRITE_ERRS</code> above zero in <code>V$ASM_DISK_STAT</code>.</li><li>The ASM alert log, which is separate from the database one.</li></ul>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/capacity-diskgroups.html" rel="noopener">Managing capacity in disk groups</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/ostmg/admin-asm-diskgroups.html" rel="noopener">Administering disk groups</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/asm/disk-failure/">Next: Handle a failed disk</a><a href="/oracle/asm/disk-groups/">Back: Create groups, add disks</a><a href="/oracle/asm/">All ASM lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

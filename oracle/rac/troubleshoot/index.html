@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshoot Oracle RAC: gc waits, evictions and startup</title>
+<meta name="description" content="Find the cause of Oracle RAC problems: gc wait events, hot blocks, node evictions and a cluster that will not start, and which log to read first.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/rac/troubleshoot/">
+<meta property="og:title" content="Troubleshoot Oracle RAC: gc waits, evictions and startup">
+<meta property="og:description" content="Find the cause of Oracle RAC problems: gc wait events, hot blocks, node evictions and a cluster that will not start, and which log to read first.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/rac/troubleshoot/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Troubleshoot Oracle RAC: gc waits, evictions and startup", "description": "Find the cause of Oracle RAC problems: gc wait events, hot blocks, node evictions and a cluster that will not start, and which log to read first.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/rac/troubleshoot/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/rac/">RAC</a></p>
+  <h1>Troubleshoot Oracle RAC: gc waits, evictions and startup</h1>
+  <p>Decide first: is it the cluster, or is it an ordinary database problem seen on two nodes?</p>
+  <p class="meta">Lesson 4 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#split">Narrow it down</a></li><li><a href="#gc">High gc waits</a></li><li><a href="#hot">Hot blocks</a></li><li><a href="#evict">A node was evicted</a></li><li><a href="#start">The cluster will not start</a></li></ol></nav>
+<h2 id="split">Narrow it down</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">What you see</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Start with</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Slow on every node</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Ordinary tuning. See the <a href="/oracle/performance/">performance course</a>.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Slow, with high <code>gc</code> waits</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Interconnect or hot blocks, below</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A node restarted by itself</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Eviction, below</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Cluster will not start</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Startup order, below</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Users can reach only one node</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Listener, SCAN and VIP: <code>srvctl status</code> and <code>lsnrctl status</code></td></tr></table></div><p>A simple test: run the same work on one instance only. If the problem disappears, RAC is part of it.</p>
+<h2 id="gc">High gc waits</h2>
+<pre><code>SELECT inst_id, event, total_waits,
+       ROUND(time_waited_micro/1000/NULLIF(total_waits,0), 2) AS avg_ms
+FROM   gv$system_event
+WHERE  event LIKE 'gc%' AND total_waits &gt; 1000
+ORDER  BY time_waited_micro DESC FETCH FIRST 15 ROWS ONLY;</code></pre><ul><li><b><code>gc buffer busy</code></b>: many sessions want the same block. It is a design matter.</li><li><b><code>gc cr block lost</code></b> or <b><code>gc current block lost</code></b>: packets are being dropped. It is a network matter, and any steady number is bad.</li><li><b>Many fast <code>gc</code> waits</b>: the SQL reads too many blocks. Tune it.</li></ul><pre><code>SELECT inst_id, name, ip_address, is_public FROM gv$cluster_interconnects;</code></pre><p>Confirm that private addresses are listed. Traffic going over the public network by mistake is a real and common cause.</p>
+<h2 id="hot">Hot blocks</h2>
+<pre><code>SELECT owner, object_name, object_type, SUM(value) AS gc_busy
+FROM   gv$segment_statistics
+WHERE  statistic_name = 'gc buffer busy' AND value &gt; 0
+GROUP  BY owner, object_name, object_type
+ORDER  BY gc_busy DESC FETCH FIRST 10 ROWS ONLY;</code></pre><p>The usual suspect is an index on a sequence number, where every node inserts at the same edge. Three common cures:</p><ul><li>Give the sequence a large cache and <code>NOORDER</code>, for example <code>CACHE 1000</code>.</li><li>Hash partition the index, if you are licensed for partitioning.</li><li>Run that workload on one instance through its own service.</li></ul>
+<h2 id="evict">A node was evicted</h2>
+<p>Read the logs on the node that <b>stayed up</b> as well as the one that left.</p><pre><code># Clusterware alert log
+$ORACLE_BASE/diag/crs/&lt;host&gt;/crs/trace/alert.log
+# Cluster synchronisation, in the same directory
+ocssd.trc
+# operating system
+/var/log/messages</code></pre><div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Clue</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Points to</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Missed network heartbeats</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Interconnect, switch, or a host too busy to answer</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Missed disk heartbeats, voting file messages</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Storage path</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A gap in every log</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">The host froze: memory, CPU or hypervisor</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A time jump</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Clock synchronisation</td></tr></table></div><div class="note warn">Do not raise the timeout to stop evictions. It hides the fault and makes a real failure last longer. Fix the network, the storage or the overloaded host.</div>
+<h2 id="start">The cluster will not start</h2>
+<ol><li><code>crsctl check crs</code> shows which layer is down.</li><li><code>crsctl stat res -t -init</code> lists the lower layer services.</li><li>Can the node see the voting disks, with the right ownership?</li><li>Can it reach the other node on the private network?</li><li>Is the disk holding the Grid home full?</li><li>Do the clocks agree?</li></ol><p>The Clusterware alert log usually names the failing part in its last few lines. Start there before opening any trace file.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/ensuring-application-continuity.html" rel="noopener">Ensuring application continuity</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/server-control-utility-reference.html" rel="noopener">SRVCTL reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cwadd/oracle-clusterware-control-crsctl-utility-reference.html" rel="noopener">CRSCTL reference</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/rac/services-failover/">Back: Services and failover</a><a href="/oracle/rac/">All RAC lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

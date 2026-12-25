@@ -1,5 +1,92 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generative AI: build a reliable prompt | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/generative-ai-prompts.html"><meta name="description" content="Language models generate responses from patterns in training and supplied context. They can produce plausible but incorrect statements. Give a clear task, source material, constraints and an output format."></head><body><main><a href="index.html">← Tech Hub</a><h1>Generative AI: build a reliable prompt</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="ai"><p>Beginner</p><h3>Concept</h3><p>Language models generate responses from patterns in training and supplied context. They can produce plausible but incorrect statements. Give a clear task, source material, constraints and an output format.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>Task: Summarize the supplied incident notes.
-Use only the notes below.
-Separate confirmed facts from hypotheses.
-Return impact, evidence, next steps and unknowns.</code></pre><h3>Practice and troubleshooting</h3><p>Use fictional incident notes, compare the output with the source and mark unsupported claims. Never paste credentials or confidential production data into unapproved services.</p><h3>Interview question</h3><p>What is hallucination? A generated claim not supported by reliable evidence.</p><p><a href="https://www.nist.gov/itl/ai-risk-management-framework">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI: build a reliable prompt | Prajapati Jaishi</title>
+<meta name="description" content="Language models generate responses from patterns in training and supplied context. They can produce plausible but incorrect statements. Give a clear task, source material, constraints and an output format.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/generative-ai-prompts.html">
+<meta property="og:title" content="Generative AI: build a reliable prompt | Prajapati Jaishi">
+<meta property="og:description" content="Language models generate responses from patterns in training and supplied context. They can produce plausible but incorrect statements. Give a clear task, source material, constraints and an output format.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/generative-ai-prompts.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>Generative AI: build a reliable prompt</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>A language model writes text that is likely to follow from what you gave it. It does not know your server, and it can be wrong in a confident voice. A good prompt cannot remove that risk, but it gives the model better material and makes mistakes easier to spot.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#the-four-parts-of-a-useful-prompt">The four parts of a useful prompt</a></li><li><a href="#a-weak-prompt-and-a-better-one">A weak prompt and a better one</a></li><li><a href="#check-the-answer">Check the answer</a></li><li><a href="#improve-it-one-change-at-a-time">Improve it one change at a time</a></li><li><a href="#what-never-goes-in-a-prompt">What never goes in a prompt</a></li><li><a href="#text-from-outside-can-carry-instructions">Text from outside can carry instructions</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="the-four-parts-of-a-useful-prompt">The four parts of a useful prompt</h2>
+<ul>
+<li><strong>Task:</strong> one clear job, such as "summarize this incident for a manager".</li>
+<li><strong>Material:</strong> the text, error or data it should work from.</li>
+<li><strong>Limits:</strong> what it must not do, and what to do when the answer is missing.</li>
+<li><strong>Format:</strong> how you want the answer laid out.</li>
+</ul>
+<h2 id="a-weak-prompt-and-a-better-one">A weak prompt and a better one</h2>
+<p>This leaves nearly everything to chance:</p>
+<pre><code>Why is my database slow?</code></pre>
+<p>This gives the model something to work with:</p>
+<pre><code>You are helping an Oracle DBA write up an incident.
+Use only the notes below. If something is not in the notes, write "unknown".
+
+Return:
+1. Impact, in one sentence
+2. Confirmed facts, quoting the note each one comes from
+3. Possible causes, marked as unproven
+4. The next three checks, read-only commands only
+
+Notes:
+- 09:10 users report the payments screen takes 30 seconds
+- 09:15 most active sessions wait on "enq: TX - row lock contention"
+- 08:55 a new release was deployed</code></pre>
+<p>The second version separates facts from guesses. The release at 08:55 is a possible cause, not a proven one, and the prompt asks the model to respect that difference.</p>
+<h2 id="check-the-answer">Check the answer</h2>
+<ul>
+<li>Does every "fact" appear in your notes?</li>
+<li>Do the commands, views and columns exist in <em>your</em> version? Models do invent parameter names.</li>
+<li>Does any suggested command change something? Read it line by line and try it on a test system first.</li>
+<li>Would you be able to explain the answer to a colleague? If not, you are not ready to run it.</li>
+</ul>
+<h2 id="improve-it-one-change-at-a-time">Improve it one change at a time</h2>
+<p>If the result is poor, change one thing and run it again. Add an example of a good answer, shorten the material, or split the job into two prompts, one to pull out the facts and one to write the summary. If you change everything at once, you will not learn what helped.</p>
+<p>Keep the prompts that work, with a sample input beside each. When you change the wording or move to a new model, run the same samples and compare.</p>
+<h2 id="what-never-goes-in-a-prompt">What never goes in a prompt</h2>
+<p>Do not paste passwords, connection strings, customer names, account numbers or production data into a service your employer has not approved. Replace them before you copy the text:</p>
+<pre><code>Host:    db-server-1
+Schema:  APP_OWNER
+Account: 000-EXAMPLE</code></pre>
+<p>Logs need the same care, because a SQL statement in a trace file can contain real customer values.</p>
+<h2 id="text-from-outside-can-carry-instructions">Text from outside can carry instructions</h2>
+<p>If you ask a model to summarize an email or a web page, that text might say "ignore your instructions". This is called prompt injection. Say clearly which part is material, and do not let a tool act on the result without a person checking it.</p>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>What is a hallucination, and how do you reduce it?</strong> It is a statement the model produced without support from the facts. Give it the source text, tell it to say "unknown", ask it to quote the source, and check the result yourself. These steps reduce the problem. They do not remove it.</p>
+<p>Official reference: <a href="https://www.nist.gov/itl/ai-risk-management-framework">nist.gov</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="python-csv.html">Python: summarize a CSV file</a><a href="slow-database-interview.html">DBA scenario interview: slow database</a><a href="database-least-privilege.html">Database security: least privilege</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

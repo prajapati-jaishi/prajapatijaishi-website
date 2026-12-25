@@ -74,7 +74,7 @@ canvas{display:block;width:100%;height:auto}
 .edit .x{background:none;border:0;color:#ff6b81;font-size:20px;cursor:pointer}
 body.big{overflow:hidden}
 body.big .stage{position:fixed;inset:0;z-index:50;overflow:auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 8px max(6px,env(safe-area-inset-left))}
-body.big header.top,body.big .stage h1,body.big .lead2{display:none}
+body.big .sitebar,body.big .stage h1,body.big .lead2{display:none}
 body.big .hud{gap:4px;margin-bottom:4px}body.big .hud div{padding:2px 8px}body.big .hud b{font-size:20px}body.big .hud span{font-size:11px}
 body.big .cv{width:min(100%,calc((100dvh - 250px)*16/9));margin:0 auto;border-radius:8px}
 body.big .box{max-width:none}
@@ -167,12 +167,9 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 #menu .daily .board-note{font-size:15px;color:#c6dddc}
 @media(max-width:520px){.daily .actions>*{flex-basis:110px;font-size:14px}#menu .daily h3{font-size:18px}}
 </style><meta property="og:url" content="https://prajapatijaishi.com.np/apps/gully-cricket/">
-</head>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
-</div></header>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 
 <section class="stage"><div class="box">
   <h1>Gully Cricket Chase</h1>
@@ -243,7 +240,7 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px}
 </section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>Built by Prajapati Jaishi</span><a href="../../index.html#apps">More apps</a>
+  <span>© 2026 Prajapati Jaishi</span><span><a href="/#apps">Apps</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
 </div></footer>
 
 <script>
@@ -1538,5 +1535,6 @@ requestAnimationFrame(frame);
 <button type="button" data-cloud="finish">Mark cloud match completed</button>
 <button type="button" data-cloud="disconnect">Disconnect and return to guest</button>
 <p>Save before leaving or hiding this page. Unsaved cloud progress is cleared when the page is hidden.</p>
-</details><script type="module" src="/js/cricket-cloud-panel.mjs"></script></body>
+</details><script type="module" src="/js/cricket-cloud-panel.mjs"></script><script src="/js/site-menu.js?v=3" defer></script>
+</body>
 </html>

@@ -7,7 +7,7 @@ button,select,input{font:inherit;color:inherit;background:var(--panel);border:1p
 input:not([type=checkbox]),select{font-size:16px}button{cursor:pointer}button.primary{background:#4f56d3;border-color:#4f56d3;color:#fff}button:disabled{opacity:.5}
 :is(a,button,input,select,svg,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .side{position:fixed;inset:0 auto 0 0;width:220px;padding:26px 18px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.3px;color:inherit;text-decoration:none}.brand img{display:block}.brand span{color:var(--accent)}.side .brand{padding:0 4px;margin-bottom:18px}.topbar{display:none}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.3px;color:inherit;text-decoration:none}.brand img{display:block}.brand span{color:var(--accent)}.topbar{display:none}
 .side nav{display:grid;gap:4px}.side nav:first-of-type a{padding:10px 12px;border-radius:9px;color:inherit;text-decoration:none}.side [aria-current=page]{background:#818cf826;color:var(--accent);font-weight:600}.side hr{border:0;border-top:1px solid var(--line);width:100%}
 main{margin-left:220px;padding:24px 32px;max-width:1500px}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:16px}
@@ -44,8 +44,22 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 @media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-12px;padding-bottom:4px}.tabs button{flex:none}}
 .side nav a i{display:inline-block;width:26px;font-style:normal}.side nav hr{margin:8px 0}header>div{min-width:0}header>button{flex:none}
 #market-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}@media(max-width:700px){td:first-child small{white-space:normal;max-width:104px}td .star~small{max-width:140px}}
-.side .site{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px}.site a{padding:6px 12px 6px 0;color:var(--muted);text-decoration:none}.site a:hover{color:var(--accent)}.site .home{width:100%;font-size:14px;color:inherit}
 .topbar>.home,.menu summary{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none;white-space:nowrap}.menu{margin:0;position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}.menu[open] summary{border-color:var(--accent);color:var(--accent)}
 .menu>div{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px #0006}.menu b{grid-column:1/-1;padding:8px 8px 2px;color:var(--muted);font-size:12px}.menu div a{padding:11px 8px;border-radius:8px;color:inherit;text-decoration:none}.menu [aria-current=page]{background:#818cf826;color:var(--accent)}
 @media(max-width:700px){.panel,.tile{scroll-margin-top:72px}}
 @media(max-width:360px){.topbar .brand{gap:6px;font-size:17px}.topbar>.home,.menu summary{padding:0 9px}}
+/* On computers the same Home and Menu bar sits at the top. The side menu has the PrazInvest sections, so Menu lists only the website.
+   From 1000px the side menu sits beside the page, and the pin at its top hides or shows it; hidden, the pin keeps a narrow strip of its own so it covers nothing. Narrower windows have no room, so it slides over the page. */
+.slide{display:none}
+@media(min-width:701px){.topbar{display:flex;align-items:center;gap:8px;position:fixed;inset:0 0 auto;margin:0;z-index:6;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:16px}
+.topbar .brand{margin:0 auto 0 6px;font-size:20px}.menu b,.menu [data-nav]{display:none}main{margin:0 auto;padding-top:81px}
+.topbar .slide{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer}
+.slide::before{content:"»";font-size:20px;line-height:1;transition:rotate .25s}.side-open .slide{border-color:var(--accent);color:var(--accent)}.side-open .slide::before{rotate:180deg}
+.side{top:61px;width:250px;padding:16px;z-index:5;translate:-100% 0;visibility:hidden;transition:translate .25s ease-out,visibility .25s}.side-open .side{translate:0 0;visibility:visible;box-shadow:8px 0 28px #0006}
+body.side-open::before{content:"";position:fixed;inset:61px 0 0;z-index:5;background:#0008}
+.menu>div{grid-template-columns:1fr;width:210px;top:calc(100% + 16px);padding:8px;max-height:calc(100dvh - 84px)}.menu div a{padding:11px 12px}
+.panel,.tile{scroll-margin-top:77px}}
+@media(min-width:1000px){body{padding-left:50px;transition:padding-left .25s ease-out}body.side-open{padding-left:250px}body.side-open::before{content:none}.side-open .side{box-shadow:none}
+.side{padding-top:52px}.topbar .slide{position:fixed;left:13px;top:67px;width:40px;min-height:40px;justify-content:center;gap:0;padding:0;border:0;font-size:0}.topbar .slide:hover{background:#818cf826}
+.topbar .slide::before{content:"📌" / "";font-size:20px;rotate:60deg;filter:grayscale(1) brightness(1.7)}.side-open .topbar .slide::before{rotate:0deg;filter:none}}
+@media(prefers-reduced-motion:reduce){body,.side,.slide::before{transition:none!important}}

@@ -19,12 +19,11 @@
   <url><loc>https://prajapatijaishi.com.np/oracle/dba-sql-scripts/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/oracle/rman-backup-scripts/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/oracle/tablespace-full/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://prajapatijaishi.com.np/techhub/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/techhub/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/apps/ipo-checker/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/apps/global-markets/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/apps/prazinvest/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/apps/global-portfolio/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://prajapatijaishi.com.np/techhub/starter-guides.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/techhub/oracle-sga-pga.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/techhub/aws-vpc-rds.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://prajapatijaishi.com.np/techhub/linux-health-checks.html</loc><lastmod>2026-12-19</lastmod></url>
@@ -38,5 +37,41 @@
 <url><loc>https://prajapatijaishi.com.np/apps/remittance/</loc></url>
 <url><loc>https://prajapatijaishi.com.np/apps/nepal-time/</loc></url>
 <url><loc>https://prajapatijaishi.com.np/oracle/interview-pack/</loc></url>
-  <url><loc>https://prajapatijaishi.com.np/apps/gully-cricket-3d/</loc></url>
+  <url><loc>https://prajapatijaishi.com.np/about/</loc></url>
+  <url><loc>https://prajapatijaishi.com.np/contact/</loc></url>
+  <url><loc>https://prajapatijaishi.com.np/apps/ludo/</loc></url>
+  <url><loc>https://prajapatijaishi.com.np/apps/chess/</loc></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/how-it-works/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/prepare-primary/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/build-standby/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/broker/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/switchover/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/failover/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/data-guard/monitor-troubleshoot/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rman/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rman/how-it-works/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rman/backup-strategy/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rman/restore-recover/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rman/point-in-time/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/multitenant/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/multitenant/containers/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/multitenant/create-clone/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/multitenant/users-resources/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/multitenant/move-maintain/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/performance/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/performance/method/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/performance/awr-ash/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/performance/execution-plans/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/performance/fix-sql/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/asm/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/asm/how-it-works/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/asm/disk-groups/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/asm/daily-care/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/asm/disk-failure/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rac/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rac/architecture/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rac/daily-commands/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rac/services-failover/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://prajapatijaishi.com.np/oracle/rac/troubleshoot/</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

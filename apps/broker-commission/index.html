@@ -17,14 +17,10 @@
 <link rel="stylesheet" href="../../css/site.css">
 <link rel="stylesheet" href="../../css/tool.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "NEPSE broker commission calculator", "description": "NEPSE broker commission calculator for 2026: see which commission slab your trade falls in, plus SEBON fee, DP charge and the full cost of a buy-and-sell round trip.", "url": "https://prajapatijaishi.com.np/apps/broker-commission/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NPR"}, "author": {"@type": "Person", "name": "Prajapati Jaishi"}}</script>
-</head>
+<link rel="stylesheet" href="/css/app-page.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../../index.html#apps">Apps</a><a href="../../oracle/index.html">Oracle guides</a></nav>
-</div></header>
-<section class="band head"><div class="wrap" style="max-width:1040px">
-  <p class="crumbs"><a href="../../index.html">Home</a> › <a href="../../index.html#apps">Apps</a> › Broker commission</p>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<section class="band head"><div class="wrap">
   <h1>NEPSE broker commission calculator</h1>
   <p>Find your commission slab and every fee on a trade, then see what a full buy-and-sell round trip costs.</p>
 </div></section>
@@ -50,15 +46,35 @@
 </div></div></div>
 <aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
 <section class="notes">
-  <h2>How NEPSE commission is charged</h2>
-  <p>Commission is a percentage of the trade value (units × price), on a slab basis: the whole trade uses the rate of the slab it falls in. It is charged on both buying and selling, along with the SEBON regulatory fee of 0.015% and a DP charge of Rs 25 per company per day.</p>
-  <p>A trade just above a slab limit can cost less in total than one just below it, because the lower rate applies to the whole amount. Rates follow the published schedule as of December 2026; your broker's contract note is the final word.</p>
+  <h2 id="how-nepse-commission-is-charged">How NEPSE commission is charged</h2>
+<p>Commission is a percentage of the trade value, which is units multiplied by price. The whole trade uses the rate of the slab it falls in. You pay it when you buy and again when you sell, together with the 0.015% SEBON fee and the DP charge.</p>
+<h2 id="example-200-units-at-rs-1-250">Example: 200 units at Rs 1,250</h2>
+<p>The trade is worth Rs 2,50,000, so it falls in the 0.33% slab.</p>
+<div class="eg"><table><tbody><tr><td>Broker commission</td><td>Rs 825.00</td></tr><tr><td>SEBON fee</td><td>Rs 37.50</td></tr><tr><td>DP charge</td><td>Rs 25.00</td></tr><tr><td>Charges on one side</td><td>Rs 887.50</td></tr><tr><td>Buying and selling at the same price</td><td>Rs 1,775.00</td></tr></tbody></table></div>
+<p>That is 0.71% of the trade. The price must rise from Rs 1,250 to about Rs 1,259 before you make anything, and that is before tax.</p>
+<h2 id="what-happens-at-a-slab-limit">What happens at a slab limit</h2>
+<p>Because one rate covers the whole amount, a slightly larger trade can pay less commission:</p>
+<div class="eg"><table><thead><tr><th>Trade value</th><th>Rate</th><th>Commission</th></tr></thead><tbody><tr><td>Rs 50,000</td><td>0.36%</td><td>Rs 180.00</td></tr><tr><td>Rs 50,100</td><td>0.33%</td><td>Rs 165.33</td></tr></tbody></table></div>
+<p>The saving is Rs 14.67, so it is not a reason to buy shares you did not want. It is useful to know when your order is already close to a limit.</p>
+<h2 id="small-trades-pay-the-most">Small trades pay the most</h2>
+<p>The minimum commission is Rs 10, and the DP charge is the same for every size of trade. Compare the cost of buying and then selling:</p>
+<div class="eg"><table><thead><tr><th>Trade value</th><th>Both sides</th><th>Share of the trade</th></tr></thead><tbody><tr><td>Rs 2,000</td><td>Rs 70.60</td><td>3.53%</td></tr><tr><td>Rs 3,000</td><td>Rs 72.50</td><td>2.42%</td></tr><tr><td>Rs 50,000</td><td>Rs 425.00</td><td>0.85%</td></tr><tr><td>Rs 2,50,000</td><td>Rs 1,775.00</td><td>0.71%</td></tr></tbody></table></div>
+<p>On a Rs 2,000 trade, the price has to rise by more than 3.5% before you are back to zero.</p>
+<h2 id="common-questions">Common questions</h2>
+<h3>Is the commission the same with every broker?</h3>
+<p>This calculator uses the published schedule. Your broker's contract note shows what you were charged, so compare the two if the numbers differ.</p>
+<h3>Is the DP charge taken once or for every order?</h3>
+<p>It is commonly Rs 25 for each company on each trading day. Several orders for the same company on one day normally share one charge.</p>
+<h3>What if my order is filled in parts?</h3>
+<p>The parts can have different prices, and an order that fills over two days can have two DP charges. Enter each day's trade separately for a closer estimate.</p>
+<h3>Are these charges part of my cost for tax?</h3>
+<p>Yes. Charges when you buy are included in your WACC, and charges when you sell reduce the gain.</p>
+  <p>Estimates only, not investment advice. Rates checked in December 2026. Your broker's contract note is the final word.</p>
   <h2>More share-market tools</h2>
   <div class="more"><a href="../nepse-calculator/index.html">NEPSE buy/sell calculator</a><a href="../ipo-calculator/index.html">IPO calculator</a><a href="../capital-gains/index.html">Capital gains tax</a><a href="../sip-calculator/index.html">SIP calculator</a></div>
 </section>
-<footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>© 2026 Prajapati Jaishi</span>
-  <span><a href="../../index.html#apps">Apps</a> · <a href="../../oracle/index.html">Oracle guides</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+<footer class="band"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span><span><a href="/#apps">Apps</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
 </div></footer>
 <script src="../shared/nepse-fees.js"></script>
 <script>
@@ -87,5 +103,6 @@ $('f').addEventListener('input',render);$('f').addEventListener('submit',e=>e.pr
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
 </body>
 </html>

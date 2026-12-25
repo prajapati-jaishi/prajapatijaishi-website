@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS broadcasts (id TEXT PRIMARY KEY, body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 1000), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS broadcasts_time ON broadcasts(created_at);

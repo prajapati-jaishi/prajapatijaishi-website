@@ -16,18 +16,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/article.css">
-</head>
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../index.html#apps">Apps</a><a href="../oracle/index.html">Oracle guides</a></nav>
-</div></header>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
 <section class="band head"><div class="wrap" style="max-width:1040px">
   <p class="crumbs"><a href="../index.html">Home</a> › Oracle guides</p>
   <h1>Oracle DBA guides</h1>
   <p>Practical troubleshooting, scripts and interview prep from a decade of running core banking databases. Free to read and copy.</p>
 </div></section>
 <article class="post" style="max-width:1040px">
+<h2 id="courses">Courses</h2>
+<div class="cards"><a href="data-guard/index.html"><span class="tag">Course</span><h3>Oracle Data Guard, step by step</h3><p>Seven lessons: build a standby with RMAN, set up the broker, switch over, fail over and fix lag.</p></a><a href="rman/index.html"><span class="tag">Course</span><h3>Oracle RMAN backup and recovery, step by step</h3><p>Four lessons: how backups work, planning a strategy, restoring after a failure, and undoing a human mistake.</p></a><a href="multitenant/index.html"><span class="tag">Course</span><h3>Oracle Multitenant, step by step</h3><p>Four lessons: containers explained, cloning PDBs, users and resource limits, and moving, backing up and patching.</p></a><a href="performance/index.html"><span class="tag">Course</span><h3>Oracle performance tuning, step by step</h3><p>Four lessons: a method that works, reading AWR and ASH, real execution plans, and fixing SQL safely.</p></a><a href="asm/index.html"><span class="tag">Course</span><h3>Oracle ASM, step by step</h3><p>Four lessons: how ASM works, creating disk groups, watching space, and handling a failed disk.</p></a><a href="rac/index.html"><span class="tag">Course</span><h3>Oracle RAC, step by step</h3><p>Four lessons: architecture, daily commands, services and failover, and troubleshooting.</p></a></div>
+<h2 id="guides">Guides and scripts</h2>
 <div class="cards"><a href="tablespace-full/index.html"><span class="tag">Guide</span><h3>Fix ORA-01653: tablespace full</h3><p>Find which tablespace is full, decide between resizing, autoextend or a new datafile, and stop it happening again.</p></a><a href="blocking-sessions/index.html"><span class="tag">Guide</span><h3>Find and clear blocking sessions</h3><p>Trace a lock chain to the root blocker, see the locked row and object, and end the session safely.</p></a><a href="rman-backup-scripts/index.html"><span class="tag">Guide</span><h3>RMAN backup scripts that work</h3><p>A sensible RMAN configuration, weekly level 0 and daily level 1 scripts with cron, and how to prove backups restore.</p></a><a href="dba-sql-scripts/index.html"><span class="tag">Scripts</span><h3>14 everyday DBA SQL scripts</h3><p>Copy-ready queries for space, top SQL, waits, temp, FRA, archive volume, Data Guard lag and more.</p></a><a href="dba-interview-questions/index.html"><span class="tag">Interview</span><h3>Oracle DBA interview questions</h3><p>25 questions that come up in DBA interviews, with short, accurate answers.</p></a></div>
 <aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
 <h2>Free places to keep learning</h2>
@@ -40,11 +42,12 @@
 </article>
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© 2026 Prajapati Jaishi</span>
-  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
 </div></footer>
 <script src="../js/ads.js" defer></script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
 </body>
 </html>

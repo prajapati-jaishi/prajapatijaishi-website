@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Data Guard switchover, step by step</title>
+<meta name="description" content="Plan and run an Oracle Data Guard switchover with DGMGRL: pre-checks, the command, application connections, switching back, and snapshot standby tests.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/data-guard/switchover/">
+<meta property="og:title" content="Oracle Data Guard switchover, step by step">
+<meta property="og:description" content="Plan and run an Oracle Data Guard switchover with DGMGRL: pre-checks, the command, application connections, switching back, and snapshot standby tests.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/data-guard/switchover/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Oracle Data Guard switchover, step by step", "description": "Plan and run an Oracle Data Guard switchover with DGMGRL: pre-checks, the command, application connections, switching back, and snapshot standby tests.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/data-guard/switchover/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle guides</a> › <a href="/oracle/data-guard/">Data Guard</a></p>
+  <h1>Oracle Data Guard switchover, step by step</h1>
+  <p>A switchover is a planned swap with no data loss. Practise it until it is boring.</p>
+  <p class="meta">Lesson 5 of 7 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#when">When to use it</a></li><li><a href="#before">Pre-checks</a></li><li><a href="#run">Run it</a></li><li><a href="#apps">Point the application at the right side</a></li><li><a href="#back">Switch back</a></li><li><a href="#snapshot">Test on real data with a snapshot standby</a></li></ol></nav>
+<h2 id="when">When to use it</h2>
+<p>Use it for planned work: host patching, a data centre move, or a disaster recovery drill. Both databases must be healthy. If the primary is already lost, you need a <a href="../failover/">failover</a>.</p>
+<h2 id="before">Pre-checks</h2>
+<pre><code>SHOW CONFIGURATION;
+VALIDATE DATABASE npb_ktm;
+VALIDATE DATABASE npb_pkr;</code></pre><p>Go ahead only when the configuration says <code>SUCCESS</code> and the standby is ready for switchover. Then look at what is running on the primary:</p><pre><code>-- Large open transactions make the switchover wait
+SELECT s.sid, s.serial#, s.username, t.start_time, t.used_ublk
+FROM   v$transaction t JOIN v$session s ON s.taddr = t.addr
+ORDER  BY t.used_ublk DESC;
+
+-- Jobs in flight
+SELECT owner, job_name, elapsed_time FROM dba_scheduler_running_jobs;</code></pre><ul><li>Pause batch jobs and backups.</li><li>Confirm temp files exist on the standby.</li><li>Tell the application team the window, and agree who decides to go or stop.</li></ul>
+<h2 id="run">Run it</h2>
+<p>Connect with a password, not with <code>/</code>. The broker has to log in to both databases remotely to restart one of them.</p><pre><code>dgmgrl sys@NPB_KTM
+
+SWITCHOVER TO npb_pkr;</code></pre><p>The broker finishes sending redo, swaps the roles, opens Pokhara as primary, and restarts Kathmandu as the standby. Then check:</p><pre><code>SHOW CONFIGURATION;</code></pre><pre><code>SELECT db_unique_name, database_role, open_mode FROM v$database;</code></pre><div class="note">If it stops with <code>ORA-12514</code> after the roles have changed, the broker could not reach the old primary to restart it. Start that instance yourself with <code>STARTUP MOUNT</code>, then fix its static listener entry.</div>
+<h2 id="apps">Point the application at the right side</h2>
+<p>Users should not have to edit a connection string. Create a service that runs only on whichever database is primary, and list both hosts:</p><pre><code>NPBANK_APP =
+  (DESCRIPTION =
+    (CONNECT_TIMEOUT = 10)(TRANSPORT_CONNECT_TIMEOUT = 3)(RETRY_COUNT = 3)
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = ktm-db1)(PORT = 1521))
+      (ADDRESS = (PROTOCOL = TCP)(HOST = pkr-db1)(PORT = 1521)))
+    (CONNECT_DATA = (SERVICE_NAME = npbank_app)))</code></pre><p>With Grid Infrastructure or Oracle Restart, register it on both sides with <code>srvctl add service ... -role PRIMARY</code>. Without them, use a database trigger that starts the service only when <code>DATABASE_ROLE</code> is <code>PRIMARY</code>.</p>
+<h2 id="back">Switch back</h2>
+<p>Leave it long enough to prove that backups, jobs and monitoring work from the new side. Then run the same checks and:</p><pre><code>SWITCHOVER TO npb_ktm;</code></pre><p>Write down how long each step took. That is your real RTO for planned work.</p>
+<h2 id="snapshot">Test on real data with a snapshot standby</h2>
+<p>You can also open the standby read-write, try a release on it, and throw the changes away:</p><pre><code>CONVERT DATABASE npb_pkr TO SNAPSHOT STANDBY;
+-- test here
+CONVERT DATABASE npb_pkr TO PHYSICAL STANDBY;</code></pre><p>Redo keeps arriving during the test but is not applied, so watch recovery area space. You cannot switch or fail over to it until it is converted back, and catching up adds to your recovery time. Mask or restrict sensitive data as you would on production.</p>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/examples-using-data-guard-broker-DGMGRL-utility.html" rel="noopener">DGMGRL scenarios</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dgbkr/using-data-guard-broker-to-manage-switchovers-failovers.html" rel="noopener">Broker switchover and failover</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/managing-oracle-data-guard-physical-standby-databases.html" rel="noopener">Managing physical and snapshot standbys</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/data-guard/failover/">Next: Fail over and recover</a><a href="/oracle/data-guard/broker/">Back: Set up the broker</a><a href="/oracle/data-guard/">All lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

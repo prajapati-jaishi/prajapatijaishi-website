@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix slow Oracle SQL without breaking other queries</title>
+<meta name="description" content="Fix a slow Oracle query safely: indexes, rewrites, statistics, SQL plan baselines for a plan that changed, and how to test and undo each change.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/performance/fix-sql/">
+<meta property="og:title" content="Fix slow Oracle SQL without breaking other queries">
+<meta property="og:description" content="Fix a slow Oracle query safely: indexes, rewrites, statistics, SQL plan baselines for a plan that changed, and how to test and undo each change.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/performance/fix-sql/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fix slow Oracle SQL without breaking other queries", "description": "Fix a slow Oracle query safely: indexes, rewrites, statistics, SQL plan baselines for a plan that changed, and how to test and undo each change.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/performance/fix-sql/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/performance/">Performance tuning</a></p>
+  <h1>Fix slow Oracle SQL without breaking other queries</h1>
+  <p>You know which statement and which step. Now choose the change with the smallest side effects.</p>
+  <p class="meta">Lesson 4 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#order">Choose the fix</a></li><li><a href="#regress">A plan that suddenly changed</a></li><li><a href="#index">A better index</a></li><li><a href="#rewrite">Rewrites that often help</a></li><li><a href="#prove">Prove it and keep a way back</a></li></ol></nav>
+<h2 id="order">Choose the fix</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Situation</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">First choice</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">It was fast last week, same data</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Bring back the old plan with a baseline</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">The estimates are wrong</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Fix statistics</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">It reads many rows and keeps few</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">A better index</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">It does the same work many times</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Rewrite the SQL</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">It really needs that much data</td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Partitioning, parallel query, or run it at night</td></tr></table></div>
+<h2 id="regress">A plan that suddenly changed</h2>
+<p>Look for more than one plan for the same statement:</p><pre><code>SELECT sql_id, plan_hash_value, executions,
+       ROUND(elapsed_time/1e6/NULLIF(executions,0), 3) AS secs_per_exec,
+       last_active_time
+FROM   v$sql WHERE sql_id = '7h35uxf5uhmm1';</code></pre><p>If the good plan is still in memory, load it as an accepted baseline:</p><pre><code>DECLARE
+  n PLS_INTEGER;
+BEGIN
+  n := DBMS_SPM.LOAD_PLANS_FROM_CURSOR_CACHE(
+         sql_id =&gt; '7h35uxf5uhmm1', plan_hash_value =&gt; 2847103921);
+  DBMS_OUTPUT.PUT_LINE(n || ' plan loaded');
+END;
+/
+
+SELECT sql_handle, plan_name, enabled, accepted, fixed FROM dba_sql_plan_baselines;</code></pre><p>SQL plan management needs no extra pack. The <code>Note</code> section of the plan says when a baseline is in use. To undo it, use <code>DBMS_SPM.DROP_SQL_PLAN_BASELINE</code>.</p>
+<h2 id="index">A better index</h2>
+<ul><li>Put columns tested with <code>=</code> first, then the range column.</li><li>Adding the last selected column can avoid visiting the table at all.</li><li>Every index slows inserts and updates, so extend an existing one if you can.</li></ul><pre><code>CREATE INDEX bank.txns_br_dt_i ON bank.txns (branch_id, txn_date) ONLINE INVISIBLE;
+
+ALTER SESSION SET optimizer_use_invisible_indexes = TRUE;
+-- test the query in this session only
+
+ALTER INDEX bank.txns_br_dt_i VISIBLE;</code></pre><p>An invisible index is maintained but ignored by everyone else, so it is a safe way to test. <code>ONLINE</code> needs Enterprise Edition.</p>
+<h2 id="rewrite">Rewrites that often help</h2>
+<pre><code>-- Hides the column from its index
+WHERE TRUNC(txn_date) = DATE '2026-12-24'
+-- Better
+WHERE txn_date &gt;= DATE '2026-12-24' AND txn_date &lt; DATE '2026-12-25'
+
+-- A new statement to parse for every account
+WHERE account_no = '00123'
+-- Better
+WHERE account_no = :acc</code></pre><p>In PL/SQL, replace row-by-row loops with one SQL statement, or with <code>FORALL</code>, and commit at the end of a logical unit rather than per row.</p>
+<h2 id="prove">Prove it and keep a way back</h2>
+<ol><li>Test with production-size data and typical bind values, including the awkward ones.</li><li>Compare buffer gets and elapsed time, before and after.</li><li>Write the undo command in the change ticket.</li><li>Check again after a day of real use.</li></ol><div class="note">A hint fixes one statement today and stops the optimizer adapting tomorrow. Use one to test an idea, and prefer a baseline for production.</div>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_XPLAN.html" rel="noopener">DBMS_XPLAN reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html" rel="noopener">Oracle Database licensing</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/performance/execution-plans/">Back: Read execution plans</a><a href="/oracle/performance/">All Performance tuning lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

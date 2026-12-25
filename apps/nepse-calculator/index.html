@@ -10,7 +10,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
-<style>.more{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.more a{background:var(--panel);color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600}.ad-slot{max-width:1040px;margin:0 auto 24px;padding:0 max(5vw,16px)}.ad-slot:empty{display:none}.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft)}</style>
+<style>.more{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.more a{background:var(--panel);color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600}.ad-slot{max-width:1040px;margin:0 auto 24px;padding:0 max(5vw,16px)}.ad-slot:empty{display:none}.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft)}.notes p,.notes li{max-width:72ch}.notes ul{padding-left:1.3em}.eg{overflow-x:auto;max-width:720px;margin:12px 0 16px;color:var(--ink)}.notes h3{color:var(--ink)}.eg th{font-size:14px;vertical-align:bottom;padding:9px 0;border-bottom:1px solid var(--line)}.eg :is(td,th):first-child{text-align:left}.eg :is(td,th){padding-right:14px}.eg :is(td,th):last-child{padding-right:0}.eg td:not(:first-child){white-space:nowrap}.eg :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+</style>
 <style>
 .head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:110px}
 .head p{color:#d6def5}
@@ -57,14 +58,11 @@ tr.tot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
 .rates b{display:block}
 .back{color:#fff;text-decoration:none;font-weight:600;opacity:.9}
 </style>
-</head>
+<link rel="stylesheet" href="/css/app-page.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="../../index.html"><b>PJ</b>Prajapati Jaishi</a>
-  <nav aria-label="Main"><a href="../../index.html#apps">All apps</a></nav>
-</div></header>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 
-<section class="band head"><div class="wrap" style="max-width:1040px">
+<section class="band head"><div class="wrap">
   <h1>NEPSE share calculator</h1>
   <p>See every rupee of broker commission, SEBON fee, DP charge and capital gains tax before you place the order.</p>
 </div></section>
@@ -115,13 +113,41 @@ tr.tot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
     <div><b>Capital gains tax, individuals</b>3.75% held over 365 days, 5% otherwise (from 22 Sep 2026)</div>
   </div>
   <p>Commission and SEBON fee apply on both buying and selling. Tax applies only to profit. These rates follow published broker and SEBON schedules as of December 2026; your broker's contract note is the final word.</p>
+  <h2 id="how-the-costs-work">How the costs work</h2>
+<p>Three charges apply each time you buy or sell. Capital gains tax applies only when you sell at a profit.</p>
+<ul>
+<li><strong>Broker commission</strong> depends on the size of the trade. One rate applies to the whole amount, not only to the part above each limit.</li>
+<li><strong>SEBON fee</strong> is 0.015% of the trade value.</li>
+<li><strong>DP charge</strong> is commonly Rs 25 for each company on each trading day. It is the same for a small trade and a large one, so change it above if yours is different.</li>
+</ul>
+<h2 id="example-buying-100-units-at-rs-545">Example: buying 100 units at Rs 545</h2>
+<div class="eg"><table><tbody><tr><td>Share amount</td><td>Rs 54,500.00</td></tr><tr><td>Broker commission (0.33%)</td><td>Rs 179.85</td></tr><tr><td>SEBON fee</td><td>Rs 8.17</td></tr><tr><td>DP charge</td><td>Rs 25.00</td></tr><tr class="tot"><td>Total you pay</td><td>Rs 54,713.02</td></tr></tbody></table></div>
+<p>The real cost is Rs 547.13 a unit, not Rs 545. This is your <strong>WACC</strong>, the weighted average cost that is used to work out tax later. You need to sell above about Rs 549.28 to cover the charges on both sides.</p>
+<h2 id="example-selling-the-same-units-at-rs-620">Example: selling the same units at Rs 620</h2>
+<p>The sale is worth Rs 62,000. Commission of Rs 204.60, the SEBON fee of Rs 9.30 and the DP charge of Rs 25 leave Rs 61,761.10. After your cost of Rs 54,713, the profit before tax is Rs 7,048.10.</p>
+<div class="eg"><table><thead><tr><th>Held for</th><th>Over 365 days</th><th>365 days or less</th></tr></thead><tbody><tr><td>Tax rate</td><td>3.75%</td><td>5%</td></tr><tr><td>Tax</td><td>Rs 264.30</td><td>Rs 352.41</td></tr><tr class="tot"><td>You receive</td><td>Rs 61,496.80</td><td>Rs 61,408.69</td></tr></tbody></table></div>
+<p>Holding longer saves Rs 88.11 in tax here. The price can move by much more than that while you wait, so tax is only one part of the decision.</p>
+<h2 id="why-small-trades-cost-more">Why small trades cost more</h2>
+<div class="eg"><table><thead><tr><th>Trade</th><th>Charges to buy</th><th>Share of the trade</th></tr></thead><tbody><tr><td>10 units at Rs 300 (Rs 3,000)</td><td>Rs 36.25</td><td>1.21%</td></tr><tr><td>10 units at Rs 500 (Rs 5,000)</td><td>Rs 43.75</td><td>0.88%</td></tr><tr><td>100 units at Rs 500 (Rs 50,000)</td><td>Rs 212.50</td><td>0.43%</td></tr></tbody></table></div>
+<p>The DP charge does not shrink with the trade, so it weighs most on small ones. You pay charges again when you sell, so a small trade needs a bigger price rise just to break even.</p>
+<h2 id="common-questions">Common questions</h2>
+<h3>Where do I find my WACC?</h3>
+<p>In MeroShare, under My Purchase Source and then My WACC. Check it before you sell, because a wrong cost means the wrong tax.</p>
+<h3>How are the 365 days counted?</h3>
+<p>From the day the shares reach your demat account, not the day you placed the order. Shares bought on different days are counted separately.</p>
+<h3>Do I pay tax if I sell at a loss?</h3>
+<p>No. The commission, SEBON fee and DP charge still apply.</p>
+<h3>Does this work for bonus and right shares?</h3>
+<p>Yes, if you enter the WACC that MeroShare shows after those shares are added. Bonus shares lower your average cost, and right shares are added at the price you paid.</p>
+<h3>Why is my broker's figure a little different?</h3>
+<p>The usual reasons are a different DP charge, rounding, or an order filled in several parts at different prices. Your contract note is the final word.</p>
   <h2>More share-market tools</h2>
   <div class="more"><a href="../ipo-calculator/index.html">IPO calculator</a><a href="../broker-commission/index.html">Broker commission</a><a href="../capital-gains/index.html">Capital gains tax</a><a href="../sip-calculator/index.html">SIP calculator</a></div>
 </section>
 <aside class="ad-slot" data-ad="tool" aria-label="Advertisement"></aside>
 
-<footer class="band" style="padding-block:28px"><div class="wrap">
-  <span>Built by Prajapati Jaishi</span><span><a href="../../index.html#apps">More apps</a> · <a href="../../privacy/index.html">Privacy</a> · <a href="../../disclosure/index.html">Disclosure</a></span>
+<footer class="band"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span><span><a href="/#apps">Apps</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
 </div></footer>
 
 <script>
@@ -188,5 +214,6 @@ tr.tot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
 </body>
 </html>

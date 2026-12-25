@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Oracle performance tuning method that starts with time</title>
+<meta name="description" content="Tune Oracle by following time, not guesses: define the problem, read wait events, build a baseline, and change one thing at a time.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/oracle/performance/method/">
+<meta property="og:title" content="An Oracle performance tuning method that starts with time">
+<meta property="og:description" content="Tune Oracle by following time, not guesses: define the problem, read wait events, build a baseline, and change one thing at a time.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/oracle/performance/method/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "An Oracle performance tuning method that starts with time", "description": "Tune Oracle by following time, not guesses: define the problem, read wait events, build a baseline, and change one thing at a time.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/"}, "mainEntityOfPage": "https://prajapatijaishi.com.np/oracle/performance/method/"}</script>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/oracle/">Oracle</a> › <a href="/oracle/performance/">Performance tuning</a></p>
+  <h1>An Oracle performance tuning method that starts with time</h1>
+  <p>"The database is slow" is not a problem you can fix. Turn it into one you can.</p>
+  <p class="meta">Lesson 1 of 4 · By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-24</p>
+</div></section>
+<article class="post">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#define">Ask better questions first</a></li><li><a href="#time">DB time is the measure</a></li><li><a href="#waits">What common waits are telling you</a></li><li><a href="#now">What is happening right now</a></li><li><a href="#rules">Rules that save you</a></li></ol></nav>
+<h2 id="define">Ask better questions first</h2>
+<ul><li>What exactly is slow: one screen, one report, or everything?</li><li>Since when? What changed that day?</li><li>How long does it take now, and how long should it take?</li><li>Is it slow for everyone, and all the time?</li></ul><p>One slow report points to a SQL statement. Everything slow at once points to the instance, the host or the storage. "Since Monday" points to a release, new statistics, or data growth.</p>
+<h2 id="time">DB time is the measure</h2>
+<p>For any user request, time is either spent working or waiting:</p><pre><code>DB time = CPU time + non-idle wait time</code></pre><p>Divide DB time by elapsed time and you get <b>average active sessions</b>. Compare that with the number of CPU cores. Five active sessions on 16 cores is comfortable. Forty means people are queueing.</p><pre><code>SELECT metric_name, ROUND(value, 2) AS value
+FROM   v$sysmetric
+WHERE  metric_name IN ('Average Active Sessions',
+                       'Host CPU Utilization (%)',
+                       'Database CPU Time Ratio')
+AND    group_id = 2;</code></pre>
+<h2 id="waits">What common waits are telling you</h2>
+<div style="overflow-x:auto;margin-bottom:1.2em"><table style="border-collapse:collapse;width:100%;font-size:15.5px"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Wait event</th><th style="text-align:left;padding:8px;border-bottom:2px solid var(--line)">Usually means</th></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>db file sequential read</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Single block reads, mostly through indexes. Often a plan reading too many rows.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>db file scattered read</code>, <code>direct path read</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Full scans</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>log file sync</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Waiting for commit: slow redo storage, or committing every row</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>enq: TX - row lock contention</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">One session blocks another. See <a href="/oracle/blocking-sessions/">blocking sessions</a>.</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>library cache: mutex X</code>, <code>cursor: pin S wait on X</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Too much parsing, often missing bind variables</td></tr><tr><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)"><code>direct path read temp</code></td><td style="vertical-align:top;padding:8px;border-bottom:1px solid var(--line)">Sorts and hash joins spilling to disk</td></tr></table></div><p>A wait event is a clue, not a verdict. The largest wait may be perfectly normal for the work being done.</p>
+<h2 id="now">What is happening right now</h2>
+<pre><code>SELECT s.inst_id, s.sid, s.serial#, s.username, s.sql_id,
+       CASE WHEN s.state = 'WAITING' THEN s.event ELSE 'ON CPU' END AS doing,
+       s.last_call_et AS secs
+FROM   gv$session s
+WHERE  s.status = 'ACTIVE' AND s.type = 'USER' AND s.wait_class &lt;&gt; 'Idle'
+ORDER  BY s.last_call_et DESC;</code></pre><p>Run it several times, a few seconds apart. What stays on the list is what matters.</p>
+<h2 id="rules">Rules that save you</h2>
+<ol><li>Record the numbers before you touch anything.</li><li>Change one thing.</li><li>Measure again, the same way.</li><li>Keep it only if it helped. Otherwise put it back.</li></ol><div class="note">Raising memory parameters or restarting the database to "clear" a problem destroys the evidence and usually changes nothing. Collect first.</div>
+<h2 id="docs">Oracle documentation</h2>
+<ul><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_XPLAN.html" rel="noopener">DBMS_XPLAN reference</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html" rel="noopener">Oracle Database licensing</a></li></ul><p class="hint">Unofficial learning material, not affiliated with Oracle. Examples are for Oracle Database 19c. Try every step on a test system first.</p>
+<aside class="ad-slot" data-ad="article" aria-label="Advertisement"></aside>
+<h2>Continue</h2>
+<div class="next"><a href="/oracle/performance/awr-ash/">Next: Read AWR and ASH</a><a href="/oracle/performance/">All Performance tuning lessons</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="/index.html#apps">Apps</a> · <a href="/oracle/">Oracle guides</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Disclosure</a></span>
+</div></footer>
+<script src="/js/copy-code.js" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>

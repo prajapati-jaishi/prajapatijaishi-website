@@ -1,10 +1,12 @@
 import {registrationAllowed,provisionUser,registrationLimit} from './registration.mjs';
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
+import {isAdmin,listBroadcasts,writeBroadcast} from './broadcasts.mjs';
+import {writeBreakTime} from './break-time.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
 import { ownedDetail } from './owned-data.mjs';
-import { createSession, readSession, revokeSession } from './sessions.mjs';
+import { createSession, readSession, renewSession, revokeSession } from './sessions.mjs';
 import { sessionCookie, readCookie, clearCookie } from './cookies.mjs';
 import { consumeGoogleToken } from './replay.mjs';
 import { GOOGLE_CLIENT_ID } from './config.mjs';
@@ -58,13 +60,18 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
   // Use Cloudflare-provided client IP, never caller-supplied forwarding headers.
   const ip=req.headers.get('CF-Connecting-IP');
   if(!ip || !env.AUTH_LIMITER) return reply({error:'service unavailable'},503);
+  // Every page of a signed-in reader asks for messages and account data, so these reads get their own limiter.
+  // On the sign-in allowance, moving between a few pages in a minute ran out and looked like being signed out.
+  const cookie=readCookie(req.headers.get('Cookie'));
+  const messages=path==='/v1/broadcasts'&&req.method==='GET';
+  const limiter=messages?env.BROADCAST_LIMITER:cookie&&req.method==='GET'&&env.BROADCAST_LIMITER||env.AUTH_LIMITER;
+  if(!limiter)return reply({error:'service unavailable'},503);
   try {
-    const {success}=await env.AUTH_LIMITER.limit({key:ip});
+    const {success}=await limiter.limit({key:ip});
     if(!success){headers['Retry-After']='60';return reply({error:'too many requests'},429);}
   }catch{return reply({error:'service unavailable'},503);}
   const bearer=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];
   if(req.method==='POST'&&req.headers.get('Origin')!==origin)return reply({error:'forbidden'},403);
-  const cookie=readCookie(req.headers.get('Cookie'));
   if(path==='/v1/session'&&req.method==='POST'){
     // New accounts require explicit consent and independent feature gates.
     if(req.headers.get('Origin')!==origin) return reply({error:'forbidden'},403);
@@ -115,10 +122,14 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
         return reply(status===202?{accepted:true}:{error:'deletion rejected'},status);
       }
     }
+    // Renewal also sends the cookie again, because Safari keeps it for at most seven days after it was last set.
+    if(cookie)try{const renewed=await renewSession(env.USERS,cookie,session.expires_at);if(renewed)headers['Set-Cookie']=sessionCookie(cookie,renewed);}catch{}
+    // Signed-in readers only. The messages are the same for every account, so no owner check is needed.
+    if(messages)return reply({...await listBroadcasts(env),user:user.id,...(isAdmin(env,user.id)?{admin:true}:{})});
     const expected=req.headers.get('X-Expected-Owner');
     // Browser data calls must bind to the account shown in the UI. Bearer clients remain compatible.
     if((expected!==null&&expected!==user.id)||(cookie&&path!=='/v1/me'&&expected!==user.id))return reply({error:'account changed'},412);
-    if(path==='/v1/me'&&req.method==='GET')return reply({user});
+    if(path==='/v1/me'&&req.method==='GET')return reply({user,...(isAdmin(env,user.id)?{admin:true}:{})});
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
       return reply({portfolios:rows.results});
@@ -127,7 +138,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
       const rows=await env.CRICKET.prepare('SELECT id,game_version,started_at,finished_at,status,verification FROM matches WHERE user_id=? ORDER BY started_at DESC LIMIT 100').bind(user.id).all();
       return reply({matches:rows.results});
     }
-    if(req.method==='POST'){const result=await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
+    if(req.method==='POST'){const result=await writeBroadcast(env,user.id,path,req)??await writeBreakTime(env,user.id,path,req)??await ownedWrite(env,user.id,path,req)??await extraWrite(env,user.id,path,req)??await lifecycle(env,user.id,path,req);if(result!==null){if(!await auditWrite(env,user.id,result.status))console.warn('write audit unavailable');return reply(result.data,result.status);}}
     if(req.method==='GET'){const detail=await ownedDetail(env,user.id,path);if(detail!==null)return reply(detail);}
     return reply({error:'not found'},404);
   }catch{return reply({error:'service unavailable'},503)}

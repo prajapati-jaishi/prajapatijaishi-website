@@ -1,6 +1,99 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PostgreSQL: inspect database activity | Tech Hub</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/article.css"><style>main{max-width:900px;margin:auto;padding:20px}section{margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:20px}pre{overflow:auto;padding:16px;background:#101b32;color:#e5e7eb;border-radius:8px}button{padding:10px;cursor:pointer}a{overflow-wrap:anywhere}</style><link rel="canonical" href="https://prajapatijaishi.com.np/techhub/postgresql-activity.html"><meta name="description" content="PostgreSQL exposes activity through pg_stat_activity. Use it to inspect session state, waits and transaction age. Visibility depends on permissions."></head><body><main><a href="index.html">← Tech Hub</a><h1>PostgreSQL: inspect database activity</h1><p>Learning examples for authorized test environments. Review commands, permissions and version-specific documentation before production use.</p><section id="db"><p>Beginner</p><h3>Concept</h3><p>PostgreSQL exposes activity through pg_stat_activity. Use it to inspect session state, waits and transaction age. Visibility depends on permissions.</p><h3>Example</h3><button type="button" class="copy">Copy example</button><pre><code>SELECT pid, datname, state, wait_event_type, wait_event,
-       now() - xact_start AS transaction_age
-FROM pg_stat_activity
-WHERE pid &lt;&gt; pg_backend_pid()
-ORDER BY xact_start NULLS LAST;</code></pre><h3>Practice and troubleshooting</h3><p>Run in a test database. Open another session and begin a transaction, then inspect its state. Roll back the test transaction. Investigate long transactions before terminating anything.</p><h3>Interview question</h3><p>Why are idle-in-transaction sessions risky? They can retain locks and old snapshots.</p><p><a href="https://www.postgresql.org/docs/current/monitoring-stats.html">Further reading</a></p></section><h2>Related guides</h2><p><a href="oracle-sga-pga.html">Oracle memory architecture: SGA and PGA</a> · <a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a> · <a href="linux-health-checks.html">Linux health checks for database servers</a></p><a href="index.html">Back to Tech Hub</a></main><script>document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy the example manually'}})</script><script src="/js/analytics.js" defer></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL: inspect database activity | Prajapati Jaishi</title>
+<meta name="description" content="PostgreSQL exposes activity through pg_stat_activity. Use it to inspect session state, waits and transaction age. Visibility depends on permissions.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/postgresql-activity.html">
+<meta property="og:title" content="PostgreSQL: inspect database activity | Prajapati Jaishi">
+<meta property="og:description" content="PostgreSQL exposes activity through pg_stat_activity. Use it to inspect session state, waits and transaction age. Visibility depends on permissions.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/postgresql-activity.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=4"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>PostgreSQL: inspect database activity</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · Updated 2026-12-23</p>
+</div></section>
+<article class="post">
+<p>When someone says PostgreSQL is stuck, start with <code>pg_stat_activity</code>. It has one row for each server process and shows what it is running, how long it has been running and what it is waiting for.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#who-is-doing-what">Who is doing what?</a></li><li><a href="#find-old-transactions">Find old transactions</a></li><li><a href="#find-who-is-blocking-whom">Find who is blocking whom</a></li><li><a href="#practise-it-safely">Practise it safely</a></li><li><a href="#ending-a-session">Ending a session</a></li><li><a href="#stop-it-happening-again">Stop it happening again</a></li><li><a href="#interview-question">Interview question</a></li></ol></nav>
+<h2 id="who-is-doing-what">Who is doing what?</h2>
+<pre><code>SELECT pid, usename, datname, state,
+       wait_event_type, wait_event,
+       now() - query_start AS query_age,
+       left(query, 60)     AS query
+FROM   pg_stat_activity
+WHERE  backend_type = 'client backend'
+AND    pid &lt;&gt; pg_backend_pid()
+ORDER  BY query_start NULLS LAST;</code></pre>
+<p>The <code>state</code> column is the key:</p>
+<ul>
+<li><strong>active:</strong> running a query now.</li>
+<li><strong>idle:</strong> connected and waiting for the next command. The query shown is the <em>last</em> one, not a running one.</li>
+<li><strong>idle in transaction:</strong> a transaction is open but nothing is running. This is the one to worry about.</li>
+</ul>
+<p>Without extra rights, you see full details only for your own sessions. A monitoring user can be given the built-in <code>pg_monitor</code> role instead of superuser.</p>
+<h2 id="find-old-transactions">Find old transactions</h2>
+<pre><code>SELECT pid, usename, state,
+       now() - xact_start   AS transaction_age,
+       now() - state_change AS time_in_state
+FROM   pg_stat_activity
+WHERE  xact_start IS NOT NULL
+AND    pid &lt;&gt; pg_backend_pid()
+ORDER  BY xact_start;</code></pre>
+<p>An old transaction can hold locks, and an old snapshot stops vacuum from removing dead rows. Tables then grow and queries slow down, even for people who never touch that session.</p>
+<h2 id="find-who-is-blocking-whom">Find who is blocking whom</h2>
+<pre><code>SELECT blocked.pid               AS blocked_pid,
+       left(blocked.query, 50)   AS blocked_query,
+       blocker.pid               AS blocker_pid,
+       blocker.state             AS blocker_state,
+       now() - blocker.xact_start AS blocker_age
+FROM   pg_stat_activity blocked
+CROSS  JOIN LATERAL unnest(pg_blocking_pids(blocked.pid)) AS b(pid)
+JOIN   pg_stat_activity blocker ON blocker.pid = b.pid;</code></pre>
+<p>The blocker is often <em>idle in transaction</em>: the application updated a row, then went to do something else without a commit.</p>
+<h2 id="practise-it-safely">Practise it safely</h2>
+<p>Use a test database and two <code>psql</code> windows. In the first one:</p>
+<pre><code>CREATE TABLE demo (id int PRIMARY KEY, note text);
+INSERT INTO demo VALUES (1, 'start');
+BEGIN;
+UPDATE demo SET note = 'first' WHERE id = 1;</code></pre>
+<p>In the second one, run <code>UPDATE demo SET note = 'second' WHERE id = 1;</code> and watch it hang. Open a third window and run the blocking query above. Then type <code>ROLLBACK;</code> in the first window, and the second one finishes at once.</p>
+<h2 id="ending-a-session">Ending a session</h2>
+<pre><code>SELECT pg_cancel_backend(12345);     -- stops the current query
+SELECT pg_terminate_backend(12345);  -- closes the connection</code></pre>
+<p>Try cancel first. It does nothing for a session that is idle in transaction, because no query is running, so that case needs terminate. Any uncommitted work is rolled back, so find out who owns the session before you end it. Avoid <code>kill -9</code> on a PostgreSQL process, because it makes the whole server restart and recover.</p>
+<h2 id="stop-it-happening-again">Stop it happening again</h2>
+<pre><code>ALTER ROLE app_user SET idle_in_transaction_session_timeout = '5min';
+ALTER ROLE app_user SET statement_timeout = '60s';</code></pre>
+<p>These apply to new sessions for that role. Choose values with the application team, since a long report may need its own role with a higher limit.</p>
+<h2 id="interview-question">Interview question</h2>
+<p><strong>Why is an idle-in-transaction session risky?</strong> It can keep its row locks, so others wait, and it can hold back vacuum, so dead rows pile up. The lasting fix is in the application: keep transactions short, and never wait for a user or another service in the middle of one.</p>
+<p>Official reference: <a href="https://www.postgresql.org/docs/current/monitoring-stats.html">postgresql.org</a></p>
+<h2>Related guides</h2>
+<div class="next"><a href="slow-database-interview.html">DBA scenario interview: slow database</a><a href="database-least-privilege.html">Database security: least privilege</a><a href="aws-vpc-rds.html">AWS fundamentals: regions, VPC and RDS</a></div>
+</article>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>© 2026 Prajapati Jaishi</span>
+  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+</div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=1" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script>
+</body>
+</html>
