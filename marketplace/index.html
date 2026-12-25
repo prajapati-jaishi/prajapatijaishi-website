@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://prajapatijaishi.com.np/marketplace/">
 <meta property="og:title" content="PrazMarket | Digital marketplace preview"><meta property="og:description" content="Browse sample websites, digital products and creator businesses, compare prices, plan an offer and prepare your own listing."><meta property="og:url" content="https://prajapatijaishi.com.np/marketplace/">
 <meta name="theme-color" content="#0b142b"><link rel="icon" href="/img/prazmarket.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/prazinvest.css?v=3">
+<link rel="stylesheet" href="/css/prazinvest.css?v=8">
 <style>
 /* Only what PrazInvest does not already have. Everything else comes from the shared stylesheet. */
 textarea{font:inherit;font-size:16px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;resize:vertical}
@@ -18,18 +18,17 @@ textarea{font:inherit;font-size:16px;color:inherit;background:var(--panel);borde
 @media(max-width:700px){#compare-table td{min-width:112px}#compare-table td:first-child{min-width:86px}}
 </style>
 </head>
-<body><script src="/js/prazinvest-theme.js?v=2"></script>
-<div class="side"><a class="brand" href="/marketplace/"><img src="/img/prazmarket.svg" alt="" width="30" height="30"><b>Praz<span>Market</span></b></a>
-<nav aria-label="PrazMarket">
+<body><script src="/js/prazinvest-theme.js?v=6"></script>
+<div class="side">
+<nav id="sections" aria-label="PrazMarket">
 <a href="#browse" data-nav="browse"><i aria-hidden="true">◈</i>Browse</a>
 <a href="#saved" data-nav="saved"><i aria-hidden="true">★</i>Saved and offers</a>
 <a href="#compare" data-nav="compare"><i aria-hidden="true">⇄</i>Compare</a>
 <a href="#sell" data-nav="sell"><i aria-hidden="true">⇧</i>Sell</a>
 <a href="#tools" data-nav="tools"><i aria-hidden="true">◇</i>Tools</a>
 <a href="#account" data-nav="account"><i aria-hidden="true">◎</i>Account listings</a>
-</nav>
-<nav class="site" aria-label="Website"><a class="home" href="/">⌂ Website home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a></nav></div>
-<main><div class="topbar"><a class="brand" href="/marketplace/"><img src="/img/prazmarket.svg" alt="" width="30" height="30"><b>Praz<span>Market</span></b></a><a class="home" href="/">⌂ Home</a><details class="menu"><summary>☰ Menu</summary><div><b>PrazMarket</b><a href="#browse" data-nav="browse">Browse</a><a href="#saved" data-nav="saved">Saved and offers</a><a href="#compare" data-nav="compare">Compare</a><a href="#sell" data-nav="sell">Sell</a><a href="#tools" data-nav="tools">Tools</a><a href="#account" data-nav="account">Account listings</a><b>Website</b><a href="/">Home</a><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/#breaktime">Break Time</a><a href="/techhub/">Tech Hub</a><a href="/account/">My Account</a></div></details></div>
+</nav></div>
+<main><div class="topbar"><button type="button" class="slide" aria-expanded="true" aria-controls="sections">Side menu</button><a class="brand" href="/marketplace/"><img src="/img/prazmarket.svg" alt="" width="30" height="30"><b>Praz<span>Market</span></b></a><a class="home" href="/">⌂ Home</a><details class="menu"><summary>☰ Menu</summary><div><b>PrazMarket</b><a href="#browse" data-nav="browse">Browse</a><a href="#saved" data-nav="saved">Saved and offers</a><a href="#compare" data-nav="compare">Compare</a><a href="#sell" data-nav="sell">Sell</a><a href="#tools" data-nav="tools">Tools</a><a href="#account" data-nav="account">Account listings</a><b>Website</b><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></div></details></div>
 <header><div><small id="page-note">Preview with made-up sample listings</small><h1 id="page-title" tabindex="-1">Browse</h1></div><button id="theme" type="button">☀ Light</button></header>
 <div id="notice" class="banner" role="status" hidden><span id="notice-text"></span><span class="actions"><button id="undo" type="button" hidden>Undo</button><button id="notice-close" type="button">Dismiss</button></span></div>
 
@@ -70,6 +69,6 @@ textarea{font:inherit;font-size:16px;color:inherit;background:var(--panel);borde
 </main>
 <nav class="mobile" aria-label="PrazMarket shortcuts"><a href="#browse" data-nav="browse">Browse</a><a href="#saved" data-nav="saved">Saved</a><a href="#compare" data-nav="compare">Compare</a><a href="#sell" data-nav="sell">Sell</a><a href="#tools" data-nav="tools">Tools</a><a href="#account" data-nav="account">Account</a></nav>
 <script type="module" src="./app.mjs"></script>
-<script src="/js/analytics.js" defer></script>
+<script src="/js/analytics.js" defer></script><script src="/js/site-menu.js?v=3" defer></script>
 </body>
 </html>

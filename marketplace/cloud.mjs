@@ -196,6 +196,8 @@ export function start(getDrafts,format){
  window.addEventListener('pagehide',clearWorkspace);
  window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
  window.addEventListener('hashchange',()=>{if(location.hash==='#account')refresh()});
+ // Signing in or out from the menu shows here at once, so no account data stays on screen after sign-out.
+ document.addEventListener('pj-session',e=>{if(Boolean(owner)!==Boolean(e.detail))refresh()});
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)clearWorkspace();
   else refresh();
