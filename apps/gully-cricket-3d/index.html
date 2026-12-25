@@ -548,12 +548,12 @@ function savedMatch(){
 }
 window.pjCricketCheckpoint=()=>cloudSession?structuredClone(cloudSession.checkpoint):savedMatch();
 function clearMatch(){if(cloudSession){cloudSession.checkpoint=null;return}try{localStorage.removeItem(MATCH_KEY)}catch(e){}}
-function checkpoint(){try{const state={...S,ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,savedAt:Date.now(),state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}
+function checkpoint(){try{const state={...S,state:['runup','bowlsetup','result'].includes(S.state)?S.state:'wait',ball:null,shot:null,swing:null,card:null,trail:[],live:null,target:S.target===Infinity?null:S.target};const json=JSON.stringify({version:1,savedAt:Date.now(),state,bw:S.bowlers.indexOf(S.bw),lastBw:S.bowlers.indexOf(S.lastBw),fours:R.fours,sixes:R.sixes,feed:Array.from($('feed').children).slice(-60).map(e=>e.textContent)});if(cloudSession)cloudSession.checkpoint=JSON.parse(json);else localStorage.setItem(MATCH_KEY,json);save();return true}catch(e){return false}}
 function resumeSaved(){if(cloudSession)return;const x=savedMatch();if(!x)return;setPaused(false);audio();S={...x.state,id:S.id+1,state:'wait',target:x.state.target===null?Infinity:x.state.target};S.bw=S.bowlers[x.bw];S.lastBw=S.bowlers[x.lastBw];if(!S.bw){clearMatch();renderSetup();return}lastCfg=S.cfg;R.fours=Math.max(R.fours,x.fours||0);R.sixes=Math.max(R.sixes,x.sixes||0);showRestored(x.feed)}
-function showRestored(lines){buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of lines||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();S.intent=S.intent||'ground';S.cameraMode=R.cameraMode||'broadcast';hud();updatePlayUI();document.querySelector('.hud').scrollIntoView({behavior:'instant'});comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,runup)}
+function showRestored(lines){buildBG();$('menu').hidden=true;$('play').hidden=false;showRunBar(false);$('feed').replaceChildren();for(const t of lines||[]){const li=document.createElement('li');li.textContent=t;$('feed').append(li)}renderLog();S.intent=S.intent||'ground';S.cameraMode=R.cameraMode||'broadcast';hud();updatePlayUI();document.querySelector('.hud').scrollIntoView({behavior:'instant'});comm('Saved match restored. Get ready for the next ball.');crowdOn(true);later(1000,nextBall)}
 // The cloud panel supplies the shared schema before any engine swap.
 window.pjCricketBridge=reconstruct=>{
-  const validate=x=>reconstruct(x,{TEAM,VIDX,mkL,awayKit,POS,DEEP,bdist});
+  const validate=x=>reconstruct(x,{game:'3d',TEAM,VIDX,mkL,awayKit,POS,DEEP,bdist});
   function restore(x){
     const next=validate(x);
     setPaused(false);crowdOn(false);
@@ -614,14 +614,14 @@ function startMatch(cfg){
   const oppK=awayKit(you,opp),L=mkL(cfg.venue,cfg.diff,cfg.overs,oppK,cfg);
   const first=!!cfg.first||(cfg.both&&cfg.inn===1);
   const os=first?{r:0,w:0,b:0}:cfg.oppScore||simInnings(opp,cfg.overs,cfg.batDiff);
-  const bs=cloudSession?S.bat.map(({name,l,short,skin,num,bowl})=>({name,l,short,skin,num,bowl})):squad(opp);
+  const bs=cloudSession?S.bat.map(({name,l,short,skin,num,bowl,batR,bowlR,fieldR,role})=>({name,l,short,skin,num,bowl,batR,bowlR,fieldR,role})):squad(opp);
   const batting=cloudSession?S.fieldNames:squad(you);
   const sc=cfg.scenario||null;
   S={id:S.id+1,cfg,you,opp,oppK,L,li:VIDX[cfg.venue],target:first?Infinity:(sc?sc.target:os.r+1),oppScore:os,
     runs:sc?sc.runs:0,wk:sc?sc.wk:0,legal:sc?sc.legal:0,extras:0,fours:0,sixes:0,dots:0,over:[],shots:[],state:'wait',fielders:[],ball:null,shot:null,lastOverNote:sc?Math.floor(sc.legal/6)*6:0,
     bat:batting.map(p=>({...p,r:0,b:0,f4:0,f6:0,out:null,in:false})),str:0,non:1,next:2,
     bowlers:bs.filter(p=>p.bowl).map(p=>({...p,balls:0,r:0,w:0})),bw:null,lastBw:null,fieldNames:bs,milestones:{},
-    role:cfg.role,userTeam:user,aiTeam:ai,intent:'ground',targetPhi:0,fieldPreset:cfg.fieldPreset||'balanced',customField:cfg.customField||null,reviews:{bat:2,bowl:2},perfect:0,plan:null,planReady:false,cameraMode:R.cameraMode||'broadcast'};
+    role:cfg.role,userTeam:cfg.role==='bowl'?opp:you,aiTeam:cfg.role==='bowl'?you:opp,intent:'ground',targetPhi:0,fieldPreset:cfg.fieldPreset||'balanced',customField:cfg.customField||null,reviews:{bat:2,bowl:2},perfect:0,plan:null,planReady:false,cameraMode:R.cameraMode||'broadcast'};
   if(sc){ // distribute scenario score so scorecard/batters look real
     S.bat[0].r=Math.round(sc.runs*.62);S.bat[1].r=sc.runs-S.bat[0].r;
     S.bat[0].b=Math.max(1,Math.round(sc.legal*.55));S.bat[1].b=Math.max(0,sc.legal-S.bat[0].b);
@@ -1289,7 +1289,7 @@ function finishBall(o){
     logBall(o.noBall?(o.runs?o.runs+'NbW':'NbW'):(o.runs?o.runs+'W':'RO'),'w');say(tx('RUN OUT!','रन आउट!'),'#ff6b81',true,true);sfx.groan();play('wicket');buzz([40,60,40]);callOutcome('runout');S.qev='';S.qt=quip('wicket');
     let t=tx(`${o.text} ${v.short} ${v.r} (${v.b}).`,`${o.textNe} ${v.short} ${v.b} बलमा ${v.r} रन।`);
     if(S.wk<S.L.wk&&S.next<11){const ni=S.next++;S.bat[ni].in=true;if(S.str===vi)S.str=ni;else S.non=ni;callOutcome('newbat',true);S.card={p:S.bat[ni],t:performance.now()+1500};t+=tx(` In comes ${S.bat[ni].short}.`,` अब ${S.bat[ni].short} क्रिजमा।`)}
-    comm(t);S.pendingQuip=S.qt;S.qt='';finishCommentary(o);hud();afterTalk(reduce?400:1700,nextBall);return;
+    comm(t);S.pendingQuip=S.qt;S.qt='';finishCommentary(o);hud();checkpoint();afterTalk(reduce?400:1700,nextBall);return;
   }
   if(o.noBall){
     const rr=o.runs||0;S.runs+=1+rr;S.extras++;bw.r+=1+rr;bt.b++;bt.r+=rr;
@@ -1385,8 +1385,8 @@ function inningsBreak(){
   R.bestTotal=Math.max(R.bestTotal,S.runs);save();
   const nextRole=c.role==='bowl'?'bat':'bowl';
   renderResult(`${S.you.name} made ${S.runs}/${S.wk}`,
-    nextRole==='bat'?`${S.userTeam||S.opp} need ${S.runs+1} from ${c.overs*6} balls. Now you bat.`
-      :`${S.aiTeam||S.opp} need ${S.runs+1} from ${c.overs*6} balls. Now you bowl to defend it.`,'');
+    nextRole==='bat'?`${S.userTeam.name} need ${S.runs+1} from ${c.overs*6} balls. Now you bat.`
+      :`${S.aiTeam.name} need ${S.runs+1} from ${c.overs*6} balls. Now you bowl to defend it.`,'');
   $('menu').querySelector('.again').innerHTML=`<button class="btn red" type="button" data-act="inn2">${nextRole==='bat'?'Bat the chase':'Bowl to defend'} →</button><button class="btn ghost" type="button" data-act="setup">Quit match</button>`;
   S.next2={...c,inn:2,first:false,role:nextRole,oppScore:firstScore};
   $('play').hidden=true;$('menu').hidden=false;
@@ -2148,8 +2148,8 @@ function simBalls(endLegal,label){
   setPaused(false);stopVoice();S.state='wait';S.ball=null;S.swing=null;S.shot=null;
   let guard=0;
   while(S.legal<endLegal&&S.wk<S.L.wk&&S.runs<S.target&&guard++<400){
-    const bw=S.bw,bt=S.bat[S.str];S.ball=makeBall();const b=S.ball;
-    if(b.wide||b.noBall){S.runs++;S.extras++;bw.r++;logBall(b.wide?'Wd':'Nb','x');if(b.noBall)S.freeHit=true;continue}
+    const bw=S.bw,bt=S.bat[S.str],r0=S.runs;S.ball=makeBall();const b=S.ball;
+    if(b.wide||b.noBall){S.runs++;S.extras++;bw.r++;logBall(b.wide?'Wd':'Nb','x');S.overRuns=(S.overRuns||0)+1;if(b.noBall)S.freeHit=true;continue}
     S.legal++;bw.balls++;bt.b++;
     const skill=S.role==='bowl'?({easy:.42,normal:.58,hard:.72,expert:.84}[S.cfg.bowlDiff]||.58):.62;
     const outP=clamp(.16-skill*.08+(b.onStumps?.05:0),.04,.2),r=Math.random();
@@ -2158,7 +2158,7 @@ function simBalls(endLegal,label){
     else{const runs=r<outP+.34?0:r<outP+.68?1:r<outP+.78?2:r<outP+.88?4:r<outP+.94?6:3;
       S.runs+=runs;bt.r+=runs;bw.r+=runs;if(runs===4){S.fours++;bt.f4++}if(runs===6){S.sixes++;bt.f6++}if(!runs)S.dots++;
       logBall(runs||'•',runs===6?'s':runs===4?'b':'');if(runs%2)[S.str,S.non]=[S.non,S.str]}
-    S.freeHit=false;S.overRuns=(S.overRuns||0)+1;
+    S.freeHit=false;S.overRuns=(S.overRuns||0)+S.runs-r0;
     if(S.legal>0&&S.legal%6===0&&S.legal<endLegal){[S.str,S.non]=[S.non,S.str];S.lastBw=S.bw;newOver();S.over=[]}
   }
   S.ball=null;S.shot=null;S.plan=null;S.planReady=false;
@@ -2296,7 +2296,7 @@ requestAnimationFrame(frame);
 <script src="/js/analytics.js" defer></script>
 <details id="cloud-cricket" data-version="3d">
 <summary>Cloud matches · manual saves</summary>
-<p role="status">Connect to back up or restore Quick Matches and Super Overs without photos.</p>
+<p role="status">Connect to back up or restore Quick Games, full matches and Super Overs without photos.</p>
 <a href="/account/">My account</a>
 <button type="button" data-cloud="connect">Connect / refresh history</button>
 <button type="button" data-cloud="create">Copy guest checkpoint to new cloud match</button>
