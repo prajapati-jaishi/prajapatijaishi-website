@@ -21,3 +21,14 @@ test('every page outside PrazInvest has the same Home and Menu bar', () => {
   }
   for (const [, h] of want.matchAll(/href="\/([^"#]*)["#]/g)) assert.ok(existsSync(root + h + 'index.html'), h);
 });
+
+test('every app page has the Apps side menu, which lists every app on the home page', () => {
+  const js = readFileSync(root + 'js/apps-menu.js', 'utf8'), menu = [...js.matchAll(/\['(\/apps\/[^']+)', '/g)].map(m => m[1]);
+  const home = readFileSync(root + 'index.html', 'utf8').match(/<section class="band apps" id="apps">[\s\S]*?<\/section>/)[0];
+  assert.deepEqual(menu, [...home.matchAll(/class="pi-entry" href="([^"]+)"/g)].map(m => m[1]));
+  for (const h of menu.filter(h => h !== '/apps/prazinvest/')) {
+    const s = readFileSync(root + h.slice(1) + 'index.html', 'utf8');
+    assert.match(s, /<\/details><\/div><script src="\/js\/apps-menu\.js\?v=\d+"><\/script>/, h);
+    assert.match(s, /href="\/css\/apps-menu\.css/, h);
+  }
+});

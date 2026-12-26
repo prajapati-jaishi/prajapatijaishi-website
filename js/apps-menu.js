@@ -1,0 +1,67 @@
+// The side menu shared by every app page outside PrazInvest, which has its own.
+// Load it without defer directly after the top bar, so the page never jumps. To add an app to the menu, add it below.
+// From 1000px it is pinned beside the page unless the visitor unpins it; narrower, a button opens it over the page.
+(function () {
+  'use strict';
+  // The same groups, order and names as the Apps section of the home page.
+  var GROUPS = [
+    ['Share market', [
+      ['/apps/prazinvest/', 'PrazInvest'],
+      ['/apps/nepse-calculator/', 'NEPSE share calculator'],
+      ['/apps/ipo-calculator/', 'IPO calculator'],
+      ['/apps/broker-commission/', 'Broker commission'],
+      ['/apps/capital-gains/', 'Capital gains tax'],
+      ['/apps/sip-calculator/', 'SIP calculator']]],
+    ['Everyday tools', [
+      ['/apps/loan-emi/', 'Loan EMI planner'],
+      ['/apps/nepali-date/', 'Nepali date converter'],
+      ['/apps/remittance/', 'Remittance helper'],
+      ['/apps/nepal-time/', 'Nepal time planner'],
+      ['/apps/prazbot/', 'PrazBot'],
+      ['/apps/explainer-video/', 'Explainer Video Studio']]],
+    ['Sports and games', [
+      ['/apps/live-scores/', 'Live cricket and football'],
+      ['/apps/gully-cricket/', 'Gully Cricket'],
+      ['/apps/gully-cricket-3d/', 'Gully Cricket 3D (beta)'],
+      ['/apps/ludo/', 'Ludo'],
+      ['/apps/chess/', 'Chess']]]
+  ];
+  var body = document.body, here = document.currentScript, PIN = 'apps-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
+  try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
+
+  var side = document.createElement('nav'), button = document.createElement('button'), path = location.pathname.replace(/index\.html$/, '');
+  side.id = 'appsMenu'; side.setAttribute('aria-label', 'Apps');
+  function link(href, text, box) {
+    var a = document.createElement('a'); a.href = href; a.textContent = text;
+    if (href === path) { a.setAttribute('aria-current', 'page'); box.classList.add('here'); }
+    box.append(a);
+  }
+  link('/#apps', 'All apps', side);
+  GROUPS.forEach(function (g) {
+    // Every category starts closed, as the owner asked; the one holding this app is highlighted.
+    var d = document.createElement('details'), h = document.createElement('summary'); h.textContent = g[0]; d.append(h);
+    g[1].forEach(function (p) { link(p[0], p[1], d); });
+    side.append(d);
+  });
+  button.type = 'button'; button.id = 'appsSlide'; button.setAttribute('aria-controls', 'appsMenu');
+  button.innerHTML = '<i aria-hidden="true"></i><span>More apps</span>';
+  here.after(button, side);
+
+  function slide(open) {
+    body.classList.toggle('apps-open', open);
+    button.setAttribute('aria-expanded', String(open)); button.title = !wide.matches ? '' : open ? 'Unpin and hide the side menu' : 'Show and pin the side menu';
+  }
+  function reset() { slide(pinned && wide.matches); }
+  body.classList.add('has-apps'); reset();
+  wide.addEventListener('change', reset);
+  button.addEventListener('click', function (e) {
+    var open = !body.classList.contains('apps-open');
+    if (wide.matches) { pinned = open; try { localStorage.setItem(PIN, open ? '1' : '0'); } catch (x) {} }
+    slide(open);
+    if (e.detail) button.blur(); // after a mouse click or tap, Space belongs to the game again
+  });
+  document.addEventListener('click', function (e) {
+    if (!wide.matches && body.classList.contains('apps-open') && !button.contains(e.target) && (!side.contains(e.target) || e.target.closest('a'))) slide(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wide.matches && body.classList.contains('apps-open')) { slide(false); button.focus(); } });
+})();
