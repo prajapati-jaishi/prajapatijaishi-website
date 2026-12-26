@@ -7,6 +7,7 @@
 .brk small{font-size:15px;color:var(--soft)}
 .bt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:24px}
 .bt-head h2,.bt-head p{margin:0}.bt-head p{color:var(--soft)}
+.bt-play{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-8px 0 24px}.bt-play h3{margin-right:8px;font-size:18px}
 .bt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:44px;margin-bottom:8px}
 .bt-all{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:600}
 .bt-empty{margin:0;padding:16px 0;color:var(--soft)}
@@ -30,9 +31,10 @@
 .bt-v.lead img{border-radius:12px}
 .bt-v.lead b{margin-top:8px;font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.25}
 .bt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.bt-scores .bt-bar button,.bt-acts button,.bt-now button,.bt-now a,.bt-add button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
-:is(.bt-bar,.bt-acts,.bt-now,.bt-add) :is(button,a):hover{border-color:var(--soft)}
+.bt-scores .bt-bar button,.bt-play a,.bt-acts button,.bt-now button,.bt-now a,.bt-add button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+:is(.bt-play,.bt-bar,.bt-acts,.bt-now,.bt-add) :is(button,a):hover{border-color:var(--soft)}
 
+.bt-play a{display:inline-flex;align-items:center}
 .bt-m{padding:10px 0;border-top:1px solid var(--line)}
 .bt-m>small{display:flex;justify-content:space-between;gap:12px}
 .bt-m>small span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
