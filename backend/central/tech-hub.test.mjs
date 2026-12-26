@@ -34,9 +34,16 @@ test('every side menu entry opens a page that shows the menu', () => {
     const [path, hash] = href.slice(1).split('#'), file = path.endsWith('.html') ? path : path + 'index.html';
     assert.ok(existsSync(new URL(file, root)), href);
     const s = read(file);
+    if (path.startsWith('apps/')) continue; // the everyday tools keep their own menu
     assert.match(s, /<\/details><\/div>\s*<script src="\/js\/tech-hub-menu\.js/, href);
-    if (hash) assert.ok(s.includes(`id="${hash}"`) || rows.some(r => r.topic === hash), href);
+    if (hash) assert.ok(s.includes(`id="${hash}"`) || rows.some(r => r.topic === hash) || s.includes(`data-door="${hash}"`), href);
   }
+});
+
+test('Tech Hub and its side menu list the same everyday tools', () => {
+  const listed = [...read('techhub/index.html').matchAll(/data-door="everyday-tools" href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(listed, menu.filter(h => h.startsWith('/apps/')));
+  assert.ok(listed.length >= 6);
 });
 
 test('every Oracle guide is in the side menu under Oracle', () => {
