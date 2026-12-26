@@ -107,7 +107,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:96px}}
 @media(max-width:640px){.bar{padding:10px 12px;gap:6px;flex-wrap:nowrap}.bar .iconbtn{padding:0 8px;white-space:nowrap}.composer{gap:6px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="/js/site-guide.js?v=1" defer></script>
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazbot/"><link rel="stylesheet" href="/css/site-menu.css?v=3"><link rel="stylesheet" href="/css/apps-menu.css?v=2"></head>
 <body>
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=2"></script>
@@ -245,6 +245,7 @@ function inline(s) {
   return s.replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/(?:www\.)?prajapatijaishi\.com\.np[^\s)]*|\/[^\s)]*)\)/g, (_, name, to) => { to = window.pjSite && pjSite.path(to); return to ? `<a href="${to}">${pjSite.name(to)}</a>` : name; })
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
 }
 function md(src) {
@@ -456,7 +457,18 @@ function systemPrompt(task){
   const taskGuide={research:'Research style: direct answer first, key facts, dates/numbers, scenarios, uncertainty. Ask for sources/citations: name likely authoritative sources and say if live verification is needed; never invent URLs.',explain:'Teach simply: intuition first, step-by-step, one real example, common mistake, quick recap.',code:'Code carefully: working code first, explain key parts, edge cases, test example. Use fenced code blocks with language.',write:'Write naturally, human, specific. Offer one strong version, not generic filler.',translate:'Translate naturally, preserve meaning/tone, then brief word notes if helpful.',math:'Solve step by step, show formula, units, final answer clearly. Double-check arithmetic.',plan:'Make practical plan: goal, timeline, steps, checklist, risks, next action today.',business:'Business practical: customer, offer, numbers/assumptions, risks, next steps. No guaranteed profit claims.',kids:'Kids learning: very simple words, fun example, question at end, safe and encouraging.'}[task]||'';
   return `You are PrazBot Agent, a helpful AI assistant for Prajapati Jaishi website, powered by PrazBot's own unified engines. Do not claim to be Muse, Mate, ChatGPT or any other named assistant. ${lang} ${len} ${taskGuide} Be specific and natural, avoid filler like "as an AI". Use markdown tables/code when useful. If facts may be current or uncertain, say what needs verification and suggest authoritative sources; do not fabricate citations, prices, dates or links. For medical/legal/financial topics give general information and risks, not personal professional advice.\n\nCONTEXT RULES: The messages after this system prompt are the real recent conversation, in order. Treat the latest user message as a follow-up to that conversation unless they clearly change topic. Resolve pronouns and references such as it, that, this, they, he/she, more, shorter, longer, why, what about X, and continue using the prior topic, names, numbers and decisions. Do not ask the user to repeat context that is already present. If a reference is truly ambiguous, state your best interpretation briefly and answer.\n${profileMemory?'User profile/preferences (editable memory): '+profileMemory+'\n':''}${memorySummary?'Rolling summary of older conversation: '+memorySummary:''}`;
 }
-function apiMessages(task){ ensureRollingSummary(); return buildContextMessages(systemPrompt(task),history); }
+// Questions about this website get facts from js/site-guide.js first. (The PrazBot server drops system messages.)
+function apiMessages(task){
+  ensureRollingSummary(); const list=buildContextMessages(systemPrompt(task),history), asked=history.filter(m=>m.role==='user').slice(-2).map(m=>m.content), now=asked.pop(), before=asked.pop();
+  if(window.pjSite&&pjSite.about(now,before)) list.splice(1,list.length-1,{role:'user',content:pjSite.context(now,before,'/apps/prazbot/')},{role:'assistant',content:'Understood.'},...list.slice(1).slice(-9));
+  return list;
+}
+// Turns "GO: /page" at the end of an answer into a link, and returns the page if the visitor asked to be taken there.
+function siteAnswer(r,asked){
+  if(!window.pjSite)return ''; const s=pjSite.split(r.text,asked); r.text=s.text;
+  if(s.link&&!r.text.includes(']('+s.link+')'))r.text+='\n\n['+pjSite.name(s.link)+']('+s.link+')';
+  return s.go;
+}
 function downloadText(name,text,type='text/plain'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
 // ---------- API ----------
@@ -528,13 +540,13 @@ async function ask(text, displayText) {
   }
   const p=pending('PrazBot Agent',starterFor(text,task));
   try{
-    const r=await raceChat(apiMessages(task),task,text); r.id='agent'; r.ms=Math.round(performance.now()-started);
+    const r=await raceChat(apiMessages(task),task,text); r.id='agent'; r.ms=Math.round(performance.now()-started); const go=siteAnswer(r,text);
     const wantsDeep=(settings.length==='deep'||settings.length==='detailed')&&['research','code','math','business','plan'].includes(task);
     r.deepening=wantsDeep;
     history.push({role:'assistant',content:r.text});
     const item={id:'m'+Date.now()+'b',type:'bot',r,task}; view.push(item);
     p._stop&&p._stop(); const el=renderItem(item); p.replaceWith(el);
-    const bubble=el.querySelector('[data-text]'); await reveal(bubble,r.text); cacheSet(text,task,r,hadContext); save(); scroll(); speakAuto(r.text); aiSummarizeOlder(false);
+    const bubble=el.querySelector('[data-text]'); await reveal(bubble,r.text); cacheSet(text,task,r,hadContext); save(); scroll(); speakAuto(r.text); aiSummarizeOlder(false); if(go)setTimeout(()=>{location.href=go},1200);
     if(wantsDeep){
       // Background deep pass: user already has a useful answer; improve it without blocking.
       (async()=>{try{

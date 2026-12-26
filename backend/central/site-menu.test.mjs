@@ -43,3 +43,20 @@ test('every page except PrazBot has the Ask PrazBot button, and the menu does no
     if (app && app !== 'prazbot') assert.match(js, new RegExp(`'${app}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
   }
 });
+
+test('PrazBot\'s guide to the website covers every page and only real ones', async () => {
+  globalThis.window = {};
+  await import('../../js/site-guide.js');
+  const site = globalThis.window.pjSite; delete globalThis.window;
+  const hidden = ['404.html', 'watch/', ...skip.filter(x => x !== 'marketplace/')];
+  const want = pages.filter(p => !hidden.some(x => p.startsWith(x))).map(p => '/' + p.replace(/index\.html$/, ''));
+  assert.deepEqual(want.filter(p => !site.all.includes(p)), []);
+  for (const p of site.all) { const f = p.split('#')[0].slice(1); assert.ok(existsSync(root + (f.endsWith('.html') ? f : f + 'index.html')), p); }
+  for (const p of site.all) for (const q of ['how do I use this', 'rman backup data guard', 'cricket ludo chess ipo']) assert.ok(site.context(q, '', p).length <= 4000, p);
+  assert.match(site.context('want to play cricket'), /\* Gully Cricket \/apps\/gully-cricket\/: .*glowing ring/);
+  const go = (answer, question) => site.split(answer, question).go;
+  assert.deepEqual(site.split('On the way.\nGO: /apps/ludo/', 'want to play ludo'), { go: '/apps/ludo/', link: '/apps/ludo/', text: 'On the way.' });
+  assert.equal(go('Sure, GO: /apps/ludo.', 'can you take me to ludo?'), '/apps/ludo/');
+  assert.equal(go('Roll a 6. GO: /apps/ludo/', 'how do I play ludo'), ''); // a question gets a link, not a jump
+  assert.deepEqual(site.split('Here.\nGO: /made-up/', 'open it'), { go: '', link: '', text: 'Here.' });
+});
