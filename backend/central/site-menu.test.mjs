@@ -34,13 +34,29 @@ test('every app page has the Apps side menu, which lists every app on the home p
   }
 });
 
-test('every app page except PrazBot has the Ask PrazBot button, with a name and sample questions', () => {
-  const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8');
-  const apps = pages.filter(p => /^apps\/[^/]+\/index\.html$/.test(p) && !skip.some(x => p.startsWith(x)) && p !== 'apps/prazbot/index.html');
-  assert.equal(apps.length, 19);
-  for (const p of apps) {
-    assert.match(readFileSync(root + p, 'utf8'), /<script src="\/js\/ask-prazbot\.js\?v=\d+" defer><\/script>/, p);
-    assert.match(js, new RegExp(`'${p.split('/')[1]}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
+test('every page except PrazBot has the Ask PrazBot button, and the menu does not repeat it', () => {
+  const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8'), hidden = skip.filter(x => x !== 'marketplace/');
+  for (const p of pages.filter(p => !hidden.some(x => p.startsWith(x)))) {
+    const s = readFileSync(root + p, 'utf8'), app = p.match(/^apps\/([^/]+)\//)?.[1];
+    assert.equal((s.match(/<script src="\/js\/ask-prazbot\.js\?v=\d+" defer><\/script>/g) || []).length, app === 'prazbot' ? 0 : 1, p);
+    assert.ok(!s.includes('<a href="/apps/prazbot/">PrazBot</a>'), p);
+    if (app && app !== 'prazbot') assert.match(js, new RegExp(`'${app}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
   }
-  assert.ok(!readFileSync(root + 'apps/prazbot/index.html', 'utf8').includes('ask-prazbot.js'));
+});
+
+test('PrazBot\'s guide to the website covers every page and only real ones', async () => {
+  globalThis.window = {};
+  await import('../../js/site-guide.js');
+  const site = globalThis.window.pjSite; delete globalThis.window;
+  const hidden = ['404.html', 'watch/', ...skip.filter(x => x !== 'marketplace/')];
+  const want = pages.filter(p => !hidden.some(x => p.startsWith(x))).map(p => '/' + p.replace(/index\.html$/, ''));
+  assert.deepEqual(want.filter(p => !site.all.includes(p)), []);
+  for (const p of site.all) { const f = p.split('#')[0].slice(1); assert.ok(existsSync(root + (f.endsWith('.html') ? f : f + 'index.html')), p); }
+  for (const p of site.all) for (const q of ['how do I use this', 'rman backup data guard', 'cricket ludo chess ipo']) assert.ok(site.context(q, '', p).length <= 4000, p);
+  assert.match(site.context('want to play cricket'), /\* Gully Cricket \/apps\/gully-cricket\/: .*glowing ring/);
+  const go = (answer, question) => site.split(answer, question).go;
+  assert.deepEqual(site.split('On the way.\nGO: /apps/ludo/', 'want to play ludo'), { go: '/apps/ludo/', link: '/apps/ludo/', text: 'On the way.' });
+  assert.equal(go('Sure, GO: /apps/ludo.', 'can you take me to ludo?'), '/apps/ludo/');
+  assert.equal(go('Roll a 6. GO: /apps/ludo/', 'how do I play ludo'), ''); // a question gets a link, not a jump
+  assert.deepEqual(site.split('Here.\nGO: /made-up/', 'open it'), { go: '', link: '', text: 'Here.' });
 });
