@@ -24,6 +24,14 @@ test('every page outside PrazInvest has the same Home and Menu bar', () => {
 
 const appLinks = s => [...s.matchAll(/['"](\/apps\/[^'"#]+)['"]/g)].map(m => m[1]);
 
+test('every page has the same footer links, and they all exist', () => {
+  const nav = s => s.match(/<footer class="sitefoot">[\s\S]*?(<nav[\s\S]*?<\/nav>)/)?.[1], want = nav(readFileSync(root + 'index.html', 'utf8'));
+  assert.ok(want);
+  for (const [, h] of want.matchAll(/href="\/([^"#]*)["#]/g)) assert.ok(existsSync(root + h + 'index.html'), h);
+  const own = ['account/', 'apps/chess/', 'apps/ludo/', 'apps/explainer-video/', 'watch/']; // no footer, or one about the game
+  for (const p of pages.filter(p => ![...other, ...skip, ...own].some(x => p.startsWith(x)))) assert.equal(nav(readFileSync(root + p, 'utf8')), want, p);
+});
+
 test('there is no Apps page, and every app page has the side menu', () => {
   for (const p of pages) assert.doesNotMatch(readFileSync(root + p, 'utf8'), /href="(\/|\/index\.html|(\.\.\/)+index\.html)?#apps"[^\n]*>(All apps|Apps|More apps)</, p);
   assert.ok(!readFileSync(root + 'index.html', 'utf8').includes('id="apps"'));

@@ -15,3 +15,11 @@
 .sitebar .sb-list a:hover,.sitebar .sb-list :is(.cur,[aria-current=page]){background:#818cf826;color:#a5b4fc}
 @media(max-width:400px){.sitebar .sb-brand{gap:7px;font-size:16px}.sitebar .sb-brand b{width:30px;height:30px;font-size:13px}.sitebar .sb-btn{padding:0 9px}}
 @media print{.sitebar{display:none}}
+
+/* The footer, the same on every page outside PrazInvest and the two board games. */
+.sitefoot{display:block;margin:0;padding:20px 0;border-top:1px solid #2c3d5e;background:#0b142b;color:#a5b2cc;font-size:16px;line-height:1.4}
+.sitefoot>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px;box-sizing:border-box;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.sitefoot nav{display:flex;flex-wrap:wrap;gap:0 20px;margin:0}
+.sitefoot nav :is(a,button){display:flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:#d6def5;font:inherit;text-decoration:none;cursor:pointer}
+.sitefoot nav :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
+.sitefoot nav :is(a,button):focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
