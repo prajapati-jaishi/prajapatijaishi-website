@@ -1,4 +1,5 @@
 // The side menu shared by every app page outside PrazInvest, which has its own. Each group is one part of the website.
+// On the home page it belongs to Break time and lists only the games, as Playtime.
 // Load it without defer directly after the top bar, so the page never jumps. To add an app to the menu, add it below.
 // From 1000px it is pinned beside the page unless the visitor unpins it; narrower, a button opens it over the page.
 (function () {
@@ -27,33 +28,39 @@
       ['/apps/ludo/', 'Ludo'],
       ['/apps/chess/', 'Chess']]]
   ];
-  var here = document.currentScript, host = here.parentElement,
+  var here = document.currentScript, host = here.parentElement, home = host.id === 'sheet', // the home page's sections open on a sheet
     PIN = 'apps-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
   try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
 
   var side = document.createElement('nav'), button = document.createElement('button'), path = location.pathname.replace(/index\.html$/, '');
-  side.id = 'appsMenu'; side.setAttribute('aria-label', 'Apps');
+  side.id = 'appsMenu'; side.setAttribute('aria-label', home ? 'Playtime' : 'Apps');
   function link(href, text, box) {
     var a = document.createElement('a'); a.href = href; a.textContent = text;
     if (href === path) { a.setAttribute('aria-current', 'page'); box.classList.add('here'); }
     box.append(a);
   }
-  GROUPS.forEach(function (g) {
+  if (home) {
+    var title = document.createElement('b'); title.textContent = 'Playtime'; side.append(title);
+    GROUPS[2][1].slice(2).forEach(function (p) { link(p[0], p[1], side); }); // without Break Time and the scores, which are on this page
+  } else GROUPS.forEach(function (g) {
     // Every category starts closed, as the owner asked; the one holding this app is highlighted.
     var d = document.createElement('details'), h = document.createElement('summary'); h.textContent = g[0]; d.append(h);
     g[1].forEach(function (p) { link(p[0], p[1], d); });
     side.append(d);
   });
   button.type = 'button'; button.id = 'appsSlide'; button.setAttribute('aria-controls', 'appsMenu');
-  button.innerHTML = '<i aria-hidden="true"></i><span>More apps</span>';
+  button.innerHTML = '<i aria-hidden="true"></i><span>' + (home ? 'Playtime' : 'More apps') + '</span>';
   here.after(button, side);
 
   function slide(open) {
     host.classList.toggle('apps-open', open);
     button.setAttribute('aria-expanded', String(open)); button.title = !wide.matches ? '' : open ? 'Unpin and hide the side menu' : 'Show and pin the side menu';
   }
-  function reset() { slide(pinned && wide.matches); }
-  host.classList.add('has-apps'); reset();
+  function reset() {
+    var shown = !home || location.hash === '#breaktime';
+    host.classList.toggle('has-apps', shown); slide(shown && pinned && wide.matches);
+  }
+  reset(); if (home) addEventListener('hashchange', reset);
   wide.addEventListener('change', reset);
   button.addEventListener('click', function (e) {
     var open = !host.classList.contains('apps-open');
