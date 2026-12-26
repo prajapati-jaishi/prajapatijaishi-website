@@ -186,7 +186,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
 </style>
-<link rel="stylesheet" href="/css/break-time.css?v=3">
+<link rel="stylesheet" href="/css/break-time.css?v=4">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
 <link rel="stylesheet" href="/css/site-menu.css?v=4"></head>
@@ -319,7 +319,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 
   <div class="bt-cols">
     <section class="bt-scores" aria-labelledby="btScoresH"><div class="bt-bar"><h3 id="btScoresH">Scores</h3><button type="button" id="btScoresToggle" aria-expanded="true" aria-controls="btScoresBox">Hide</button></div>
-      <div id="btScoresBox"><div id="btScores"><p class="bt-empty">Loading scores…</p></div><nav class="bt-pages" id="btPages" aria-label="Score pages" hidden></nav><a class="bt-all" href="apps/live-scores/index.html">Full scorecards</a></div></section>
+      <div id="btScoresBox"><div class="bt-tabs" id="btSports" role="group" aria-label="Sport"><button type="button" data-s="cricket" aria-pressed="true">Cricket</button><button type="button" data-s="soccer" aria-pressed="false">Football</button></div><div id="btScores"><p class="bt-empty">Loading scores…</p></div><nav class="bt-pages" id="btPages" aria-label="Score pages" hidden></nav><a class="bt-all" id="btFull" href="apps/live-scores/index.html">Full scorecards</a></div></section>
 
     <section class="bt-videos" aria-labelledby="btVideosH"><div class="bt-bar"><h3 id="btVideosH">Popular now</h3>
       <div class="bt-tabs" id="btTabs" role="group" aria-label="Video topic"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="sports" aria-pressed="false">Sports</button><button type="button" data-t="money" aria-pressed="false">Money and tech</button><button type="button" data-t="fun" aria-pressed="false">Fun</button></div></div>
@@ -618,6 +618,6 @@ $('launchNepal').onclick=()=>{rememberOrigin('nepal');unlock();begin(28.2,84.1,'
 flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()=>mode==='galaxy'&&i<stops.length-1?destination(i+1):mode==='launch'?destination(0):returning();$('tourPrev').onclick=()=>{if(mode==='galaxy')destination(Math.max(0,i-1))};$('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){sky.pause();if(speech)speech.cancel()}else{sky.play();say(narration)}};$('tourVoice').onclick=()=>{voice=!voice;spaceSound.setMuted(!voice);$('snd').textContent=voice?'🔊':'🔇';$('tourVoice').textContent=voice?'🔊':'🔇';$('tourVoice').setAttribute('aria-label',voice?'Mute tour sound':'Enable tour sound');if(!voice&&speech){voiceSeq++;speaking=false;clearTimeout(voiceTimer);speech.cancel()}else if(voice)say(narration)};$('tourLink').addEventListener('click',finish);window.addEventListener('hashchange',()=>{if(active)finish()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)finish()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)finish();else if(!prompt.hidden)$('launchCancel').click()}});
 })();
 </script>
-<script src="/js/break-time.js?v=2" defer></script>
+<script src="/js/break-time.js?v=3" defer></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 </body></html>
