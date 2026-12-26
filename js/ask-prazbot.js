@@ -57,7 +57,6 @@
   // On the home page it also makes way for the galaxy tour, and on phones sits above the line about it.
   var PAGE = 'body:has(.stage:is(.trip,.guided)):not(:has(.sheet.on))>ask-prazbot{display:none}body:has(>ask-prazbot) footer,body:not(:has(footer)):has(>ask-prazbot){padding-bottom:76px!important}' +
     'body:is(.in-game,.big,.fs,:has(div#play:not([hidden])))>ask-prazbot{display:none}' +
-    'body:has(>#pj-analytics-toggle:not([hidden]))>ask-prazbot{--lift:44px}' +
     '@media(max-width:999px){body.side-open>ask-prazbot{display:none}}@media(max-width:700px){body:has(nav.mobile)>ask-prazbot{--lift:56px}body:has(.stage):not(:has(.sheet.on))>ask-prazbot{--lift:48px}}';
 
   var chat = [];
