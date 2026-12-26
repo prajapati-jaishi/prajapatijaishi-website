@@ -37,7 +37,8 @@ test('every app page has the Apps side menu, which lists every app on the home p
 test('PrazInvest lists the share market calculators, and Break time has its one Playtime row', () => {
   const home = readFileSync(root + 'index.html', 'utf8'), links = s => [...s.matchAll(/href="(\/apps\/[^"#]+)"/g)].map(m => m[1]);
   const market = links(home.match(/<h3>Share market<\/h3>[\s\S]*?<\/details>/)[0]).filter(h => h !== '/apps/prazinvest/');
-  for (const p of other) assert.deepEqual(links(readFileSync(root + p + 'index.html', 'utf8').match(/<summary>Calculators<\/summary>.*?<\/details>/)[0]), market, p);
+  const foot = p => readFileSync(root + p + 'index.html', 'utf8').match(/<footer class="foot">(<nav.*?<\/nav>)/)[1];
+  for (const p of other) assert.equal(foot(p), foot(other[0]), p); // the same footer links on every PrazInvest page
   assert.deepEqual(links(readFileSync(root + 'apps/prazinvest/index.html', 'utf8').match(/<div class="calcs">.*?<\/div>/)[0]), market);
   assert.deepEqual(links(home.match(/<nav class="bt-play"[\s\S]*?<\/nav>/)[0]), ['/apps/gully-cricket/', '/apps/ludo/', '/apps/chess/']);
 });

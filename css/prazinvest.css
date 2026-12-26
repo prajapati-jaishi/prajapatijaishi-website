@@ -48,9 +48,10 @@ button.tile{text-align:left;color:inherit}button.tile:hover,.sector:hover{border
 .menu>div{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px #0006}.menu b{grid-column:1/-1;padding:8px 8px 2px;color:var(--muted);font-size:12px}.menu div a{padding:11px 8px;border-radius:8px;color:inherit;text-decoration:none}.menu [aria-current=page]{background:#818cf826;color:var(--accent)}
 @media(max-width:700px){.panel,.tile{scroll-margin-top:72px}}
 @media(max-width:360px){.topbar .brand{gap:6px;font-size:17px}.topbar>.home,.menu summary{padding:0 9px}}
-/* Calculators: a closed group in the side menu, and a list on the Tools page. */
-.side details{margin:0}.side summary{padding:10px 12px;border-radius:9px;list-style:none;display:flex;align-items:center;justify-content:space-between}.side summary::-webkit-details-marker{display:none}.side summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--accent);border-width:0 2px 2px 0;rotate:-45deg}.side details[open] summary::after{rotate:45deg}.side nav:first-of-type details a{display:block;padding-left:38px}
+/* The calculators on the Tools page. */
 .calcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px}.calcs a{padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:inherit;text-decoration:none}.calcs a:hover{border-color:var(--accent)}.calcs :is(b,small){display:block}
+/* The footer sits at the bottom of the window on a short page, and after the content on a long one. */
+main{min-height:100dvh}.foot{position:sticky;top:100vh;margin:24px 0 0;padding-top:12px;border-top:1px solid var(--line)}.foot nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:4px}.foot nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}.foot nav a:hover{text-decoration:underline}
 /* On computers the same Home and Menu bar sits at the top. The side menu has the PrazInvest sections, so Menu lists only the website.
    From 1000px the side menu sits beside the page, and the pin at its top hides or shows it; hidden, the pin keeps a narrow strip of its own so it covers nothing. Narrower windows have no room, so it slides over the page. */
 .slide{display:none}
