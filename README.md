@@ -10,7 +10,7 @@ Plain static site: no build step. Upload this folder as-is to any static host
 ## Add a new app
 1. Create `apps/my-app/index.html` (copy the NEPSE calculator as a starting point).
 2. Add it to `js/apps-menu.js` (the side menu on app pages), to `js/site-guide.js` (what PrazBot knows), and to the part of the
-   website it belongs to: PrazInvest's Tools page, Break time's Playtime row or Tech Hub's Everyday tools. There is no Apps page.
+   website it belongs to: PrazInvest's Tools page, Break time's Playtime side bar, which reads the same file, or Tech Hub's Everyday tools. There is no Apps page.
 
 ## Hosting (GitHub Pages, free)
 GitHub Pages serves the `main` branch from the repo root; `CNAME` holds the

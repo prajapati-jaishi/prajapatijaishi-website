@@ -156,6 +156,7 @@ html,body{background:#040c26}
 .js .sheet main>section{display:none;padding-top:40px;scroll-margin-top:80px}
 .js .sheet main>section.on{display:block;animation:rise .6s .15s both}
 .js .sheet main>section.contact.on{display:block}
+#sheet.has-apps{background:#0b142b}
 .sheet nav a.cur{background:#ffffff26;opacity:1}
 nav a.x{font-size:18px;padding-inline:14px;position:sticky;right:0;background:var(--deep);opacity:1}
 .sheet nav a{flex:none}
@@ -186,10 +187,10 @@ html:not(.js) .stage{position:relative;height:100vh}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
 </style>
-<link rel="stylesheet" href="/css/break-time.css?v=3">
+<link rel="stylesheet" href="/css/break-time.css?v=5">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
-<link rel="stylesheet" href="/css/site-menu.css?v=4"></head>
+<link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=4"></head>
 <body>
 <div class="stage" id="home">
   <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
@@ -209,7 +210,7 @@ html:not(.js) .stage{position:relative;height:100vh}
   <p class="hint"><b id="trip">Tap my photo to explore my universe</b></p>
 </div>
 <div class="sheet" id="sheet">
-<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=4"></script>
 
 <main id="top">
 
@@ -309,7 +310,6 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 <section class="band brk" id="breaktime"><div class="wrap">
   <header class="bt-head"><h2>Break time</h2><p id="btDate"></p></header>
-  <nav class="bt-play" aria-labelledby="btPlayH"><h3 id="btPlayH">Playtime</h3><a href="/apps/gully-cricket/">Gully Cricket</a><a href="/apps/gully-cricket-3d/">3D cricket (beta)</a><a href="/apps/ludo/">Ludo</a><a href="/apps/chess/">Chess</a></nav>
 
   <div class="bt-stage" id="btStage" hidden>
     <div class="bt-player" id="btPlayer"></div>
@@ -319,7 +319,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 
   <div class="bt-cols">
     <section class="bt-scores" aria-labelledby="btScoresH"><div class="bt-bar"><h3 id="btScoresH">Scores</h3><button type="button" id="btScoresToggle" aria-expanded="true" aria-controls="btScoresBox">Hide</button></div>
-      <div id="btScoresBox"><div id="btScores"><p class="bt-empty">Loading scores…</p></div><nav class="bt-pages" id="btPages" aria-label="Score pages" hidden></nav><a class="bt-all" href="apps/live-scores/index.html">Full scorecards</a></div></section>
+      <div id="btScoresBox"><div class="bt-tabs" id="btSports" role="group" aria-label="Sport"><button type="button" data-s="cricket" aria-pressed="true">Cricket</button><button type="button" data-s="soccer" aria-pressed="false">Football</button></div><div id="btScores"><p class="bt-empty">Loading scores…</p></div><nav class="bt-pages" id="btPages" aria-label="Score pages" hidden></nav><a class="bt-all" id="btFull" href="apps/live-scores/index.html">Full scorecards</a></div></section>
 
     <section class="bt-videos" aria-labelledby="btVideosH"><div class="bt-bar"><h3 id="btVideosH">Popular now</h3>
       <div class="bt-tabs" id="btTabs" role="group" aria-label="Video topic"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="sports" aria-pressed="false">Sports</button><button type="button" data-t="money" aria-pressed="false">Money and tech</button><button type="button" data-t="fun" aria-pressed="false">Fun</button></div></div>
@@ -618,6 +618,6 @@ $('launchNepal').onclick=()=>{rememberOrigin('nepal');unlock();begin(28.2,84.1,'
 flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()=>mode==='galaxy'&&i<stops.length-1?destination(i+1):mode==='launch'?destination(0):returning();$('tourPrev').onclick=()=>{if(mode==='galaxy')destination(Math.max(0,i-1))};$('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Resume':'Pause';if(paused){sky.pause();if(speech)speech.cancel()}else{sky.play();say(narration)}};$('tourVoice').onclick=()=>{voice=!voice;spaceSound.setMuted(!voice);$('snd').textContent=voice?'🔊':'🔇';$('tourVoice').textContent=voice?'🔊':'🔇';$('tourVoice').setAttribute('aria-label',voice?'Mute tour sound':'Enable tour sound');if(!voice&&speech){voiceSeq++;speaking=false;clearTimeout(voiceTimer);speech.cancel()}else if(voice)say(narration)};$('tourLink').addEventListener('click',finish);window.addEventListener('hashchange',()=>{if(active)finish()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)finish()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)finish();else if(!prompt.hidden)$('launchCancel').click()}});
 })();
 </script>
-<script src="/js/break-time.js?v=2" defer></script>
+<script src="/js/break-time.js?v=3" defer></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 </body></html>

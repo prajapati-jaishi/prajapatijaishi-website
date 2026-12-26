@@ -7,14 +7,14 @@
 .brk small{font-size:15px;color:var(--soft)}
 .bt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:24px}
 .bt-head h2,.bt-head p{margin:0}.bt-head p{color:var(--soft)}
-.bt-play{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-8px 0 24px}.bt-play h3{margin-right:8px;font-size:18px}
 .bt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:44px;margin-bottom:8px}
 .bt-all{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:600}
 .bt-empty{margin:0;padding:16px 0;color:var(--soft)}
 
 /* Videos on the left, everything else on the right. On phones: scores, videos, then the rest. */
 .bt-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
-@media(min-width:900px){
+/* From 1000px the Playtime side bar takes 250px, so two columns wait for a wider window. */
+@media(min-width:900px) and (max-width:999px),(min-width:1150px){
   .bt-cols{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:32px 48px}
   .bt-videos{grid-column:1;grid-row:1/3}.bt-scores,.bt-side{grid-column:2}
 }
@@ -31,10 +31,9 @@
 .bt-v.lead img{border-radius:12px}
 .bt-v.lead b{margin-top:8px;font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.25}
 .bt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.bt-scores .bt-bar button,.bt-play a,.bt-acts button,.bt-now button,.bt-now a,.bt-add button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
-:is(.bt-play,.bt-bar,.bt-acts,.bt-now,.bt-add) :is(button,a):hover{border-color:var(--soft)}
+.bt-scores .bt-bar button,.bt-acts button,.bt-now button,.bt-now a,.bt-add button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+:is(.bt-bar,.bt-acts,.bt-now,.bt-add) :is(button,a):hover{border-color:var(--soft)}
 
-.bt-play a{display:inline-flex;align-items:center}
 .bt-m{padding:10px 0;border-top:1px solid var(--line)}
 .bt-m>small{display:flex;justify-content:space-between;gap:12px}
 .bt-m>small span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -42,9 +41,9 @@
 .bt-t{display:flex;justify-content:space-between;gap:12px;line-height:1.45}
 .bt-t span:last-child{flex:none;font-variant-numeric:tabular-nums}.bt-t.w{font-weight:800}
 .bt-m p{margin:2px 0 0;font-size:15px;color:var(--soft)}
-.bt-pages{display:flex;flex-wrap:wrap;gap:0;padding-top:8px;border-top:1px solid var(--line)}
-.bt-pages button{min-width:44px;min-height:44px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--soft);font-weight:600;cursor:pointer}
-.bt-pages button:hover{border-color:var(--line)}
+.bt-pages{display:flex;gap:0;padding-top:8px;border-top:1px solid var(--line)}
+.bt-pages button{flex:0 1 44px;min-width:0;min-height:44px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--soft);font-weight:600;cursor:pointer}
+.bt-pages button:not(:disabled):hover{border-color:var(--line)}.bt-pages button:disabled{opacity:.35;cursor:default}.bt-pages [data-k=Previous],.bt-pages [data-k=Next]{font-size:26px;line-height:1}
 .bt-pages button[aria-current]{background:var(--panel);border-color:var(--line);color:#fff}
 
 .bt-side{display:grid;align-content:start;gap:32px}

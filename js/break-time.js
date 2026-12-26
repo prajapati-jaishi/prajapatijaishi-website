@@ -124,9 +124,9 @@
   $('btSwipe').addEventListener('click',function(){watch(list.find(function(v){return v.tall}),list)});
 
   // ---- Scores: ESPN's public feed, same source as the Live scores app.
-  // Nepal first, then other national teams, then live matches. Two per tournament come first, the rest follow on later pages.
+  // Cricket and football are separate lists. In each: Nepal first, then other national teams, then live matches. Two per tournament come first, the rest follow on later pages.
   var NATIONS=/^(afghanistan|argentina|australia|bangladesh|belgium|brazil|croatia|england|france|germany|india|ireland|italy|morocco|netherlands|new zealand|pakistan|portugal|scotland|south africa|spain|sri lanka|united states|usa|uruguay|west indies|zimbabwe)( women)?$/i;
-  var games={},timer=0,PER=5,scorePage=0,scoresOff=get('pj-break-scores',1)===0;
+  var games={},failed={},timer=0,PER=5,SHOWN=5,scorePage=0,sport=get('pj-break-sport','cricket')==='soccer'?'soccer':'cricket',scoresOff=get('pj-break-scores',1)===0;
   function state(e){return e.status||(e.fullStatus&&e.fullStatus.type&&e.fullStatus.type.state)||'pre'}
   function nepal(e){return(e.competitors||[]).some(function(c){return/nepal/i.test(c.displayName+' '+(c.location||''))})}
   function national(e){var c=e.competitors||[];return c.length>1&&c.every(function(t){return NATIONS.test(t.displayName)})}
@@ -140,10 +140,15 @@
     var n={};return out.sort(function(a,b){return a.o-b.o}).map(function(m){n[m.l]=(n[m.l]||0)+1;if(n[m.l]>2&&!nepal(m.e))m.o+=5000;return m});
   }
   function drawScores(){
-    var all=(games.cricket||[]).concat(games.soccer||[]).sort(function(a,b){return a.o-b.o}),pages=Math.ceil(all.length/PER);
+    var all=games[sport]||[],pages=Math.ceil(all.length/PER);
     scorePage=Math.min(scorePage,Math.max(0,pages-1));
     var pick=all.slice(scorePage*PER,scorePage*PER+PER),nav=$('btPages'),h='';
-    for(var i=0;i<pages;i++)h+='<button type="button" data-p="'+i+'" aria-label="Page '+(i+1)+'"'+(i===scorePage?' aria-current="page"':'')+'>'+(i+1)+'</button>';
+    // One line, however many pages there are: back, up to five numbers around this page, next.
+    var first=Math.max(0,Math.min(scorePage-2,pages-SHOWN));
+    function step(to,label,sign){return'<button type="button" data-p="'+to+'" data-k="'+label+'" aria-label="'+label+' page"'+(to<0||to>=pages?' disabled':'')+'>'+sign+'</button>'}
+    for(var i=first;i<Math.min(pages,first+SHOWN);i++)h+='<button type="button" data-p="'+i+'" data-k="'+i+'" aria-label="Page '+(i+1)+' of '+pages+'"'+(i===scorePage?' aria-current="page"':'')+'>'+(i+1)+'</button>';
+    h=step(scorePage-1,'Previous','‹')+h+step(scorePage+1,'Next','›');
+    $('btSports').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===sport))});
     nav.hidden=pages<2;if(nav.innerHTML!==h)nav.innerHTML=h;
     $('btScores').innerHTML=pick.map(function(m){
       var e=m.e,fs=e.fullStatus||{},sum=m.s==='pre'?'':fs.longSummary||(fs.type&&fs.type.detail)||e.summary||'';
@@ -151,18 +156,21 @@
       var when=m.s==='in'?'Live':m.s==='post'?'Result':new Date(e.date).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
       return'<div class="bt-m"><small><span>'+esc(m.l)+'</span><span class="st '+esc(m.s)+'">'+esc(when)+'</span></small>'+
         (e.competitors||[]).slice().sort(function(a,b){return(a.order||0)-(b.order||0)}).map(function(t){return'<div class="bt-t'+(t.winner?' w':'')+'"><span>'+esc(t.displayName)+'</span><span>'+esc(m.s==='pre'?'':t.score)+'</span></div>'}).join('')+
-        (sum?'<p>'+esc(sum)+'</p>':'')+'</div>'}).join('')||'<p class="bt-empty">'+(games.failed===2?'Scores could not load right now.':'No matches right now.')+'</p>';
+        (sum?'<p>'+esc(sum)+'</p>':'')+'</div>'}).join('')||'<p class="bt-empty">'+(failed[sport]?'Scores could not load right now.':!games[sport]?'Loading scores…':'No '+(sport==='soccer'?'football':'cricket')+' matches right now.')+'</p>';
   }
   function loadScores(){
-    clearTimeout(timer);if(!isOpen()||document.hidden||scoresOff)return;var failed=0;
+    clearTimeout(timer);if(!isOpen()||document.hidden||scoresOff)return;
     Promise.all(['cricket','soccer'].map(function(s){
-      return fetch('https://site.web.api.espn.com/apis/v2/scoreboard/header?sport='+s+'&lang=en&region=us').then(json).then(function(d){games[s]=matches(d)}).catch(function(){failed++});
-    })).then(function(){games.failed=failed;drawScores();clearTimeout(timer);timer=setTimeout(loadScores,60000)});
+      return fetch('https://site.web.api.espn.com/apis/v2/scoreboard/header?sport='+s+'&lang=en&region=us').then(json).then(function(d){games[s]=matches(d);failed[s]=false}).catch(function(){failed[s]=!games[s]});
+    })).then(function(){drawScores();clearTimeout(timer);timer=setTimeout(loadScores,60000)});
   }
 
   function showScores(){$('btScoresBox').hidden=scoresOff;var b=$('btScoresToggle');b.textContent=scoresOff?'Show':'Hide';b.setAttribute('aria-expanded',String(!scoresOff))}
   $('btScoresToggle').addEventListener('click',function(){scoresOff=!scoresOff;put('pj-break-scores',scoresOff?0:1);showScores();loadScores()});
-  $('btPages').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;scorePage=+b.dataset.p;drawScores();$('btPages').querySelector('[data-p="'+scorePage+'"]').focus({preventScroll:true})});
+  $('btPages').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;scorePage=+b.dataset.p;drawScores();var nav=$('btPages');(nav.querySelector('[data-k="'+b.dataset.k+'"]:not([disabled])')||nav.querySelector('[aria-current]')).focus({preventScroll:true})});
+  $('btSports').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b)return;sport=b.dataset.s;scorePage=0;put('pj-break-sport',sport);drawScores()});
+  // The Live scores app opens on the same sport.
+  $('btFull').addEventListener('click',function(){var s=get('pj-scores',{})||{};s.sport=sport;put('pj-scores',s)});
   showScores();
 
   // ---- Channels, and videos saved on this device or by the owner for everyone

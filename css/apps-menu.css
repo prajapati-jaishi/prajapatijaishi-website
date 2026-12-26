@@ -32,3 +32,7 @@
 body.has-apps:is(.big,.fs){padding-left:0}body:is(.big,.fs) :is(#appsMenu,#appsSlide){display:none}body.has-apps:is(.big,.fs)::before{content:none}
 @media(prefers-reduced-motion:reduce){.has-apps,.has-apps .sitebar,#appsMenu{transition:none!important}}
 @media print{#appsMenu,#appsSlide{display:none}.has-apps{padding-left:0}}
+/* Break time on the home page */
+:not(.has-apps)>:is(#appsMenu,#appsSlide){display:none}
+#appsMenu>b{display:block;padding:10px 12px 6px;font-size:18px;font-weight:700;color:#edf1ff}
+#breaktime{scroll-margin-top:130px} /* opening the section keeps the Playtime button in view on a phone */

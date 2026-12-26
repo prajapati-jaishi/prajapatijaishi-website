@@ -51,7 +51,8 @@ test('every app can be found in PrazInvest, Break Time or Tech Hub', () => {
   const invest = readFileSync(root + 'apps/prazinvest/index.html', 'utf8'), foot = p => readFileSync(root + p + 'index.html', 'utf8').match(/<footer class="foot">(<nav.*?<\/nav>)/)[1];
   assert.deepEqual(appLinks(invest.match(/<div class="calcs">.*?<\/div>/)[0]), market.slice(1));
   for (const p of other) assert.equal(foot(p), foot(other[0]), p); // the same footer links on every PrazInvest page
-  assert.deepEqual(appLinks(home.match(/<nav class="bt-play"[\s\S]*?<\/nav>/)[0]), games.filter(h => h !== '/apps/live-scores/'));
+  assert.match(home, /id="sheet">\s*<div class="sitebar"[\s\S]*?<\/details><\/div><script src="\/js\/apps-menu\.js/); // Break time's Playtime side bar
+  assert.deepEqual(games, ['/apps/live-scores/', '/apps/gully-cricket/', '/apps/gully-cricket-3d/', '/apps/ludo/', '/apps/chess/']); // it leaves out the first, linked below the scores
   assert.match(home.match(/<section class="band brk"[\s\S]*$/)[0], /apps\/live-scores\//);
   const hub = ['techhub/index.html', 'js/tech-hub.js', 'js/tech-hub-menu.js'].map(p => readFileSync(root + p, 'utf8')).join('\n');
   for (const h of tools) assert.ok(hub.includes(h), h + ' is missing from Tech Hub');
