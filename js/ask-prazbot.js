@@ -46,7 +46,7 @@
     '.log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px;position:relative}.log>*{flex:none;max-width:100%;overflow-wrap:anywhere}' +
     '.hello p{margin:0 0 10px}.hello button{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid #3d5078;border-radius:10px;background:none;text-align:left}.hello button:hover{background:#ffffff12}' +
     '.me{align-self:flex-end;max-width:88%!important;padding:8px 13px;border-radius:14px 14px 4px 14px;background:#4048b8;color:#fff;white-space:pre-wrap}.wait{color:#a5b2cc}.err{color:#ffa3a3}' +
-    '.bot>:first-child{margin-top:0}.bot>:last-child{margin-bottom:0}.bot :is(p,ul,ol,pre,table,h3){margin:0 0 10px}.bot h3{font-size:16px}.bot :is(ul,ol){padding-left:22px}.bot a{color:#a5b4fc}.bot a.to{display:inline-block;margin:3px 0;padding:5px 12px;border:1px solid #818cf8;border-radius:999px;text-decoration:none}.bot a.to::after{content:" →"}.bot code{font:14px ui-monospace,monospace}.bot pre{padding:10px;overflow-x:auto;border-radius:8px;background:#0b142b}.bot table{display:block;overflow-x:auto;border-collapse:collapse;font-size:14px}.bot :is(td,th){padding:5px 8px;border:1px solid #3d5078;text-align:left;overflow-wrap:normal}' +
+    '.bot>:first-child{margin-top:0}.bot>:last-child{margin-bottom:0}.bot :is(p,ul,ol,pre,table,h3){margin:0 0 10px}.bot h3{font-size:16px}.bot :is(ul,ol){padding-left:22px}.bot a{color:#a5b4fc}.bot a.big{display:inline-block;margin:3px 0;padding:5px 12px;border:1px solid #818cf8;border-radius:999px;text-decoration:none}.bot a.big::after{content:" →"}.bot code{font:14px ui-monospace,monospace}.bot pre{padding:10px;overflow-x:auto;border-radius:8px;background:#0b142b}.bot table{display:block;overflow-x:auto;border-collapse:collapse;font-size:14px}.bot :is(td,th){padding:5px 8px;border:1px solid #3d5078;text-align:left;overflow-wrap:normal}' +
     'form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 6px;border-top:1px solid #2c3d5e}textarea{flex:1;min-width:0;height:46px;max-height:120px;padding:10px 12px;resize:none;border:1px solid #5a70a0;border-radius:10px;background:#0b142b}textarea::placeholder{color:#a5b2cc;opacity:1}' +
     'form button{min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#c41236;color:#fff;font-weight:600}form button:disabled{opacity:.5;cursor:default}.note{margin:0;padding:0 12px 10px;color:#a5b2cc;font-size:13px;line-height:1.4}' +
     '@media(max-width:700px){.panel{inset:var(--top,0px) 0 auto;width:auto;height:var(--tall,100dvh);border:0;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}' +
@@ -65,10 +65,12 @@
 
   // Answers come from an AI, so everything is escaped first and only the tags made here are added.
   function inline(s) {
+    var alone = /^\s*\[[^\]]+\]\([^)\s]+\)\.?\s*$/.test(s);
     return s.split(/(`[^`]+`)/).map(function (part, i) {
       if (i % 2) return '<code>' + part.slice(1, -1) + '</code>';
-      // A link to this website becomes a button, named by the guide, and only when the guide knows the page.
-      part = part.replace(/\[([^\]]+)\]\((https?:\/\/(?:www\.)?prajapatijaishi\.com\.np[^\s)]*|\/[^\s)]*)\)/g, function (_, name, to) { to = window.pjSite && pjSite.path(to); return to ? '<a class="to" href="' + to + '">' + pjSite.name(to) + '</a>' : name; });
+      // A link to this website is shown only when the guide knows the page: as a button on a line of its own,
+      // as a plain link inside a sentence, and as words when it is the page being read.
+      part = part.replace(/\[([^\]]+)\]\((https?:\/\/(?:www\.)?prajapatijaishi\.com\.np[^\s)]*|\/[^\s)]*)\)/g, function (_, name, to) { to = window.pjSite && pjSite.path(to); return !to || to === path + location.hash ? name : '<a class="to' + (alone ? ' big' : '') + '" href="' + to + '">' + (alone ? pjSite.name(to) : name) + '</a>'; });
       return part.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>')
         .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, '$1<i>$2</i>');
     }).join('');

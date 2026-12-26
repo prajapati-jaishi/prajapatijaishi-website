@@ -82,5 +82,6 @@ test('PrazBot\'s guide to the website covers every page and only real ones', asy
   assert.deepEqual(site.split('On the way.\nGO: /apps/ludo/', 'want to play ludo'), { go: '/apps/ludo/', link: '/apps/ludo/', text: 'On the way.' });
   assert.equal(go('Sure, GO: /apps/ludo.', 'can you take me to ludo?'), '/apps/ludo/');
   assert.equal(go('Roll a 6. GO: /apps/ludo/', 'how do I play ludo'), ''); // a question gets a link, not a jump
+  assert.equal(site.split('Try the games. If you want to play now, GO: /apps/ludo/', 'what is here?').text, 'Try the games.');
   assert.deepEqual(site.split('Here.\nGO: /made-up/', 'open it'), { go: '', link: '', text: 'Here.' });
 });

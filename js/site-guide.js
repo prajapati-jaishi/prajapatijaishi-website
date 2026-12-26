@@ -139,6 +139,7 @@
         '- When a page would help, link it like this: [Gully Cricket](/apps/gully-cricket/). Use only addresses from this list.\n' +
         '- If I ask to go somewhere, to open something or to be taken there, or say I want to play or use something now, reply in one short sentence and end with a last line GO: and the address, for example GO: /apps/ludo/. Never write GO: when I only ask a question, such as how to play.\n' +
         '- When I ask how to play or use something, give short clear steps.\n' +
+        '- If I ask you to explain or quiz me on this topic, teach the subject of the page I am on from your own knowledge, with a simple example. Do not describe the page or link to it.\n' +
         '- Other questions (general knowledge, study, writing, code) you answer normally, without mentioning these facts.\n' +
         '- Reply in the language I write in, including Nepali and Roman Nepali. Keep it brief.\n' +
         (now ? 'I am now on: ' + now[1] + ' ' + now[0] + '. You cannot see the page or my numbers.\n' : '') + '\nPAGES: ' +
@@ -157,6 +158,7 @@
     // and the same page again if the visitor asked to be taken there (go). A question only ever gets the link.
     split: function (answer, question) {
       var to = '', text = String(answer).replace(/[*`>]*\bGO:\s*[[`*(]*([^\s\])`*]+)[)\]`*.]*/g, function (_, p) { var f = find(p.replace(/[.,]+$/, '')); to = to || (f ? f[0] : ''); return ''; }).trim();
+      if (to) text = text.replace(/(^|[.!?।]\s+|\n)[^.!?।\n]*[,:]$/, '$1').trim(); // the half sentence that led up to it
       var asked = /\b(take me|bring me|go to|open|launch|la[iu]?ja\w*|lagnu\w*|khola\w*)\b|लैजा|लग्नु|खोल/i.test(question || '');
       var asks = /\?|\b(how|what|where|who|why|when|which|can|does|is|are|kasari|kaha|kun|ke|kina|kahile|kati)\b|कसरी|कहाँ|किन|कुन|कति/i.test(question || '');
       return { go: to && (asked || (!asks && text.length < 200)) ? to : '', link: to, text: text || (to ? 'Opening ' + find(to)[1] + '.' : '') };
