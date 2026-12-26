@@ -1,9 +1,8 @@
-// The side menu shared by the home page's Apps section and every app page outside PrazInvest, which has its own.
+// The side menu shared by every app page outside PrazInvest, which has its own. Each group is one part of the website.
 // Load it without defer directly after the top bar, so the page never jumps. To add an app to the menu, add it below.
 // From 1000px it is pinned beside the page unless the visitor unpins it; narrower, a button opens it over the page.
 (function () {
   'use strict';
-  // The same groups, order and names as the Apps section of the home page.
   var GROUPS = [
     ['Share market', [
       ['/apps/prazinvest/', 'PrazInvest'],
@@ -13,6 +12,7 @@
       ['/apps/capital-gains/', 'Capital gains tax'],
       ['/apps/sip-calculator/', 'SIP calculator']]],
     ['Everyday tools', [
+      ['/techhub/', 'Tech Hub'],
       ['/apps/loan-emi/', 'Loan EMI planner'],
       ['/apps/nepali-date/', 'Nepali date converter'],
       ['/apps/remittance/', 'Remittance helper'],
@@ -20,24 +20,24 @@
       ['/apps/prazbot/', 'PrazBot'],
       ['/apps/explainer-video/', 'Explainer Video Studio']]],
     ['Sports and games', [
+      ['/#breaktime', 'Break Time'],
       ['/apps/live-scores/', 'Live cricket and football'],
       ['/apps/gully-cricket/', 'Gully Cricket'],
       ['/apps/gully-cricket-3d/', 'Gully Cricket 3D (beta)'],
       ['/apps/ludo/', 'Ludo'],
       ['/apps/chess/', 'Chess']]]
   ];
-  var here = document.currentScript, host = here.parentElement, home = host.id === 'sheet', // the home page's sections open on a sheet
-     PIN = 'apps-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
+  var here = document.currentScript, host = here.parentElement,
+    PIN = 'apps-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
   try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
 
-  var side = document.createElement('nav'), button = document.createElement('button'), path = home ? '/#apps' : location.pathname.replace(/index\.html$/, '');
+  var side = document.createElement('nav'), button = document.createElement('button'), path = location.pathname.replace(/index\.html$/, '');
   side.id = 'appsMenu'; side.setAttribute('aria-label', 'Apps');
   function link(href, text, box) {
     var a = document.createElement('a'); a.href = href; a.textContent = text;
     if (href === path) { a.setAttribute('aria-current', 'page'); box.classList.add('here'); }
     box.append(a);
   }
-  link('/#apps', 'All apps', side);
   GROUPS.forEach(function (g) {
     // Every category starts closed, as the owner asked; the one holding this app is highlighted.
     var d = document.createElement('details'), h = document.createElement('summary'); h.textContent = g[0]; d.append(h);
@@ -45,19 +45,15 @@
     side.append(d);
   });
   button.type = 'button'; button.id = 'appsSlide'; button.setAttribute('aria-controls', 'appsMenu');
-  button.innerHTML = '<i aria-hidden="true"></i><span>' + (home ? 'Browse apps' : 'More apps') + '</span>';
+  button.innerHTML = '<i aria-hidden="true"></i><span>More apps</span>';
   here.after(button, side);
 
   function slide(open) {
     host.classList.toggle('apps-open', open);
     button.setAttribute('aria-expanded', String(open)); button.title = !wide.matches ? '' : open ? 'Unpin and hide the side menu' : 'Show and pin the side menu';
   }
-  // On the home page the menu belongs to the Apps section only.
-  function reset() {
-    var shown = !home || location.hash === '#apps';
-    host.classList.toggle('has-apps', shown); slide(shown && pinned && wide.matches);
-  }
-  reset(); if (home) addEventListener('hashchange', reset);
+  function reset() { slide(pinned && wide.matches); }
+  host.classList.add('has-apps'); reset();
   wide.addEventListener('change', reset);
   button.addEventListener('click', function (e) {
     var open = !host.classList.contains('apps-open');

@@ -154,7 +154,7 @@
 
   function guide() {
     return window.pjSite ? Promise.resolve() : loading || (loading = new Promise(function (done) {
-      var tag = document.createElement('script'); tag.src = '/js/site-guide.js?v=1'; tag.onload = done;
+      var tag = document.createElement('script'); tag.src = '/js/site-guide.js?v=2'; tag.onload = done;
       tag.onerror = function () { loading = null; done(); }; document.head.append(tag);
     }));
   }

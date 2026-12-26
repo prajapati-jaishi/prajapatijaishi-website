@@ -55,7 +55,6 @@
 @keyframes fold-letter{0%{opacity:0;transform:rotateX(-90deg)}55%{opacity:1;transform:rotateX(18deg)}to{transform:none}}
 @keyframes fold-fan{from{opacity:0;transform:translateY(-14px) rotate(-6deg) scale(.92)}to{opacity:1;transform:none}}
 
-.apps .lead{color:#a5b2cc}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:28px}
 .app{display:flex;flex-direction:column;gap:10px;background:#0e2a6b;border:1px solid #2a4590;border-radius:16px;padding:22px;text-decoration:none;color:#fff;min-height:220px}
 a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s}
@@ -68,7 +67,7 @@ a.app:hover{border-color:var(--gold);transform:translateY(-2px);transition:trans
 
 
 /* PrazInvest section */
-.shub,.apps{background:#0b142b;color:#edf1ff;--panel:#15223e;--ink:#edf1ff;--soft:#a5b2cc;--line:#2c3d5e}
+.shub{background:#0b142b;color:#edf1ff;--panel:#15223e;--ink:#edf1ff;--soft:#a5b2cc;--line:#2c3d5e}
 .shub .lead{color:#e6d3da}
 .shub .app{background:var(--panel);border-color:var(--line)}.shub .app .ico{background:#4f56d3}.shub .app .tag{color:#a5b4fc}
 .shl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px;padding:0;list-style:none}
@@ -169,7 +168,6 @@ html:not(.js) .stage{position:relative;height:100vh}
 .pills a{color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:700px){.stage-ui{top:max(12px,env(safe-area-inset-top));bottom:76px;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px}.stage.trip .stage-ui{overflow:visible}.stage .me{width:96px}.stage h1{font-size:clamp(32px,9vw,48px);margin:8px 0 4px}.stage .role{font-size:16px}.stage .intro{font-size:14px;margin-top:8px}.pills{margin-top:16px;gap:6px}.pills a{padding:8px 13px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.stage h1,.stage .role,.stage .intro,.pills,.hint,.me{animation:none}}
-#sheet.has-apps{background:#0b142b}.app-cat{margin:0 0 12px}.app-cat summary{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:12px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;list-style:none}.app-cat summary::-webkit-details-marker{display:none}.app-cat summary h3{margin:0;font-size:22px}.app-cat summary::after{content:"";width:9px;height:9px;border:solid #818cf8;border-width:0 2px 2px 0;rotate:-45deg}.app-cat[open] summary::after{rotate:45deg}.app-cat summary:hover{border-color:#818cf8}.app-cat .pi-directory{margin:12px 0 24px}
 .pi-hero{padding:24px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.pi-hero h2{margin:0 0 8px}.pi-hero h2{display:flex;align-items:center}.pi-hero h2 img{margin-right:12px}.pi-hero h2 span{color:#818cf8}.pi-hero p{margin:0;color:var(--soft)}.pi-heading{margin:24px 0 12px;font-size:22px}.pi-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pi-entry{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:96px;font:inherit;cursor:pointer;width:100%}.pi-entry strong,.pi-entry small{display:block;line-height:1.3}.pi-entry small{color:var(--soft);font-size:14px;margin-top:5px}.pi-icon{font-size:25px;flex:none;color:#818cf8}.pi-icon svg{display:block}.pi-arrow{margin-left:auto;color:#818cf8;font-size:24px}.pi-entry:hover{border-color:#818cf8}@media(max-width:760px){.pi-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.pi-entry{padding:12px;gap:8px;min-height:88px}.pi-entry strong{font-size:16px}.pi-entry small{font-size:12px}.pi-icon{font-size:20px}}@media(max-width:350px){.pi-directory{grid-template-columns:1fr}}
 .about-hero{display:flex;align-items:center;gap:24px;padding:24px;border:1px solid var(--line);background:var(--panel);border-radius:18px}.about-hero img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--up)}.about-hero h2{margin:0 0 8px}.about-role{color:var(--up);font-weight:700;margin:0}.about-origin{color:var(--soft);margin:4px 0 0}.about-story,.about-expertise,.about-projects,.about-vision{margin-top:32px}.about-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}.about-metrics div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.about-metrics b{display:block;font-size:28px;color:var(--up)}.about-metrics span{color:var(--soft);font-size:14px}.about-expertise h3{margin-top:20px}.about-projects .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-vision{border-left:3px solid var(--up);padding-left:18px}@media(max-width:600px){.about-hero{flex-direction:column;text-align:center;gap:12px;padding:20px}.about-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.about-projects .grid{grid-template-columns:1fr}}
 
@@ -193,10 +191,10 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 <link rel="stylesheet" href="/css/break-time.css?v=3">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"}</script>
-<link rel="stylesheet" href="/css/site-menu.css?v=3"><link rel="stylesheet" href="/css/apps-menu.css?v=2"></head>
+<link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
 <div class="stage" id="home">
-  <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+  <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
   <canvas id="sky3d" aria-hidden="true"></canvas>
   <div class="stage-ui">
     <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
@@ -213,7 +211,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   <p class="hint"><b id="trip">Tap my photo to explore my universe</b></p>
 </div>
 <div class="sheet" id="sheet">
-<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=2"></script>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 
 <main id="top">
 
@@ -277,7 +275,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
         <li>Oracle Database Administration 2019 Certified Professional</li>
         <li>Janbi Banking Certification, Nepal Banking Institute</li>
         <li>Elementary Digital Banking, Nepal Banking Institute</li>
-      </ul></div><div class="about-projects"><h2>What I'm Building</h2><div class="grid"><a class="app" href="#prazinvest"><h3>PrazInvest</h3><p>Making investment information accessible.</p><span class="tag">Explore →</span></a><a class="app" href="apps/prazbot/index.html"><h3>PrazBot</h3><p>Exploring the possibilities of AI.</p><span class="tag">Explore →</span></a><a class="app" href="techhub/index.html"><h3>Tech Hub</h3><p>Sharing technical knowledge.</p><span class="tag">Explore →</span></a><a class="app" href="#apps"><h3>Everyday Apps</h3><p>Solving real-life problems through technology.</p><span class="tag">Explore →</span></a></div></div><div class="about-vision"><h2>My Vision</h2><p>To make technology, knowledge and financial information more accessible through practical digital solutions.</p></div><div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+      </ul></div><div class="about-projects"><h2>What I'm Building</h2><div class="grid"><a class="app" href="#prazinvest"><h3>PrazInvest</h3><p>Making investment information accessible.</p><span class="tag">Explore →</span></a><a class="app" href="apps/prazbot/index.html"><h3>PrazBot</h3><p>Exploring the possibilities of AI.</p><span class="tag">Explore →</span></a><a class="app" href="techhub/index.html"><h3>Tech Hub</h3><p>Sharing technical knowledge.</p><span class="tag">Explore →</span></a><a class="app" href="/techhub/#everyday-tools"><h3>Everyday Tools</h3><p>Solving real-life problems through technology.</p><span class="tag">Explore →</span></a></div></div><div class="about-vision"><h2>My Vision</h2><p>To make technology, knowledge and financial information more accessible through practical digital solutions.</p></div><div class="about-connect contact" style="margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
     <h3>Connect</h3>
     <p>I welcome conversations about technology, database systems and ideas for useful digital tools.</p>
     <div class="acts">
@@ -288,34 +286,6 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
   </div></section>
 
 
-
-<section class="band apps" id="apps"><div class="wrap">
-  <h2>Apps for real-life problems</h2>
-  <p class="lead">Small, free tools that answer everyday questions. Each one runs in your browser, with nothing to install and no sign-up.</p>
-  <details class="app-cat"><summary><h3>Share market</h3></summary><div class="pi-directory">
-    <a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><polyline points="4,18 10,12 14,15 20,6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>PrazInvest</strong><small>NEPSE portfolio, IPO results and world markets</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/nepse-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>NEPSE share calculator</strong><small>Buy cost, sale proceeds and break-even</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/ipo-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v10M7 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><strong>IPO calculator</strong><small>Amount blocked, odds and listing profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/broker-commission/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 18L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Broker commission</strong><small>Your slab and every fee on a trade</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/capital-gains/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Capital gains tax</strong><small>Tax on a sale, purchase by purchase</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/sip-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19V13M10 19V10M15 19V7M20 19V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><strong>SIP calculator</strong><small>What a monthly investment could become</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-  </div></details>
-  <details class="app-cat"><summary><h3>Everyday tools</h3></summary><div class="pi-directory">
-    <a class="pi-entry" href="/apps/loan-emi/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Loan EMI planner</strong><small>Instalment, interest and payoff date</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/nepali-date/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 4v4M15 4v4" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>Nepali date converter</strong><small>Bikram Sambat and English dates</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/remittance/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-3-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><strong>Remittance helper</strong><small>Compare what reaches your family in NPR</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/nepal-time/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><strong>Nepal time planner</strong><small>Find a good time to call Nepal</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/prazbot/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="14.5" cy="13" r="1.6" fill="currentColor"/><path d="M12 7V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>PrazBot</strong><small>Free AI chat and pictures</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/explainer-video/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="currentColor"/><path d="M8 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></span><span><strong>Explainer Video Studio</strong><small>Turn one prompt into a video</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-  </div></details>
-  <details class="app-cat"><summary><h3>Sports and games</h3></summary><div class="pi-directory">
-    <a class="pi-entry" href="/apps/live-scores/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><strong>Live cricket and football</strong><small>Scores, with Nepal matches first</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/gully-cricket/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19l9-9 3 3-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l3-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="2.5" fill="currentColor"/></svg></span><span><strong>Gully Cricket</strong><small>The original cricket game</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/gully-cricket-3d/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 19l9-9 3 3-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 8.5l3-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="2.5" fill="currentColor"/></svg></span><span><strong>Gully Cricket 3D (beta)</strong><small>Pick teams and play two innings</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/ludo/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg></span><span><strong>Ludo</strong><small>Race the computer or friends</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-    <a class="pi-entry" href="/apps/chess/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M10 10c0 4-1 6-3 8h10c-2-2-3-4-3-8M6 21h12"/></svg></span><span><strong>Chess</strong><small>Computer or a friend, with hints</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
-  </div></details>
-</div></section>
 
 <section class="band shub" id="sharehub"><div class="wrap"><div class="pi-hero"><h2><img src="/img/prazinvest.svg" alt="" width="44" height="44">Praz<span>Invest</span></h2><p>Invest Locally. Think Globally.</p></div>
   <h3 class="pi-heading">Nepal</h3><div class="pi-directory"><a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true">◈</span><span><strong>My Dashboard</strong><small>Portfolio value, risk and dividends</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#holdings"><span class="pi-icon" aria-hidden="true">▤</span><span><strong>Holdings</strong><small>NEPSE shares, costs and profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#market-workspace"><span class="pi-icon" aria-hidden="true">↗</span><span><strong>Market</strong><small>Indices, sectors, screener and alerts</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#technical"><span class="pi-icon" aria-hidden="true">⌁</span><span><strong>Charts</strong><small>Any NEPSE stock or index</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/ipo-checker/"><span class="pi-icon" aria-hidden="true">✓</span><span><strong>IPO Center</strong><small>Open issues and bulk result checker</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
@@ -341,7 +311,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 <section class="band brk" id="breaktime"><div class="wrap">
   <header class="bt-head"><h2>Break time</h2><p id="btDate"></p></header>
-  <nav class="bt-play" aria-labelledby="btPlayH"><h3 id="btPlayH">Playtime</h3><a href="/apps/gully-cricket/">Gully Cricket</a><a href="/apps/ludo/">Ludo</a><a href="/apps/chess/">Chess</a></nav>
+  <nav class="bt-play" aria-labelledby="btPlayH"><h3 id="btPlayH">Playtime</h3><a href="/apps/gully-cricket/">Gully Cricket</a><a href="/apps/gully-cricket-3d/">3D cricket (beta)</a><a href="/apps/ludo/">Ludo</a><a href="/apps/chess/">Chess</a></nav>
 
   <div class="bt-stage" id="btStage" hidden>
     <div class="bt-player" id="btPlayer"></div>
@@ -376,7 +346,7 @@ body:has(.stage.guided) #pj-analytics-toggle{visibility:hidden}
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© <span id="yr">2026</span> Prajapati Jaishi · Fort Worth, Texas</span>
-  <span><a href="#apps">Apps</a> · <a href="#prazinvest">PrazInvest</a> · <a href="techhub/index.html">Oracle guides</a> · <a href="about/index.html">About</a> · <a href="contact/index.html">Contact</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
+  <span><a href="#prazinvest">PrazInvest</a> · <a href="techhub/index.html">Oracle guides</a> · <a href="about/index.html">About</a> · <a href="contact/index.html">Contact</a> · <a href="privacy/index.html">Privacy</a> · <a href="disclosure/index.html">Disclosure</a> · <a href="https://www.linkedin.com/in/prajapati-jaishi-22720589/" rel="noopener">LinkedIn</a></span>
 </div></footer>
 </div>
 
@@ -484,7 +454,7 @@ var sky=(function(){
     return s}
   function initFar(){if(sprites.length)return;var kinds=['s','e','s','s','e','s'],hues=[210,35,290,190,15,250];
     for(var i=0;i<6;i++)sprites.push(makeSprite(kinds[i],hues[i],.35+rnd()*.6));
-    var NM=['PrazInvest','Tech Hub','Everyday Apps','Break Time','PrazBot','About Me','PrazInvest','Tech Hub','Everyday Apps'];
+    var NM=['PrazInvest','Tech Hub','Everyday Tools','Break Time','PrazBot','About Me','PrazInvest','Tech Hub','Everyday Tools'];
     for(var k=0;k<9;k++)far.push({x:(rnd()*2-1)*(W<700?3.2:6),y:(rnd()*2-1)*(W<700?4.5:3.2),z0:5+k*3.2,s:sprites[k%6],r:rnd()*6.28,size:1.2+rnd()*1.6,name:NM[k]})}
 
   function size(){W=c.clientWidth;H=c.clientHeight;dpr=Math.min(devicePixelRatio||1,2,1920/Math.max(W,H));F=Math.min(W,H)*.9;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);if(!running)draw(0,0)}
@@ -546,7 +516,7 @@ var sky=(function(){
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
       if(D>3.2){g.globalAlpha=ga*Math.min(1,(D-3.2)/2);g.font='700 '+(small?15:18)+'px Mukta,system-ui,sans-serif';g.textAlign='center';g.fillStyle='#fff3cf';g.fillText('Prajapati’s Universe',ox,oy+Math.min(H*.2,2.2*F/D)+16);g.font='600 12px Mukta,system-ui,sans-serif';g.fillStyle='#c9d6ff';g.fillText('Technology · Finance · Innovation',ox,oy+Math.min(H*.2,2.2*F/D)+32);g.globalAlpha=1}}
     // other galaxies drifting past
-    var fa=bump(t,30.5,33,42.5,44.5),labels=[];if(stage.dataset.topicGalaxy!==undefined){fa=0;initFar();var idx=Number(stage.dataset.topicGalaxy),f=far.find(function(v){return v.name===['About Me','PrazInvest','Tech Hub','Everyday Apps','Break Time','PrazBot'][idx]})||far[idx%far.length];var radius=Math.min(W*.29,H*.23);g.save();g.globalCompositeOperation='lighter';g.translate(W/2,H*.35);g.rotate(f.r+travel*.035);g.drawImage(f.s,-radius,-radius,radius*2,radius*2);g.restore();}
+    var fa=bump(t,30.5,33,42.5,44.5),labels=[];if(stage.dataset.topicGalaxy!==undefined){fa=0;initFar();var idx=Number(stage.dataset.topicGalaxy),f=far.find(function(v){return v.name===['About Me','PrazInvest','Tech Hub','Everyday Tools','Break Time','PrazBot'][idx]})||far[idx%far.length];var radius=Math.min(W*.29,H*.23);g.save();g.globalCompositeOperation='lighter';g.translate(W/2,H*.35);g.rotate(f.r+travel*.035);g.drawImage(f.s,-radius,-radius,radius*2,radius*2);g.restore();}
     if(fa>0){initFar();g.globalCompositeOperation='lighter';var u=cruise,PER=28.8;
       for(var k=0;k<far.length;k++){var f=far[k],z=.4+(((f.z0-u*2)%PER)+PER)%PER;if(z<=.45)continue;var s=F/z,w=f.size*s,px=ox+f.x*s,py=oy+f.y*s;
         if(px+w<0||px-w>W||py+w<0||py-w>H)continue;
@@ -588,7 +558,7 @@ var sky=(function(){
 </script>
 <script>
 (function(){
-  var sheet=document.getElementById('sheet'),ids=['about','apps','sharehub','breaktime'];
+  var sheet=document.getElementById('sheet'),ids=['about','sharehub','breaktime'];
   function route(){
     var id=location.hash.slice(1);
     if(id==='prazinvest'||id==='sharehub')id='sharehub';
@@ -616,7 +586,7 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 <script>
 (function(){
 const $=id=>document.getElementById(id),stage=$('home'),panel=$('universeTour'),photo=$('me'),speech=window.speechSynthesis;
-const stops=[['About Me','Our first destination is About Me. Discover my professional journey, database expertise, education and the projects I am building.','#about'],['PrazInvest','Explore markets, IPOs and investments.','#prazinvest'],['Tech Hub','Discover databases, cloud and artificial intelligence.','techhub/index.html'],['Everyday Apps','Explore practical tools for everyday life.','#apps'],['Break Time','Enjoy cricket, sports and entertainment.','#breaktime'],['PrazBot','Meet your AI companion.','apps/prazbot/index.html']];
+const stops=[['About Me','Our first destination is About Me. Discover my professional journey, database expertise, education and the projects I am building.','#about'],['PrazInvest','Explore markets, IPOs and investments.','#prazinvest'],['Tech Hub','Discover databases, cloud and artificial intelligence.','techhub/index.html'],['Everyday Tools','Explore practical tools for everyday life.','/techhub/#everyday-tools'],['Break Time','Enjoy cricket, sports and entertainment.','#breaktime'],['PrazBot','Meet your AI companion.','apps/prazbot/index.html']];
 const prompt=document.createElement('div');prompt.id='launchChoice';prompt.hidden=true;prompt.innerHTML='<h2>Begin your cosmic journey</h2><p>Start from your location, or depart from Nepal. Your coordinates stay in this browser session.</p><button id="launchLocal">Use my location</button><button id="launchNepal">Continue from Nepal</button><button id="launchCancel">Cancel</button>';stage.append(prompt);
 const globe=document.createElement('canvas');globe.id='journeyEarth';globe.hidden=true;stage.append(globe);
 const flyer=document.createElement('button');flyer.id='journeyFlyer';flyer.hidden=true;flyer.setAttribute('aria-label','Return to homepage');flyer.innerHTML='<img src="img/portrait.webp" alt="Prajapati Jaishi" loading="lazy" decoding="async"><span>Tap to return</span>';stage.append(flyer); 
@@ -624,7 +594,7 @@ const topicObjects=[
 [['My Story','#about'],['Career','#about'],['Expertise','#about'],['Education','#about'],['Projects','#about']],
 [['Nepal Market','apps/prazinvest/index.html#market-workspace'],['US Market','apps/global-markets/index.html'],['IPO Center','apps/ipo-checker/index.html'],['NEPSE Calculator','apps/nepse-calculator/index.html'],['Nepal Portfolio','apps/prazinvest/index.html#holdings'],['Global Portfolio','apps/global-portfolio/index.html']],
 [['Oracle','techhub/oracle-sga-pga.html'],['AWS','techhub/aws-vpc-rds.html'],['Linux','techhub/linux-health-checks.html'],['AI','techhub/generative-ai-prompts.html'],['Python','techhub/python-csv.html'],['PostgreSQL','techhub/postgresql-activity.html']],
-[['IPO Center','apps/ipo-checker/index.html'],['NEPSE Calculator','apps/nepse-calculator/index.html'],['Remittance','apps/remittance/index.html'],['Nepal Time','apps/nepal-time/index.html'],['PrazBot','apps/prazbot/index.html']],
+[['Loan EMI','apps/loan-emi/index.html'],['Nepali Date','apps/nepali-date/index.html'],['Remittance','apps/remittance/index.html'],['Nepal Time','apps/nepal-time/index.html'],['PrazBot','apps/prazbot/index.html']],
 [['Live TV','#breaktime'],['Music','#breaktime'],['Cricket','apps/gully-cricket/index.html'],['Live Scores','apps/live-scores/index.html'],['Shorts','#breaktime'],['Entertainment','#breaktime']],
 [['AI Chat','apps/prazbot/index.html']]
 ];
