@@ -42,9 +42,9 @@
 .bt-t{display:flex;justify-content:space-between;gap:12px;line-height:1.45}
 .bt-t span:last-child{flex:none;font-variant-numeric:tabular-nums}.bt-t.w{font-weight:800}
 .bt-m p{margin:2px 0 0;font-size:15px;color:var(--soft)}
-.bt-pages{display:flex;flex-wrap:wrap;gap:0;padding-top:8px;border-top:1px solid var(--line)}
-.bt-pages button{min-width:44px;min-height:44px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--soft);font-weight:600;cursor:pointer}
-.bt-pages button:hover{border-color:var(--line)}
+.bt-pages{display:flex;gap:0;padding-top:8px;border-top:1px solid var(--line)}
+.bt-pages button{flex:0 1 44px;min-width:0;min-height:44px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--soft);font-weight:600;cursor:pointer}
+.bt-pages button:not(:disabled):hover{border-color:var(--line)}.bt-pages button:disabled{opacity:.35;cursor:default}.bt-pages [data-k=Previous],.bt-pages [data-k=Next]{font-size:26px;line-height:1}
 .bt-pages button[aria-current]{background:var(--panel);border-color:var(--line);color:#fff}
 
 .bt-side{display:grid;align-content:start;gap:32px}
