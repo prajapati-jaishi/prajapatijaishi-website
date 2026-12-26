@@ -151,7 +151,8 @@ html,body{background:#040c26}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .sheet{position:relative;z-index:1;background:var(--bg)}
 .js .sheet{display:none;position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain}
-.js .sheet.on{display:block;transform-origin:50% 0;animation:sheet-in .75s cubic-bezier(.2,.85,.25,1) backwards}
+.js .sheet.on{display:flex;flex-direction:column;transform-origin:50% 0;animation:sheet-in .75s cubic-bezier(.2,.85,.25,1) backwards}
+.sheet.on>*{flex-shrink:0}.sheet.on>footer{margin-top:auto} /* a short section still has its footer at the bottom of the window */
 @keyframes sheet-in{from{opacity:0;transform:perspective(1400px) rotateX(-55deg) translateY(-40px)}to{opacity:1;transform:none}}
 .js .sheet main>section{display:none;padding-top:40px;scroll-margin-top:80px}
 .js .sheet main>section.on{display:block;animation:rise .6s .15s both}
@@ -610,7 +611,7 @@ b.addEventListener('click',function(){spaceSound.setMuted(!spaceSound.muted);sho
 </script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
-<script src="/js/analytics.js?v=186" defer></script>
+<script src="/js/analytics.js?v=187" defer></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),stage=$('home'),panel=$('universeTour'),photo=$('me'),speech=window.speechSynthesis;
