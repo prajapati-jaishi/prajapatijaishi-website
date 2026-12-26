@@ -26,6 +26,7 @@ test('every app page has the Apps side menu, which lists every app on the home p
   const js = readFileSync(root + 'js/apps-menu.js', 'utf8'), menu = [...js.matchAll(/\['(\/apps\/[^']+)', '/g)].map(m => m[1]);
   const home = readFileSync(root + 'index.html', 'utf8').match(/<section class="band apps" id="apps">[\s\S]*?<\/section>/)[0];
   assert.deepEqual(menu, [...home.matchAll(/class="pi-entry" href="([^"]+)"/g)].map(m => m[1]));
+  assert.match(readFileSync(root + 'index.html', 'utf8'), /id="sheet">\s*<div class="sitebar"[\s\S]*?<\/details><\/div><script src="\/js\/apps-menu\.js/);
   for (const h of menu.filter(h => h !== '/apps/prazinvest/')) {
     const s = readFileSync(root + h.slice(1) + 'index.html', 'utf8');
     assert.match(s, /<\/details><\/div><script src="\/js\/apps-menu\.js\?v=\d+"><\/script>/, h);
