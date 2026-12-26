@@ -34,6 +34,14 @@ test('every app page has the Apps side menu, which lists every app on the home p
   }
 });
 
+test('PrazInvest lists the share market calculators, and Break time has its one Playtime row', () => {
+  const home = readFileSync(root + 'index.html', 'utf8'), links = s => [...s.matchAll(/href="(\/apps\/[^"#]+)"/g)].map(m => m[1]);
+  const market = links(home.match(/<h3>Share market<\/h3>[\s\S]*?<\/details>/)[0]).filter(h => h !== '/apps/prazinvest/');
+  for (const p of other) assert.deepEqual(links(readFileSync(root + p + 'index.html', 'utf8').match(/<summary>Calculators<\/summary>.*?<\/details>/)[0]), market, p);
+  assert.deepEqual(links(readFileSync(root + 'apps/prazinvest/index.html', 'utf8').match(/<div class="calcs">.*?<\/div>/)[0]), market);
+  assert.deepEqual(links(home.match(/<nav class="bt-play"[\s\S]*?<\/nav>/)[0]), ['/apps/gully-cricket/', '/apps/ludo/', '/apps/chess/']);
+});
+
 test('every page except PrazBot has the Ask PrazBot button, and the menu does not repeat it', () => {
   const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8'), hidden = skip.filter(x => x !== 'marketplace/');
   for (const p of pages.filter(p => !hidden.some(x => p.startsWith(x)))) {
