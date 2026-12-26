@@ -1,6 +1,6 @@
-// The "Ask PrazBot" button in the corner of every app page except PrazBot itself, and the small chat it opens.
-// To add it to a new app: load this file with defer, and add the app with two sample questions below.
-// It sends only what the visitor types plus the app's name. It never reads the numbers or holdings on the page.
+// The "Ask PrazBot" button in the corner of every page except PrazBot itself, and the small chat it opens.
+// Load this file with defer on every new page. For a new app, also add its name and two sample questions below.
+// It sends only what the visitor types plus the page's name. It never reads the numbers or holdings on the page.
 // Games hide it during play: body.in-game (chess, Ludo), or the cricket games' visible #play area and big screen.
 (function () {
   'use strict';
@@ -26,8 +26,12 @@
     'ludo': ['Ludo game', 'What are good Ludo tactics?', 'Where does Ludo come from?'],
     'chess': ['Chess game', 'Teach me a simple opening', 'What is a fork in chess?']
   };
-  var app = APPS[(location.pathname.match(/^\/apps\/([^/]+)\//) || [])[1]];
-  if (!app) return;
+  var path = location.pathname.replace(/index\.html$/, ''), title = document.title.split(' | ')[0];
+  var app = APPS[(path.match(/^\/apps\/([^/]+)\//) || [])[1]], page = app ||
+    (path === '/' ? ['home', 'What can you help me with?', 'Explain the share market to a beginner'] :
+    /^\/(oracle|techhub)\/$/.test(path) ? [title, 'What should a new DBA learn first?', 'Explain a database to a beginner'] :
+    /^\/(oracle|techhub)\//.test(path) ? [title, 'Explain this topic in simple words', 'Quiz me on this topic'] :
+    [title, 'What can you help me with?', 'Give me a useful tip for today']);
 
   var BOT = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7V4M10 4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="14.5" cy="13" r="1.6" fill="currentColor"/></svg>';
   var CSS = ':host{font:16px/1.5 system-ui,sans-serif;color:#edf1ff;color-scheme:dark;text-align:left}*{box-sizing:border-box}[hidden]{display:none!important}' +
@@ -47,9 +51,11 @@
     '@media print{:host{display:none}}';
   // These depend on the page around the button, so they live in the page and not with the styles above.
   // The space under the footer keeps its links clear of the button.
-  var PAGE = 'body:has(>ask-prazbot) footer,body:not(:has(footer)):has(>ask-prazbot){padding-bottom:76px!important}' +
+  // On the home page it also makes way for the galaxy tour, and on phones sits above the line about it.
+  var PAGE = 'body:has(.stage:is(.trip,.guided)):not(:has(.sheet.on))>ask-prazbot{display:none}body:has(>ask-prazbot) footer,body:not(:has(footer)):has(>ask-prazbot){padding-bottom:76px!important}' +
     'body:is(.in-game,.big,.fs,:has(div#play:not([hidden])))>ask-prazbot{display:none}' +
-    '@media(max-width:999px){body.side-open>ask-prazbot{display:none}}@media(max-width:700px){body:has(nav.mobile)>ask-prazbot{--lift:56px}}';
+    'body:has(>#pj-analytics-toggle:not([hidden]))>ask-prazbot{--lift:44px}' +
+    '@media(max-width:999px){body.side-open>ask-prazbot{display:none}}@media(max-width:700px){body:has(nav.mobile)>ask-prazbot{--lift:56px}body:has(.stage):not(:has(.sheet.on))>ask-prazbot{--lift:48px}}';
 
   var chat = [];
   try { chat = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) {}
@@ -88,7 +94,7 @@
   root.innerHTML = '<style>' + CSS + '</style><button type="button" class="open" aria-expanded="false">' + BOT + '<span>Ask PrazBot</span></button>' +
     '<section class="panel" role="dialog" aria-label="Ask PrazBot" hidden><div class="head">' + BOT + '<h2>PrazBot</h2><button type="button" class="new">New chat</button><a href="/apps/prazbot/" target="_blank" rel="noopener">Full page ↗</a><button type="button" class="x" aria-label="Close PrazBot">✕</button></div>' +
     '<div class="log" role="log" tabindex="0" aria-label="Chat"></div><form><textarea rows="1" maxlength="3000" aria-label="Your question" placeholder="Ask a question…" enterkeyhint="send"></textarea><button type="submit">Send</button></form>' +
-    '<p class="note">PrazBot sees only what you type, not the numbers on this page. It can be wrong.</p></section>';
+    '<p class="note">PrazBot sees only what you type, not this page. It can be wrong.</p></section>';
   document.body.append(host);
   function $(s) { return root.querySelector(s); }
   var button = $('.open'), panel = $('.panel'), log = $('.log'), form = $('form'), box = $('textarea'), send = $('form button'), request = null;
@@ -101,8 +107,8 @@
   function draw() {
     log.replaceChildren();
     if (!chat.length) {
-      var hello = add('hello', ''), p = document.createElement('p'); p.textContent = 'Ask me anything while you use the ' + app[0] + '.'; hello.append(p);
-      app.slice(1).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { ask(q); }; hello.append(b); });
+      var hello = add('hello', ''), p = document.createElement('p'); p.textContent = 'Ask me anything while you ' + (app ? 'use the ' + app[0] : 'browse') + '.'; hello.append(p);
+      page.slice(1).forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { ask(q); }; hello.append(b); });
     }
     chat.forEach(function (m) { add(m.role === 'user' ? 'me' : 'bot', m.content); });
     log.scrollTop = log.scrollHeight;
@@ -117,8 +123,8 @@
     var asked = add('me', text), wait = add('wait', 'Thinking…'); log.scrollTop = log.scrollHeight;
     box.value = ''; grow(); send.disabled = true;
     try {
-      // The server drops system messages, so the app's name travels with the question.
-      var about = '(I am using the "' + app[0] + '" page of this website, which serves mostly Nepali visitors. You cannot see the page. Answer briefly, in the language of my question.)\n\n';
+      // The server drops system messages, so the page's name travels with the question.
+      var about = '(I am on the "' + page[0] + '" page of this website, which serves mostly Nepali visitors. You cannot see the page. If I ask about the site owner, do not guess: point me to the About Me and Contact pages. Answer briefly, in the language of my question.)\n\n';
       var res = await fetch(API + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: mine.signal,
         body: JSON.stringify({ models: ['llama-3.3-70b'], auto: true, messages: chat.slice(-10).concat({ role: 'user', content: about + text }) }) });
       var data = await res.json(), r = (data.results || [])[0];
@@ -144,8 +150,11 @@
     if (open) { fit(); if (!request) draw(); box.focus(); } else button.focus();
   }
   // On a phone the button shrinks to its icon once the page is scrolled, so it covers less.
-  function shrink() { button.classList.toggle('small', scrollY > 40); }
-  addEventListener('scroll', shrink, { passive: true }); shrink();
+  function shrink(e) { // the home page's sections scroll inside their own sheet
+    var el = e && e.target.id === 'sheet' ? e.target : document.scrollingElement;
+    if (!e || el === e.target || e.target === document) button.classList.toggle('small', el.scrollTop > 40);
+  }
+  addEventListener('scroll', shrink, { passive: true, capture: true }); addEventListener('hashchange', function () { button.classList.remove('small'); }); shrink();
   button.addEventListener('click', function () { show(true); });
   $('.x').addEventListener('click', function () { show(false); });
   $('.new').addEventListener('click', function () { if (request) { request.abort(); request = null; send.disabled = false; } chat = []; save(); draw(); box.focus(); });

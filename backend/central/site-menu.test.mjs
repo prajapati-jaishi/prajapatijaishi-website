@@ -34,13 +34,12 @@ test('every app page has the Apps side menu, which lists every app on the home p
   }
 });
 
-test('every app page except PrazBot has the Ask PrazBot button, with a name and sample questions', () => {
-  const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8');
-  const apps = pages.filter(p => /^apps\/[^/]+\/index\.html$/.test(p) && !skip.some(x => p.startsWith(x)) && p !== 'apps/prazbot/index.html');
-  assert.equal(apps.length, 19);
-  for (const p of apps) {
-    assert.match(readFileSync(root + p, 'utf8'), /<script src="\/js\/ask-prazbot\.js\?v=\d+" defer><\/script>/, p);
-    assert.match(js, new RegExp(`'${p.split('/')[1]}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
+test('every page except PrazBot has the Ask PrazBot button, and the menu does not repeat it', () => {
+  const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8'), hidden = skip.filter(x => x !== 'marketplace/');
+  for (const p of pages.filter(p => !hidden.some(x => p.startsWith(x)))) {
+    const s = readFileSync(root + p, 'utf8'), app = p.match(/^apps\/([^/]+)\//)?.[1];
+    assert.equal((s.match(/<script src="\/js\/ask-prazbot\.js\?v=\d+" defer><\/script>/g) || []).length, app === 'prazbot' ? 0 : 1, p);
+    assert.ok(!s.includes('<a href="/apps/prazbot/">PrazBot</a>'), p);
+    if (app && app !== 'prazbot') assert.match(js, new RegExp(`'${app}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
   }
-  assert.ok(!readFileSync(root + 'apps/prazbot/index.html', 'utf8').includes('ask-prazbot.js'));
 });

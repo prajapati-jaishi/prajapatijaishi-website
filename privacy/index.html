@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../css/article.css">
 <link rel="stylesheet" href="/css/site-menu.css?v=3"></head>
 <body>
-<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/apps/prazbot/">PrazBot</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 <section class="band head"><div class="wrap" style="max-width:780px">
   <p class="crumbs"><a href="../index.html">Home</a> › Privacy policy</p>
   <h1>Privacy policy</h1><p class="meta">Last updated 20 December 2026</p>
@@ -32,7 +32,7 @@
 <p>Cloudflare hosts account records, session token hashes, replay protection records, saved portfolios, transactions, cricket checkpoints, preferences and explicitly copied guest snapshots. We use a secure session cookie to keep you signed in for up to 30 days after your last visit, or until you sign out, and connection IP addresses for rate limiting. Account data is used to provide and protect these features, not to execute trades. Guest data stays separate from cloud data unless you choose to copy it.</p>
 <p>Account records are retained while your account exists; security audit records are scheduled for removal after 90 days, subject to processing delays. Expired sessions and replay records are subject to cleanup. To request access, correction or deletion, contact the email above. Deletion may be delayed by processing and backup retention. Clearing browser data does not delete cloud records. Sign out on shared devices.</p>
 <h2>PrazBot AI chat</h2>
-<p>Messages you send in PrazBot go to a small server run by this site on Cloudflare, which passes them to the AI model you pick (Cloudflare Workers AI and, when enabled, Groq, Google Gemini or OpenRouter) to get an answer. Conversations are not stored on that server. The Ask PrazBot button on app pages works the same way: it sends what you type and the name of the app you are using, not the numbers or holdings on the page, and keeps the chat in your browser until you close the tab. Do not enter personal or confidential information.</p>
+<p>Messages you send in PrazBot go to a small server run by this site on Cloudflare, which passes them to the AI model you pick (Cloudflare Workers AI and, when enabled, Groq, Google Gemini or OpenRouter) to get an answer. Conversations are not stored on that server. The Ask PrazBot button on every page works the same way: it sends what you type and the name of the page you are on, not the numbers or holdings on it, and keeps the chat in your browser until you close the tab. Do not enter personal or confidential information.</p>
 <h2>Hosting and fonts</h2>
 <p>The site is hosted on GitHub Pages, and its domain uses Cloudflare DNS. Like any web host, they may log your IP address and browser details for security and operations. Fonts load from Google Fonts. The live scores page loads match data from ESPN's public feed. The Tech Hub page loads its trending headlines from the public Hacker News search run by Algolia, which receives your IP address and the topic shown, not what you type in the Tech Hub search.</p>
 <h2>Visit counting</h2>
@@ -57,6 +57,6 @@
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
-<script src="/js/site-menu.js?v=3" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 </body>
 </html>
