@@ -240,7 +240,8 @@ function render(){const board=$('board');board.innerHTML='';
   sq.onclick=()=>onSquare(i);board.appendChild(sq);}
  $('topBar').innerHTML=playerBar(opp(orientation));
  $('bottomBar').innerHTML=playerBar(orientation);
- renderMoves();updateStatus();updateEval();}
+ renderMoves();updateStatus();updateEval();
+ document.body.classList.toggle('in-game',history.length>0&&!gameOver);} // hides the Ask PrazBot button during a game
 function renderMoves(){const el=$('moves');
  if(!history.length){el.innerHTML='<div class="empty">No moves yet</div>';return;}
  let html='<table>';
@@ -342,5 +343,5 @@ $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'ð
 for(const id of['mode','level','side','timer'])$(id).addEventListener('change',newGame);
 newGame();
 }
-</script><script src="/js/site-menu.js?v=3" defer></script>
+</script><script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=1" defer></script>
 </body></html>

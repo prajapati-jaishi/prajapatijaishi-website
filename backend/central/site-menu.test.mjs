@@ -33,3 +33,14 @@ test('every app page has the Apps side menu, which lists every app on the home p
     assert.match(s, /href="\/css\/apps-menu\.css/, h);
   }
 });
+
+test('every app page except PrazBot has the Ask PrazBot button, with a name and sample questions', () => {
+  const js = readFileSync(root + 'js/ask-prazbot.js', 'utf8');
+  const apps = pages.filter(p => /^apps\/[^/]+\/index\.html$/.test(p) && !skip.some(x => p.startsWith(x)) && p !== 'apps/prazbot/index.html');
+  assert.equal(apps.length, 19);
+  for (const p of apps) {
+    assert.match(readFileSync(root + p, 'utf8'), /<script src="\/js\/ask-prazbot\.js\?v=\d+" defer><\/script>/, p);
+    assert.match(js, new RegExp(`'${p.split('/')[1]}': \\['[^']+', '[^']+', '[^']+'\\]`), p);
+  }
+  assert.ok(!readFileSync(root + 'apps/prazbot/index.html', 'utf8').includes('ask-prazbot.js'));
+});

@@ -317,6 +317,7 @@ function render(movable=[]){
      <b>${p.name}</b><div class="bar"><i style="width:${progressPct(p)}%;background:${COLORS[p.color].hex}"></i></div>
      <small>${p.rank?"🏆 #"+p.rank:progressPct(p)+"% home"}</small></div>`).join("");
   $("rollBtn").disabled=!(state.phase==="idle"&&cur.type==="human"&&!cur.rank);
+  document.body.classList.toggle("in-game",!!state.begun&&state.phase!=="over"); // hides the Ask PrazBot button during a game
 }
 function say(text,logIt=true){
   $("msg").textContent=text;
@@ -348,7 +349,7 @@ function newGame(){
 async function rollDice(){
   if(state.phase!=="idle")return;
   const seq=gameSeq,cur=state.players[state.current];
-  state.phase="rolling";render();sfx.dice();
+  state.phase="rolling";state.begun=true;render();sfx.dice();
   const die=$("die");die.classList.add("rolling");
   for(let i=0;i<9;i++){drawDie(1+Math.floor(Math.random()*6));await sleep(55)}
   die.classList.remove("rolling");
@@ -451,6 +452,6 @@ function init(){
 if(typeof document!=="undefined")init();
 if(typeof module!=="undefined")module.exports={COLORS,TRACK,SAFE,FINISH,globalIndex,cellOf,legalMoves,applyMovePure,aiChoose,progressPct};
 </script>
-<script src="/js/site-menu.js?v=3" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=1" defer></script>
 </body>
 </html>
