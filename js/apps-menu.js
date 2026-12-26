@@ -31,15 +31,17 @@
 
   var side = document.createElement('nav'), button = document.createElement('button'), path = location.pathname.replace(/index\.html$/, '');
   side.id = 'appsMenu'; side.setAttribute('aria-label', 'Apps');
-  function link(href, text) {
+  function link(href, text, box) {
     var a = document.createElement('a'); a.href = href; a.textContent = text;
-    if (href === path) a.setAttribute('aria-current', 'page');
-    side.append(a);
+    if (href === path) { a.setAttribute('aria-current', 'page'); box.classList.add('here'); }
+    box.append(a);
   }
-  link('/#apps', 'All apps');
+  link('/#apps', 'All apps', side);
   GROUPS.forEach(function (g) {
-    var h = document.createElement('b'); h.textContent = g[0]; side.append(h);
-    g[1].forEach(function (p) { link(p[0], p[1]); });
+    // Every category starts closed, as the owner asked; the one holding this app is highlighted.
+    var d = document.createElement('details'), h = document.createElement('summary'); h.textContent = g[0]; d.append(h);
+    g[1].forEach(function (p) { link(p[0], p[1], d); });
+    side.append(d);
   });
   button.type = 'button'; button.id = 'appsSlide'; button.setAttribute('aria-controls', 'appsMenu');
   button.innerHTML = '<i aria-hidden="true"></i><span>More apps</span>';
