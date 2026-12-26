@@ -1,10 +1,10 @@
-// Tech Hub: topics, search inside every guide, scripts to copy and interview practice.
+// Tech Hub: trending news, topics, search inside every guide, scripts to copy and interview practice.
 // Nothing is indexed by hand: the guides listed on the page are read in the visitor's browser, so a new guide
 // only needs a row in techhub/index.html to appear in the search.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var rows = [].slice.call(document.querySelectorAll('.th-row'));
+  var rows = [].slice.call(document.querySelectorAll('.th-row:not(.door)'));
   // Everything the search reads: the guides on this page and the lessons in the side menu.
   var sources = rows.map(function (a) { return { href: a.href, title: a.querySelector('b').textContent, about: a.querySelector('span').textContent }; })
     .concat([].map.call(document.querySelectorAll('.th-menu [data-course] a:not(:first-of-type)'), function (a) { return { href: a.href, title: a.parentNode.dataset.course + ': ' + a.textContent.replace(/^\d+\. /, ''), about: '' }; }))
@@ -27,72 +27,93 @@
   } catch (e) {}
 
   // Trending headlines from the public Hacker News search (hn.algolia.com). Only the headline, site, age and votes are shown;
-  // each one opens the original article. Every word is one small request, and `fits` drops matches on part of another word.
-  var NEWS = {
-    ai: { title: 'Trending AI news', days: 5, words: ['AI', 'LLM', 'OpenAI', 'Anthropic', 'Gemini'], fits: /\b(AI|A\.I\.|AGI|LLMs?|GPT[\w.-]*|ChatGPT|OpenAI|Anthropic|Claude|Gemini|DeepSeek|Mistral|Llama|Qwen|Copilot|machine learning|neural)\b/i },
-    databases: { title: 'Trending in databases', days: 45, words: ['Postgres', 'database', 'SQL', 'SQLite', 'MySQL'], fits: /\b(postgres\w*|databases?|\w*sql\w*|duckdb|mongodb|redis|oracle)\b/i },
-    systems: { title: 'Trending in Linux and cloud', days: 30, words: ['Linux', 'AWS', 'kernel', 'Kubernetes', 'cloud'], fits: /\b(linux|aws|kernel|kubernetes|k8s|cloud\w*|azure|debian|ubuntu|systemd|docker)\b/i }
-  };
-  var news = {}, newsOn = '', newsAll = false;
-  function getNews(name) {
-    if (news[name]) return news[name];
-    var set = NEWS[name], since = Math.floor(Date.now() / 1000) - set.days * 86400;
-    var jobs = set.words.map(function (w) {
-      return fetch('https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=40&query=' + encodeURIComponent(w) + '&numericFilters=' + encodeURIComponent('created_at_i>' + since + ',points>20'))
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { return d.hits; }).catch(function () { return null; });
+  // each one opens the original article. The words below sort the stories into AI and IT.
+  var AI = /\b(AI|A\.I\.|AGI|LLMs?|GPT[\w.-]*|ChatGPT|OpenAI|Anthropic|Claude|Opus|Sonnet|Gemini|DeepSeek|Mistral|Llama|Qwen|Kimi|Grok|Copilot|machine learning|neural|chatbots?|agentic|(coding|AI) agents?|(open|language|reasoning) models?)\b/i;
+  var IT = /\b(linux|kernel|debian|ubuntu|fedora|nixos|windows|mac ?os|macbook|ios|iphone|android|apple|microsoft|google|aws|azure|cloud\w*|meta|nvidia|intel|amd|arm|risc-v|cpus?|gpus?|chips?|raspberry|laptops?|servers?|data ?cent(er|re)s?|databases?|postgres\w*|\w*sql\w*|redis|kubernetes|docker|github|gitlab|git|open[- ]source|software|programming|programmers?|developers?|python|javascript|typescript|rust|ruby|golang|java|c\+\+|zig|compilers?|browsers?|firefox|chrome|safari|web|internet|wi-?fi|dns|vpns?|routers?|encryption|passwords?|passkeys?|security|vulnerabilit\w+|cves?|exploits?|[01]-(click|day)|malware|ransomware|backdoor\w*|hack(s|ed|ers?|ing)?|breach\w*|phishing|outages?|privacy|apis?|apps?|computers?|computing|terminal|emails?|spyware)\b/i;
+  var stories = [], newsOn = 'all', newsAll = false, newsState = 'new', KEPT = 'pj-news';
+  function ask(query, seconds) {
+    return fetch('https://hn.algolia.com/api/v1/search?query=&attributesToRetrieve=title,url,points,created_at_i&attributesToHighlight=none&' + query, { signal: AbortSignal.timeout(seconds * 1000) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        return d.hits.map(function (h) { return { title: h.title, url: h.url, points: h.points, created_at_i: h.created_at_i }; });
+      });
+  }
+  function sortNews(hits) {
+    var now = Date.now() / 1000, kept = [];
+    hits.filter(function (h) { return h.title && !/\((19|20)\d\d\)$/.test(h.title) && /^https?:\/\//.test(h.url || ''); }).map(function (h) {
+      var hours = Math.max(0, (now - h.created_at_i) / 3600);
+      return { title: h.title, url: h.url, points: h.points, hours: hours, heat: h.points / Math.pow(hours + 12, 1.1), kind: AI.test(h.title) ? 'ai' : IT.test(h.title) ? 'it' : '',
+        words: h.title.toLowerCase().split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 3; }) };
+    }).filter(function (n) { return n.kind; }).sort(function (a, b) { return b.heat - a.heat; }).forEach(function (n) {
+      // Several sites often report one event: keep the most popular headline.
+      var told = kept.some(function (k) {
+        var same = n.words.filter(function (w) { return k.words.indexOf(w) >= 0; }).length;
+        return k.url === n.url || same >= 3 && same >= 0.6 * Math.min(k.words.length, n.words.length);
+      });
+      if (!told) kept.push(n);
     });
-    return news[name] = Promise.all(jobs).then(function (lists) {
-      if (lists.every(function (l) { return !l; })) { delete news[name]; throw new Error('offline'); }
-      var seen = {}, now = Date.now() / 1000;
-      return [].concat.apply([], lists.filter(Boolean)).filter(function (h) {
-        if (!h.title || !/^https?:\/\//.test(h.url || '') || !set.fits.test(h.title) || seen[h.url]) return false;
-        return seen[h.url] = true;
-      }).map(function (h) {
-        var hours = Math.max(0, (now - h.created_at_i) / 3600);
-        return { title: h.title, url: h.url, points: h.points, hours: hours, heat: h.points / Math.pow(hours + 12, 1.1) };
-      }).sort(function (a, b) { return b.heat - a.heat; }).slice(0, 15);
-    });
+    return kept;
+  }
+  // The full list can take ten seconds, so the last one is kept on this device and shown at once; a first visit starts with the front page.
+  function getNews() {
+    if (newsState !== 'new') return;
+    newsState = 'loading';
+    var last = null, full = false;
+    try { last = JSON.parse(localStorage.getItem(KEPT)); if (last) stories = sortNews(last.hits); } catch (e) { last = null; }
+    if (stories.length && Date.now() - last.at < 36e5) { newsState = 'done'; return; }
+    if (!stories.length) ask('tags=front_page&hitsPerPage=60', 12).then(function (hits) { if (!full) { stories = sortNews(hits); drawNews(); } }).catch(function () {});
+    ask('tags=story&hitsPerPage=300&numericFilters=' + encodeURIComponent('created_at_i>' + (Math.floor(Date.now() / 1000) - 5 * 86400) + ',points>30'), 25).then(function (hits) {
+      var shown = stories.length > 0;
+      full = true; newsState = 'done'; stories = sortNews(hits);
+      try { localStorage.setItem(KEPT, JSON.stringify({ at: Date.now(), hits: hits })); } catch (e) {}
+      if (!shown || scrollY < 60) drawNews(); // never swap headlines under someone who is reading
+    }).catch(function () { newsState = 'failed'; if (!stories.length) drawNews(); });
+  }
+  // "Trending now" takes turns between AI and IT, so one of them never fills the page.
+  function pick(list, name) {
+    var ai = list.filter(function (n) { return n.kind === 'ai'; }), it = list.filter(function (n) { return n.kind === 'it'; }), both = [];
+    if (name !== 'all') return name === 'ai' ? ai : it;
+    var first = ai[0] && it[0] && it[0].heat > ai[0].heat ? [it, ai] : [ai, it];
+    for (var i = 0; i < Math.max(ai.length, it.length); i++) first.forEach(function (l) { if (l[i]) both.push(l[i]); });
+    return both;
   }
   function age(h) { var n = h < 1 ? 0 : h < 24 ? Math.floor(h) : Math.floor(h / 24), u = h < 24 ? ' hour' : ' day'; return n ? n + u + (n === 1 ? '' : 's') + ' ago' : 'Just now'; }
-  function drawNews(name) {
-    newsOn = name;
-    $('newsTitle').textContent = NEWS[name].title;
-    $('news').replaceChildren(el('p', 'th-wait', 'Loading headlines…')); $('moreNews').hidden = true;
-    getNews(name).then(function (list) {
-      if (newsOn !== name) return;
-      $('news').className = newsAll ? '' : 'few';
-      $('news').replaceChildren.apply($('news'), list.slice(0, newsAll ? 15 : 5).map(function (n) {
-        var a = el('a', 'th-item'); a.href = n.url; a.target = '_blank'; a.rel = 'noopener nofollow';
-        a.append(el('b', '', n.title), el('small', '', new URL(n.url).hostname.replace(/^www\./, '') + ' · ' + age(n.hours) + ' · ' + n.points + ' votes'));
-        return a;
-      }));
-      if (!list.length) $('news').append(el('p', 'th-wait', 'No headlines right now.'));
-      $('moreNews').hidden = list.length < 4; $('moreNews').textContent = newsAll ? 'Show fewer' : 'Show more';
-    }, function () {
-      if (newsOn !== name) return;
-      var again = el('button', 'th-btn', 'Try again'); again.type = 'button'; again.addEventListener('click', function () { drawNews(name); });
+  function story(n, cls) {
+    var a = el('a', cls); a.href = n.url; a.target = '_blank'; a.rel = 'noopener nofollow';
+    a.append(el('b', '', n.title), el('small', '', new URL(n.url).hostname.replace(/^www\./, '') + ' · ' + age(n.hours) + ' · ' + n.points + ' votes'));
+    return a;
+  }
+  function drawNews() {
+    getNews();
+    document.querySelectorAll('[data-news]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.news === newsOn)); });
+    var list = pick(stories, newsOn), box = el('div', 'th-list');
+    $('moreNews').hidden = list.length < 10; $('moreNews').textContent = newsAll ? 'Show fewer' : 'Show more';
+    if (list.length) {
+      list.slice(1, newsAll ? 25 : 9).forEach(function (n) { box.append(story(n, 'th-item')); });
+      $('news').replaceChildren(story(list[0], 'th-item lead'), box);
+    } else if (newsState === 'failed') {
+      var again = el('button', 'th-btn', 'Try again'); again.type = 'button';
+      again.addEventListener('click', function () { newsState = 'new'; drawNews(); });
       $('news').replaceChildren(el('p', 'th-wait', 'Headlines could not load.'), again);
-    });
+    } else $('news').replaceChildren(el('p', 'th-wait', newsState === 'loading' ? 'Loading headlines…' : 'No headlines right now.'));
   }
-  $('moreNews').addEventListener('click', function () { newsAll = !newsAll; drawNews(newsOn); });
+  document.querySelector('.th-tabs').addEventListener('click', function (e) { if (e.target.dataset.news) { newsOn = e.target.dataset.news; newsAll = false; drawNews(); } });
+  $('moreNews').addEventListener('click', function () { newsAll = !newsAll; drawNews(); });
 
-  // Topics: each has its own guides, headlines and popular sites. "All" also shows the Oracle tools.
-  // The side menu picks the topic through the address: /techhub/#databases.
-  var TOPICS = { oracle: 'Oracle guides', databases: 'Database guides', systems: 'Linux and cloud guides', code: 'Code and AI guides' };
+  // The address picks what shows: /techhub/ is the news, /techhub/#databases is that topic's guides and popular sites.
+  var TOPICS = { oracle: 'Oracle', databases: 'Databases', systems: 'Linux and cloud', code: 'Code and AI', 'everyday-tools': 'Everyday tools' }, INSIDE = { 'copy-scripts': 'oracle', interview: 'oracle' };
   function topic() {
-    var hash = location.hash.slice(1), name = TOPICS[hash] ? hash : '';
-    $('browse').classList.toggle('one-topic', Boolean(name));
-    $('guidesTitle').textContent = TOPICS[name] || 'All guides';
-    rows.forEach(function (a) { a.hidden = Boolean(name) && a.dataset.topic !== name; });
-    document.querySelectorAll('[data-for]').forEach(function (s) { s.hidden = s.dataset.for !== (name || 'oracle'); });
-    var want = NEWS[name] ? name : 'ai';
-    if (want !== newsOn) drawNews(want);
-    if (hash && !name && $(hash)) $(hash).scrollIntoView();
-    else if (hash) scrollTo(0, 0);
+    var hash = location.hash.slice(1), name = TOPICS[hash] ? hash : INSIDE[hash] || '';
+    document.body.classList.toggle('home', !name);
+    $('title').textContent = TOPICS[name] || 'Tech Hub';
+    $('guidesTitle').textContent = name === 'everyday-tools' ? 'Free, and nothing to install' : 'Guides';
+    rows.forEach(function (a) { a.hidden = a.dataset.topic !== name; });
+    document.querySelectorAll('[data-for],[data-door]').forEach(function (s) { s.hidden = (s.dataset.for || s.dataset.door) !== name; });
+    if (!name) drawNews();
+    if (INSIDE[hash]) $(hash).scrollIntoView(); else if (hash) scrollTo(0, 0);
   }
-  // Choosing from the menu also leaves a search. "All guides" on this page has no hash, so it needs no reload either.
+  // Choosing a topic also leaves a search. The news has no hash, so it needs no reload from this page either.
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('.th-menu a'); if (!a || a.pathname !== '/techhub/') return;
+    var a = e.target.closest('.th-menu a,.th-learn a,.door'); if (!a || a.pathname !== '/techhub/') return;
     if (q.value) { q.value = ''; search(); }
     if (!a.hash) { e.preventDefault(); history.pushState(null, '', '/techhub/'); dispatchEvent(new HashChangeEvent('hashchange')); scrollTo(0, 0); }
     else if (a.hash === location.hash) topic();
@@ -197,7 +218,6 @@
   }
   q.addEventListener('focus', function () { sources.forEach(function (a) { load(a.href).catch(function () {}); }); }, { once: true });
   q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 120); });
-  document.querySelector('.th-try').addEventListener('click', function (e) { if (e.target.matches('button')) { q.value = e.target.textContent; search(); } });
   $('clear').addEventListener('click', function () { q.value = ''; search(); q.focus(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
