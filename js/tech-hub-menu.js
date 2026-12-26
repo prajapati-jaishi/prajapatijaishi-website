@@ -48,37 +48,73 @@
     { name: 'Administration', pages: [
       ['/techhub/oracle-daily-health-check.html', 'Daily health check'],
       ['/oracle/dba-sql-scripts/', '14 everyday SQL scripts'],
+      ['/techhub/#copy-scripts', 'Scripts to copy'],
       ['/techhub/oracle-sga-pga.html', 'Memory: SGA and PGA']] },
     { name: 'Troubleshooting', pages: [
       ['/oracle/tablespace-full/', 'Tablespace full'],
       ['/oracle/blocking-sessions/', 'Blocking sessions']] },
     { name: 'Interview prep', pages: [
+      ['/techhub/#interview', 'Interview practice'],
       ['/oracle/dba-interview-questions/', '25 questions and answers'],
       ['/techhub/slow-database-interview.html', 'Slow database scenario'],
       ['/oracle/interview-pack/', 'Senior DBA scenarios']] }
   ];
-  var TOP = [['/techhub/', 'All guides']];
-  var OTHER = [['/techhub/#databases', 'Databases'], ['/techhub/#systems', 'Linux and cloud'], ['/techhub/#code', 'Code and AI']];
-  var TOOLS = [['/techhub/#headlines', 'Trending news'], ['/techhub/#copy-scripts', 'Scripts to copy'], ['/techhub/#interview', 'Interview practice']];
+  // The menu starts with these five lines. Oracle sits inside Databases.
+  var NEWS = [['/techhub/', 'Trending news']];
+  var DATABASES = [
+    ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],
+    ['/techhub/database-least-privilege.html', 'Least privilege'],
+    ['/techhub/banking-reconciliation.html', 'Core banking']];
+  var SYSTEMS = [
+    ['/techhub/#systems', 'All Linux and cloud'],
+    ['/techhub/linux-health-checks.html', 'Linux health checks'],
+    ['/techhub/aws-vpc-rds.html', 'AWS basics']];
+  var CODE = [
+    ['/techhub/#code', 'All code and AI'],
+    ['/techhub/python-csv.html', 'Python and CSV files'],
+    ['/techhub/generative-ai-prompts.html', 'Reliable AI prompts']];
+  // The tools' own pages are under /apps/.
+  var TOOLS = [
+    ['/techhub/#everyday-tools', 'All everyday tools'],
+    ['/apps/loan-emi/', 'Loan EMI planner'],
+    ['/apps/nepali-date/', 'Nepali date converter'],
+    ['/apps/remittance/', 'Remittance helper'],
+    ['/apps/nepal-time/', 'Nepal time planner'],
+    ['/apps/prazbot/', 'PrazBot'],
+    ['/apps/explainer-video/', 'Explainer Video Studio']];
   var body = document.body, here = document.currentScript, PIN = 'techhub-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
   try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
 
   var side = document.createElement('nav'), button = document.createElement('button');
   side.className = 'th-menu'; side.id = 'thMenu'; side.setAttribute('aria-label', 'Tech Hub');
-  function heading(text) { var h = document.createElement('b'); h.textContent = text; side.append(h); }
   function links(list, box) {
     list.forEach(function (p) { var a = document.createElement('a'); a.href = p[0]; a.textContent = p[1]; box.append(a); });
   }
-  links(TOP, side);
-  heading('Oracle');
-  links([['/techhub/#oracle', 'All Oracle guides']], side);
-  ORACLE.forEach(function (t) {
+  // Groups that share a `set` close each other, so only one is open at a time.
+  function group(name, set, box) {
     var d = document.createElement('details'), h = document.createElement('summary');
-    h.textContent = t.name; d.append(h); if (t.course) d.dataset.course = t.name;
-    links(t.pages, d); side.append(d);
+    h.textContent = name; d.name = set; d.append(h); box.append(d);
+    return d;
+  }
+  var title = document.createElement('b'); title.textContent = 'Tech Hub'; side.append(title);
+  links(NEWS, side);
+  var databases = group('Databases', 'th-top', side);
+  links([['/techhub/#databases', 'All databases']], databases);
+  var oracle = group('Oracle', 'th-db', databases), back = document.createElement('button');
+  oracle.className = 'oracle';
+  links([['/techhub/#oracle', 'All Oracle guides']], oracle);
+  // While one Oracle subtopic is open the others step aside, and this button brings them back.
+  back.type = 'button'; back.className = 'th-back'; back.textContent = 'All Oracle topics'; oracle.append(back);
+  ORACLE.forEach(function (t) {
+    var d = group(t.name, 'th-oracle', oracle);
+    if (t.course) d.dataset.course = t.name;
+    links(t.pages, d);
   });
-  heading('Other topics'); links(OTHER, side);
-  heading('Tools'); links(TOOLS, side);
+  back.addEventListener('click', function () { var d = oracle.querySelector('details[open]'); d.open = false; d.firstChild.focus(); });
+  links(DATABASES, databases);
+  links(SYSTEMS, group('Linux and cloud', 'th-top', side));
+  links(CODE, group('Code and AI', 'th-top', side));
+  links(TOOLS, group('Everyday tools', 'th-top', side));
   button.type = 'button'; button.className = 'th-slide'; button.setAttribute('aria-controls', 'thMenu');
   button.innerHTML = '<i aria-hidden="true"></i><span>Topics and lessons</span>';
   here.after(button, side);
@@ -87,7 +123,8 @@
     var path = location.pathname.replace(/index\.html$/, ''), all = [].slice.call(side.querySelectorAll('a')), on;
     on = all.find(function (a) { return a.pathname === path && a.hash === location.hash; }) || all.find(function (a) { return a.pathname === path && !a.hash; });
     all.forEach(function (a) { if (a === on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (on && on.closest('details')) on.closest('details').open = true; // the subtopic being read
+    // Only the groups around the page being read are open.
+    side.querySelectorAll('details').forEach(function (d) { d.open = d.contains(on || null); });
   }
   // The page beside the menu is narrower than the window, so its columns follow the room that is left.
   function room() {
