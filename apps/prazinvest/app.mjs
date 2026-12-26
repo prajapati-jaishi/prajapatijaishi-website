@@ -276,7 +276,7 @@ $('sell-pick').onchange = pickSell; $('sell-form').oninput = e => { if (e.target
 $('sell-form').onsubmit = $('avg-form').onsubmit = e => e.preventDefault();
 
 // ---------- Pages ----------
-const PAGES = {overview: 'Overview', holdings: 'Holdings', 'market-workspace': 'Market', technical: 'Charts', income: 'Dividends', tools: 'Tools', import: 'Import / Export', 'cloud-workspace': 'Cloud portfolios'};
+const PAGES = {overview: 'Overview', holdings: 'Holdings', 'market-workspace': 'Market', technical: 'Charts', income: 'Dividends', tools: 'Tools and calculators', import: 'Import / Export', 'cloud-workspace': 'Cloud portfolios'};
 function goChart(symbol) { location.hash = 'technical'; openChart(symbol); }
 function route() {
   let page = location.hash.slice(1); if (!Object.hasOwn(PAGES, page)) page = 'overview';

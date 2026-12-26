@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oracle DBA Guides, SQL Scripts and Interview Prep | Tech Hub</title>
-<meta name="description" content="Search Oracle DBA guides, copy ready SQL scripts and practise interview answers with Prajapati Jaishi. Also PostgreSQL, Linux, AWS, Python and AI.">
+<meta name="description" content="Trending AI and IT news, plus Oracle DBA courses, SQL scripts and interview practice by Prajapati Jaishi.">
 <link rel="canonical" href="https://prajapatijaishi.com.np/techhub/">
 <meta property="og:title" content="Oracle DBA Guides, SQL Scripts and Interview Prep | Tech Hub">
-<meta property="og:description" content="Search Oracle DBA guides, copy ready SQL scripts and practise interview answers with Prajapati Jaishi. Also PostgreSQL, Linux, AWS, Python and AI.">
+<meta property="og:description" content="Trending AI and IT news, plus Oracle DBA courses, SQL scripts and interview practice by Prajapati Jaishi.">
 <meta property="og:url" content="https://prajapatijaishi.com.np/techhub/">
 <meta property="og:image" content="https://prajapatijaishi.com.np/img/portrait.jpg">
 <meta name="twitter:card" content="summary">
@@ -17,18 +17,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/article.css">
-<link rel="stylesheet" href="/css/tech-hub.css?v=3">
+<link rel="stylesheet" href="/css/tech-hub.css?v=4">
 <link rel="stylesheet" href="/css/site-menu.css?v=3">
+<noscript><style>.home .th-cols{display:grid!important}.th-news{display:none!important}</style></noscript>
 </head>
-<body>
-<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/#apps">Apps</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
-<script src="/js/tech-hub-menu.js?v=4"></script>
+<body class="home">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=5"></script>
 <main class="band hub"><div class="wrap">
-<h1>Tech Hub</h1>
-<p class="th-intro">Guides, copy-ready scripts and interview answers from a working Oracle DBA.</p>
-<label class="th-find" for="q">Search inside every guide, script and answer</label>
-<input id="q" type="search" placeholder="An error, a view or a topic" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-<div class="th-try">Try <button type="button">ORA-01555</button><button type="button">v$session</button><button type="button">restore</button><button type="button">data guard lag</button></div>
+<div class="th-top"><h1 id="title">Tech Hub</h1><input id="q" type="search" aria-label="Search guides, scripts and answers" placeholder="Search guides and scripts" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
 
 <section id="results" aria-label="Search results" hidden>
 <div class="th-bar"><h2>Search results</h2><button type="button" class="th-btn" id="clear">Clear search</button></div>
@@ -36,14 +33,24 @@
 <div id="hits"></div>
 </section>
 
-<div class="th-cols" id="browse">
-<section class="th-news" id="headlines" aria-labelledby="newsTitle">
-<div class="th-bar"><h2 id="newsTitle">Trending AI news</h2></div>
+<div id="browse">
+<section class="th-news" id="headlines" aria-label="Trending AI and IT news">
+<div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
 <div id="news"><p class="th-wait">Loading headlines…</p></div>
 <div class="th-foot"><button type="button" class="th-btn" id="moreNews" hidden>Show more</button><small>Ranked by votes on <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a></small></div>
+<nav class="th-learn" aria-label="Topics"><a href="#oracle">Oracle</a><a href="#databases">Databases</a><a href="#systems">Linux and cloud</a><a href="#code">Code and AI</a><a href="#everyday-tools">Everyday tools</a></nav>
 </section>
+<div class="th-cols">
 <section class="th-guides" aria-labelledby="guidesTitle">
-<div class="th-bar"><h2 id="guidesTitle">All guides</h2></div>
+<div class="th-bar"><h2 id="guidesTitle">Guides</h2></div>
+<a class="th-row door" data-door="databases" href="#oracle"><b>Oracle</b><span>Courses, guides, scripts to copy and interview practice.</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/loan-emi/"><b>Loan EMI planner</b><span>Instalment, interest and payoff date</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/nepali-date/"><b>Nepali date converter</b><span>Bikram Sambat and English dates</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/remittance/"><b>Remittance helper</b><span>Compare what reaches your family in NPR</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/nepal-time/"><b>Nepal time planner</b><span>Find a good time to call Nepal</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/prazbot/"><b>PrazBot</b><span>Free AI chat and pictures</span></a>
+<a class="th-row door" data-door="everyday-tools" href="/apps/explainer-video/"><b>Explainer Video Studio</b><span>Turn one prompt into a video</span></a>
+<a class="th-row door" data-door="oracle" href="/oracle/"><b>Oracle courses, step by step</b><span>Data Guard, RMAN, Multitenant, Performance tuning, ASM and RAC.</span></a>
 <a class="th-row" data-topic="oracle" href="../oracle/tablespace-full/index.html"><b>Fix ORA-01653: tablespace full</b><span>Find which tablespace is full, choose between resizing, autoextend or a new datafile, and stop it happening again.</span><small>Intermediate · 3 min read</small></a>
 <a class="th-row" data-topic="oracle" href="../oracle/blocking-sessions/index.html"><b>Find and clear blocking sessions</b><span>Trace a lock chain to the root blocker, see the locked row and object, and end the session safely.</span><small>Intermediate · 3 min read</small></a>
 <a class="th-row" data-topic="oracle" href="../oracle/rman-backup-scripts/index.html"><b>RMAN backup scripts that work</b><span>RMAN configuration, weekly level 0 and daily level 1 scripts with cron, and how to prove backups restore.</span><small>Intermediate · 3 min read</small></a>
@@ -61,11 +68,6 @@
 <a class="th-row" data-topic="code" href="generative-ai-prompts.html"><b>Generative AI: write a reliable prompt</b><span>Give a clear task, source material, limits and an output format, then check the answer.</span><small>Beginner · 3 min read</small></a>
 </section>
 <div class="th-side">
-<section id="copy-scripts" aria-labelledby="scriptsTitle" data-for="oracle">
-<div class="th-bar"><h2 id="scriptsTitle">Oracle scripts to copy</h2></div>
-<div id="scripts"></div>
-<a class="th-link" href="../oracle/dba-sql-scripts/index.html">Open all scripts on one page</a>
-</section>
 <section id="interview" aria-labelledby="practiceTitle" data-for="oracle">
 <div class="th-bar"><h2 id="practiceTitle">Interview practice</h2><small id="place"></small></div>
 <div id="practice" hidden>
@@ -74,6 +76,11 @@
 <div class="th-acts"><button type="button" class="th-btn" id="reveal">Show answer</button><button type="button" class="th-btn" id="next">Next question</button></div>
 </div>
 <a class="th-link" href="/oracle/interview-pack/">Senior DBA scenarios</a>
+</section>
+<section id="copy-scripts" aria-labelledby="scriptsTitle" data-for="oracle">
+<div class="th-bar"><h2 id="scriptsTitle">Oracle scripts to copy</h2></div>
+<div id="scripts"></div>
+<a class="th-link" href="../oracle/dba-sql-scripts/index.html">Open all scripts on one page</a>
 </section>
 <section data-for="oracle">
 <div class="th-bar"><h2>Popular sites for Oracle</h2></div>
@@ -112,12 +119,13 @@
 </section>
 </div>
 </div>
+</div>
 </div></main>
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>© 2026 Prajapati Jaishi</span>
-  <span><a href="../index.html#apps">Apps</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
+  <span><a href="/apps/prazinvest/">PrazInvest</a> · <a href="../oracle/index.html">Oracle guides</a> · <a href="../about/index.html">About</a> · <a href="../contact/index.html">Contact</a> · <a href="../privacy/index.html">Privacy</a> · <a href="../disclosure/index.html">Disclosure</a></span>
 </div></footer>
-<script src="/js/tech-hub.js?v=2" defer></script>
+<script src="/js/tech-hub.js?v=3" defer></script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>

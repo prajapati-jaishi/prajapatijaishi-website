@@ -31,5 +31,4 @@
 /* The cricket games' big-screen and full-screen modes use the whole window. */
 body.has-apps:is(.big,.fs){padding-left:0}body:is(.big,.fs) :is(#appsMenu,#appsSlide){display:none}body.has-apps:is(.big,.fs)::before{content:none}
 @media(prefers-reduced-motion:reduce){.has-apps,.has-apps .sitebar,#appsMenu{transition:none!important}}
-:not(.has-apps)>:is(#appsMenu,#appsSlide){display:none} /* the home page's other sections */
 @media print{#appsMenu,#appsSlide{display:none}.has-apps{padding-left:0}}

@@ -38,6 +38,8 @@
   var CSS = ':host{font:16px/1.5 system-ui,sans-serif;color:#edf1ff;color-scheme:dark;text-align:left}*{box-sizing:border-box}[hidden]{display:none!important}' +
     'button,a,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}' +
     '.open{position:fixed;z-index:26;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--lift,0px) + max(12px,env(safe-area-inset-bottom)));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 13px;border:1px solid #ffffff40;border-radius:999px;background:#c41236;color:#fff;font-weight:600;box-shadow:0 4px 16px #0006}.open:hover{background:#a90f2e}' +
+    // The button floats gently while the visitor is at the top of a page, and rests while they read on, point at it or prefer less motion.
+    '@media(prefers-reduced-motion:no-preference){.open{animation:float 3s ease-in-out infinite}.open:is(.small,:hover,:focus-visible){animation-play-state:paused}@keyframes float{50%{translate:0 -7px;box-shadow:0 12px 22px #0005}}}' +
     '.panel{position:fixed;z-index:40;right:16px;bottom:16px;width:380px;height:min(600px,calc(100dvh - 100px));display:flex;flex-direction:column;overflow:hidden;background:#15223e;border:1px solid #2c3d5e;border-radius:16px;box-shadow:0 12px 40px #0009}' +
     '.head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid #2c3d5e;background:#0b142b}.head h2{margin:0 auto 0 0;font-size:17px;line-height:1.3}' +
     '.head :is(button,a){display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:9px;background:none;color:#d6def5;font-size:14px;text-decoration:none}.head :is(button,a):hover{background:#ffffff14}.head .x{font-size:18px}' +
@@ -154,7 +156,7 @@
 
   function guide() {
     return window.pjSite ? Promise.resolve() : loading || (loading = new Promise(function (done) {
-      var tag = document.createElement('script'); tag.src = '/js/site-guide.js?v=1'; tag.onload = done;
+      var tag = document.createElement('script'); tag.src = '/js/site-guide.js?v=2'; tag.onload = done;
       tag.onerror = function () { loading = null; done(); }; document.head.append(tag);
     }));
   }

@@ -22,16 +22,32 @@ test('every page outside PrazInvest has the same Home and Menu bar', () => {
   for (const [, h] of want.matchAll(/href="\/([^"#]*)["#]/g)) assert.ok(existsSync(root + h + 'index.html'), h);
 });
 
-test('every app page has the Apps side menu, which lists every app on the home page', () => {
-  const js = readFileSync(root + 'js/apps-menu.js', 'utf8'), menu = [...js.matchAll(/\['(\/apps\/[^']+)', '/g)].map(m => m[1]);
-  const home = readFileSync(root + 'index.html', 'utf8').match(/<section class="band apps" id="apps">[\s\S]*?<\/section>/)[0];
-  assert.deepEqual(menu, [...home.matchAll(/class="pi-entry" href="([^"]+)"/g)].map(m => m[1]));
-  assert.match(readFileSync(root + 'index.html', 'utf8'), /id="sheet">\s*<div class="sitebar"[\s\S]*?<\/details><\/div><script src="\/js\/apps-menu\.js/);
+const appLinks = s => [...s.matchAll(/['"](\/apps\/[^'"#]+)['"]/g)].map(m => m[1]);
+
+test('there is no Apps page, and every app page has the side menu', () => {
+  for (const p of pages) assert.doesNotMatch(readFileSync(root + p, 'utf8'), /href="(\/|\/index\.html|(\.\.\/)+index\.html)?#apps"[^\n]*>(All apps|Apps|More apps)</, p);
+  assert.ok(!readFileSync(root + 'index.html', 'utf8').includes('id="apps"'));
+  const menu = appLinks(readFileSync(root + 'js/apps-menu.js', 'utf8'));
+  const apps = pages.map(p => '/' + p.replace(/index\.html$/, '')).filter(p => /^\/apps\/[^/]+\/$/.test(p) && ![...other.slice(1), ...skip].includes(p.slice(1)));
+  assert.deepEqual([...menu].sort(), apps.sort()); // every app is in the menu
   for (const h of menu.filter(h => h !== '/apps/prazinvest/')) {
     const s = readFileSync(root + h.slice(1) + 'index.html', 'utf8');
     assert.match(s, /<\/details><\/div><script src="\/js\/apps-menu\.js\?v=\d+"><\/script>/, h);
     assert.match(s, /href="\/css\/apps-menu\.css/, h);
   }
+});
+
+test('every app can be found in PrazInvest, Break Time or Tech Hub', () => {
+  const home = readFileSync(root + 'index.html', 'utf8'), js = readFileSync(root + 'js/apps-menu.js', 'utf8');
+  const [market, tools, games] = ['Share market', 'Everyday tools', 'Sports and games'].map(g => appLinks(js.slice(js.indexOf(`['${g}'`)).split(']]]')[0]));
+  const invest = readFileSync(root + 'apps/prazinvest/index.html', 'utf8'), foot = p => readFileSync(root + p + 'index.html', 'utf8').match(/<footer class="foot">(<nav.*?<\/nav>)/)[1];
+  assert.deepEqual(appLinks(invest.match(/<div class="calcs">.*?<\/div>/)[0]), market.slice(1));
+  for (const p of other) assert.equal(foot(p), foot(other[0]), p); // the same footer links on every PrazInvest page
+  assert.deepEqual(appLinks(home.match(/<nav class="bt-play"[\s\S]*?<\/nav>/)[0]), games.filter(h => h !== '/apps/live-scores/'));
+  assert.match(home.match(/<section class="band brk"[\s\S]*$/)[0], /apps\/live-scores\//);
+  const hub = ['techhub/index.html', 'js/tech-hub.js', 'js/tech-hub-menu.js'].map(p => readFileSync(root + p, 'utf8')).join('\n');
+  for (const h of tools) assert.ok(hub.includes(h), h + ' is missing from Tech Hub');
+  assert.ok(hub.includes('everyday-tools'));
 });
 
 test('every page except PrazBot has the Ask PrazBot button, and the menu does not repeat it', () => {
