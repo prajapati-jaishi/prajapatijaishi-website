@@ -19,6 +19,7 @@
       ['/apps/remittance/', 'Remittance helper'],
       ['/apps/nepal-time/', 'Nepal time planner'],
       ['/apps/prazbot/', 'PrazBot'],
+      ['/apps/movie-maker/', 'AI Movie Maker'],
       ['/apps/explainer-video/', 'Explainer Video Studio']]],
     ['Sports and games', [
       ['/#breaktime', 'Break Time'],

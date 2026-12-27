@@ -20,6 +20,7 @@
     'nepali-date': ['Nepali date converter', 'Why is Bikram Sambat ahead of AD?', 'Name the Nepali months in order'],
     'remittance': ['Remittance helper', 'What is an exchange rate margin?', 'How do I compare transfer services?'],
     'nepal-time': ['Nepal time planner', 'Why is Nepal 5:45 ahead of UTC?', 'What is daylight saving time?'],
+    'movie-maker': ['AI Movie Maker', 'Give me 5 short movie ideas', 'What makes a good short film story?'],
     'explainer-video': ['Explainer Video Studio', 'Give me 5 video ideas about Nepal', 'How do I write a strong opening line?'],
     'live-scores': ['Live cricket and football scores', 'What is net run rate?', 'Explain the offside rule simply'],
     'gully-cricket': ['Gully Cricket game', 'Explain LBW simply', 'What is a yorker?'],
