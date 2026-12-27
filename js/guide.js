@@ -30,3 +30,5 @@
   addEventListener('scroll', function () { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 })();
+
+import("/js/reading-list.mjs").then(m=>m.mountArticle()).catch(()=>{});

@@ -1,5 +1,5 @@
 // Market data: the open yonepse feed (github.com/Shubhamnpk/yonepse, MIT). Files are fetched when first needed and kept for the visit.
-import {readQuotes, latestReport, latestDividends} from './core.mjs';
+import {readQuotes, latestReport, latestDividends} from './core.mjs?v=2';
 const BASE = 'https://raw.githubusercontent.com/Shubhamnpk/yonepse/main/data/', cache = new Map();
 async function get(path, fresh) {
   const res = await fetch(BASE + path + (fresh ? '?t=' + Math.floor(Date.now() / 6e4) : ''), {signal: AbortSignal.timeout(30000)});

@@ -64,6 +64,7 @@
   var DATABASES = [
     ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],
     ['/techhub/database-least-privilege.html', 'Least privilege'],
+    ['/techhub/sql-data-quality.html', 'SQL data quality checks before importing a CSV'],
     ['/techhub/banking-reconciliation.html', 'Core banking']];
   var SYSTEMS = [
     ['/techhub/#systems', 'All Linux and cloud'],
@@ -71,6 +72,7 @@
     ['/techhub/aws-vpc-rds.html', 'AWS basics']];
   var CODE = [
     ['/techhub/#code', 'All code and AI'],
+    ['/techhub/sql-running-totals.html', 'SQL running totals using window functions'],
     ['/techhub/python-csv.html', 'Python and CSV files'],
     ['/techhub/generative-ai-prompts.html', 'Reliable AI prompts']];
   // The tools' own pages are under /apps/.

@@ -25,7 +25,7 @@
 .th-featured{margin:0 0 30px}.th-featured h2{font-size:23px;margin:0 0 12px}
 .th-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .th-featured-grid a{display:flex;flex-direction:column;gap:5px;min-height:90px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
-.th-featured-grid strong{font-size:18px;line-height:1.25}.th-featured-grid span{font-size:14px;color:var(--soft);line-height:1.4}
+.saved-reading{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px}.saved-reading ul{list-style:none;padding:0;margin:0}.saved-reading li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 0}.saved-reading li a{overflow-wrap:anywhere}.saved-reading li button{flex:none}.saved-reading p{font-size:14px;margin:6px 0}.th-featured-grid strong{font-size:18px;line-height:1.25}.th-featured-grid span{font-size:14px;color:var(--soft);line-height:1.4}
 .th-featured-grid a:hover,.th-featured-grid a:focus-visible{border-color:#a5b4fc;outline-offset:2px}
 body:not(.home) .th-featured{display:none}
 @media(max-width:550px){.th-featured-grid{grid-template-columns:1fr}.th-featured-grid a{min-height:70px}}
@@ -35,7 +35,7 @@ body:not(.home) .th-featured{display:none}
 </head>
 <body class="home">
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
-<script src="/js/tech-hub-menu.js?v=5"></script>
+<script src="/js/tech-hub-menu.js?v=6"></script>
 <main class="band hub"><div class="wrap">
 <div class="th-top"><h1 id="title">Tech Hub</h1><input id="q" type="search" aria-label="Search guides, scripts and answers" placeholder="Search guides and scripts" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
 
@@ -53,7 +53,10 @@ body:not(.home) .th-featured{display:none}
 <a href="/oracle/dba-interview-questions/"><strong>DBA interview preparation</strong><span>25 foundational questions and answers.</span></a>
 <a href="/oracle/rman/"><strong>RMAN backup and recovery</strong><span>Learn backup strategy and recovery workflows.</span></a>
 <a href="/techhub/generative-ai-prompts.html"><strong>Writing effective AI prompts</strong><span>Build reliable instructions and check results.</span></a>
+<a href="/techhub/sql-running-totals.html"><strong>SQL running totals using window functions</strong><span>Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.</span></a>
+<a href="/techhub/sql-data-quality.html"><strong>SQL data quality checks before importing a CSV</strong><span>Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.</span></a>
 </div>
+<div id="saved-reading" class="saved-reading"><h2 tabindex="-1">My reading list</h2><p class="muted">Saved only on this device.</p><ul id="saved-reading-list"></ul><p id="saved-reading-status" role="status"></p></div>
 </section>
 <section class="th-news" id="headlines" aria-label="Trending AI and IT news">
 <div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
@@ -88,6 +91,8 @@ body:not(.home) .th-featured{display:none}
 <a class="th-row" data-topic="systems" href="aws-vpc-rds.html"><b>AWS basics: regions, VPC and RDS</b><span>How regions, zones and subnets fit together, and what RDS leaves for you to manage.</span><small>Beginner · 3 min read</small></a>
 <a class="th-row" data-topic="code" href="python-csv.html"><b>Python: summarize a CSV file</b><span>Read a CSV safely, total money with Decimal and handle bad rows.</span><small>Beginner · 2 min read</small></a>
 <a class="th-row" data-topic="code" href="generative-ai-prompts.html"><b>Generative AI: write a reliable prompt</b><span>Give a clear task, source material, limits and an output format, then check the answer.</span><small>Beginner · 3 min read</small></a>
+<a class="th-row" data-topic="code" href="sql-running-totals.html"><b>SQL running totals using window functions</b><span>Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.</span><small>Intermediate · 4 min read</small></a>
+<a class="th-row" data-topic="databases" href="sql-data-quality.html"><b>SQL data quality checks before importing a CSV</b><span>Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.</span><small>Intermediate · 4 min read</small></a>
 </section>
 <div class="th-side">
 <section id="interview" aria-labelledby="practiceTitle" data-for="oracle">
@@ -144,7 +149,7 @@ body:not(.home) .th-featured{display:none}
 </div>
 </div></main>
 <footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
-<script src="/js/tech-hub.js?v=3" defer></script>
+<script src="/js/tech-hub.js?v=4" defer></script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL data quality checks before importing a CSV | Prajapati Jaishi</title>
+<meta name="description" content="Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/share-oracle.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/sql-data-quality.html">
+<meta property="og:title" content="SQL data quality checks before importing a CSV | Prajapati Jaishi">
+<meta property="og:description" content="Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/sql-data-quality.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=5">
+<link rel="stylesheet" href="/css/site-menu.css?v=4"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL data quality checks before importing a CSV","description":"Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.","mainEntityOfPage":"https://prajapatijaishi.com.np/techhub/sql-data-quality.html","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"TechHub editorial","url":"https://prajapatijaishi.com.np/techhub/"},"image":"https://prajapatijaishi.com.np/img/share-oracle.jpg"}</script></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=6"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>SQL data quality checks before importing a CSV</h1><p class="meta">TechHub editorial · Published 2026-12-27 · 4 min read</p>
+</div></section>
+<article class="post">
+<p>Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#validate">Validate the staging table first</a></li><li><a href="#duplicates">Find duplicate keys</a></li><li><a href="#missing">Count missing required values</a></li><li><a href="#control">Compare to a source control total</a></li><li><a href="#checklist">A safer import routine</a></li></ol></nav>
+<h2 id="validate">Validate the staging table first</h2>
+<p>Assume an approved CSV import created a staging table named <code>staging_payments</code> with a batch ID, payment ID, account ID and numeric amount. These examples are read-only and use a bind variable to limit each query to one batch. Do not use production payment records in a practice environment.</p>
+<pre><code>SELECT COUNT(*) AS row_count,
+       COUNT(payment_id) AS payment_ids,
+       COUNT(amount) AS numeric_amounts,
+       COUNT(DISTINCT payment_id) AS unique_payment_ids
+FROM staging_payments
+WHERE batch_id = :batch_id;</code></pre><p><code>COUNT(*)</code> includes every row. <code>COUNT(column)</code> excludes null values. Distinct payment IDs can reveal repeated or absent keys; use the next query to see repeated IDs explicitly.</p>
+<h2 id="duplicates">Find duplicate keys</h2>
+<pre><code>SELECT payment_id, COUNT(*) AS occurrences
+FROM staging_payments
+WHERE batch_id = :batch_id
+  AND payment_id IS NOT NULL
+GROUP BY payment_id
+HAVING COUNT(*) &gt; 1
+ORDER BY occurrences DESC;</code></pre><p>Duplicates may be valid when a source system intentionally represents one payment with multiple lines. Confirm the actual business key before rejecting or deduplicating rows.</p>
+<h2 id="missing">Count missing required values</h2>
+<pre><code>SELECT COUNT(*) - COUNT(payment_id) AS missing_payment_id,
+       COUNT(*) - COUNT(account_id) AS missing_account_id,
+       COUNT(*) - COUNT(amount) AS missing_amount
+FROM staging_payments
+WHERE batch_id = :batch_id;</code></pre><p>If amount arrived as text, validate conversion separately before loading into a numeric column. Empty or malformed amounts should not silently become zero.</p>
+<h2 id="control">Compare to a source control total</h2>
+<pre><code>SELECT COUNT(*) AS records,
+       SUM(amount) AS total_amount
+FROM staging_payments
+WHERE batch_id = :batch_id;</code></pre><p>Compare both values with an independently supplied source count and total for the same batch and currency. A null sum may indicate no eligible numeric values; do not silently interpret it as a verified zero.</p>
+<h2 id="checklist">A safer import routine</h2>
+<ul><li>Keep source file and batch identifier under the organization's retention policy.</li><li>Check record count, format, required fields and business-key uniqueness.</li><li>Review rejected rows without exposing confidential data in logs.</li><li>Agree reconciliation with the responsible owner before any authorized posting process.</li><li>Test on synthetic data first; large exact distinct counts can require substantial resources.</li></ul><p>Official reference: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COUNT.html">Oracle SQL COUNT</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/SUM.html">Oracle SQL SUM</a>.</p>
+<h2>Related guides</h2><div class="next"><a href="/techhub/banking-reconciliation.html">Core banking reconciliation</a><a href="/techhub/python-csv.html">Python CSV guide</a><a href="/oracle/dba-sql-scripts/">Everyday DBA SQL</a></div>
+</article>
+<footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=3" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
+<script src="/js/visits.js" defer></script>
+</body>
+</html>

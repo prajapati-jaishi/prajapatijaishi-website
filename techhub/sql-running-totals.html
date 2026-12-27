@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL running totals using window functions | Prajapati Jaishi</title>
+<meta name="description" content="Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/share-oracle.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/sql-running-totals.html">
+<meta property="og:title" content="SQL running totals using window functions | Prajapati Jaishi">
+<meta property="og:description" content="Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/sql-running-totals.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/article.css">
+<link rel="stylesheet" href="/css/tech-hub.css?v=5">
+<link rel="stylesheet" href="/css/site-menu.css?v=4"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL running totals using window functions","description":"Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.","mainEntityOfPage":"https://prajapatijaishi.com.np/techhub/sql-running-totals.html","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"TechHub editorial","url":"https://prajapatijaishi.com.np/techhub/"},"image":"https://prajapatijaishi.com.np/img/share-oracle.jpg"}</script></head>
+<body class="guide">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=6"></script>
+<section class="band head"><div class="wrap" style="max-width:780px">
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="index.html">Tech Hub</a></p>
+  <h1>SQL running totals using window functions</h1><p class="meta">TechHub editorial · Published 2026-12-27 · 4 min read</p>
+</div></section>
+<article class="post">
+<p>Learn to calculate per-account running totals with SUM OVER, deterministic ordering and independent reconciliation checks.</p>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#sample">Start with a safe sample</a></li><li><a href="#ordering">Why ordering matters</a></li><li><a href="#reconcile">Reconcile independently</a></li><li><a href="#review">Production review checklist</a></li></ol></nav>
+<h2 id="sample">Start with a safe sample</h2>
+<p>Use a small read-only example before trying a query against a production ledger. Here the amounts are invented, credits positive and debits negative. A real ledger may use separate debit/credit columns or different sign rules.</p>
+<pre><code>WITH tx (account_id, tx_id, amount) AS (
+  SELECT 'A', 101, 100 FROM dual UNION ALL
+  SELECT 'A', 102, -30 FROM dual UNION ALL
+  SELECT 'A', 103, 50 FROM dual UNION ALL
+  SELECT 'B', 201, 75 FROM dual UNION ALL
+  SELECT 'B', 202, -10 FROM dual
+)
+SELECT account_id, tx_id, amount,
+       SUM(amount) OVER (
+         PARTITION BY account_id ORDER BY tx_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_total
+FROM tx
+ORDER BY account_id, tx_id;</code></pre>
+<p>Expected running totals: A = 100, 70, 120; B = 75, 65. The account boundary matters: the first B row must not inherit A’s total.</p>
+<h2 id="ordering">Why ordering matters</h2>
+<p>The window order determines which transactions precede each row. If transaction time can repeat, include a unique transaction ID as a tie-breaker. A stable order such as <code>ORDER BY posted_at, tx_id</code> makes results repeatable. An explicit <code>ROWS</code> frame defines the cumulative total one row at a time.</p>
+<h2 id="reconcile">Reconcile independently</h2>
+<p>Check the final total against a separately grouped total using the same filter and consistent snapshot. For example:</p><pre><code>SELECT account_id, SUM(amount) AS net_movement,
+       COUNT(*) AS transactions
+FROM ledger_transactions
+WHERE batch_id = :batch_id
+GROUP BY account_id;</code></pre>
+<p>This is a template: replace table and column names and bind an approved batch ID. Net movement is not necessarily the closing balance; include the opening balance and account for posting rules.</p>
+<h2 id="review">Production review checklist</h2>
+<ul><li>Confirm currency, sign convention and batch boundaries.</li><li>Check duplicates and missing transaction IDs before adding amounts.</li><li>Run on bounded data or a read-only replica where appropriate; inspect the query plan and avoid unrestricted scans of sensitive tables.</li><li>Compare final totals with an independently derived control total. Investigate discrepancies rather than changing transactions to force a match.</li></ul><p>Official reference: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/SUM.html">Oracle SQL SUM</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/ROW_NUMBER.html">ROW_NUMBER and deterministic order</a>.</p>
+<h2>Related guides</h2><div class="next"><a href="/techhub/banking-reconciliation.html">Core banking reconciliation</a><a href="/techhub/python-csv.html">Python CSV guide</a><a href="/oracle/dba-sql-scripts/">Everyday DBA SQL</a></div>
+</article>
+<footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
+<script src="../js/copy-code.js" defer></script>
+<script src="../js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/guide.js?v=3" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
+<script src="/js/visits.js" defer></script>
+</body>
+</html>
