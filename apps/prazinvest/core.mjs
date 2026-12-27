@@ -64,7 +64,7 @@ export function readQuotes(rows) {
     if (!SYMBOL.test(symbol) || !(price > 0)) continue;
     const stamp = String(r.last_updated || '');
     if (stamp.slice(0, 10) > day) day = stamp.slice(0, 10);
-    out.set(symbol, {symbol, price, name: String(r.name || ''), change: Number(r.change) || 0, pct: Number(r.percent_change) || 0, volume: Number(r.volume) || 0, turnover: Number(r.turnover) || 0, high: Number(r.high) || 0, low: Number(r.low) || 0, stamp});
+    out.set(symbol, {symbol, price, name: String(r.name || ''), change: Number(r.change) || 0, pct: Number(r.percent_change) || 0, hasPct: r.percent_change != null && String(r.percent_change).trim() !== "" && Number.isFinite(Number(r.percent_change)), volume: Number(r.volume) || 0, turnover: Number(r.turnover) || 0, high: Number(r.high) || 0, low: Number(r.low) || 0, stamp});
   }
   for (const q of out.values()) q.fresh = q.stamp.slice(0, 10) === day;
   return {quotes: out, day};

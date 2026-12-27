@@ -195,6 +195,11 @@ html:not(.js) .stage{position:relative;height:100vh}
 .bt-play-grid strong{font-size:17px;line-height:1.3}.bt-play-grid span{font-size:14px;color:#c4d0e6}
 .bt-play-grid a:hover,.bt-play-grid a:focus-visible{border-color:#a5b4fc}
 @media(max-width:760px){.bt-play-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bt-daily{background:#172641;border:1px solid #40567b;border-radius:14px;padding:16px;margin:0 0 22px;color:#eef3ff}
+.bt-daily h3,.bt-daily h4{margin:0 0 8px}.bt-daily p{margin:8px 0;max-width:none}.bt-daily #daily-status,.daily-note{font-size:14px;color:#c4d0e6}
+.daily-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.daily-options button{min-height:44px;border:1px solid #587298;border-radius:9px;background:#263a5c;color:#fff;cursor:pointer;font:inherit;padding:8px;overflow-wrap:anywhere}
+.daily-options button:hover,.daily-options button:focus-visible{border-color:#f5d478;outline-offset:2px}
+@media(max-width:700px){.daily-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Discovery keeps the original universe tour available on the portrait. */
 .stage .stage-ui{justify-content:safe center;bottom:88px;gap:10px}
 .stage .me{width:clamp(68px,8vw,94px)}
@@ -370,6 +375,7 @@ html:not(.js) .stage{position:relative;height:100vh}
     </div>
   </section>
 
+  <section id="daily-challenge" class="bt-daily" aria-labelledby="daily-title"><h3 id="daily-title">Daily challenge</h3><p id="daily-status" role="status">Three quick questions · cricket, logic and technology</p><div id="daily-body"></div><noscript>Enable JavaScript for the quiz.</noscript><p class="daily-note">Free, no sign-in. Today's answers are saved on this device only.</p></section>
   <div class="bt-stage" id="btStage" hidden>
     <div class="bt-player" id="btPlayer"></div>
     <div class="bt-now"><b id="btNow" aria-live="polite"></b>
@@ -678,6 +684,7 @@ flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()
 })();
 </script>
 <script src="/js/break-time.js?v=3" defer></script>
+<script type="module" src="/js/daily-challenge.mjs"></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>
 </body></html>

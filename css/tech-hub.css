@@ -139,3 +139,5 @@ body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important
   .side-open .th-slide i{rotate:0deg;filter:none}
 }
 @media print{.th-menu,.th-slide{display:none}.has-side{padding-left:0}}
+
+.reading-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px}.reading-actions span{font-size:14px;color:var(--soft)}

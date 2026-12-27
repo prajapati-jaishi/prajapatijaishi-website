@@ -1,7 +1,8 @@
 // PrazInvest dashboard: pages, holdings, screener, alerts, dividends and planning tools.
-import * as C from './core.mjs';
+import * as C from './core.mjs?v=2';
+import {compoundProjection,marketHeatmap} from './planning.mjs';
 import * as H from './holdings.mjs';
-import * as feed from './feed.mjs';
+import * as feed from './feed.mjs?v=2';
 import {plot, clearPlot, formatDay} from './plot.mjs';
 import {openChart, useQuotes} from './chart.mjs';
 import {INDICES, renderSummary, renderSectors} from './market.mjs';
@@ -180,6 +181,7 @@ function buildMarket() {
 const big = n => n == null ? '–' : n >= 1e9 ? (n / 1e9).toFixed(1) + ' Arba' : n >= 1e7 ? (n / 1e7).toFixed(1) + ' Cr' : n >= 1e5 ? (n / 1e5).toFixed(1) + ' Lakh' : Math.round(n).toLocaleString('en-IN');
 function renderMarket() {
   const list = C.screen(marketRows, {text: $('market-search').value, sector: $('market-sector').value, preset: $('market-preset').value, maxPe: Number($('market-pe').value) || 0, sort: sortBy.key, dir: sortBy.dir, watch});
+  renderHeatmap(list);
   const num = (v, d = 1) => v == null ? '–' : v.toFixed(d);
   $('market-rows').replaceChildren(...list.slice(0, shown).map(r => h('tr', {}, h('td', {}, h('button', {type: 'button', className: 'star', textContent: watch.has(r.symbol) ? '★' : '☆', ariaLabel: (watch.has(r.symbol) ? 'Remove ' : 'Add ') + r.symbol + (watch.has(r.symbol) ? ' from' : ' to') + ' watchlist', onclick: () => { watch.has(r.symbol) ? watch.delete(r.symbol) : watch.add(r.symbol); $('watch-status').textContent = store.set(KEY.watch, JSON.stringify([...watch])) ? '' : 'This browser did not allow saving your watchlist.'; renderMarket(); }}), h('button', {type: 'button', className: 'link', textContent: r.symbol, title: r.name, ariaLabel: 'Open ' + r.symbol + ' chart', onclick: () => goChart(r.symbol)}), h('small', {textContent: r.sector})),
     h('td', {textContent: n2(r.price)}), h('td', {className: r.fresh ? tone(r.pct) : '', textContent: r.fresh ? pct(r.pct) : 'No trade'}), h('td', {textContent: r.fresh ? big(r.turnover) : '–'}), h('td', {textContent: r.fresh ? big(r.volume) : '–'}), h('td', {textContent: r.fresh && r.low > 0 ? n2(r.low) + ' – ' + n2(r.high) : '–'}), h('td', {textContent: num(r.pe), title: r.period || ''}), h('td', {textContent: num(r.eps)}), h('td', {textContent: num(r.pbv, 2)}), h('td', {textContent: r.yield == null ? '–' : r.yield.toFixed(1) + '%'}), h('td', {textContent: r.bonus ? r.bonus + '%' : '–'}), h('td', {textContent: big(r.cap)}), h('td', {}, h('button', {type: 'button', textContent: 'Alert', ariaLabel: 'Set a price alert for ' + r.symbol, onclick: () => { $('alert-symbol').value = r.symbol; $('alert-price').value = ''; $('alerts').scrollIntoView({block: 'start'}); $('alert-price').focus(); }})))));
@@ -187,6 +189,24 @@ function renderMarket() {
   $('market-count').textContent = list.length + ' stocks'; $('market-more').hidden = list.length <= shown;
   document.querySelectorAll('[data-market-sort]').forEach(b => b.closest('th').setAttribute('aria-sort', b.dataset.marketSort === sortBy.key ? (sortBy.dir > 0 ? 'ascending' : 'descending') : 'none'));
 }
+function renderHeatmap(list) {
+  const tiles = marketHeatmap(list);
+  $('heat-status').textContent = tiles.length ? tiles.length+' traded stocks · '+formatDay(marketDay)+' · last loaded session; prices may be delayed' : 'No traded stocks with verified change and turnover in these filters.';
+  $('heatmap').replaceChildren(...tiles.map(r=>h('button',{type:'button',className:'heat-tile '+r.tone,title:r.sector+' · '+r.stamp,onclick:()=>goChart(r.symbol)},h('b',{textContent:r.symbol}),h('span',{textContent:pct(r.pct)}))));
+}
+function drawCompound() {
+  const form=$('compound-form');
+  if(!form.checkValidity())return;
+  try{
+    const [principal,monthly,annualRate,years]=['principal','monthly','rate','years'].map(k=>$('compound-'+k).valueAsNumber);
+    const projection=compoundProjection({principal,monthly,annualRate,years}),last=projection.at(-1);
+    $('compound-summary').replaceChildren(...[['Total contributions',last.contributed],['Hypothetical final balance',last.balance],['Growth / loss',last.growth]].map(([label,value])=>h('div',{className:'tile'},h('small',{textContent:label}),h('strong',{textContent:npr(value)}))));
+    $('compound-rows').replaceChildren(...projection.map(r=>h('tr',{},h('td',{textContent:r.year}),...[r.contributed,r.balance,r.growth].map(v=>h('td',{textContent:npr(v)})))));
+    $('compound-status').textContent='Hypothetical scenario for '+years+' years; amounts are rounded for display.';
+  }catch(e){$('compound-summary').replaceChildren();$('compound-rows').replaceChildren();$('compound-status').textContent=e.message;}
+}
+$('compound-form').addEventListener('submit',e=>{e.preventDefault();drawCompound()});
+drawCompound();
 async function loadFacts() {
   if (facts) return;
   $('facts-status').textContent = 'Loading company results and dividends…';
@@ -209,7 +229,7 @@ async function refreshQuotes() {
     // Do not rebuild a table while someone is typing a cost into it.
     if (!document.activeElement?.classList.contains('cost')) renderPortfolio();
     renderAlerts(); buildMarket(); renderMarket();
-  } catch { const t = quotes.size ? 'Prices could not be refreshed. Showing the last ones loaded.' : 'Market prices are unavailable. Try again in a minute.'; $('quote-status').textContent = $('header-status').textContent = t; } finally { b.disabled = false; }
+  } catch { const t = quotes.size ? 'Prices could not be refreshed. Showing the last ones loaded.' : 'Market prices are unavailable. Try again in a minute.'; $('quote-status').textContent = $('header-status').textContent = t; $('heat-status').textContent = t; } finally { b.disabled = false; }
 }
 
 // ---------- Alerts ----------

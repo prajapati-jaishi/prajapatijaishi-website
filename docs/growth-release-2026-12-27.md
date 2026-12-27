@@ -44,3 +44,12 @@ Days 61–75: implement editorial draft workflow and source expiry; validate con
 Days 76–90: compare actual impressions, repeat visits, engagement, error rates and publisher metrics against baseline. Only consider approved affiliates or sponsors with clear disclosure and written agreements. Keep free tools free.
 
 No guaranteed earnings, traffic projections, fabricated market numbers, or claimed search volume. Record observed measurements before assigning numerical after-scores. Rollback this static release by reverting the PR; no API/data/registration or ad-serving changes.
+
+## Second release: growth and retention features
+- Added equal-sized market tiles from the last available traded quote session; missing change/turnover is excluded, and delay is disclosed. Added a hypothetical compound growth calculator (monthly contributions, not a return forecast).
+- Added a three-question daily challenge with 24 original questions and Nepal-date rotation; results stay on the visitor's device.
+- Added a manually saved local reading list and two original Oracle SQL guides with official references, canonical metadata and sitemap links.
+- Added owner-only device-based engagement indicators, aggregate CSV export and a local editorial review queue. Drafts are not published and no new tracking or network storage is used.
+- No gameplay, guest import, account permissions, database, payments, ads, infrastructure or unrelated repository changes. Roll back via a revert.
+- Before/after observable evidence: homepage direct product cards 0 → 3; featured TechHub guide links 0 → 6; direct Break Time game links 0 → 4; original daily challenge 0 → 24 question bank; new calculator 0 → 1; local reading list 0 → 1; two original technical articles added. These are feature counts, not externally measured performance or revenue scores.
+- Outstanding external gates: verify Search Console indexing/queries, actual traffic and revenue, ad publisher/consent approvals, market data licensing, private login and cloud-save smoke tests, infrastructure and backup ownership verification. Never activate ads or paid services without authorization. The 90-day experiment is not yet elapsed.

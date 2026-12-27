@@ -50,3 +50,5 @@
 .own{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .own input{width:20px;height:20px;accent-color:var(--bar)}
 @media(max-width:560px){.adm{padding-top:20px}.card{padding:16px}.tiles{gap:2px;margin:-8px -8px 16px}.tiles button{padding:10px 8px}.tiles span,.tiles small{font-size:13px}.adm-tools{width:100%;justify-content:space-between}.seg button{padding:0 12px}}
+
+.editorial-form{display:grid;gap:10px;max-width:620px}.editorial-form label{display:grid;gap:4px}.editorial-form input,.editorial-form textarea,.editorial-form select{font:inherit;padding:8px;border:1px solid #8993a6;border-radius:6px;max-width:100%;color:inherit;background:transparent}.editorial-form button{justify-self:start}#editorial li{margin:8px 0;overflow-wrap:anywhere}

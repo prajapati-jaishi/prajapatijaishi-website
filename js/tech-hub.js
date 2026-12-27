@@ -251,3 +251,5 @@
     if (list.length) { show(); $('practice').hidden = false; }
   }).catch(function () {});
 })();
+
+import("/js/reading-list.mjs").then(m=>m.mountReadingList()).catch(()=>{});

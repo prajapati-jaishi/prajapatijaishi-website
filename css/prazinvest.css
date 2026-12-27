@@ -67,3 +67,10 @@ body.side-open::before{content:"";position:fixed;inset:61px 0 0;z-index:5;backgr
 .side{padding-top:52px}.topbar .slide{position:fixed;left:13px;top:67px;width:40px;min-height:40px;justify-content:center;gap:0;padding:0;border:0;font-size:0}.topbar .slide:hover{background:#818cf826}
 .topbar .slide::before{content:"📌" / "";font-size:20px;rotate:60deg;filter:grayscale(1) brightness(1.7)}.side-open .topbar .slide::before{rotate:0deg;filter:none}}
 @media(prefers-reduced-motion:reduce){body,.side,.slide::before{transition:none!important}}
+
+/* Equal-sized market movement tiles, with text so color is never the sole signal. */
+.heatmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.heat-tile{min-height:61px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;color:#fff!important;font:inherit;line-height:1.2;white-space:normal;overflow-wrap:anywhere;border:1px solid transparent}
+.heat-tile.up{background:#17603f}.heat-tile.down{background:#923b45}.heat-tile.flat{background:#536079}
+.heat-tile:focus-visible{outline:3px solid #e0b34c;outline-offset:2px}
+@media(max-width:420px){.heatmap{grid-template-columns:repeat(3,minmax(0,1fr))}.heat-tile{font-size:12px}}
