@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Movie Maker | Prajapati Jaishi</title>
-<meta name="description" content="Type a topic and get a short movie: the story, a picture for every shot and music, with prompts to turn each shot into a video in your own free Google Flow account.">
+<meta name="description" content="Type a topic and get a short talking movie: characters with voices, a picture for every shot and music, with prompts to turn each shot into a video in your own free Google Flow account.">
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/movie-maker/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
 
 <section class="band head"><div class="wrap">
   <h1>AI Movie Maker</h1>
-  <p>Type a topic. You get a story, a picture for every shot and a finished movie to download.</p>
+  <p>Type a topic. Your characters talk to each other in a short movie you can download.</p>
 </div></section>
 
 <main class="app">
@@ -40,15 +40,15 @@
     <div class="acts"><button type="button" class="btn red" id="play">Play</button><button type="button" class="btn ghost" id="save">Download movie</button></div>
     <div class="opts">
       <label>Music<select id="music"><option value="warm">Warm</option><option value="bold">Adventure</option><option value="dark">Suspense</option><option value="none">None</option></select></label>
-      <label class="tick"><input type="checkbox" id="caps" checked> Show the story as captions</label>
-      <label class="tick" id="voiceBox"><input type="checkbox" id="voice"> Add a voice reading the story</label>
+      <label class="tick"><input type="checkbox" id="caps" checked> Show what they say as captions</label>
+      <label class="tick"><input type="checkbox" id="voice" checked> Characters talk</label>
     </div>
     <p id="movieStatus" role="status" aria-live="polite"></p>
   </div>
 
   <div class="card flow">
-    <h2>Turn the pictures into real video</h2>
-    <p>Google Flow can bring each shot to life, using the free credits in your own Google account.</p>
+    <h2>Make the characters really move</h2>
+    <p>The movie above is made of pictures with voices. Google Flow can turn each shot into real video where the characters move and speak their lines, using the free credits in your own Google account.</p>
     <ol>
       <li>Tap <b>Save picture</b> and <b>Copy prompt</b> on a shot below.</li>
       <li><a href="https://flow.google.com/" target="_blank" rel="noopener">Open Google Flow</a> and sign in there. In the prompt box tap the model name, then Video, then Frames. Add the picture as the start frame, paste the prompt and generate.</li>
@@ -66,13 +66,15 @@
   <h2>Good to know</h2>
   <p>The story and pictures come from the same free AI as PrazBot. Its daily allowance is shared by every visitor, so on a busy day you may need to come back tomorrow.</p>
   <p>Your movie, pictures and clips are kept in this browser only. Your topic and the story are sent to the AI to make them. Clips you add are never uploaded.</p>
+  <p>The voices are made on your own device. The first time, it downloads a voice file of about 30 MB, so use Wi-Fi if you can. Hindi uses the Nepali voice, so it has a Nepali accent.</p>
+  <p>English voices: <a href="https://huggingface.co/KittenML/kitten-tts-nano-0.2">Kitten TTS</a> (Apache 2.0) with the CMU Pronouncing Dictionary. Nepali voices: <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/ne/ne_NP/google/x_low">Piper</a>, built from <a href="https://www.openslr.org/43/">Google's Nepali recordings</a> (CC BY-SA 4.0).</p>
   <p>AI can get faces, hands and facts wrong. Check before you share, and do not use it to copy real people.</p>
 </section>
 </main>
 
 <footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
 
-<script src="movie.js?v=1" defer></script>
+<script src="movie.js?v=2" defer></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>

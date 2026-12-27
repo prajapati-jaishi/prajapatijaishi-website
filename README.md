@@ -25,7 +25,9 @@ Every push goes live in about a minute.
 - `apps/loan-emi` – loan EMI planner with prepayment savings
 - `apps/nepali-date` – BS ↔ AD converter; uses nepali-date-converter (MIT, bundled with its licence)
 - `apps/movie-maker` – topic to story, pictures and a movie, using the PrazBot Worker. Video clips are made by the visitor in
-  their own Google Flow account and added back; Google has no way for a website to use a visitor's Flow credits
+  their own Google Flow account and added back; Google has no way for a website to use a visitor's Flow credits.
+  Characters speak with voices made on the visitor's device: `english.mjs` (Kitten TTS) and `nepali.mjs` (Piper, also Hindi),
+  downloaded from Hugging Face once and run by ONNX Runtime Web in `ort/`, so voices use none of the daily AI allowance
 - `apps/prazbot` – PrazBot AI chat (see below)
 - `apps/ipo-calculator`, `apps/broker-commission`, `apps/capital-gains`, `apps/sip-calculator` –
   share-market tools; fee and tax rates live in `apps/shared/nepse-fees.js` (update there, and in
