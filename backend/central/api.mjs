@@ -2,6 +2,7 @@ import {registrationAllowed,provisionUser,registrationLimit} from './registratio
 import {pendingDeletion,requestDeletion,processDeletions} from './account-deletion.mjs';
 import {isAdmin,listBroadcasts,writeBroadcast} from './broadcasts.mjs';
 import {writeBreakTime} from './break-time.mjs';
+import {countVisit,siteStats} from './visits.mjs';
 import { lifecycle,expireAudit } from './lifecycle.mjs';
 import { extraWrite,auditWrite } from './extra-write.mjs';
 import { ownedWrite } from './owned-write.mjs';
@@ -49,6 +50,12 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
   const path=new URL(req.url).pathname;
   if(path==='/health'&&req.method==='GET') return reply({service:'praz-central',version:1});
+  // Visit counting needs no account and reads no cookie. It only adds to daily totals.
+  if(path==='/v1/visit'&&req.method==='POST'){
+    if(req.headers.get('Origin')!==origin)return reply({error:'forbidden'},403);
+    let status;try{status=await countVisit(env,req);}catch{status=503;}
+    return status===204?new Response(null,{status,headers}):reply({error:'not counted'},status);
+  }
   if(!GOOGLE_CLIENT_ID) return reply({error:'authentication not configured'},503);
   // Fail closed until authenticated integration and privacy tests are complete.
   const pilot=env.ENABLE_ACCOUNT_PILOT==='true';
@@ -130,6 +137,7 @@ export default {async scheduled(event,env){await expireAudit(env);if(env.ENABLE_
     // Browser data calls must bind to the account shown in the UI. Bearer clients remain compatible.
     if((expected!==null&&expected!==user.id)||(cookie&&path!=='/v1/me'&&expected!==user.id))return reply({error:'account changed'},412);
     if(path==='/v1/me'&&req.method==='GET')return reply({user,...(isAdmin(env,user.id)?{admin:true}:{})});
+    if(path==='/v1/admin/stats'&&req.method==='GET'){const r=await siteStats(env,user.id,new URL(req.url));return reply(r.data,r.status);}
     if(path==='/v1/portfolios'&&req.method==='GET'){
       const rows=await env.INVEST.prepare('SELECT id,name,market,currency,created_at FROM portfolios WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();
       return reply({portfolios:rows.results});

@@ -73,7 +73,7 @@ test('PrazBot\'s guide to the website covers every page and only real ones', asy
   globalThis.window = {};
   await import('../../js/site-guide.js');
   const site = globalThis.window.pjSite; delete globalThis.window;
-  const hidden = ['404.html', 'watch/', ...skip.filter(x => x !== 'marketplace/')];
+  const hidden = ['404.html', 'admin/', 'watch/', ...skip.filter(x => x !== 'marketplace/')];
   const want = pages.filter(p => !hidden.some(x => p.startsWith(x))).map(p => '/' + p.replace(/index\.html$/, ''));
   assert.deepEqual(want.filter(p => !site.all.includes(p)), []);
   for (const p of site.all) { const f = p.split('#')[0].slice(1); assert.ok(existsSync(root + (f.endsWith('.html') ? f : f + 'index.html')), p); }
@@ -85,4 +85,12 @@ test('PrazBot\'s guide to the website covers every page and only real ones', asy
   assert.equal(go('Roll a 6. GO: /apps/ludo/', 'how do I play ludo'), ''); // a question gets a link, not a jump
   assert.equal(site.split('Try the games. If you want to play now, GO: /apps/ludo/', 'what is here?').text, 'Try the games.');
   assert.deepEqual(site.split('Here.\nGO: /made-up/', 'open it'), { go: '', link: '', text: 'Here.' });
+});
+
+test('every page counts its visits once, and the owner\'s traffic page is not counted', () => {
+  const hidden = ['admin/', ...skip.filter(x => x !== 'marketplace/')];
+  for (const p of pages.filter(p => !hidden.some(x => p.startsWith(x)))) assert.equal((readFileSync(root + p, 'utf8').match(/<script src="\/js\/visits\.js" defer( data-page="\/404")?><\/script>/g) || []).length, 1, p);
+  const admin = readFileSync(root + 'admin/index.html', 'utf8');
+  assert.ok(!admin.includes('visits.js')); assert.match(admin, /name="robots" content="noindex, nofollow"/);
+  assert.ok(!readFileSync(root + 'sitemap.xml', 'utf8').includes('/admin'));
 });
