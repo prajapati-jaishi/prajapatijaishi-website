@@ -21,8 +21,17 @@
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/article.css">
 <link rel="stylesheet" href="/css/tech-hub.css?v=5">
+<style>
+.th-featured{margin:0 0 30px}.th-featured h2{font-size:23px;margin:0 0 12px}
+.th-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.th-featured-grid a{display:flex;flex-direction:column;gap:5px;min-height:90px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.th-featured-grid strong{font-size:18px;line-height:1.25}.th-featured-grid span{font-size:14px;color:var(--soft);line-height:1.4}
+.th-featured-grid a:hover,.th-featured-grid a:focus-visible{border-color:#a5b4fc;outline-offset:2px}
+body:not(.home) .th-featured{display:none}
+@media(max-width:550px){.th-featured-grid{grid-template-columns:1fr}.th-featured-grid a{min-height:70px}}
+</style>
 <link rel="stylesheet" href="/css/site-menu.css?v=4">
-<noscript><style>.home .th-cols{display:grid!important}.th-news{display:none!important}</style></noscript>
+<noscript><style>.home .th-cols{display:grid!important}.th-featured{display:block!important}.th-news{display:none!important}</style></noscript>
 </head>
 <body class="home">
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
@@ -37,6 +46,15 @@
 </section>
 
 <div id="browse">
+<section class="th-featured" aria-labelledby="featuredGuidesTitle">
+<h2 id="featuredGuidesTitle">Practical guides to get started</h2>
+<div class="th-featured-grid">
+<a href="/techhub/oracle-daily-health-check.html"><strong>Oracle daily health check</strong><span>Read-only SQL to identify operational problems.</span></a>
+<a href="/oracle/dba-interview-questions/"><strong>DBA interview preparation</strong><span>25 foundational questions and answers.</span></a>
+<a href="/oracle/rman/"><strong>RMAN backup and recovery</strong><span>Learn backup strategy and recovery workflows.</span></a>
+<a href="/techhub/generative-ai-prompts.html"><strong>Writing effective AI prompts</strong><span>Build reliable instructions and check results.</span></a>
+</div>
+</section>
 <section class="th-news" id="headlines" aria-label="Trending AI and IT news">
 <div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
 <div id="news"><p class="th-wait">Loading headlines…</p></div>
