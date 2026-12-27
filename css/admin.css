@@ -1,0 +1,52 @@
+/* The owner's traffic page. */
+.adm{--bar:light-dark(#257de0,#338ced);--warn:light-dark(#8a5a00,#fbb315);--bad:light-dark(#b52526,#ff7f80);box-sizing:border-box;max-width:1120px;min-height:70vh;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.adm [hidden]{display:none!important}
+.adm-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.adm h1{margin:0;font-size:clamp(30px,5vw,40px)}
+.adm h2{margin:0;font-size:20px;line-height:1.25}
+.adm p{margin:0 0 12px}
+.adm-tools{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button,.adm-btn{min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.adm-btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline-offset:-4px}
+.card{margin:0 0 16px;padding:20px;border-radius:14px;background:var(--panel)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-8px -8px 20px}
+.tiles button{padding:12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font:inherit;line-height:1.3;cursor:pointer}
+.tiles button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tiles button[aria-pressed=true]{background:color-mix(in srgb,var(--bar) 15%,transparent);box-shadow:inset 0 0 0 2px var(--bar)}
+.tiles b{display:block;margin:2px 0;font-size:clamp(28px,5vw,40px);line-height:1.1}
+.tiles small,.sub,.note{color:var(--soft);font-size:14px}
+.adm .sub{margin:2px 0 12px}
+.adm .note{margin:10px 0 0}
+.plot{position:relative;margin-top:12px}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot text{fill:var(--soft);font-size:13px}
+.plot .grid{stroke:var(--line)}
+.plot .limit{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:6 4}
+.plot .mark{fill:var(--bar)}
+.plot .hit{fill:transparent;outline:none}
+.plot .hit:is(:hover,:focus-visible){fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.tip{position:absolute;top:0;z-index:2;padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
+.card details{margin-top:12px}
+.card summary{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.scroll{max-height:320px;overflow:auto}
+.card table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.card :is(th,td){padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+.card :is(th,td):first-child{text-align:left}
+.ai-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 8px}
+.ai-now b{font-size:32px;line-height:1.1}
+.meter{height:12px;border-radius:6px;background:color-mix(in srgb,var(--bar) 20%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--bar)}
+.state{font-weight:700}.state.warn{color:var(--warn)}.state.bad{color:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-bottom:16px}
+.cols .card{margin:0}
+.rank{margin:0;padding:0;list-style:none;font-size:15px}
+.rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:7px 0}
+.rank span{overflow-wrap:anywhere;line-height:1.3}
+.rank b{font-variant-numeric:tabular-nums}
+.rank i{grid-column:1/-1;height:6px;min-width:2px;border-radius:0 4px 4px 0;background:var(--bar)}
+.own{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.own input{width:20px;height:20px;accent-color:var(--bar)}
+@media(max-width:560px){.adm{padding-top:20px}.card{padding:16px}.tiles{gap:2px;margin:-8px -8px 16px}.tiles button{padding:10px 8px}.tiles span,.tiles small{font-size:13px}.adm-tools{width:100%;justify-content:space-between}.seg button{padding:0 12px}}
