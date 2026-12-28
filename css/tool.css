@@ -53,7 +53,7 @@ tr.on td{color:var(--red);font-weight:800}
 /* Ad spaces stay invisible until AdSense is switched on in js/ads.js */
 .ad-slot{max-width:1040px;margin:0 auto 24px;padding:0 max(5vw,16px)}
 .ad-slot:empty{display:none}
-.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft)}
 .lot{display:grid;grid-template-columns:1.2fr .8fr .9fr auto;gap:12px;align-items:end}
 @media(max-width:520px){.lot{grid-template-columns:1fr 1fr auto}.lot label:first-child{grid-column:1/-1}}
 

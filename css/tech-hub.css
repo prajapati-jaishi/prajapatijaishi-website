@@ -82,7 +82,7 @@ article.post h2,article.post h3{scroll-margin-top:80px}
 article.post a:not(.next a,.cards a,.toc a){color:var(--gold)}
 pre{background:#081022;border:1px solid var(--line)}
 .warn{border-left-color:#ff6b81}
-.tag,details.qa[open] summary{color:#ff8095}
+.tag{color:#a5b4fc}details.qa[open] summary{color:#a5b4fc}
 details.qa{scroll-margin-top:80px}
 .toc{display:block;overflow:visible}
 .toc ol{padding-left:1.4em}
@@ -134,10 +134,14 @@ body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important
   .side-open .th-menu{box-shadow:none}.th-menu{padding-top:4px}.th-menu>b{display:block;margin-bottom:4px}
   .th-slide{position:fixed;left:5px;top:calc(var(--bar) + 4px);z-index:21;width:40px;min-height:40px;justify-content:center;padding:0;border:0;border-radius:9px;font-size:0}
   .th-slide:hover{background:#818cf826}
-  .th-slide i{width:auto;height:auto;border:0;rotate:60deg;filter:grayscale(1) brightness(1.7);font-size:20px;font-style:normal}.th-slide i::before{content:"📌"}
+  .th-slide i{width:auto;height:auto;border:0;rotate:60deg}.th-slide i::before{display:block;content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6l-1 6 4 4H6l4-4zM12 13v8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6l-1 6 4 4H6l4-4zM12 13v8'/%3E%3C/svg%3E") center/contain no-repeat}
   .side-open .th-slide{left:200px}
-  .side-open .th-slide i{rotate:0deg;filter:none}
+  .side-open .th-slide i{rotate:0deg}.side-open .th-slide{color:#a5b4fc}
 }
 @media print{.th-menu,.th-slide{display:none}.has-side{padding-left:0}}
 
 .reading-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px}.reading-actions span{font-size:14px;color:var(--soft)}
+/* The section's line drawing beside its title, the same one as on its home page card (js/home-figures.mjs). */
+.page-figure{flex:none;display:block;width:80px;aspect-ratio:5/4;margin:-6px 0 -6px -20px;--hairline-plate:#0b142b;--hairline-hi:#fff;--hairline-edge:#a9bde8;--hairline-mid:#5b75a8;--hairline-lo:#2c4270}
+@media(hover:none){.page-figure{pointer-events:none}}
+.th-name{display:flex;align-items:center;gap:0}body:not(.home) .hub .page-figure{display:none}

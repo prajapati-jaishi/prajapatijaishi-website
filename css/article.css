@@ -1,14 +1,17 @@
-/* Long-form guides */
-.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff}
-.head p{color:#d6def5}
+/* Long-form guides and the plain pages (About, Contact, Privacy, Disclosure), in the site's dark look */
+:root{color-scheme:dark;--bg:#0b142b;--ink:#edf1ff;--soft:#a5b2cc;--panel:#15223e;--line:#2c3d5e}
+.head{background:none;padding-bottom:0}
+.head :last-child{margin-bottom:0}
+.head p{color:var(--soft)}
 .head h1{font-size:clamp(32px,5vw,48px);max-width:24ch}
-.crumbs{font-size:15px;color:#c9d2ec;margin-bottom:8px}
+.crumbs{font-size:15px;color:var(--soft);margin-bottom:8px}
 .crumbs a{color:#fff}
-.meta{font-size:15px;color:#c9d2ec}
-article.post{max-width:780px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.meta{font-size:15px;color:var(--soft)}
+article.post{max-width:calc(780px + 2*max(5vw,16px));margin:0 auto;padding:clamp(28px,4vw,40px) max(5vw,16px)}
 article.post h2{font-size:clamp(26px,3.4vw,34px);margin-top:1.6em}
 article.post h3{margin-top:1.4em}
 article.post p,article.post li{max-width:none}
+article.post a:not(.next a,.cards a,.toc a){color:var(--gold)}
 article.post ul,article.post ol{padding-left:1.3em}
 article.post li{margin-bottom:.4em}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:5px}
@@ -29,9 +32,9 @@ details.qa>div{padding-top:8px}
 .cards a:hover{border-color:var(--red)}
 .cards h3{margin-bottom:6px}
 .cards p{color:var(--soft);font-size:15.5px;margin:0}
-.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#a5b4fc;margin-bottom:6px}
 .ad-slot{margin:24px 0}
 .ad-slot:empty{display:none}
-.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.ad-slot::before{content:"Advertisement";display:block;font-size:12px;color:var(--soft)}
 .next{display:flex;flex-wrap:wrap;gap:8px}
 .next a{background:var(--panel);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600}

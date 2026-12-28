@@ -19,12 +19,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
 <style>
-.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:100px}
-.head p{color:#d6def5;margin:0}
-.head h1{font-size:clamp(34px,5vw,50px);display:flex;align-items:center;gap:14px}
+:root{color-scheme:dark;--bg:#0b142b;--ink:#edf1ff;--soft:#a5b2cc;--panel:#15223e;--line:#2c3d5e;--deep:#26386a;--blue:#a5b4fc}
+.head{padding-top:32px;padding-bottom:20px}
+.head p{color:var(--soft);margin:0}
+.head h1{font-size:clamp(30px,4vw,44px);display:flex;align-items:center;gap:14px}
 .head h1 .bot{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--red);flex:none}
-.shell{max-width:1180px;margin:-80px auto 0;padding:0 max(4vw,12px) 40px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #061a4a33;overflow:hidden;display:flex;flex-direction:column;min-height:min(76vh,820px)}
+.shell{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 40px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:min(76vh,820px)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 .seg{display:inline-flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:3px}
 .seg button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:4px 14px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
@@ -56,7 +57,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .who .sw{color:var(--down)}
 .bubble{background:var(--panel);border-radius:4px 16px 16px 16px;padding:12px 16px;overflow-wrap:anywhere}
 .bubble p{margin:0 0 .6em}.bubble p:last-child{margin:0}
-.bubble pre{background:#061a4a;color:#e7ecfb;padding:12px;border-radius:10px;overflow-x:auto;font-size:14px}
+.bubble pre{background:#081022;color:#e7ecfb;padding:12px;border-radius:10px;overflow-x:auto;font-size:14px}
 .bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
 .bubble :not(pre)>code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:1px 5px;border-radius:5px}
 .bubble ul,.bubble ol{margin:0 0 .6em;padding-left:1.3em}
@@ -104,7 +105,7 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .smallbtn:hover,.smallbtn[aria-pressed=true]{border-color:var(--red);color:var(--red)}
 #routeInfo:empty{display:none}#routeInfo{width:100%;font-size:14px;color:var(--soft)}#routeInfo b{color:var(--ink)}
 .acts{flex-wrap:wrap}.follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.follow button{font:inherit;font-size:14px;min-height:36px;padding:3px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.codewrap{position:relative}.codebar{display:flex;justify-content:space-between;gap:8px;background:#0b245c;color:#dbe6ff;border-radius:10px 10px 0 0;padding:5px 10px;font-size:13px}.codebar button{background:none;border:0;color:#fff;cursor:pointer;font:inherit}.bubble .codewrap pre{border-radius:0 0 10px 10px;margin:0 0 .6em}
+.codewrap{position:relative}.codebar{display:flex;justify-content:space-between;gap:8px;background:#26386a;color:#dbe6ff;border-radius:10px 10px 0 0;padding:5px 10px;font-size:13px}.codebar button{background:none;border:0;color:#fff;cursor:pointer;font:inherit}.bubble .codewrap pre{border-radius:0 0 10px 10px;margin:0 0 .6em}
 .bubble blockquote{border-left:4px solid var(--gold);margin:.5em 0;padding:.2em .8em;color:var(--soft)}.bubble hr{border:0;border-top:1px solid var(--line)}
 .starred{outline:2px solid #f5b70088}.msg.user .acts button{background:#ffffff22;color:#fff;border-color:#ffffff55}
 .toolsbar[hidden],.preset[hidden]{display:none}
@@ -112,11 +113,11 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 .acts details[open]{display:contents}.acts summary{list-style:none;font-size:13px;min-height:34px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer;display:inline-flex;align-items:center}.acts summary::-webkit-details-marker{display:none}.acts .more{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .agentstatus{display:flex;gap:8px;align-items:center}.pulse{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e66;animation:pulse 1.6s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}} .starter{border-left:4px solid var(--gold);padding-left:10px;color:var(--soft)} .elapsed{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}.toolgrid>*{display:flex;flex-direction:column;justify-content:flex-start;font:inherit;text-align:left;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.toolgrid>*:hover,.toolgrid>[aria-pressed=true]{border-color:var(--red)}.toolgrid b{display:block}.toolgrid small{color:var(--soft)}
 .hfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.hfbar .grow{flex:1}.hfbar a{text-decoration:none;display:inline-flex;align-items:center}#hfFrameTip{color:var(--soft);font-size:14px;margin:6px 0}#hfFrameSlot iframe{width:100%;height:min(75vh,680px);border:1.5px solid var(--line);border-radius:12px;background:#fff;display:block}.hfmore{margin-top:12px}.hfmore summary{cursor:pointer;font-weight:650;min-height:36px}
-.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}.head{padding-bottom:96px}}
+.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}.hfcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.hfcard b{overflow-wrap:anywhere}.hfcard p{color:var(--soft);font-size:14px;margin:5px 0}.hfcard a{font-weight:700}.cachebadge{background:#dcfce7;color:#166534;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}.contextmeter{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:13px}.contextmeter b{color:var(--text)}.contextpill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}.modelnote{width:100%;color:var(--soft);font-size:13px}@media(max-width:640px){.toolsbar,.panel{padding:9px 12px}.toolsbar select{flex:1 1 42%}.composer{padding-inline:12px}.send{padding:0 16px}}
 @media(max-width:640px){.bar{padding:10px 12px;gap:6px;flex-wrap:nowrap}.bar .iconbtn{padding:0 8px;white-space:nowrap}.composer{gap:6px}.seg button{padding:4px 10px}#log{max-height:none;min-height:50vh}}
 </style>
 <script src="config.js"></script><script src="/js/site-guide.js?v=3" defer></script>
-<link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazbot/"><link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=4"></head>
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazbot/"><link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"></head>
 <body>
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=4"></script>
 
@@ -146,15 +147,15 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
 
   <div class="toolsbar" id="optionsPanel" role="group" aria-label="Options" hidden>
     <label class="sr" for="smartMode">Smart mode</label><select id="smartMode" title="Smart mode">
-      <option value="auto">✨ Smart auto</option><option value="research">🔎 Research</option><option value="explain">🎓 Explain</option><option value="code">💻 Code</option><option value="write">✍️ Write</option><option value="translate">🌐 Translate</option><option value="math">➗ Math</option><option value="plan">🗓️ Plan</option><option value="business">💼 Business</option><option value="kids">🧒 Kids learning</option>
+      <option value="auto">Smart auto</option><option value="research">Research</option><option value="explain">Explain</option><option value="code">Code</option><option value="write">Write</option><option value="translate">Translate</option><option value="math">Math</option><option value="plan">Plan</option><option value="business">Business</option><option value="kids">Kids learning</option>
     </select>
     <label class="sr" for="lang">Language</label><select id="lang" title="Answer language"><option value="auto">Language: Auto</option><option value="English">English</option><option value="Nepali (Devanagari)">नेपाली</option><option value="Roman Nepali + English mix">Roman Nepali mix</option><option value="Hindi">Hindi</option></select>
     <label class="sr" for="lengthSel">Answer length</label><select id="lengthSel" title="Answer length"><option value="short">Short</option><option value="balanced" selected>Balanced</option><option value="detailed">Detailed</option><option value="deep">Deep research</option></select>
-    <button type="button" class="smallbtn" id="enhanceBtn" title="Improve my prompt with AI">✨ Enhance prompt</button>
-    <button type="button" class="smallbtn" id="speakToggle" aria-pressed="false">🔊 Read replies aloud</button>
+    <button type="button" class="smallbtn" id="enhanceBtn" title="Improve my prompt with AI">Enhance prompt</button>
+    <button type="button" class="smallbtn" id="speakToggle" aria-pressed="false">Read replies aloud</button>
     <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.xml,.log,text/*">
-    <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">🧠 Memory</button><button type="button" class="smallbtn" id="hfBtn" aria-expanded="false">🤗 Hugging Face</button>
-    <button type="button" class="smallbtn" id="starFilter" aria-pressed="false">⭐ Starred</button>
+    <button type="button" class="smallbtn" id="memoryBtn" aria-expanded="false">Memory</button><button type="button" class="smallbtn" id="hfBtn" aria-expanded="false">Hugging Face</button>
+    <button type="button" class="smallbtn" id="starFilter" aria-pressed="false">Starred</button>
     <input class="search" id="historySearch" type="text" placeholder="Search this chat…" aria-label="Search this chat">
     <button type="button" class="smallbtn" id="exportBtn">⬇ Export</button>
     <button type="button" class="smallbtn" id="importBtn">⬆ Import</button>
@@ -168,10 +169,10 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
     <textarea id="profileText" placeholder="Example: I am Prajapati, Nepali, prefer short practical Roman Nepali + English answers, working on Kids Hero Team and NEPSE…"></textarea>
     <label for="memoryText"><b>Rolling conversation summary</b> <span style="color:var(--soft)">Auto-updated for older messages; you can edit it</span></label>
     <textarea id="memoryText" placeholder="Older conversation summary will appear here automatically…"></textarea>
-    <div class="row"><button type="button" class="smallbtn" id="memorySave">Save profile + summary</button><button type="button" class="smallbtn" id="memoryAuto">✨ AI summarize older chat</button><button type="button" class="smallbtn" id="memoryClear">Clear summary</button><button type="button" class="smallbtn" id="profileClear">Clear profile</button></div>
+    <div class="row"><button type="button" class="smallbtn" id="memorySave">Save profile + summary</button><button type="button" class="smallbtn" id="memoryAuto">AI summarize older chat</button><button type="button" class="smallbtn" id="memoryClear">Clear summary</button><button type="button" class="smallbtn" id="profileClear">Clear profile</button></div>
   </div>
   <div class="panel" id="hfPanel" hidden>
-    <b>🤗 Hugging Face tools</b> <span style="color:var(--soft)">Free tools made by others. ↗ opens a new page.</span>
+    <b>Hugging Face tools</b> <span style="color:var(--soft)">Free tools made by others. ↗ opens a new page.</span>
     <div class="toolgrid" id="hfTools"></div>
     <div id="hfFrameBox" hidden>
       <div class="hfbar"><b id="hfFrameName"></b><span class="grow"></span><a id="hfFrameLink" class="smallbtn" target="_blank" rel="noopener noreferrer">Full page ↗</a><button type="button" class="smallbtn" id="hfFrameClose">✕ Close</button></div>
@@ -187,8 +188,8 @@ select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066
   <p class="notice" id="notice" hidden></p>
   <div id="log" aria-live="polite"></div>
   <form class="composer" id="form">
-    <button type="button" class="iconbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file">📎<span class="sr">Attach a file</span></button>
-    <button type="button" class="iconbtn" id="mic" aria-pressed="false" title="Speak your question" hidden>🎤<span class="sr">Speak your question</span></button>
+    <button type="button" class="iconbtn" id="attachBtn" title="Attach a text, code, CSV or JSON file"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 01-7-7L13 4a3.500 3.500 0 015 5l-8.500 8.500a2 2 0 01-3-3L14 7"/></svg><span class="sr">Attach a file</span></button>
+    <button type="button" class="iconbtn" id="mic" aria-pressed="false" title="Speak your question" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span class="sr">Speak your question</span></button>
     <label class="sr" for="q">Message</label>
     <textarea id="q" rows="1" placeholder="Ask me…" maxlength="12000"></textarea>
     <button class="btn red send" id="send" type="submit">Send</button>
@@ -222,7 +223,7 @@ let IMAGES = [{id:'flux-schnell',name:'PrazBot Studio'},{id:'sdxl-lightning',nam
 let VOICES = ['luna'];
 // Typical answer time, measured live on 2026-12-17.
 const SPEED = { 'llama-3.3-70b': 1, 'llama-3.2-3b': 1, 'gpt-oss-20b': 1, 'sea-lion': 1, 'mistral-small': 2, 'qwen3.8': 2, 'qwen-coder': 2, 'granite-4': 2, 'llama-4-scout': 2, 'gpt-oss-120b': 3, 'gemma-4': 3, 'glm-4.7-flash': 3 };
-const speedTag = id => ({ 1: ' · ⚡ fast', 3: ' · slow' })[SPEED[id]] || '';
+const speedTag = id => ({ 1: ' · fast', 3: ' · slow' })[SPEED[id]] || '';
 const bySpeed = list => list.slice().sort((a, b) => (SPEED[a.id] || 2) - (SPEED[b.id] || 2));
 const nameOf = id => (MODELS.find(m => m.id === id) || {}).name || id;
 
@@ -291,7 +292,7 @@ function md(src) {
 function save() { store.set('history', history.slice(-80)); store.set('view', view.slice(-80)); store.set('memorySummary',memorySummary); store.set('profileMemory',profileMemory); store.set('rollingSummaryHash',rollingSummaryHash); updateContextMeter(); }
 function scroll() { log.scrollTop = log.scrollHeight; }
 function acts(text, v) {
-  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">🔊 Listen</button><details><summary>More</summary><div class="more"><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div></details></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
+  return `<div class="acts"><button type="button" data-act="copy">Copy</button><button type="button" data-act="listen">Listen</button><details><summary>More</summary><div class="more"><button type="button" data-act="download">Download</button><button type="button" data-act="star">${v&&v.star?'Starred':'☆ Star'}</button><button type="button" data-act="fact">✓ Fact-check</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="examples">Examples</button><button type="button" data-act="rewrite">Rewrite</button></div></details></div><div class="follow" aria-label="Follow-up suggestions">${followUps().map(f=>`<button type="button" data-follow="${esc(f)}">${esc(f)}</button>`).join('')}</div>`;
 }
 function lastUserText(){ const u=[...view].reverse().find(v=>v.type==='user'); return u?u.text:''; }
 function followUps(){
@@ -313,7 +314,7 @@ function whoLine(r) {
 }
 function renderItem(v) {
   const d = document.createElement('div');
-  if (v.type === 'user') { d.className = 'msg user'+(v.star?' starred':''); d.innerHTML=esc(v.text)+`<div class="acts"><button type="button" data-act="star">${v.star?'⭐ Starred':'☆ Star'}</button><button type="button" data-act="copy">Copy</button></div>`; d.querySelector('.acts').dataset.raw=v.text; }
+  if (v.type === 'user') { d.className = 'msg user'+(v.star?' starred':''); d.innerHTML=esc(v.text)+`<div class="acts"><button type="button" data-act="star">${v.star?'Starred':'☆ Star'}</button><button type="button" data-act="copy">Copy</button></div>`; d.querySelector('.acts').dataset.raw=v.text; }
   else if (v.type === 'bot') {
     d.className = 'msg bot'+(v.star?' starred':''); d.dataset.id=v.id;
     d.innerHTML = `<div class="who">${whoLine(v.r)}</div>` + (v.r.ok
@@ -408,7 +409,7 @@ function contextStats(){
 }
 function updateContextMeter(){
   const el=$id('contextMeter'); if(!el)return; const c=contextStats();
-  el.innerHTML=`<span class="contextpill">🧠 <b>Context on</b></span><span class="contextpill">${c.recent} recent message${c.recent===1?'':'s'} sent</span><span class="contextpill">${c.older?c.older+' older summarized':'no older summary needed yet'}</span><span class="contextpill">profile memory ${c.profile?'on':'off'}</span><span class="contextpill">rolling summary ${c.summary?'on':'off'}</span><span>${c.total?'Continuing this chat — follow-ups keep the topic.':'New chat — ask the first question.'}</span>`;
+  el.innerHTML=`<span class="contextpill"><b>Context on</b></span><span class="contextpill">${c.recent} recent message${c.recent===1?'':'s'} sent</span><span class="contextpill">${c.older?c.older+' older summarized':'no older summary needed yet'}</span><span class="contextpill">profile memory ${c.profile?'on':'off'}</span><span class="contextpill">rolling summary ${c.summary?'on':'off'}</span><span>${c.total?'Continuing this chat — follow-ups keep the topic.':'New chat — ask the first question.'}</span>`;
 }
 // CONTEXT_TEST_START
 function buildContextMessages(systemContent,hist){
@@ -679,7 +680,7 @@ log.addEventListener('click', async e => {
   if (b.dataset.act === 'download') downloadText('prazbot-answer.md',raw,'text/markdown');
   if (b.dataset.act === 'star') { const item=view.find(v=>v.id===msg?.dataset.id) || [...view].reverse().find(v=>JSON.stringify(v).includes(raw.slice(0,40))); if(item){item.star=!item.star;save();redraw();} }
   const quick={fact:'Fact-check the previous answer. List claims, mark verified / uncertain / possibly wrong, explain corrections, and name authoritative sources to check. Do not invent URLs.',shorter:'Rewrite the previous answer much shorter, keeping only key points.',longer:'Expand the previous answer with more detail, examples and steps.',examples:'Give clear real-life examples for the previous answer.',rewrite:'Rewrite the previous answer more naturally and clearly, same meaning.'};
-  if(quick[b.dataset.act] && !busy){ busy=true;sendBtn.disabled=true; try{await ask(quick[b.dataset.act]+'\n\nPrevious answer:\n'+raw.slice(0,5000), '✨ '+b.textContent);}finally{busy=false;sendBtn.disabled=false;} }
+  if(quick[b.dataset.act] && !busy){ busy=true;sendBtn.disabled=true; try{await ask(quick[b.dataset.act]+'\n\nPrevious answer:\n'+raw.slice(0,5000), ''+b.textContent);}finally{busy=false;sendBtn.disabled=false;} }
 });
 
 function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 200) + 'px'; }
@@ -711,8 +712,8 @@ $id('memoryBtn').onclick=e=>{const p=$id('memoryPanel');p.hidden=!p.hidden;e.cur
 $id('memorySave').onclick=()=>{memorySummary=$id('memoryText').value.trim();profileMemory=$id('profileText').value.trim();save();$id('routeInfo').textContent='Profile + rolling summary saved and will be included in context.';};
 $id('memoryClear').onclick=()=>{memorySummary='';rollingSummaryHash='';store.set('rollingSummaryCount',0);$id('memoryText').value='';save();};
 $id('profileClear').onclick=()=>{profileMemory='';$id('profileText').value='';save();};
-$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; ensureRollingSummary(); await aiSummarizeOlder(true); e.target.disabled=false;e.target.textContent='✨ AI summarize older chat'; };
-$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const prior=history.slice(-6).map(m=>m.role+': '+m.content).join('\n'); const r=await raceChat([{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Resolve pronouns using the recent conversation context when present. Add desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+(prior?'\nRecent context:\n'+prior:'')+'\nPrompt: '+text}],task,text); if(r.ok){q.value=r.text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='✨ Enhance prompt';q.focus();} };
+$id('memoryAuto').onclick=async e=>{ if(!history.length){alert('Chat first, then summarize.');return;} e.target.disabled=true;e.target.textContent='Summarizing…'; ensureRollingSummary(); await aiSummarizeOlder(true); e.target.disabled=false;e.target.textContent='AI summarize older chat'; };
+$id('enhanceBtn').onclick=async e=>{ const text=q.value.trim(); if(!text){q.focus();return;} e.target.disabled=true;e.target.textContent='Enhancing…'; try{ const task=currentTask(text); const prior=history.slice(-6).map(m=>m.role+': '+m.content).join('\n'); const r=await raceChat([{role:'system',content:'Rewrite the user prompt into a clear, specific, high-quality prompt for an AI assistant. Keep intent/language. Resolve pronouns using the recent conversation context when present. Add desired format, constraints, examples request if useful. Output ONLY improved prompt.'},{role:'user',content:'Mode: '+task+(prior?'\nRecent context:\n'+prior:'')+'\nPrompt: '+text}],task,text); if(r.ok){q.value=r.text.trim();grow();updateRoute();} }catch(err){ q.value=text+'\n\nPlease answer clearly with: direct answer first, key facts/steps, a simple example, risks/uncertainty, and next action.'; grow(); } finally{e.target.disabled=false;e.target.textContent='Enhance prompt';q.focus();} };
 function analyzeLocalFile(name,text){ const lines=text.split(/\n/).length, words=text.trim()?text.trim().split(/\s+/).length:0; const nums=(text.match(/-?\d+(?:\.\d+)?/g)||[]).length; return `File: ${name}\nLocal analysis: ${text.length} characters, ${words} words, ${lines} lines, ${nums} numbers found.`; }
 async function handleFile(file){ if(!file)return; const text=(await file.text()).slice(0,30000); q.value=(q.value?q.value+'\n\n':'Analyze this file and summarize key points, important numbers, risks and next actions.\n\n')+analyzeLocalFile(file.name,text)+'\n\n--- FILE CONTENT ---\n'+text; grow();updateRoute();q.focus(); }
 $id('attachBtn').onclick=()=>{ if(mode==='image'){alert('Switch to Chat to analyze a file.');return;} $id('fileInput').click(); };
@@ -733,10 +734,10 @@ const hfCache=new Map();
 function hfToggle(force){const p=$id('hfPanel');p.hidden=force!==undefined?!force:!p.hidden;$id('hfBtn').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)hfCloseTool();}
 // Embedded tools run on a normal server or in the visitor's browser, so guests don't hit Hugging Face's GPU limit.
 const HF_TOOLS=[
- {name:'🗣️ Nepali voice',note:'Text to speech',space:'k2-fsa/text-to-speech',url:'https://k2-fsa-text-to-speech.hf.space/',tip:'Choose Nepali in the language list, type your text, then tap Submit. Your text is sent to this Space.'},
- {name:'🎙️ Speech to text',note:'Record or upload audio',space:'Xenova/whisper-web',url:'https://xenova-whisper-web.static.hf.space/index.html',tip:'Runs on your device. The first use downloads the AI model, so use Wi-Fi if you can.'},
+ {name:'Nepali voice',note:'Text to speech',space:'k2-fsa/text-to-speech',url:'https://k2-fsa-text-to-speech.hf.space/',tip:'Choose Nepali in the language list, type your text, then tap Submit. Your text is sent to this Space.'},
+ {name:'Speech to text',note:'Record or upload audio',space:'Xenova/whisper-web',url:'https://xenova-whisper-web.static.hf.space/index.html',tip:'Runs on your device. The first use downloads the AI model, so use Wi-Fi if you can.'},
  {name:'✂️ Remove background ↗',note:'Opens Hugging Face; personal use only',space:'Xenova/remove-background-web'}, // linked, not embedded: its RMBG-1.4 model is non-commercial
- {name:'🎬 Make a video ↗',note:'Opens Hugging Face; sign in for more use',space:'Lightricks/ltx-video-distilled'}
+ {name:'Make a video ↗',note:'Opens Hugging Face; sign in for more use',space:'Lightricks/ltx-video-distilled'}
 ];
 function hfCloseTool(){$id('hfFrameSlot').innerHTML='';$id('hfFrameBox').hidden=true;$id('hfTools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));}
 HF_TOOLS.forEach(t=>{

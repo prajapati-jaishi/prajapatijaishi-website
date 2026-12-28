@@ -51,11 +51,11 @@ function load() {
 
 function renderPortfolio() {
   const s = summary(), demo = sample();
-  $('source-label').textContent = demo ? 'SAMPLE PORTFOLIO VALUE' : 'PORTFOLIO VALUE'; $('sample-note').hidden = !demo;
+  $('source-label').textContent = demo ? 'Sample portfolio value' : 'Portfolio value'; $('sample-note').hidden = !demo;
   $('value').textContent = npr(s.value);
   $('gain').replaceChildren(...(s.today == null ? ['Waiting for market prices…'] : [h('span', {className: tone(s.today), textContent: (s.today > 0 ? '▲ ' : s.today < 0 ? '▼ ' : '') + signed(s.today) + ' (' + pct(s.todayPct) + ')'}), ' on ' + formatDay(marketDay) + (s.quoted < s.rows.length ? ' · ' + (s.rows.length - s.quoted) + ' without a market price' : '')]));
   const part = s.costed && s.costed < s.rows.length ? 'for ' + s.costed + ' of ' + s.rows.length + ' stocks' : '', none = 'Add purchase costs in Holdings';
-  $('metrics').replaceChildren(...[['Invested', s.costed ? npr(s.basis) : '–', s.costed ? part : none], ['Unrealized profit', s.gain == null ? '–' : npr(s.gain), s.gain == null ? none : pct(s.gainPct) + (part ? ' ' + part : ''), s.gain], ['Profit if sold now', s.netProfit == null ? '–' : npr(s.netProfit), s.netProfit == null ? none : 'After selling fees and 5% tax', s.netProfit], ['Holdings', String(s.rows.length), new Set(s.rows.map(r => r.sector)).size + ' sectors']].map(([k, v, note, t]) => h('div', {className: 'tile'}, k, h('strong', {textContent: v, className: tone(t || 0)}), h('small', {textContent: note}))));
+  $('metrics').replaceChildren(...[['Invested', s.costed ? npr(s.basis) : '–', s.costed ? part : none], ['Unrealized profit', s.gain == null ? '–' : npr(s.gain), s.gain == null ? none : pct(s.gainPct) + (part ? ' ' + part : ''), s.gain], ['Profit if sold now', s.netProfit == null ? '–' : npr(s.netProfit), s.netProfit == null ? none : 'After selling fees and 5% tax', s.netProfit], ['Holdings', String(s.rows.length), (n => n + (n === 1 ? ' sector' : ' sectors'))(new Set(s.rows.map(r => r.sector)).size)]].map(([k, v, note, t]) => h('div', {className: 'tile'}, k, h('strong', {textContent: v, className: tone(t || 0)}), h('small', {textContent: note}))));
   const top = s.allocation.slice(0, 7), rest = s.allocation.slice(7); if (rest.length) top.push({name: 'Other sectors', value: rest.reduce((a, x) => a + x.value, 0), pct: rest.reduce((a, x) => a + x.pct, 0)});
   $('allocation-bars').replaceChildren(...top.map(a => h('div', {className: 'bar-row', title: npr(a.value)}, h('span', {textContent: a.name}), h('b', {textContent: a.pct.toFixed(1) + '%'}), h('div', {className: 'bar'}, h('i', {style: 'width:' + a.pct.toFixed(2) + '%'})))));
   const big = [...s.rows].sort((a, b) => b.value - a.value)[0], tips = [];

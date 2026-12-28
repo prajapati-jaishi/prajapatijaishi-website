@@ -89,3 +89,7 @@
 .bk-x{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px;cursor:pointer}
 .bk-tip{position:absolute;z-index:3;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);margin:0;background:#000a;padding:6px 14px;border-radius:999px;font-size:14px;transition:opacity .6s;pointer-events:none}
 .bk-tip.off{opacity:0}
+/* The section's line drawing beside its title, the same one as on its home page card (js/home-figures.mjs). */
+.page-figure{flex:none;display:block;width:80px;aspect-ratio:5/4;margin:-6px 0 -6px -10px;--hairline-plate:#0b142b;--hairline-hi:#fff;--hairline-edge:#a9bde8;--hairline-mid:#5b75a8;--hairline-lo:#2c4270}
+@media(hover:none){.page-figure{pointer-events:none}}
+.bt-head{align-items:center;column-gap:8px}@media(min-width:601px){.bt-head p{margin-left:8px}}.brk .bt-play h3{margin-bottom:12px}
