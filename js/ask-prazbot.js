@@ -25,6 +25,7 @@
     'live-scores': ['Live cricket and football scores', 'What is net run rate?', 'Explain the offside rule simply'],
     'gully-cricket': ['Gully Cricket game', 'Explain LBW simply', 'What is a yorker?'],
     'gully-cricket-3d': ['Gully Cricket 3D game', 'Explain LBW simply', 'What is a yorker?'],
+    'marriage': ['Marriage card game', 'How do I play Marriage?', 'What are Tiplu, Poplu and Jhiplu?'],
     'ludo': ['Ludo game', 'What are good Ludo tactics?', 'Where does Ludo come from?'],
     'chess': ['Chess game', 'Teach me a simple opening', 'What is a fork in chess?']
   };

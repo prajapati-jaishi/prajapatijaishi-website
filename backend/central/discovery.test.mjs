@@ -31,7 +31,7 @@ test('sample portfolio wording does not promise live prices',()=>{
 test('Break Time has both separate original cricket routes and the board games',()=>{
   const block=home.match(/<section class="bt-play"[\s\S]*?<\/section>/)[0];
   const links=[...block.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);
-  assert.deepEqual(links,['/apps/gully-cricket/','/apps/gully-cricket-3d/','/apps/ludo/','/apps/chess/']);
+  assert.deepEqual(links,['/apps/marriage/','/apps/gully-cricket/','/apps/gully-cricket-3d/','/apps/ludo/','/apps/chess/']);
   for(const url of links)assert.ok(existsSync(new URL(url.slice(1)+'index.html',root)));
 });
 test('TechHub features existing real guide pages and partnership page makes no claims about traffic',()=>{

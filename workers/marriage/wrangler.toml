@@ -1,0 +1,43 @@
+name = "praz-marriage"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Only this path of the accounts host, so the website's sign-in cookie reaches the game. Everything else there stays with praz-central.
+[[routes]]
+pattern = "api.prajapatijaishi.com.np/marriage/*"
+zone_name = "prajapatijaishi.com.np"
+
+# One object for each room, and one for each signed-in player's history. Works on the free plan (SQLite storage).
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+[[durable_objects.bindings]]
+name = "PLAYERS"
+class_name = "Player"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Player"]
+
+# Read only: checks the session cookie of signed-in members.
+[[d1_databases]]
+binding = "USERS"
+database_name = "praz-users"
+database_id = "db8e42c9-72d6-4d9a-84b1-34137ca82134"
+
+[[ratelimits]]
+name = "JOIN_LIMITER"
+namespace_id = "7401"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+[[ratelimits]]
+name = "CREATE_LIMITER"
+namespace_id = "7402"
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+[observability]
+enabled = true
