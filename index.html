@@ -104,12 +104,10 @@ html,body{background:#040c26}
 .me picture{position:relative;z-index:1;border:4px solid #040c26;border-radius:50%;overflow:hidden;animation:float 6s 1.4s ease-in-out infinite}
 .me .ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,var(--red),var(--gold),#3d6fd6,var(--red));animation:spin 6s linear infinite;filter:drop-shadow(0 0 18px #dc143caa)}
 .me .ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid #f5b70055;animation:pulse 3s ease-out infinite}
-.me .wave{position:absolute;z-index:2;right:-6px;bottom:4px;font-size:clamp(24px,3vw,32px);transform-origin:70% 80%;animation:wave 2.4s 1.6s ease-in-out 2 both}
 @keyframes me-in{0%{opacity:0;transform:translateY(160px) scale(.3);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes float{50%{transform:translateY(-6px)}}
 @keyframes pulse{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
-@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}
 .stage h1{font-size:clamp(44px,9vw,96px);margin:18px 0 6px;letter-spacing:-.02em;text-shadow:0 4px 30px #000a;animation:rise 1.2s .1s cubic-bezier(.2,.8,.2,1) both}
 .stage .role{margin:0 auto;color:#c9d6ff;font-size:clamp(17px,2.4vw,22px);font-weight:600;max-width:none;animation:rise 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
 .stage .intro{margin:14px auto 0;max-width:620px;color:#b4c3ee;font-size:clamp(15px,1.9vw,18px);line-height:1.5;text-shadow:0 2px 12px #000c;animation:rise 1.2s .4s cubic-bezier(.2,.8,.2,1) both}
@@ -209,9 +207,6 @@ html:not(.js) .stage{position:relative;height:100vh}
 .discover-card{display:flex;flex-direction:column;gap:9px;padding:20px;border:1px solid #40567b;border-radius:16px;background:#132342;color:#eef3ff;text-decoration:none;white-space:normal;opacity:1;font:400 14px/1.45 system-ui,sans-serif;min-width:0;transition:border-color .15s,background .15s}
 .discover-card:hover,.discover-card:focus-visible{background:#203557;border-color:#a5b4fc;color:white}
 .discover-card strong{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:clamp(19px,2.4vw,26px);line-height:1.2;color:#fff}
-.discover-card .discover-type{color:#a8e8bb;font-weight:700;font-size:12px}
-.discover-card.tech .discover-type{color:#a8d5ff}
-.discover-card.play .discover-type{color:#ffd58a}
 .stage .discover-tools{width:min(920px,100%);text-align:left;background:#101b32e8;border:1px solid #40567b;border-radius:16px;padding:14px 18px;font:14px/1.4 system-ui,sans-serif}
 .discover-tools h2{font:700 15px/1.4 system-ui,sans-serif;margin:0 0 8px;color:#fff}
 .stage .discover-tools nav,.stage .discover-footer{position:static;display:flex;flex-wrap:wrap;gap:6px;padding:0;background:none;margin:0}
@@ -224,6 +219,23 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(max-width:700px){.stage .stage-ui{justify-content:flex-start;padding:14px 14px 10px;gap:8px;bottom:76px}.stage .discover{grid-template-columns:1fr;gap:8px;margin-top:4px}.discover-card{padding:12px 14px;gap:3px}.discover-card strong{font-size:20px}.stage .discover-tools{padding:12px}.stage .discover-footer a{font-size:12px;padding:8px}.stage .hint{bottom:24px}}
 @media(max-height:650px) and (min-width:701px){.stage .stage-ui{justify-content:flex-start;gap:6px}.discover-card{padding:12px}.stage .discover{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.discover-card{transition:none}}
+/* Calmer opening screen: one bright thing (the scene), quiet controls, and a line drawing per card. */
+.stage:not(.trip) .me .ring{inset:-4px;background:var(--gold);animation:none;filter:none}
+.stage:not(.trip) .me .ring::after{content:none}
+.me .play-mark{position:absolute;z-index:2;right:-6px;bottom:-2px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);border:3px solid #040c26;color:#fff}
+.stage.trip .me .play-mark{display:none}
+.stage:not(.trip) .me picture{animation:none}
+.hint b{text-transform:none;letter-spacing:0}
+.discover-card strong svg{flex:none;color:#a5b4fc}
+.discover-figure{display:block;width:min(160px,20vh);aspect-ratio:5/4;margin:-12px auto -8px;--hairline-plate:#132342;--hairline-hi:#fff;--hairline-edge:#a9bde8;--hairline-mid:#5b75a8;--hairline-lo:#2c4270}
+.discover-card:hover .discover-figure,.discover-card:focus-visible .discover-figure{--hairline-plate:#203557}
+.stage .discover-tools{background:none;border:0;padding:4px 0 0}
+.stage .discover-tools a{background:#132342;border-color:#40567b;opacity:1}
+.stage .discover-tools a:hover{background:#203557}
+.stage .discover-footer{width:auto;padding:0 8px;border-radius:12px;background:#040c26e6}
+@media(hover:none){.discover-figure{pointer-events:none}}
+@media(max-width:700px){.discover-card{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:12px;align-items:center}.discover-figure{grid-column:2;grid-row:1/3;width:92px;margin:0}.discover-card strong{align-self:end;justify-content:flex-start}.discover-card>span:last-child{align-self:start}.stage .discover-tools{padding:4px 0}}
+@media(max-height:650px) and (min-width:701px){.discover-figure{display:none}}
 </style>
 <link rel="stylesheet" href="/css/break-time.css?v=5">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
@@ -237,14 +249,14 @@ html:not(.js) .stage{position:relative;height:100vh}
     <div class="me" id="me" role="button" tabindex="0" aria-pressed="false" aria-label="Start guided website universe tour">
       <span class="ring" aria-hidden="true"></span>
       <picture><source srcset="img/portrait.webp" type="image/webp"><img src="img/portrait.webp" width="400" height="400" alt="Prajapati Jaishi on a bridge over a river in Nepal" fetchpriority="high" decoding="async"></picture>
-      <span class="wave" aria-hidden="true">👋</span>
+      <span class="play-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span>
     </div>
     <h1>Invest. Learn. Unwind.</h1>
     <p class="role">Free investment tools, practical technology guides and sports &amp; games.</p>
     <nav class="discover" aria-label="Discover our platforms">
-      <a class="discover-card invest" href="/apps/prazinvest/"><span class="discover-type">Finance &amp; research</span><strong>PrazInvest <span aria-hidden="true">↗</span></strong><span>NEPSE market, portfolio, charts and calculators</span></a>
-      <a class="discover-card tech" href="/techhub/"><span class="discover-type">Technology &amp; learning</span><strong>TechHub <span aria-hidden="true">↗</span></strong><span>AI news, Oracle DBA, SQL and practical guides</span></a>
-      <a class="discover-card play" href="/#breaktime"><span class="discover-type">Sports &amp; entertainment</span><strong>Break Time <span aria-hidden="true">↗</span></strong><span>Cricket, football, videos and browser games</span></a>
+      <a class="discover-card invest" href="/apps/prazinvest/"><span class="discover-figure" data-figure="terrain" aria-hidden="true"></span><strong>PrazInvest <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>NEPSE market, portfolio, charts and calculators</span></a>
+      <a class="discover-card tech" href="/techhub/"><span class="discover-figure" data-figure="cabinet" aria-hidden="true"></span><strong>TechHub <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>AI news, Oracle DBA, SQL and practical guides</span></a>
+      <a class="discover-card play" href="/#breaktime"><span class="discover-figure" data-figure="turntable" aria-hidden="true"></span><strong>Break Time <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>Cricket, football, videos and browser games</span></a>
     </nav>
     <div class="discover-tools">
       <h2>Quick access</h2>
@@ -687,4 +699,5 @@ flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()
 <script type="module" src="/js/daily-challenge.mjs"></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>
+<script type="module" src="/js/home-figures.mjs"></script>
 </body></html>
