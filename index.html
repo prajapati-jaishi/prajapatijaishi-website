@@ -187,12 +187,6 @@ html:not(.js) .stage{position:relative;height:100vh}
 .stage>.sitebar{position:absolute;inset:0 0 auto}.stage.guided>.sitebar{visibility:hidden}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
-.bt-play{margin:0 0 22px}.bt-play h3{margin:0 0 10px;font-size:21px}
-.bt-play-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.bt-play-grid a{display:flex;flex-direction:column;gap:4px;background:#172641;border:1px solid #40567b;border-radius:12px;padding:13px;color:#eef3ff;text-decoration:none;min-height:72px;overflow-wrap:anywhere}
-.bt-play-grid strong{font-size:17px;line-height:1.3}.bt-play-grid span{font-size:14px;color:#c4d0e6}
-.bt-play-grid a:hover,.bt-play-grid a:focus-visible{border-color:#a5b4fc}
-@media(max-width:760px){.bt-play-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bt-daily{background:#172641;border:1px solid #40567b;border-radius:14px;padding:16px;margin:0 0 22px;color:#eef3ff}
 .bt-daily h3,.bt-daily h4{margin:0 0 8px}.bt-daily p{margin:8px 0;max-width:none}.bt-daily #daily-status,.daily-note{font-size:14px;color:#c4d0e6}
 .daily-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.daily-options button{min-height:44px;border:1px solid #587298;border-radius:9px;background:#263a5c;color:#fff;cursor:pointer;font:inherit;padding:8px;overflow-wrap:anywhere}
@@ -237,7 +231,7 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(max-width:700px){.discover-card{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:12px;align-items:center}.discover-figure{grid-column:2;grid-row:1/3;width:92px;margin:0}.discover-card strong{align-self:end;justify-content:flex-start}.discover-card>span:last-child{align-self:start}.stage .discover-tools{padding:4px 0}}
 @media(max-height:650px) and (min-width:701px){.discover-figure{display:none}}
 </style>
-<link rel="stylesheet" href="/css/break-time.css?v=6">
+<link rel="stylesheet" href="/css/break-time.css?v=7">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/","publisher":{"@id":"https://prajapatijaishi.com.np/#person"}},{"@type":"Person","@id":"https://prajapatijaishi.com.np/#person","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/about/","image":"https://prajapatijaishi.com.np/img/portrait.jpg","jobTitle":"Senior Oracle Database Administrator","knowsAbout":["Oracle Database","RMAN","Oracle Data Guard","NEPSE"],"sameAs":["https://www.linkedin.com/in/prajapati-jaishi-22720589/"]}]}</script>
 <link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"></head>
@@ -375,15 +369,14 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 
 
-<section class="band brk" id="breaktime"><div class="wrap">
-  <header class="bt-head"><span class="page-figure" data-figure="turntable" aria-hidden="true"></span><h2>Break time</h2><p id="btDate"></p></header>
+<section class="band brk" id="breaktime"><header class="bt-hero"><div class="wrap"><div><h2>Break time</h2><p>Play a quick game, catch the score, watch something good</p><p id="btDate"></p></div><span class="bt-figure" data-figure="turntable" aria-hidden="true"></span></div></header><div class="wrap">
   <section class="bt-play" aria-labelledby="btPlayH">
-    <h3 id="btPlayH">Play free games</h3>
+    <h3 id="btPlayH" class="bt-sr">Play free games</h3>
     <div class="bt-play-grid">
-      <a href="/apps/gully-cricket/"><strong>Gully Cricket</strong><span>Original batting challenge</span></a>
-      <a href="/apps/gully-cricket-3d/"><strong>Gully Cricket 3D</strong><span>3D cricket · beta</span></a>
-      <a href="/apps/ludo/"><strong>Ludo</strong><span>Classic board game</span></a>
-      <a href="/apps/chess/"><strong>Chess</strong><span>Practice strategy</span></a>
+      <a href="/apps/gully-cricket/" style="background-image:url(/img/games/gully-cricket.svg)"><strong>Gully Cricket</strong><span>Original batting challenge</span></a>
+      <a href="/apps/gully-cricket-3d/" style="background-image:url(/img/games/cricket-3d.svg)"><strong>Gully Cricket 3D</strong><span>3D cricket · beta</span></a>
+      <a href="/apps/ludo/" style="background-image:url(/img/games/ludo.svg)"><strong>Ludo</strong><span>Classic board game</span></a>
+      <a href="/apps/chess/" style="background-image:url(/img/games/chess.svg)"><strong>Chess</strong><span>Practice strategy</span></a>
     </div>
   </section>
 

@@ -74,10 +74,18 @@ body.side-open::before{content:"";position:fixed;inset:61px 0 0;z-index:5;backgr
 .heat-tile.up{background:#17603f}.heat-tile.down{background:#923b45}.heat-tile.flat{background:#536079}
 .heat-tile:focus-visible{outline:3px solid #e0b34c;outline-offset:2px}
 @media(max-width:420px){.heatmap{grid-template-columns:repeat(3,minmax(0,1fr))}.heat-tile{font-size:12px}}
-/* The section's line drawing beside its title, the same one as on its home page card (js/home-figures.mjs). */
-.page-figure{flex:none;display:block;width:80px;aspect-ratio:5/4;margin:-6px 0 -6px -10px;--hairline-plate:#0b142b;--hairline-hi:#fff;--hairline-edge:#a9bde8;--hairline-mid:#5b75a8;--hairline-lo:#2c4270}
-@media(hover:none){.page-figure{pointer-events:none}}
-body.light .page-figure{--hairline-plate:#eef2f9;--hairline-hi:#142542;--hairline-edge:#4657ad;--hairline-mid:#8a9bc4;--hairline-lo:#c3cde0}
-header>.page-figure{margin-right:4px}header>.page-figure+div{margin-right:auto}
+/* The overview opens on one big banner: what the portfolio is worth, over the home page's mountains. */
+.hero{position:relative;isolation:isolate;overflow:hidden;margin-bottom:16px;padding:clamp(24px,3.4vw,44px);border-radius:24px;background:#3d42c9;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/ridge.svg) center bottom/cover no-repeat;opacity:.1}
+.hero small{color:#e2e5ff;font-size:16px}.hero .big{margin:4px 0;font-size:clamp(40px,5vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero #gain{font-size:18px;color:#e2e5ff}.hero #gain span{display:inline-block;margin-right:4px;padding:2px 12px;border-radius:8px;background:#fff;font-weight:700}.hero #gain .green{color:#0c6b40}.hero #gain .red{color:#b3202f}
+.hero .metrics{gap:0;margin:clamp(24px,3vw,40px) 0 0;border-top:1px solid #ffffff59}
+.hero .tile{padding:16px 16px 0 0;border:0;border-radius:0;background:none}.hero .tile strong{margin:2px 0;font-size:clamp(18px,1.9vw,24px);color:#fff}.hero .tile small{font-size:14px}
+.hero-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}.hero-note[hidden]{display:none}
+.hero-note .actions a{border:0;background:#fff;color:#2b2f9c;font-weight:700}.hero-note .actions a+a{background:#262a93;color:#fff}
+.hero :focus-visible{outline-color:#fff}
+.hero-figure{position:absolute;z-index:-1;right:clamp(8px,2vw,40px);top:12px;width:min(25%,330px);aspect-ratio:5/4;--hairline-plate:#3d42c9;--hairline-hi:#fff;--hairline-edge:#dfe2ff;--hairline-mid:#a3a8f7;--hairline-lo:#6f75e6}
+@media(min-width:901px){.hero>:is(small,h2,#gain){max-width:74%}}
+@media(max-width:900px){.hero-figure{display:none}.hero .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero{margin:0 -12px 16px;border-radius:0 0 24px 24px}header:has(~[data-page=overview]:not([hidden])){margin-bottom:12px}}
 .side nav a i{color:var(--muted)}.side nav a i svg{display:block}.side nav a{display:flex;align-items:center}.side [aria-current=page] i{color:inherit}
-@media(max-width:400px){header>.page-figure{display:none}}

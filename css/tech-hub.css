@@ -141,7 +141,31 @@ body:not(.guide)>article.post{max-width:calc(1040px + 2*max(5vw,16px))!important
 @media print{.th-menu,.th-slide{display:none}.has-side{padding-left:0}}
 
 .reading-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px}.reading-actions span{font-size:14px;color:var(--soft)}
-/* The section's line drawing beside its title, the same one as on its home page card (js/home-figures.mjs). */
-.page-figure{flex:none;display:block;width:80px;aspect-ratio:5/4;margin:-6px 0 -6px -20px;--hairline-plate:#0b142b;--hairline-hi:#fff;--hairline-edge:#a9bde8;--hairline-mid:#5b75a8;--hairline-lo:#2c4270}
-@media(hover:none){.page-figure{pointer-events:none}}
-.th-name{display:flex;align-items:center;gap:0}body:not(.home) .hub .page-figure{display:none}
+/* The hub opens on a full-width banner: the name, the search and the topics, with a server rack to play with. */
+.th-hero{position:relative;isolation:isolate;overflow:hidden;background:#0b6470;color:#fff;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.th-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/ridge.svg) center bottom/cover no-repeat;opacity:.1}
+.th-hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:32px}
+.th-hero h1{margin:0;font-size:clamp(52px,8.4vw,112px);line-height:.95;letter-spacing:-.03em}
+.th-say{margin:16px 0 24px;max-width:34ch;font-size:clamp(18px,2vw,23px);line-height:1.4;color:#dff5f6}
+.th-hero #q{display:block;width:100%;max-width:560px;min-height:58px;padding:8px 20px;border:0;border-radius:14px;background:#fff;color:#0b2a30;font:inherit;font-size:18px}
+.th-hero #q::placeholder{color:#4d6a70}
+.th-hero .th-learn{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;border:0;overflow:visible}
+.th-hero .th-learn a{min-height:44px;display:inline-flex;align-items:center;padding:4px 16px;border-radius:10px;background:#07464f;color:#fff;line-height:1.2;opacity:1}
+.th-hero .th-learn a:hover{background:#05343b;text-decoration:none}
+.th-hero :focus-visible{outline-color:#fff}
+.th-figure{display:block;width:100%;max-width:420px;margin:-24px auto;aspect-ratio:5/4;--hairline-plate:#0b6470;--hairline-hi:#fff;--hairline-edge:#d5f3f5;--hairline-mid:#7fc3ca;--hairline-lo:#3f929c}
+@media(hover:none){.th-figure{pointer-events:none}}
+body:not(.home) .th-hero{padding-block:clamp(24px,3vw,40px)}body:not(.home) .th-hero h1{font-size:clamp(40px,5.4vw,68px)}body:not(.home) :is(.th-say,.th-figure){display:none}body:not(.home) .th-hero #q{margin-top:20px}
+@media(max-width:760px){.th-hero .wrap{grid-template-columns:minmax(0,1fr)}.th-figure{position:absolute;z-index:-1;right:-14px;top:10px;width:140px;margin:0}.th-say{max-width:25ch}.th-hero h1{font-size:clamp(44px,14vw,64px)}.th-hero .th-learn a{padding:4px 12px;font-size:15px}}
+
+/* News first, like a front page: the top story on its own block, the rest under it. */
+.th-tabs button{font-size:20px}.th-tabs button[aria-pressed=true]{border-color:#5fd0da}
+.th-item.lead{align-self:start;padding:clamp(24px,3vw,40px);border-radius:20px;background:#d9f3f3;color:#0b2a30}
+.th-item.lead b{max-width:none;color:#0b2a30;font-size:clamp(30px,4.6vw,60px);letter-spacing:-.01em}.th-item.lead small{color:#2c5560}
+.th-news .th-list{margin-top:20px}.th-news .th-list .th-item:first-child{border-top:0}.two-cols .th-news .th-list .th-item:nth-child(2){border-top:0}
+.th-featured{margin-top:56px}.th-featured h2{margin:0 0 16px;font-size:clamp(26px,3vw,36px)}
+.th-featured-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.th-featured-grid a{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.th-featured-grid strong{font-size:21px;line-height:1.25}.th-featured-grid span{color:var(--soft);line-height:1.45}
+.th-featured-grid a:hover,.th-featured-grid a:focus-visible{background:#0b6470}.th-featured-grid a:hover span,.th-featured-grid a:focus-visible span{color:#dff5f6}
+@media(max-width:360px){.th-figure{display:none}}
