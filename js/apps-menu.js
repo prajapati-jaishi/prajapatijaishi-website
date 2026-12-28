@@ -26,7 +26,7 @@
       ['/apps/live-scores/', 'Live cricket and football'],
       ['/apps/gully-cricket/', 'Gully Cricket'],
       ['/apps/gully-cricket-3d/', 'Gully Cricket 3D (beta)'],
-      ['/apps/marriage/', 'Marriage – Nepali Card Game'],
+      ['/apps/marriage/', 'Marriage card game'],
       ['/apps/ludo/', 'Ludo'],
       ['/apps/chess/', 'Chess']]]
   ];

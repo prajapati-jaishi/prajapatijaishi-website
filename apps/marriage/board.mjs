@@ -32,18 +32,18 @@ export class Board {
   // ---- positions ----
   measure() {
     const W = this.root.clientWidth, H = this.root.clientHeight, tall = H > W * 1.05, watch = !this.v || this.v.me < 0, small = Math.min(W, H) < 520, shared = watch && this.handSeat() >= 0;
-    const handH = watch ? (shared ? H * 0.2 : 0) : tall ? Math.min(H * 0.36, 330) : Math.min(Math.max(H * 0.31, 104), 250), bar = this.bar ?? 46, foot = watch ? H * 0.02 : tall ? 118 : small ? 6 : 14;
+    const wide = tall && W >= 600, handH = watch ? (shared ? H * 0.2 : 0) : tall ? Math.min(H * 0.36, wide ? 440 : 330) : Math.min(Math.max(H * 0.31, 104), 250), bar = this.bar ?? 46, foot = watch ? H * 0.02 : tall ? 118 : small ? 6 : 14;
     const hand = { x: W * (tall ? 0.02 : small ? 0.13 : 0.12), w: W * (tall ? 0.96 : small ? 0.74 : 0.76), h: handH, y: H - handH - foot };
     if (tall) hand.y = H - handH - foot;
-    const n = this.v?.seats.length || 4, others = watch ? n : n - 1, av = tall ? (others > 3 ? 46 : 54) : small ? 42 : watch ? Math.min(118, H * 0.11) : Math.min(84, H * 0.095), top = bar + (tall ? 8 : small ? 2 : 10), midTop = top + av + (tall ? 74 : small ? 48 : 96), midH = hand.y - midTop;
-    const low = small && !tall, cw = Math.min(tall ? 74 : watch ? 150 : 120, Math.max(38, Math.min(midH - (low ? 32 : 0), H * 0.3) / 1.4 - (low ? 0 : 10))), cy = watch && !shared ? H * 0.56 : midTop + (midH - (low ? 32 : 0)) / 2;
-    return { W, H, tall, watch, small, hand, av, top, cw, cy, n, others, bar };
+    const n = this.v?.seats.length || 4, others = watch ? n : n - 1, av = tall ? (wide ? 84 : others > 3 ? 46 : 54) : small ? 42 : watch ? Math.min(118, H * 0.11) : Math.min(84, H * 0.095), top = bar + (tall ? 8 : small ? 2 : 10), midTop = top + av + (tall ? 74 : small ? 48 : 96), midH = hand.y - midTop;
+    const low = small && !tall, cw = Math.min(tall ? (wide ? 118 : 74) : watch ? 150 : 120, Math.max(38, Math.min(midH - (low ? 32 : 0), H * 0.3) / 1.4 - (low ? 0 : 10))), cy = watch && !shared ? H * 0.56 : midTop + (midH - (low ? 32 : 0)) / 2;
+    return { W, H, tall, wide, watch, small, hand, av, top, cw, cy, n, others, bar };
   }
   // The other seats, left to right, so that the next player to act sits on the side the play moves to.
   seatSpot(i) {
     const m = this.m, { W, H } = m;
     if (m.watch) { const P = { 2: [[17, 46], [83, 46]], 3: [[15, 52], [50, 17], [85, 52]], 4: [[13, 58], [30, 18], [70, 18], [87, 58]], 5: [[12, 60], [24, 20], [50, 15], [76, 20], [88, 60]] }[m.n]; const [x, y] = P[this.v.cfg.anticlockwise ? m.n - 1 - i : i]; return { x: W * x / 100, y: H * y / 100 }; }
-    if (i === this.v.me) return m.tall ? { x: 12 + m.av / 2, y: H - 62 } : { x: W * 0.062, y: H - m.hand.h * 0.55 };
+    if (i === this.v.me) return m.tall ? { x: 12 + m.av / 2, y: H - 34 - m.av / 2 } : { x: W * 0.062, y: H - m.hand.h * 0.55 };
     const steps = (i - this.v.me + m.n) % m.n, slot = steps - 1, f = { 1: [50], 2: [27, 73], 3: [17, 50, 83], 4: [12, 37, 63, 88] }[m.others][slot], edge = Math.abs(f - 50) / 38;
     return { x: W * f / 100, y: m.top + m.av / 2 + (m.tall ? edge * 10 : m.small ? edge * 8 : edge * edge * H * 0.05) };
   }
@@ -54,7 +54,7 @@ export class Board {
     let best = null; const N = gs.reduce((n, g) => n + g.length, 0), lift = small ? 10 : 16;
     for (let rows = 1; rows <= (tall ? 3 : 2); rows++) {
       const lines = [[]]; let c = 0; for (const g of gs) { if (lines.length < rows && c && c + g.length / 2 > N / rows * lines.length) lines.push([]); lines.at(-1).push(g); c += g.length; }
-      const step = 0.7, H = hand.h - lift; let cw = Math.min(tall ? 92 : 150, H / 1.4 / (1 + (lines.length - 1) * step)); const gap = small ? 7 : 12;
+      const step = 0.7, H = hand.h - lift; let cw = Math.min(tall && !this.m.wide ? 92 : 150, H / 1.4 / (1 + (lines.length - 1) * step)); const gap = small ? 7 : 12;
       for (const l of lines) { const n = l.flat().length; cw = Math.min(cw, (hand.w - (l.length - 1) * gap) / (l.length + (n - l.length) * 0.29)); }
       const strips = lines.map(l => { const n = l.flat().length, free = n - l.length; return free ? Math.min(cw * (small ? 0.42 : 0.46), (hand.w - (l.length - 1) * gap - l.length * cw) / free) : cw; }), q = Math.min(...strips, cw * 0.31) + cw * 0.05;
       if (!best || q > best.q + 0.4) best = { q, lines, cw, strips, gap, step };
@@ -97,9 +97,9 @@ export class Board {
   }
 
   place(still, events = []) {
-    const v = this.v, m = this.m = this.measure(), g = v.g; if (!m.W) return; const r = this.root; r.classList.toggle('tall', m.tall); r.classList.toggle('small', m.small); r.classList.toggle('watch', m.watch);
+    const v = this.v, m = this.m = this.measure(), g = v.g; if (!m.W) return; const r = this.root; r.classList.toggle('tall', m.tall); r.classList.toggle('small', m.small); r.classList.toggle('many', m.tall && !m.wide && m.others > 3); r.classList.toggle('watch', m.watch);
     r.classList.toggle('still', !!still || calm.matches); this.seatsDraw();
-    const mid = m.W / 2, cx = { maal: mid - m.cw * 1.75, stock: mid - m.cw * 0.55, pile: mid + m.cw * 0.65 }; this.spot = {};
+    const mid = m.W / 2, cx = { maal: mid - m.cw * 1.2, stock: mid, pile: mid + m.cw * 1.2 }; this.spot = {};
     for (const k in this.slots) { const s = this.slots[k]; this.spot[k] = { x: cx[k] - m.cw / 2, y: m.cy - m.cw * 0.7, w: m.cw }; s.style.cssText = `left:${this.spot[k].x}px;top:${this.spot[k].y}px;width:${m.cw}px;height:${m.cw * 1.4}px`; s.hidden = !g; }
     if (!g) { this.layer.replaceChildren(); this.cards.clear(); this.tags.replaceChildren(); return; }
     const S = this.slots, my = v.phase === 'play' && g.turn === v.me, drawing = my && g.step === 'draw';
