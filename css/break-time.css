@@ -89,3 +89,35 @@
 .bk-x{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px;cursor:pointer}
 .bk-tip{position:absolute;z-index:3;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);margin:0;background:#000a;padding:6px 14px;border-radius:999px;font-size:14px;transition:opacity .6s;pointer-events:none}
 .bk-tip.off{opacity:0}
+/* The page opens on a full-width banner, with the four games as posters standing on its edge. */
+.js .sheet main>section.brk{padding-top:0}
+.bt-hero{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(-1*max(5vw,16px));padding:clamp(32px,5vw,64px) max(5vw,16px) 150px;background:#c2183a;color:#fff}
+.bt-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/ridge.svg) center bottom/cover no-repeat;opacity:.13}
+.bt-hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:32px}
+.bt-hero h2{margin:0;font-size:clamp(54px,8.8vw,120px);line-height:.95;letter-spacing:-.03em}
+.bt-hero p{margin:16px 0 0;max-width:30ch;font-size:clamp(18px,2vw,23px);line-height:1.4;color:#ffe9ed}.bt-hero #btDate{margin-top:8px;font-size:17px}
+.bt-figure{display:block;width:100%;max-width:400px;margin:-24px auto;aspect-ratio:5/4;--hairline-plate:#c2183a;--hairline-hi:#fff;--hairline-edge:#ffe1e6;--hairline-mid:#f292a4;--hairline-lo:#de5570}
+@media(hover:none){.bt-figure{pointer-events:none}}
+.bt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bt-play{position:relative;z-index:1;margin:-110px 0 24px}
+.bt-play-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.brk .bt-play-grid a{display:flex;flex-direction:column;min-width:0;aspect-ratio:4/4.7;padding:18px;border-radius:18px;background:#15223e center bottom/cover no-repeat;color:#fff;text-decoration:none;box-shadow:0 10px 28px #0006;transition:translate .2s ease-out}
+.bt-play-grid strong{font-size:clamp(19px,1.5vw,25px);line-height:1.1;letter-spacing:-.01em}.bt-play-grid span{margin-top:6px;font-size:15px;line-height:1.3;color:#fff}
+.bt-play-grid a:hover{translate:0 -6px}
+@media(max-width:1149px){.bt-play-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brk .bt-play-grid a{aspect-ratio:4/3}}
+@media(max-width:760px){.bt-hero .wrap{grid-template-columns:minmax(0,1fr)}.bt-figure{display:none}.bt-play-grid{gap:10px}.brk .bt-play-grid a{aspect-ratio:1/1.16;padding:14px}}
+
+/* The quiz is the one gold block on the page. */
+.brk .bt-daily{margin:0 0 40px;padding:clamp(20px,3vw,36px);border:0;border-radius:20px;background:#f5b700;color:#241a00}
+.bt-daily h3{font-size:clamp(28px,3.4vw,42px);font-weight:800}.bt-daily h4{font-size:clamp(19px,2vw,24px);line-height:1.3}
+.brk .bt-daily :is(#daily-status,.daily-note,small,p){color:#4a3800}
+.brk .daily-options button{min-height:56px;border:0;border-radius:12px;background:#241a00;color:#fff;font-size:18px;font-weight:700}.brk .daily-options button:hover{background:#4a3800}
+.brk .bt-daily :focus-visible{outline-color:#241a00}
+@media(min-width:900px){.bt-daily{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-rows:auto auto 1fr;column-gap:40px}.bt-daily>*{grid-column:1}.bt-daily #daily-body{grid-column:2;grid-row:1/4;align-self:center}}
+
+/* Scores on their own board beside the videos. */
+.bt-videos h3,.bt-scores h3,.bt-side h3{font-size:clamp(24px,2.6vw,32px)}
+.bt-scores{align-self:start;padding:20px;border-radius:20px;background:var(--panel)}.bt-scores .bt-bar button{background:var(--line)}
+.bt-v.lead b{font-size:clamp(24px,3vw,36px)}.bt-v.lead img{border-radius:20px}
+@media(prefers-reduced-motion:reduce){.brk .bt-play-grid a{transition:none}}
+@media(max-width:360px){.bt-play-grid span{display:none}}

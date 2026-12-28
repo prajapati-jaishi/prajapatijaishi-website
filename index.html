@@ -187,12 +187,6 @@ html:not(.js) .stage{position:relative;height:100vh}
 .stage>.sitebar{position:absolute;inset:0 0 auto}.stage.guided>.sitebar{visibility:hidden}
 .stage .stage-ui{top:calc(max(8px,env(safe-area-inset-top)) + 54px);scrollbar-width:none}
 
-.bt-play{margin:0 0 22px}.bt-play h3{margin:0 0 10px;font-size:21px}
-.bt-play-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.bt-play-grid a{display:flex;flex-direction:column;gap:4px;background:#172641;border:1px solid #40567b;border-radius:12px;padding:13px;color:#eef3ff;text-decoration:none;min-height:72px;overflow-wrap:anywhere}
-.bt-play-grid strong{font-size:17px;line-height:1.3}.bt-play-grid span{font-size:14px;color:#c4d0e6}
-.bt-play-grid a:hover,.bt-play-grid a:focus-visible{border-color:#a5b4fc}
-@media(max-width:760px){.bt-play-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bt-daily{background:#172641;border:1px solid #40567b;border-radius:14px;padding:16px;margin:0 0 22px;color:#eef3ff}
 .bt-daily h3,.bt-daily h4{margin:0 0 8px}.bt-daily p{margin:8px 0;max-width:none}.bt-daily #daily-status,.daily-note{font-size:14px;color:#c4d0e6}
 .daily-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.daily-options button{min-height:44px;border:1px solid #587298;border-radius:9px;background:#263a5c;color:#fff;cursor:pointer;font:inherit;padding:8px;overflow-wrap:anywhere}
@@ -237,10 +231,10 @@ html:not(.js) .stage{position:relative;height:100vh}
 @media(max-width:700px){.discover-card{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:12px;align-items:center}.discover-figure{grid-column:2;grid-row:1/3;width:92px;margin:0}.discover-card strong{align-self:end;justify-content:flex-start}.discover-card>span:last-child{align-self:start}.stage .discover-tools{padding:4px 0}}
 @media(max-height:650px) and (min-width:701px){.discover-figure{display:none}}
 </style>
-<link rel="stylesheet" href="/css/break-time.css?v=5">
+<link rel="stylesheet" href="/css/break-time.css?v=7">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/","publisher":{"@id":"https://prajapatijaishi.com.np/#person"}},{"@type":"Person","@id":"https://prajapatijaishi.com.np/#person","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/about/","image":"https://prajapatijaishi.com.np/img/portrait.jpg","jobTitle":"Senior Oracle Database Administrator","knowsAbout":["Oracle Database","RMAN","Oracle Data Guard","NEPSE"],"sameAs":["https://www.linkedin.com/in/prajapati-jaishi-22720589/"]}]}</script>
-<link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=4"></head>
+<link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"></head>
 <body>
 <div class="stage" id="home">
   <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
@@ -354,8 +348,8 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 
 <section class="band shub" id="sharehub"><div class="wrap"><div class="pi-hero"><h2><img src="/img/prazinvest.svg" alt="" width="44" height="44">Praz<span>Invest</span></h2><p>Invest Locally. Think Globally.</p></div>
-  <h3 class="pi-heading">Nepal</h3><div class="pi-directory"><a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true">◈</span><span><strong>My Dashboard</strong><small>Portfolio value, risk and dividends</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#holdings"><span class="pi-icon" aria-hidden="true">▤</span><span><strong>Holdings</strong><small>NEPSE shares, costs and profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#market-workspace"><span class="pi-icon" aria-hidden="true">↗</span><span><strong>Market</strong><small>Indices, sectors, screener and alerts</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#technical"><span class="pi-icon" aria-hidden="true">⌁</span><span><strong>Charts</strong><small>Any NEPSE stock or index</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/ipo-checker/"><span class="pi-icon" aria-hidden="true">✓</span><span><strong>IPO Center</strong><small>Open issues and bulk result checker</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
-  <h3 class="pi-heading">World</h3><div class="pi-directory"><a class="pi-entry" href="/apps/global-portfolio/"><span class="pi-icon" aria-hidden="true">◐</span><span><strong>Global Portfolio</strong><small>Stocks, gold and crypto in USD and NPR</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/global-markets/"><span class="pi-icon" aria-hidden="true">◉</span><span><strong>Global Markets</strong><small>US stocks, metals, crypto and forex</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/account/#investment"><span class="pi-icon" aria-hidden="true">◎</span><span><strong>Cloud portfolios</strong><small>Sign in to see saved portfolios</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
+  <h3 class="pi-heading">Nepal</h3><div class="pi-directory"><a class="pi-entry" href="/apps/prazinvest/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span><strong>My Dashboard</strong><small>Portfolio value, risk and dividends</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#holdings"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span><span><strong>Holdings</strong><small>NEPSE shares, costs and profit</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#market-workspace"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span><span><strong>Market</strong><small>Indices, sectors, screener and alerts</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/prazinvest/#technical"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></svg></span><span><strong>Charts</strong><small>Any NEPSE stock or index</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/ipo-checker/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg></span><span><strong>IPO Center</strong><small>Open issues and bulk result checker</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
+  <h3 class="pi-heading">World</h3><div class="pi-directory"><a class="pi-entry" href="/apps/global-portfolio/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9h9A9 9 0 1112 3z"/><path d="M16 3.900A9 9 0 0120.100 8H16z"/></svg></span><span><strong>Global Portfolio</strong><small>Stocks, gold and crypto in USD and NPR</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/apps/global-markets/"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span><strong>Global Markets</strong><small>US stocks, metals, crypto and forex</small></span><span aria-hidden="true" class="pi-arrow">›</span></a><a class="pi-entry" href="/account/#investment"><span class="pi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 00.6-8A6 6 0 006 9.500 4.300 4.300 0 007 18z"/></svg></span><span><strong>Cloud portfolios</strong><small>Sign in to see saved portfolios</small></span><span aria-hidden="true" class="pi-arrow">›</span></a></div>
   <h3 class="pi-heading">Calculators</h3>
   <div class="pi-directory">
     <a class="pi-entry" href="/apps/nepse-calculator/"><span class="pi-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><strong>NEPSE share calculator</strong><small>Buy cost, sale proceeds and break-even</small></span><span aria-hidden="true" class="pi-arrow">›</span></a>
@@ -375,15 +369,14 @@ html:not(.js) .stage{position:relative;height:100vh}
 
 
 
-<section class="band brk" id="breaktime"><div class="wrap">
-  <header class="bt-head"><h2>Break time</h2><p id="btDate"></p></header>
+<section class="band brk" id="breaktime"><header class="bt-hero"><div class="wrap"><div><h2>Break time</h2><p>Play a quick game, catch the score, watch something good</p><p id="btDate"></p></div><span class="bt-figure" data-figure="turntable" aria-hidden="true"></span></div></header><div class="wrap">
   <section class="bt-play" aria-labelledby="btPlayH">
-    <h3 id="btPlayH">Play free games</h3>
+    <h3 id="btPlayH" class="bt-sr">Play free games</h3>
     <div class="bt-play-grid">
-      <a href="/apps/gully-cricket/"><strong>Gully Cricket</strong><span>Original batting challenge</span></a>
-      <a href="/apps/gully-cricket-3d/"><strong>Gully Cricket 3D</strong><span>3D cricket · beta</span></a>
-      <a href="/apps/ludo/"><strong>Ludo</strong><span>Classic board game</span></a>
-      <a href="/apps/chess/"><strong>Chess</strong><span>Practice strategy</span></a>
+      <a href="/apps/gully-cricket/" style="background-image:url(/img/games/gully-cricket.svg)"><strong>Gully Cricket</strong><span>Original batting challenge</span></a>
+      <a href="/apps/gully-cricket-3d/" style="background-image:url(/img/games/cricket-3d.svg)"><strong>Gully Cricket 3D</strong><span>3D cricket · beta</span></a>
+      <a href="/apps/ludo/" style="background-image:url(/img/games/ludo.svg)"><strong>Ludo</strong><span>Classic board game</span></a>
+      <a href="/apps/chess/" style="background-image:url(/img/games/chess.svg)"><strong>Chess</strong><span>Practice strategy</span></a>
     </div>
   </section>
 
@@ -699,5 +692,5 @@ flyer.onclick=returning;$('tourExit').onclick=returning;$('tourNext').onclick=()
 <script type="module" src="/js/daily-challenge.mjs"></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>
-<script type="module" src="/js/home-figures.mjs"></script>
+<script type="module" src="/js/home-figures.mjs?v=2"></script>
 </body></html>

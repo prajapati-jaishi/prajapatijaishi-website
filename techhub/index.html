@@ -19,16 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/article.css">
-<link rel="stylesheet" href="/css/tech-hub.css?v=5">
+<link rel="stylesheet" href="../css/article.css?v=2">
+<link rel="stylesheet" href="/css/tech-hub.css?v=7">
 <style>
-.th-featured{margin:0 0 30px}.th-featured h2{font-size:23px;margin:0 0 12px}
-.th-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.th-featured-grid a{display:flex;flex-direction:column;gap:5px;min-height:90px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .saved-reading{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px}.saved-reading ul{list-style:none;padding:0;margin:0}.saved-reading li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 0}.saved-reading li a{overflow-wrap:anywhere}.saved-reading li button{flex:none}.saved-reading p{font-size:14px;margin:6px 0}.th-featured-grid strong{font-size:18px;line-height:1.25}.th-featured-grid span{font-size:14px;color:var(--soft);line-height:1.4}
-.th-featured-grid a:hover,.th-featured-grid a:focus-visible{border-color:#a5b4fc;outline-offset:2px}
 body:not(.home) .th-featured{display:none}
-@media(max-width:550px){.th-featured-grid{grid-template-columns:1fr}.th-featured-grid a{min-height:70px}}
 </style>
 <link rel="stylesheet" href="/css/site-menu.css?v=4">
 <noscript><style>.home .th-cols{display:grid!important}.th-featured{display:block!important}.th-news{display:none!important}</style></noscript>
@@ -36,8 +31,11 @@ body:not(.home) .th-featured{display:none}
 <body class="home">
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 <script src="/js/tech-hub-menu.js?v=6"></script>
-<main class="band hub"><div class="wrap">
-<div class="th-top"><h1 id="title">Tech Hub</h1><input id="q" type="search" aria-label="Search guides, scripts and answers" placeholder="Search guides and scripts" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+<main class="hub-page"><header class="th-hero"><div class="wrap"><div><h1 id="title">Tech Hub</h1><p class="th-say">AI and IT news every day, and database guides from a working Oracle DBA</p>
+<input id="q" type="search" aria-label="Search guides, scripts and answers" placeholder="Search guides and scripts" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+<nav class="th-learn" aria-label="Topics"><a href="#oracle">Oracle</a><a href="#databases">Databases</a><a href="#systems">Linux and cloud</a><a href="#code">Code and AI</a><a href="#everyday-tools">Everyday tools</a></nav></div><span class="th-figure" data-figure="cabinet" aria-hidden="true"></span></div></header>
+<div class="band hub"><div class="wrap">
+
 
 <section id="results" aria-label="Search results" hidden>
 <div class="th-bar"><h2>Search results</h2><button type="button" class="th-btn" id="clear">Clear search</button></div>
@@ -46,6 +44,11 @@ body:not(.home) .th-featured{display:none}
 </section>
 
 <div id="browse">
+<section class="th-news" id="headlines" aria-label="Trending AI and IT news">
+<div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
+<div id="news"><p class="th-wait">Loading headlines…</p></div>
+<div class="th-foot"><button type="button" class="th-btn" id="moreNews" hidden>Show more</button><small>Ranked by votes on <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a></small></div>
+</section>
 <section class="th-featured" aria-labelledby="featuredGuidesTitle">
 <h2 id="featuredGuidesTitle">Practical guides to get started</h2>
 <div class="th-featured-grid">
@@ -57,12 +60,6 @@ body:not(.home) .th-featured{display:none}
 <a href="/techhub/sql-data-quality.html"><strong>SQL data quality checks before importing a CSV</strong><span>Use read-only SQL to identify missing values, duplicate keys, row counts and reconciliation totals before accepting imported records.</span></a>
 </div>
 <div id="saved-reading" class="saved-reading"><h2 tabindex="-1">My reading list</h2><p class="muted">Saved only on this device.</p><ul id="saved-reading-list"></ul><p id="saved-reading-status" role="status"></p></div>
-</section>
-<section class="th-news" id="headlines" aria-label="Trending AI and IT news">
-<div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
-<div id="news"><p class="th-wait">Loading headlines…</p></div>
-<div class="th-foot"><button type="button" class="th-btn" id="moreNews" hidden>Show more</button><small>Ranked by votes on <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a></small></div>
-<nav class="th-learn" aria-label="Topics"><a href="#oracle">Oracle</a><a href="#databases">Databases</a><a href="#systems">Linux and cloud</a><a href="#code">Code and AI</a><a href="#everyday-tools">Everyday tools</a></nav>
 </section>
 <div class="th-cols">
 <section class="th-guides" aria-labelledby="guidesTitle">
@@ -147,7 +144,7 @@ body:not(.home) .th-featured{display:none}
 </div>
 </div>
 </div>
-</div></main>
+</div></div></main>
 <footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
 <script src="/js/tech-hub.js?v=4" defer></script>
 <!-- Cloudflare Web Analytics (cookie-free visit counter) -->
@@ -155,5 +152,6 @@ body:not(.home) .th-featured{display:none}
 <script src="/js/analytics.js" defer></script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>
+<script type="module" src="/js/home-figures.mjs?v=2"></script>
 </body>
 </html>
