@@ -35,14 +35,14 @@ export class Board {
     const handH = watch ? (shared ? H * 0.2 : 0) : tall ? Math.min(H * 0.36, 330) : Math.min(Math.max(H * 0.31, 104), 250), bar = this.bar ?? 46, foot = watch ? H * 0.02 : tall ? 118 : small ? 6 : 14;
     const hand = { x: W * (tall ? 0.02 : small ? 0.13 : 0.12), w: W * (tall ? 0.96 : small ? 0.74 : 0.76), h: handH, y: H - handH - foot };
     if (tall) hand.y = H - handH - foot;
-    const n = this.v?.seats.length || 4, others = watch ? n : n - 1, av = tall ? (others > 3 ? 46 : 54) : small ? 42 : Math.min(84, H * 0.095), top = bar + (tall ? 8 : small ? 2 : 10), midTop = top + av + (tall ? 74 : small ? 48 : 96), midH = hand.y - midTop;
-    const cw = Math.min(tall ? 74 : 120, Math.max(38, Math.min(hand.y - midTop, H * 0.3) / 1.4 - (small ? 4 : 10))), cy = watch && !shared ? H * 0.56 : midTop + midH / 2;
+    const n = this.v?.seats.length || 4, others = watch ? n : n - 1, av = tall ? (others > 3 ? 46 : 54) : small ? 42 : watch ? Math.min(118, H * 0.11) : Math.min(84, H * 0.095), top = bar + (tall ? 8 : small ? 2 : 10), midTop = top + av + (tall ? 74 : small ? 48 : 96), midH = hand.y - midTop;
+    const low = small && !tall, cw = Math.min(tall ? 74 : watch ? 150 : 120, Math.max(38, Math.min(midH - (low ? 32 : 0), H * 0.3) / 1.4 - (low ? 0 : 10))), cy = watch && !shared ? H * 0.56 : midTop + (midH - (low ? 32 : 0)) / 2;
     return { W, H, tall, watch, small, hand, av, top, cw, cy, n, others, bar };
   }
   // The other seats, left to right, so that the next player to act sits on the side the play moves to.
   seatSpot(i) {
     const m = this.m, { W, H } = m;
-    if (m.watch) { const P = { 2: [[17, 46], [83, 46]], 3: [[15, 52], [50, 17], [85, 52]], 4: [[13, 60], [30, 19], [70, 19], [87, 60]], 5: [[12, 62], [25, 20], [50, 15], [75, 20], [88, 62]] }[m.n]; const [x, y] = P[this.v.cfg.anticlockwise ? m.n - 1 - i : i]; return { x: W * x / 100, y: H * y / 100 }; }
+    if (m.watch) { const P = { 2: [[17, 46], [83, 46]], 3: [[15, 52], [50, 17], [85, 52]], 4: [[13, 58], [30, 18], [70, 18], [87, 58]], 5: [[12, 60], [24, 20], [50, 15], [76, 20], [88, 60]] }[m.n]; const [x, y] = P[this.v.cfg.anticlockwise ? m.n - 1 - i : i]; return { x: W * x / 100, y: H * y / 100 }; }
     if (i === this.v.me) return m.tall ? { x: 12 + m.av / 2, y: H - 62 } : { x: W * 0.062, y: H - m.hand.h * 0.55 };
     const steps = (i - this.v.me + m.n) % m.n, slot = steps - 1, f = { 1: [50], 2: [27, 73], 3: [17, 50, 83], 4: [12, 37, 63, 88] }[m.others][slot], edge = Math.abs(f - 50) / 38;
     return { x: W * f / 100, y: m.top + m.av / 2 + (m.tall ? edge * 10 : m.small ? edge * 8 : edge * edge * H * 0.05) };

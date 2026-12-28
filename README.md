@@ -22,6 +22,8 @@ Every push goes live in about a minute.
 - `apps/nepse-calculator` – NEPSE buy/sell fees, tax and break-even
 - `apps/live-scores` – live cricket and football scores (ESPN public feed)
 - `apps/gully-cricket` – original batting timing game
+- `apps/marriage` – Marriage (म्यारिज) card game, online for 2 to 5 players or against the computer; its real-time server is
+  `workers/marriage`. How it works: `docs/marriage.md`
 - `apps/loan-emi` – loan EMI planner with prepayment savings
 - `apps/nepali-date` – BS ↔ AD converter; uses nepali-date-converter (MIT, bundled with its licence)
 - `apps/movie-maker` – topic to story, pictures and a movie, using the PrazBot Worker. Video clips are made by the visitor in
