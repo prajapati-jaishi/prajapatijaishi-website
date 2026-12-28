@@ -95,3 +95,17 @@ test('target matches end when someone reaches the points, and a rematch starts c
 test('the saved state survives being written and read back', () => {
   const t = playing({}, 2), copy = new Table(t.io, JSON.parse(JSON.stringify(t.s))); assert.deepEqual(copy.view('p1'), { ...t.view('p1'), ev: [] }); assert.equal(newDeck().length, 156);
 });
+
+test('credit tables: members only, no computer players, no removing, and the last one left wins', () => {
+  let n = 0; const io = { now: () => 1000, below: k => (n = (n * 7 + 3) % 1009) % k, id: () => 'i' + n++, key: () => 'k' }, t = Table.create(io, 'ABC234', { seats: 3, rounds: 2, credits: 50 }), refuse = (f, code) => assert.throws(f, e => e.code === code, code);
+  refuse(() => t.join('g', { name: 'Guest' }), 'credits-sign-in'); for (const p of ['a', 'b']) t.join(p, { name: p }, 'u' + p); t.handle('b', { t: 'ready', v: true });
+  t.handle('a', { t: 'bot' }); refuse(() => t.handle('a', { t: 'start' }), 'credits-members'); t.handle('a', { t: 'kick', pid: t.s.seats[2].pid });
+  t.join('c', { name: 'c' }, 'uc'); t.handle('c', { t: 'ready', v: true }); t.handle('a', { t: 'cfg', cfg: { ...t.s.cfg, credits: 100 } }); refuse(() => t.handle('a', { t: 'start' }), 'not-ready');
+  for (const p of ['b', 'c']) t.handle(p, { t: 'ready', v: true }); t.handle('a', { t: 'start' }); Object.assign(t.s, { pot: 'x', potFrom: 3 }); assert.equal(t.view('b').pot, 300);
+  refuse(() => t.handle('a', { t: 'kick', pid: 'b' }), 'credits-no-kick'); t.handle('b', { t: 'leave' }); assert.equal(t.s.phase, 'deal'); refuse(() => t.join('d', {}, 'ud'), 'started');
+  t.handle('a', { t: 'leave' }); assert.equal(t.s.phase, 'match'); assert.deepEqual(t.s.potTo, ['uc']); assert.ok(t.view('c'));
+});
+test('playing again with friends works once they are ready', () => {
+  let n = 0; const io = { now: () => 1000, below: k => (n = (n * 7 + 3) % 1009) % k, id: () => 'i' + n++, key: () => 'k' }, t = Table.create(io, 'ABC234', { seats: 2, rounds: 1 }); t.join('a', { name: 'a' }); t.join('b', { name: 'b' }); t.handle('b', { t: 'ready', v: true }); t.handle('a', { t: 'start' });
+  t.crown([0]); assert.throws(() => t.handle('a', { t: 'rematch' }), e => e.code === 'not-ready'); assert.equal(t.s.phase, 'match'); t.handle('b', { t: 'ready', v: true }); t.handle('a', { t: 'rematch' }); assert.equal(t.s.phase, 'deal');
+});

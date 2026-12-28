@@ -1,10 +1,10 @@
 name: Marriage game server
 on:
   pull_request:
-    paths: ['workers/marriage/**', 'apps/marriage/**', '.github/workflows/marriage.yml']
+    paths: ['workers/marriage/**', 'apps/marriage/**', 'apps/shared/**', 'backend/central/*.mjs', '.github/workflows/marriage.yml']
   push:
     branches: [main]
-    paths: ['workers/marriage/**', 'apps/marriage/engine/**', '.github/workflows/marriage.yml']
+    paths: ['workers/marriage/**', 'apps/marriage/engine/**', 'apps/shared/credits.mjs', 'backend/central/credits.mjs', 'backend/central/pot.mjs', 'backend/central/member.mjs', '.github/workflows/marriage.yml']
   workflow_dispatch:
 permissions:
   contents: read

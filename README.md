@@ -24,6 +24,8 @@ Every push goes live in about a minute.
 - `apps/gully-cricket` – original batting timing game
 - `apps/marriage` – Marriage (म्यारिज) card game, online for 2 to 5 players or against the computer; its real-time server is
   `workers/marriage`. How it works: `docs/marriage.md`
+- `apps/ludo`, `apps/chess` – on one device or online with friends; the online server is `workers/games`
+- Player profile and play credits, shared by Marriage, Ludo and Chess: `docs/credits.md`
 - `apps/loan-emi` – loan EMI planner with prepayment savings
 - `apps/nepali-date` – BS ↔ AD converter; uses nepali-date-converter (MIT, bundled with its licence)
 - `apps/movie-maker` – topic to story, pictures and a movie, using the PrazBot Worker. Video clips are made by the visitor in

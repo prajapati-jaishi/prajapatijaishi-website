@@ -12,7 +12,7 @@ Page: `apps/marriage/`. Server: `workers/marriage/` (Cloudflare Worker with Dura
 | Page | `app.mjs`, `board.mjs`, `marriage.css` | `words.mjs` has every text in English and Nepali. |
 | Sound, voice | `sound.mjs`, `lines.mjs`, `voice.mjs` | Voice is WebRTC between the browsers. |
 
-Why Durable Objects: a table needs one place that decides the order of moves. A Room object handles one message at a time, sleeps between messages, and SQLite-backed objects are in the free plan. The existing D1 database is only read, to recognise a signed-in player.
+Why Durable Objects: a table needs one place that decides the order of moves. A Room object handles one message at a time, sleeps between messages, and SQLite-backed objects are in the free plan. The accounts database is only read, to recognise a signed-in player. Rooms that play for credits also move them, see `credits.md`.
 
 ## Rules and choices
 Sources: [pagat.com](https://www.pagat.com/rummy/marriage.html), [Wikipedia](https://en.wikipedia.org/wiki/Marriage_(card_game)), [Bhoos](https://bhoos.com/blog/learn-to-play-the-best-marriage-card-game), [Game Rules](https://gamerules.com/rules/nepali-marriage/). They disagree on details, so those are room settings. Where no source settles a point:

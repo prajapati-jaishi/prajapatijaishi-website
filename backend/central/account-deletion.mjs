@@ -24,6 +24,8 @@ export async function processDeletions(env){
   await remove(env.INVEST,'DELETE FROM portfolios WHERE user_id=?',owner);
   await remove(env.CRICKET,'DELETE FROM matches WHERE user_id=?',owner);
   await remove(env.APPS,'DELETE FROM app_records WHERE user_id=?',owner);
+  // Credits go back to the owner's stock; the moves stay so the totals still add up, without saying whose they were.
+  await env.APPS.batch(["UPDATE credit_accounts SET balance=balance+COALESCE((SELECT balance FROM credit_accounts WHERE id='u:'||?1),0) WHERE id='stock'","DELETE FROM credit_accounts WHERE id='u:'||?1","UPDATE credit_moves SET from_id='gone' WHERE from_id='u:'||?1","UPDATE credit_moves SET to_id='gone' WHERE to_id='u:'||?1","DELETE FROM players WHERE user_id=?1"].map(sql=>env.APPS.prepare(sql).bind(owner)));
   await remove(env.AUDIT,'DELETE FROM security_events WHERE user_id=?',owner);
   await remove(env.USERS,'DELETE FROM users WHERE id=?',owner);
   await remove(env.USERS,'DELETE FROM account_deletions WHERE user_id=?',owner);

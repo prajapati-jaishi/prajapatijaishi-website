@@ -25,6 +25,12 @@ binding = "USERS"
 database_name = "praz-users"
 database_id = "db8e42c9-72d6-4d9a-84b1-34137ca82134"
 
+# Play credits: fees and prizes of credit tables (backend/central/credits.mjs).
+[[d1_databases]]
+binding = "CREDITS"
+database_name = "praz-apps"
+database_id = "cec6933b-78c2-465a-9821-8626f0c9454d"
+
 [[ratelimits]]
 name = "JOIN_LIMITER"
 namespace_id = "7401"
