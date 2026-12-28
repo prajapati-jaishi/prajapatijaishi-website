@@ -17,19 +17,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/site.css">
 <link rel="stylesheet" href="/css/app-page.css?v=1">
-<link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5">
-<link rel="stylesheet" href="marriage.css?v=1">
+<link rel="stylesheet" href="/css/credits.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5">
+<link rel="stylesheet" href="marriage.css?v=2">
 </head>
 <body>
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=4"></script>
 <main class="mpage" id="start">
-<section class="mhero"><div><div class="mlangs" role="group" aria-label="Language"><button type="button" data-setlang="en">English</button><button type="button" data-setlang="ne">नेपाली</button></div><h1>Marriage – Nepali Card Game<small>म्यारिज</small></h1><p data-lang="en">Three packs, 21 cards and one secret Tiplu. Play with 2 to 5 friends from anywhere, or against the computer. Free, for fun points only.</p><p data-lang="ne" hidden>तीन गड्डी, २१ पत्ती र एउटा लुकेको टिप्लु। जहाँबाट पनि २ देखि ५ जना साथी मिलेर, वा कम्प्युटरसँग खेल्नुहोस्। निःशुल्क, रमाइलोका पोइन्ट मात्र।</p></div><div class="mfan" aria-hidden="true"><i class="mg-flat" style="--i:-2;background-position:0.000% 0%"></i><i class="mg-flat" style="--i:-1;background-position:83.333% 25%"></i><i class="mg-flat" style="--i:0;background-position:91.667% 25%"></i><i class="mg-flat" style="--i:1;background-position:100.000% 25%"></i><i class="mg-flat" style="--i:2;background-position:50.000% 75%"></i></div></section>
+<section class="mhero"><div><div class="mlangs" role="group" aria-label="Language"><button type="button" data-setlang="en">English</button><button type="button" data-setlang="ne">नेपाली</button></div><h1>Marriage – Nepali Card Game<small>म्यारिज</small></h1><p data-lang="en">Three packs, 21 cards and one secret Tiplu. Play with 2 to 5 friends from anywhere, or against the computer. Free, and only for fun.</p><p data-lang="ne" hidden>तीन गड्डी, २१ पत्ती र एउटा लुकेको टिप्लु। जहाँबाट पनि २ देखि ५ जना साथी मिलेर, वा कम्प्युटरसँग खेल्नुहोस्। निःशुल्क, रमाइलोका लागि मात्र।</p></div><div class="mfan" aria-hidden="true"><i class="mg-flat" style="--i:-2;background-position:0.000% 0%"></i><i class="mg-flat" style="--i:-1;background-position:83.333% 25%"></i><i class="mg-flat" style="--i:0;background-position:91.667% 25%"></i><i class="mg-flat" style="--i:1;background-position:100.000% 25%"></i><i class="mg-flat" style="--i:2;background-position:50.000% 75%"></i></div></section>
 <section class="mstart">
 <div class="mbox"><h2 data-t="create"></h2><p data-t="createSub"></p><button class="mb gold" type="button" id="create" data-t="create"></button></div>
 <div class="mbox" id="joinBox"><h2 data-t="join"></h2><p data-t="joinSub"></p><form id="joinForm"><input id="joinCode" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="ABC234"><button class="mb gold" data-t="joinGo"></button></form></div>
 <div class="mbox"><h2 data-t="practice"></h2><p data-t="practiceSub"></p><button class="mb gold" type="button" id="resume" data-t="resume" hidden></button><button class="mb white" type="button" id="practice" data-t="play"></button></div>
 </section>
-<section class="mbox mme"><span id="myPic"></span><div><div class="mline"><label for="myName" data-t="name"></label><input id="myName" maxlength="20" autocomplete="nickname"><label class="mb ghost s up"><span data-t="photo"></span><input type="file" id="myPhoto" accept="image/*"></label><button class="mb link" type="button" id="noPhoto" data-t="noPhoto" hidden></button></div><div id="faces"></div><p class="msoft" id="who"></p></div></section>
+<section class="mbox mme"><span id="myPic"></span><div><div class="mline"><label for="myName" data-t="name"></label><input id="myName" maxlength="20" autocomplete="nickname"><label class="mb ghost s up"><span data-t="photo"></span><input type="file" id="myPhoto" accept="image/*"></label><button class="mb link" type="button" id="noPhoto" data-t="noPhoto" hidden></button></div><div id="faces"></div><p class="msoft" id="who"></p><a data-credits class="credit-chip" hidden></a></div></section>
 <section class="msec"><h2 data-t="record"></h2><div id="record"></div></section>
 <section class="msec" id="how" data-lang="en"><h2>How to play</h2>
 <details open><summary>The idea in one minute</summary><p>Three packs are shuffled together and everyone gets 21 cards. On your turn you draw one card, from the pack or from the last thrown card, and then throw one away. You want to turn all 21 cards into sets of three.</p><p>First you need <b>three pure sets</b>. Lay them down and you may look at the secret card, the <b>Tiplu</b>. It decides which cards are jokers and which cards are worth points (Maal). Then make the last four sets, throw your last card and finish. The person who finishes does not always score the most: Maal decides that.</p></details>
@@ -56,7 +56,7 @@
 </main>
 <div id="game" class="mgame" hidden></div><div id="say" aria-live="polite"></div>
 <footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
-<script type="module" src="app.mjs?v=1"></script>
+<script type="module" src="app.mjs?v=2"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
 <script src="/js/analytics.js" defer></script><script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script><script src="/js/visits.js" defer></script>
 </body>

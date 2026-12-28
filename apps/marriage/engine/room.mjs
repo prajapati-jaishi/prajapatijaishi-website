@@ -18,7 +18,7 @@ export class Table {
 
   static create(io, code, cfg) {
     const t = new Table(io);
-    t.s = { code, cfg: R.cleanConfig(cfg), host: null, locked: false, seats: [], phase: 'lobby', round: null, roundNo: 0, dealer: 0, history: [], matchNo: 0, wins: {}, banned: [],
+    t.s = { code, cfg: R.cleanConfig(cfg), host: null, locked: false, seats: [], phase: 'lobby', round: null, roundNo: 0, dealer: 0, history: [], matchNo: 0, wins: {}, banned: [], pot: '', potFrom: 0, potTo: null,
       dueAt: 0, turnAt: 0, stream: { on: false, key: '', delay: 15, hideNames: false, hidePhotos: false }, made: io.now(), photos: 0 };
     return t;
   }
@@ -30,6 +30,7 @@ export class Table {
     const s = this.s, who = this.profile(profile);
     if (s.banned.includes(pid) || (uid && s.banned.includes(uid))) fail('removed');
     if (s.locked && s.seats.length) fail('locked');
+    if (s.cfg.credits) { if (!uid) fail('credits-sign-in'); if (s.phase !== 'lobby') fail('started'); } // only the people who put credits in play for them
     const seat = { pid, uid, ...who, bot: '', ready: false, online: true, seenAt: this.io.now(), miss: 0, score: 0, share: false, voice: 0 };
     if (s.phase === 'lobby') { if (s.seats.length >= s.cfg.seats) { const b = s.seats.findIndex(x => x.bot); if (b < 0) fail('full'); s.seats.splice(b, 1); } s.seats.push(seat); }
     else { // a game is running: a new friend takes over a computer player's chair, with its cards and points
@@ -54,7 +55,7 @@ export class Table {
     else { const x = s.seats[i]; s.seats[i] = { ...x, pid: 'bot-' + this.io.id(), uid: '', photo: '', av: x.av, name: x.name + ' (bot)', bot: 'normal', ready: true, online: true, share: false, voice: 0 }; s.photos++; }
     if (s.host === pid) this.moveHost();
     if (s.phase === 'play') this.plan();
-    this.say({ e: 'left', seat: i });
+    this.say({ e: 'left', seat: i }); this.lastOne();
   }
   moveHost() { const s = this.s, x = s.seats.find(p => !p.bot && p.online) || s.seats.find(p => !p.bot); s.host = x ? x.pid : null; }
   humans() { return this.s.seats.filter(x => !x.bot); }
@@ -74,14 +75,14 @@ export class Table {
       case 'bot': host(); lobby(); if (s.seats.length >= s.cfg.seats) fail('full'); s.seats.push(this.bot(m.level)); return this.say({ e: 'join', seat: s.seats.length - 1 });
       case 'kick': {
         host(); const k = s.seats.findIndex(x => x.pid === m.pid); if (k < 0 || k === i) fail('bad-move');
-        const x = s.seats[k]; if (x.bot) { lobby(); s.seats.splice(k, 1); return this.say({ e: 'left', seat: k }); }
+        const x = s.seats[k]; if (s.pot && s.phase !== 'match') fail('credits-no-kick'); if (x.bot) { lobby(); s.seats.splice(k, 1); return this.say({ e: 'left', seat: k }); }
         s.banned.push(x.pid); if (x.uid) s.banned.push(x.uid); this.leave(x.pid); this.io.kick?.(x.pid); return;
       }
       case 'here': if (me.miss) { me.miss = 0; if (s.phase === 'play' && this.turnSeat() === i) this.startTurn(); this.say({ e: 'back', seat: i }); } return;
       case 'voice': me.voice = [0, 1, 2].includes(m.v) ? m.v : 0; return this.say({ e: 'cfg' }); // 0 off, 1 talking, 2 muted
       case 'lock': host(); s.locked = !!m.v; return this.say({ e: 'cfg' });
-      case 'start': host(); if (s.phase === 'match') this.toLobby(); lobby(); return this.start();
-      case 'rematch': host(); if (s.phase !== 'match') fail('bad-move'); this.toLobby(); return this.start();
+      case 'start': host(); lobby(); return this.start();
+      case 'rematch': { host(); if (s.phase !== 'match') fail('bad-move'); this.checkStart(); this.toLobby(); return this.deal(); }
       case 'lobby': host(); if (s.phase !== 'match') fail('bad-move'); this.toLobby(); return this.say({ e: 'cfg' });
       case 'profile': { const p = this.profile(m); Object.assign(me, p); s.photos++; return this.say({ e: 'cfg' }); }
       case 'share': me.share = !!m.v; if (me.share && s.stream.delay < 30) s.stream.delay = 30; return this.say({ e: 'cfg' });
@@ -98,12 +99,17 @@ export class Table {
       default: fail('bad-move');
     }
   }
-  toLobby() { const s = this.s; s.phase = 'lobby'; s.round = null; s.roundNo = 0; s.dueAt = 0; s.history = []; for (const x of s.seats) { x.score = 0; x.ready = !!x.bot; x.miss = 0; } }
+  toLobby() { const s = this.s; s.phase = 'lobby'; s.round = null; s.roundNo = 0; s.dueAt = 0; s.history = []; s.pot = ''; s.potTo = null; for (const x of s.seats) { x.score = 0; x.ready = !!x.bot; x.miss = 0; } }
 
   // ---- the game ----
-  start() {
+  checkStart() {
     const s = this.s; if (s.seats.length < 2) fail('need-two');
     if (s.seats.some(x => !x.bot && x.pid !== s.host && !x.ready)) fail('not-ready');
+    if (s.cfg.credits && s.seats.some(x => !x.uid)) fail('credits-members');
+  }
+  start() { this.checkStart(); this.deal(); }
+  deal() {
+    const s = this.s;
     s.history = []; s.roundNo = 0; s.matchNo++; for (const x of s.seats) { x.score = 0; x.miss = 0; }
     s.dealer = this.io.below(s.seats.length); this.newRound();
   }
@@ -146,15 +152,21 @@ export class Table {
     const s = this.s, r = s.round.result;
     r.rows.forEach(x => { s.seats[x.seat].score += x.points; });
     s.history.push({ no: s.roundNo, winner: r.winner, way: r.way, points: r.rows.map(x => x.points), maal: r.rows.map(x => x.maal), seen: r.rows.map(x => x.seen) });
-    const best = Math.max(...s.seats.map(x => x.score)), done = s.cfg.format === 'target' ? best >= s.cfg.target || s.roundNo >= 50 : s.roundNo >= s.cfg.rounds;
+    const paid = i => !s.pot || !!s.seats[i].uid, best = Math.max(...s.seats.filter((x, i) => paid(i)).map(x => x.score)), done = s.cfg.format === 'target' ? best >= s.cfg.target || s.roundNo >= 50 : s.roundNo >= s.cfg.rounds;
     if (done) {
-      s.phase = 'match'; s.dueAt = 0;
-      const won = s.seats.map((x, i) => i).filter(i => s.seats[i].score === best);
-      s.champions = won; for (const i of won) s.wins[s.seats[i].pid] = (s.wins[s.seats[i].pid] || 0) + 1;
-      for (const x of s.seats) x.ready = !!x.bot;
-      this.say({ e: 'match', seats: won }); this.io.finished?.(this.record());
+      const won = s.seats.map((x, i) => i).filter(i => paid(i) && s.seats[i].score === best);
+      this.crown(won);
     } else { s.phase = 'round'; s.dueAt = this.anyone() ? this.io.now() + NEXT_MS : 0; }
   }
+  crown(won) {
+    const s = this.s; s.phase = 'match'; s.dueAt = 0;
+    if (s.pot) s.potTo = won.map(i => s.seats[i].uid);
+    s.champions = won; for (const i of won) s.wins[s.seats[i].pid] = (s.wins[s.seats[i].pid] || 0) + 1;
+    for (const x of s.seats) x.ready = !!x.bot;
+    this.say({ e: 'match', seats: won }); if (s.history.length) this.io.finished?.(this.record());
+  }
+  // In a credit match a chair that is left goes to a computer player, which cannot win. When one person is left, the match is theirs.
+  lastOne() { const s = this.s, on = s.seats.map((x, i) => i).filter(i => s.seats[i].uid); if (s.pot && s.phase !== 'match' && on.length === 1) { if (s.round?.phase !== 'over') s.round = null; this.crown(on); } }
   record() {
     const s = this.s;
     return { at: this.io.now(), title: s.cfg.title, rounds: s.history.length, players: s.seats.map((x, i) => ({ name: x.name, bot: !!x.bot, uid: x.uid, score: x.score, won: s.champions.includes(i),
@@ -211,7 +223,7 @@ export class Table {
     const s = this.s, watcher = pid === null, i = watcher ? -1 : this.seatOf(pid), g = s.round, over = g?.phase === 'over', now = this.io.now(), w = s.stream;
     const out = {
       t: 'state', phase: s.phase, cfg: s.cfg, me: i, host: s.seats.findIndex(x => x.pid === s.host), roundNo: s.roundNo, matchNo: s.matchNo, history: s.history, photos: s.photos,
-      champions: s.phase === 'match' ? s.champions : null, ev: this.eventsFor(i, watcher),
+      champions: s.phase === 'match' ? s.champions : null, pot: s.pot ? s.potFrom * s.cfg.credits : 0, ev: this.eventsFor(i, watcher),
       seats: s.seats.map((x, n) => {
         const p = g?.players[n], open = over || n === i || (watcher && x.share), hide = watcher && w.hideNames;
         const row = { name: hide ? (x.bot ? 'Computer ' : 'Player ') + (n + 1) : x.name, av: x.av, photo: !!x.photo && !(watcher && w.hidePhotos), bot: x.bot, member: !!x.uid && !hide, ready: x.ready, online: x.online, auto: s.phase === 'play' && !x.bot && this.auto(x), score: x.score, wins: s.wins[x.pid] || 0, voice: watcher ? 0 : x.voice, share: x.share };

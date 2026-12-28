@@ -65,7 +65,7 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:gr
 .die.rolling{animation:shake .45s linear infinite}
 @keyframes shake{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(9deg) translateY(-5px)}50%{transform:rotate(-8deg)}75%{transform:rotate(6deg) translateY(-3px)}100%{transform:rotate(0)}}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;min-height:46px}
-button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
+button:active{transform:scale(.97)}.token:active{transform:translate(-50%,-50%)}button:disabled{opacity:.45;cursor:not-allowed}
 .roll{flex:1;min-width:0;background:linear-gradient(180deg,#ffe082,var(--gold));color:#4a3200;font-size:19px;box-shadow:0 6px 16px #0007}
 .btn{background:#ffffff1f;color:#fff}.btn:hover{background:#ffffff33}
 .row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}
@@ -95,11 +95,12 @@ dialog li{margin:7px 0;line-height:1.45}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muted);font-size:14px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"></head>
+<link rel="stylesheet" href="/css/credits.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"></head>
 <body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=4"></script>
 <header>
   <h1><span class="dice">🎲</span> Ludo</h1>
   <p>Race all 4 tokens home. Play vs computer or pass &amp; play with family — 2 to 4 players.</p>
+  <div id="online" style="width:100%"></div>
 </header>
 <main>
   <section class="board-wrap" aria-label="Ludo board">
@@ -117,16 +118,16 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muted);fon
     <div class="msg" id="msg" role="status">Roll a 6 to bring a token out!</div>
     <div class="players" id="players"></div>
     <div class="row">
-      <button class="btn" id="restartBtn">↻ Restart</button>
+      <button class="btn offline-only" id="restartBtn">↻ Restart</button>
       <button class="btn" id="soundBtn">🔊 Sound</button>
       <button class="btn" id="rulesBtn">📖 Rules</button>
     </div>
-    <h2>Players</h2>
+    <div class="offline-only"><h2>Players</h2>
     <div class="seg" id="countSeg" role="group" aria-label="Number of players">
       <button data-n="2">2 Players</button><button data-n="3">3 Players</button><button data-n="4" class="on">4 Players</button>
     </div>
     <div class="setup" id="setup" style="margin-top:11px"></div>
-    <button class="roll" id="newBtn" style="width:100%;margin-top:12px">▶ Start New Game</button>
+    <button class="roll" id="newBtn" style="width:100%;margin-top:12px">▶ Start New Game</button></div>
     <div class="log" id="log" aria-label="Game log"></div>
   </aside>
 </main>
@@ -152,88 +153,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muted);fon
   <button class="roll" style="width:100%" id="againBtn">▶ Play Again</button>
 </dialog>
 
-<script>
-"use strict";
-/* ================= Core logic (pure, testable) ================= */
-const COLORS=[
- {name:"Red",hex:"#e53935",start:0, yard:[0,0], home:[[7,1],[7,2],[7,3],[7,4],[7,5]]},
- {name:"Green",hex:"#43a047",start:13,yard:[0,9], home:[[1,7],[2,7],[3,7],[4,7],[5,7]]},
- {name:"Yellow",hex:"#f9a825",start:26,yard:[9,9], home:[[7,13],[7,12],[7,11],[7,10],[7,9]]},
- {name:"Blue",hex:"#1e88e5",start:39,yard:[9,0], home:[[13,7],[12,7],[11,7],[10,7],[9,7]]}
-];
-const TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
-const SAFE=new Set([0,8,13,21,26,34,39,47]);
-const FINISH=56;
-function globalIndex(colorIdx,progress){return (COLORS[colorIdx].start+progress)%52}
-function cellOf(colorIdx,progress){
-  if(progress<0)return null;
-  if(progress<=50)return TRACK[globalIndex(colorIdx,progress)];
-  if(progress<FINISH)return COLORS[colorIdx].home[progress-51];
-  return [7,7];
-}
-function opponentCountAt(state,pi,gIdx){
-  let worst=0;
-  state.players.forEach((p,qi)=>{if(qi===pi)return;let n=0;
-    p.tokens.forEach(t=>{if(t>=0&&t<=50&&globalIndex(p.color,t)===gIdx)n++});
-    worst=Math.max(worst,n)});
-  return worst;
-}
-function legalMoves(state,pi,dice){
-  const p=state.players[pi],out=[];
-  p.tokens.forEach((t,ti)=>{
-    if(t===FINISH)return;
-    if(t<0){if(dice===6)out.push(ti);return}
-    if(t+dice>FINISH)return;
-    for(let s=1;s<=dice;s++){
-      const np=t+s;
-      if(np<=50&&opponentCountAt(state,pi,globalIndex(p.color,np))>=2)return; // block
-    }
-    out.push(ti);
-  });
-  return out;
-}
-function applyMovePure(state,pi,ti,dice){
-  const p=state.players[pi];
-  const from=p.tokens[ti];
-  p.tokens[ti]=from<0?0:from+dice;
-  let captured=0;
-  const np=p.tokens[ti];
-  if(np<=50){
-    const g=globalIndex(p.color,np);
-    if(!SAFE.has(g)){
-      state.players.forEach((q,qi)=>{if(qi===pi)return;
-        const here=q.tokens.map((t,i)=>[t,i]).filter(([t])=>t>=0&&t<=50&&globalIndex(q.color,t)===g);
-        if(here.length===1){q.tokens[here[0][1]]=-1;captured++}});
-    }
-  }
-  return {from,to:np,captured,finished:np===FINISH,exited:from<0};
-}
-function aiChoose(state,pi,dice,moves){
-  const p=state.players[pi];let best=moves[0],bestScore=-1e9;
-  for(const ti of moves){
-    const t=p.tokens[ti],np=t<0?0:t+dice;let s=Math.random()*6;
-    if(t<0)s+=42;                                   // leave yard
-    if(np===FINISH)s+=55;                           // finish token
-    if(np>50&&np<FINISH)s+=26;                      // home column safe
-    if(np<=50){
-      const g=globalIndex(p.color,np);
-      if(!SAFE.has(g)&&opponentCountAt(state,pi,g)===1)s+=60; // capture
-      if(SAFE.has(g))s+=24;                         // land safe
-      // danger: opponent 1-6 behind on open square
-      if(!SAFE.has(g))state.players.forEach((q,qi)=>{if(qi!==pi)q.tokens.forEach(qt=>{
-        if(qt>=0&&qt<=50){const d=(g-globalIndex(q.color,qt)+52)%52;if(d>=1&&d<=6)s-=17}})});
-      // make a block
-      if(p.tokens.some((ot,oi)=>oi!==ti&&ot>=0&&ot<=50&&globalIndex(p.color,ot)===g))s+=20;
-    }
-    s+=np*0.35;                                     // prefer advanced token
-    if(s>bestScore){bestScore=s;best=ti}
-  }
-  return best;
-}
-function progressPct(p){return Math.round(p.tokens.reduce((a,t)=>a+(t<0?0:t+1),0)/(57*4)*100)}
-
+<script type="module">
+import {setupOnline} from '../shared/online.mjs';
+import {COLORS,TRACK,SAFE,FINISH,cellOf,legalMoves,applyMovePure,aiChoose,progressPct} from './engine.mjs';
 /* ================= UI ================= */
-let state=null,gameSeq=0,soundOn=true,audioCtx=null;
+let state=null,gameSeq=0,soundOn=true,audioCtx=null,net=null,until=0;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function beep(f,d=.09,type="sine",g=.12){
@@ -320,10 +245,11 @@ function render(movable=[]){
   const cur=state.players[state.current];
   $("turnDot").style.background=COLORS[cur.color].hex;
   $("turnName").textContent=cur.rank?cur.name+" finished #"+cur.rank:cur.name+" to play";
-  $("turnHint").textContent=state.phase==="await"?"Tap a glowing token":cur.type==="ai"?"Computer is thinking…":"Tap Roll Dice";
+  $("turnHint").textContent=state.phase==="await"?"Tap a glowing token":cur.type==="ai"?"Computer is thinking…":cur.type==="friend"?"Waiting for "+cur.name:"Tap Roll Dice";
+  if(state.phase==="await"&&cur.type==="friend")$("turnHint").textContent="Choosing a token";
   $("players").innerHTML=state.players.map((p,pi)=>
     `<div class="pcard ${pi===state.current&&!p.rank?"active":""}"><div class="dot" style="background:${COLORS[p.color].hex}"></div>
-     <b>${p.name}</b><div class="bar"><i style="width:${progressPct(p)}%;background:${COLORS[p.color].hex}"></i></div>
+     <b>${esc(p.name)}</b><div class="bar"><i style="width:${progressPct(p)}%;background:${COLORS[p.color].hex}"></i></div>
      <small>${p.rank?"🏆 #"+p.rank:progressPct(p)+"% home"}</small></div>`).join("");
   $("rollBtn").disabled=!(state.phase==="idle"&&cur.type==="human"&&!cur.rank);
   document.body.classList.toggle("in-game",!!state.begun&&state.phase!=="over"); // hides the Ask PrazBot button during a game
@@ -355,13 +281,17 @@ function newGame(){
   say("New game! "+state.players[0].name+" starts — roll a 6 to come out.");
   render();maybeAi();
 }
-async function rollDice(){
-  if(state.phase!=="idle")return;
-  const seq=gameSeq,cur=state.players[state.current];
-  state.phase="rolling";state.begun=true;render();sfx.dice();
+async function rollDie(){
   const die=$("die");die.classList.add("rolling");
   for(let i=0;i<9;i++){drawDie(1+Math.floor(Math.random()*6));await sleep(55)}
   die.classList.remove("rolling");
+}
+async function rollDice(){
+  if(state.phase!=="idle")return;
+  if(net.active){if(net.send({t:"move",a:"roll",no:state.no})){state.phase="sent";render()}return}
+  const seq=gameSeq,cur=state.players[state.current];
+  state.phase="rolling";state.begun=true;render();sfx.dice();
+  await rollDie();
   if(seq!==gameSeq)return;
   state.dice=1+Math.floor(Math.random()*6);drawDie(state.dice);
   if(state.dice===6){state.sixStreak++;sfx.six()}else state.sixStreak=0;
@@ -387,6 +317,7 @@ async function rollDice(){
 function humanMove(ti){
   if(state.phase!=="await")return;
   if(!legalMoves(state,state.current,state.dice).includes(ti))return;
+  if(net.active){if(net.send({t:"move",a:"move",token:ti,no:state.no})){state.phase="sent";render()}return}
   doMove(ti);
 }
 async function doMove(ti){
@@ -442,9 +373,38 @@ function showWin(){
   const sorted=[...state.players].sort((a,b)=>a.rank-b.rank);
   $("winTitle").textContent="🏆 "+sorted[0].name+" Wins!";
   $("winRank").innerHTML=sorted.map(p=>
-    `<div>${["🥇","🥈","🥉","4️⃣"][p.rank-1]} <b style="color:${COLORS[p.color].hex}">${p.name}</b> — #${p.rank}</div>`).join("");
+    `<div>${["🥇","🥈","🥉","4️⃣"][p.rank-1]} <b style="color:${COLORS[p.color].hex}">${esc(p.name)}</b> — #${p.rank}</div>`).join("");
   $("winDlg").showModal();
 }
+/* ---------- online: the server decides everything, this only draws it ---------- */
+async function showOnline(v){
+  const g=v.g,quick=()=>document.hidden||net.busy;
+  gameSeq++; // stops a one-device game that was running
+  const fresh=!state.online||v.ev.some(e=>e.e==="start");
+  const players=()=>g.players.map((p,i)=>({...p,tokens:[...p.tokens],name:v.seats[i].name+(p.out?" (left)":""),type:i===v.me?"human":"friend",rank:v.result?.winners.includes(i)?1:0}));
+  if(fresh){state={online:true,current:g.turn,phase:"wait",dice:g.dice,players:players(),begun:true};$("log").innerHTML="";drawDie(6);
+    say(v.phase==="play"?state.players[g.turn].name+(g.turn===v.me?", you go first.":" goes first."):"");}
+  else for(const e of v.ev){
+    const p=state.players[e.seat];
+    if(e.e==="dice"){state.current=e.seat;state.phase="rolling";if(!quick()){render();sfx.dice();await rollDie()}drawDie(e.n);if(e.n===6)sfx.six();say(`${p.name} rolled ${e.n}${e.n===6?" 🎉":""}`);if(!quick())await sleep(350)}
+    if(e.e==="none"){say("No token can move.");if(!quick())await sleep(700)}
+    if(e.e==="three")say(`Three 6s in a row! ${p.name} loses this turn.`);
+    if(e.e==="move"){
+      state.phase="animating";
+      for(let t=Math.max(0,e.from+1);t<=e.to&&!quick();t++){p.tokens[e.token]=t;sfx.move();render();await sleep(170)}
+      if(e.captured){sfx.capture();say(`💥 ${p.name} captured a token! Extra turn.`)}
+      if(e.home){sfx.home();say(`🏠 ${p.name} got a token home!`)}
+    }
+    if(e.e==="left")say(e.name+" left the game.");
+    if(e.e==="over")sfx.win();
+  }
+  const mine=v.phase==="play"&&g.turn===v.me;until=Date.now()+(g.left||0);
+  state={online:true,begun:true,no:g.no,dice:g.dice,current:g.turn,phase:v.phase!=="play"?"over":g.step==="roll"?"idle":"await",players:players()};
+  render(mine&&g.step==="move"?legalMoves(state,v.me,g.dice):[]);
+  if(mine){if(g.step==="move")say("Tap a glowing token to move "+g.dice+".",false);else say("Your turn. Roll the dice.",false)}
+}
+setInterval(()=>{if(!net?.active||state.phase==="over")return;const s=Math.ceil((until-Date.now())/1000),h=$("turnHint"),t=h.textContent.replace(/ · \d+ s$/,"");h.textContent=s>0&&s<=30?t+" · "+s+" s":t},500);
+
 function init(){
   buildBoard();buildSetup();drawDie(6);
   document.querySelectorAll("#countSeg button").forEach(b=>b.onclick=()=>{
@@ -456,10 +416,10 @@ function init(){
   $("againBtn").onclick=()=>{$("winDlg").close();newGame()};
   $("rulesBtn").onclick=()=>$("rulesDlg").showModal();
   $("soundBtn").onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?"🔊 Sound":"🔇 Muted";if(soundOn)sfx.six()};
+  net=setupOnline({game:"ludo",name:"Ludo",box:$("online"),seats:[2,3,4],show:showOnline,quit:newGame});
   newGame();
 }
-if(typeof document!=="undefined")init();
-if(typeof module!=="undefined")module.exports={COLORS,TRACK,SAFE,FINISH,globalIndex,cellOf,legalMoves,applyMovePure,aiChoose,progressPct};
+init();
 </script>
 <script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>

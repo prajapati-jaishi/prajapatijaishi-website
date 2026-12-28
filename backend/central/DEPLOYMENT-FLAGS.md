@@ -5,3 +5,6 @@ The Worker secret ADMIN_USER_IDS holds the internal user IDs (comma separated) t
 
 ## Visit counts and the traffic page
 Apply migrations/apps/0003.sql to praz-apps before deploying. /v1/visit is public and stores daily totals only; /v1/admin/stats answers only accounts in ADMIN_USER_IDS and feeds /admin/. The AI limit card needs two Worker secrets: CF_ACCOUNT_ID, and ANALYTICS_TOKEN, a Cloudflare API token with only Account Analytics: Read. Without them the card says it is not connected.
+
+## Player credits
+Apply migrations/apps/0004.sql to praz-apps before deploying praz-central, praz-marriage or praz-games. The owner's desk in /admin/ answers only accounts in ADMIN_USER_IDS. See docs/credits.md.

@@ -1,0 +1,42 @@
+name = "praz-games"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Address: the Workers route api.prajapatijaishi.com.np/games/*, set once in Cloudflare (zone > Workers Routes), as for the Marriage
+# server. It is not listed here because the deploy token may upload Workers but not change routes.
+
+[[durable_objects.bindings]]
+name = "TABLES"
+class_name = "GameTable"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameTable"]
+
+# Read only: checks the session cookie of signed-in members.
+[[d1_databases]]
+binding = "USERS"
+database_name = "praz-users"
+database_id = "db8e42c9-72d6-4d9a-84b1-34137ca82134"
+# Play credits: fees and prizes of credit tables (backend/central/credits.mjs).
+[[d1_databases]]
+binding = "CREDITS"
+database_name = "praz-apps"
+database_id = "cec6933b-78c2-465a-9821-8626f0c9454d"
+
+[[ratelimits]]
+name = "JOIN_LIMITER"
+namespace_id = "7501"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+[[ratelimits]]
+name = "CREATE_LIMITER"
+namespace_id = "7502"
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+[observability]
+enabled = true

@@ -1,12 +1,13 @@
 import {engagement,dailyCSV} from '../js/business-metrics.mjs';
 import {mountDrafts} from '../js/editorial-drafts.mjs';
+import {mountCredits} from './credits.mjs';
 import {createAuthClient} from '../js/auth-client.mjs';
 const API='https://api.prajapatijaishi.com.np',client=createAuthClient(API),$=id=>document.getElementById(id);
 const measures={people:'Unique visitors',visits:'Visits',views:'Page views'};
 const pageNames={'/':'Home','/404':'Page not found','/#breaktime':'Break Time','/#about':'About Me','/#career':'Career','/#contact':'Contact','/#hobbies':'Hobbies','/watch/':'Shared videos'};
 const num=n=>n.toLocaleString('en-US'),people=n=>num(n)+(n===1?' person':' people');
 const day=(d,o={month:'short',day:'numeric'})=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
-let user=null,days=30,measure='people',data=null,turn=0,drawDrafts=()=>{};
+let user=null,days=30,measure='people',data=null,turn=0,drawDrafts=()=>{},credits=null,jumped=false;
 function el(tag,props={},...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids);return n;}
 function svg(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 // Round steps, whole numbers only, at most four gridlines above zero.
@@ -75,14 +76,14 @@ function draw(){
  rank('pages',data.pages,'views',pageName);rank('countries',data.countries,'visits',countryName);rank('sources',data.sources,'visits',s=>s);
  $('daily').replaceChildren(el('tr',{},...['Day','Unique','Visits','Views'].map(t=>el('th',{scope:'col',textContent:t}))),...data.series.toReversed().map(r=>el('tr',{},el('td',{textContent:day(r.day)}),...[r.people,r.visits,r.views].map(n=>el('td',{textContent:num(n)})))));
 }
-function closed(message,signIn=false){turn++;user=null;data=null;$('board').hidden=$('tools').hidden=true;$('signin').hidden=!signIn;$('status').hidden=false;$('status').textContent=message;}
+function closed(message,signIn=false){turn++;credits.clear();user=null;data=null;$('board').hidden=$('tools').hidden=true;$('signin').hidden=!signIn;$('status').hidden=false;$('status').textContent=message;}
 async function load(){
  const mine=++turn;$('status').hidden=false;$('status').textContent='Loading…';
  try{
   const res=await fetch(API+'/v1/admin/stats?days='+days,{credentials:'include',cache:'no-store',redirect:'error',headers:{'X-Expected-Owner':user.id}});
   if(!res.ok)throw Object.assign(Error('stats'),{status:res.status});
   const next=await res.json();if(mine!==turn)return;
-  data=next;$('board').hidden=$('tools').hidden=false;$('status').hidden=true;draw();drawDrafts();
+  data=next;$('board').hidden=$('tools').hidden=false;$('status').hidden=true;draw();drawDrafts();credits.load().then(()=>{if(!jumped&&location.hash==='#credits')$('credits').scrollIntoView();jumped=true;});
  }catch(e){
   if(mine!==turn)return;
   if([401,403,412].includes(e.status))return start();
@@ -98,6 +99,7 @@ async function start(){
 }
 if(globalThis.document){
  drawDrafts=mountDrafts($('editorial'),()=>Boolean(user&&data));
+ credits=mountCredits($('credits'),()=>user?.id||'');
  $('daily-export').onclick=()=>{if(!user||!data)return;const u=URL.createObjectURL(new Blob([dailyCSV(data.series)],{type:'text/csv'}));const a=el('a',{href:u,download:'site-daily-aggregate.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
  for(const b of document.querySelectorAll('[data-days]'))b.addEventListener('click',()=>{days=Number(b.dataset.days);for(const o of document.querySelectorAll('[data-days]'))o.setAttribute('aria-pressed',String(o===b));if(user)load();});
  $('refresh').addEventListener('click',()=>user?load():start());

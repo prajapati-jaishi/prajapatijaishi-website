@@ -1,5 +1,6 @@
 // Marriage (म्यारिज): one round from the deal to the final points, and the house rules a room can choose.
 // Rules follow pagat.com/rummy/marriage.html; the options cover the regional rules listed on Wikipedia and in Nepali Marriage apps.
+import { FEES } from '../../shared/credits.mjs';
 import { newDeck, shuffle, kind, role, isWild, isPicture, setType, isPureSet, isPair, SUITS } from './cards.mjs';
 
 // Maal points for 1, 2 and 3 copies held, and for 1, 2 and 3 tunnelas laid down after the deal.
@@ -36,6 +37,7 @@ const OPTIONS = {
   tableMarriage: ['flag', false],                      // a marriage among the first three sets is worth 5 more
   dhoos: ['num', 0, 0, 50],                            // penalty for throwing a Maal card to a player who has seen the Maal
   anticlockwise: ['flag', true],
+  credits: ['pick', 0, FEES],                            // play credits each player puts in; the winner of the match takes them
   title: ['text', '', 40]
 };
 const PRESETS = {
@@ -48,7 +50,7 @@ export function cleanConfig(input = {}, base = null) {
   const from = input && typeof input === 'object' ? input : {}, out = {};
   const preset = PRESETS[from.preset] ? { ...PRESETS[from.preset] } : null;
   for (const [k, [type, fallback, a, b]] of Object.entries(OPTIONS)) {
-    let v = Object.hasOwn(from, k) ? from[k] : preset && !['seats', 'turn', 'format', 'rounds', 'target', 'title'].includes(k) ? preset[k] : base?.[k];
+    let v = Object.hasOwn(from, k) ? from[k] : preset && !['seats', 'turn', 'format', 'rounds', 'target', 'credits', 'title'].includes(k) ? preset[k] : base?.[k];
     if (type === 'pick') v = a.includes(v) ? v : fallback;
     else if (type === 'num') v = Number.isInteger(v) && v >= a && v <= b ? v : fallback;
     else if (type === 'flag') v = typeof v === 'boolean' ? v : fallback;

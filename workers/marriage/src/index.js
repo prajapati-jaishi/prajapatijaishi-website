@@ -4,8 +4,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { Table, REACTIONS } from '../../../apps/marriage/engine/room.mjs';
 import { RuleError } from '../../../apps/marriage/engine/rules.mjs';
 import { secureBelow } from '../../../apps/marriage/engine/cards.mjs';
-import { readCookie } from '../../../backend/central/cookies.mjs';
-import { readSession } from '../../../backend/central/sessions.mjs';
+import { member } from '../../../backend/central/member.mjs';
+import { Pot } from '../../../backend/central/pot.mjs';
 
 const SITE = 'https://prajapatijaishi.com.np', LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const IDLE_MS = 3 * 3600e3, EMPTY_MS = 20 * 60e3, MAX_WATCHERS = 40, MAX_MESSAGE = 24000;
@@ -13,15 +13,6 @@ const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.to
 const newCode = () => Array.from({ length: 6 }, () => LETTERS[secureBelow(LETTERS.length)]).join('');
 const digest = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), b => b.toString(16).padStart(2, '0')).join('');
 const room = (env, name) => env.ROOMS.get(env.ROOMS.idFromName(name));
-
-// The website's own sign-in, read only: the same cookie and session table that the accounts server uses.
-async function member(req, env) {
-  const token = readCookie(req.headers.get('Cookie')); if (!token || !env.USERS) return null;
-  try {
-    const s = await readSession(env.USERS, token); if (!s) return null;
-    return await env.USERS.prepare('SELECT id,display_name FROM users WHERE id=?').bind(s.user_id).first();
-  } catch { return null; }
-}
 
 export default {
   async fetch(req, env) {
@@ -63,13 +54,15 @@ export default {
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.rate = new Map(); this.photosSent = -1;
+    super(ctx, env); this.rate = new Map(); this.photosSent = -1; this.pot = new Pot(ctx.storage, env.CREDITS, 'marriage');
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // answers without waking a sleeping room
     ctx.blockConcurrencyWhile(async () => {
+      await this.pot.load();
       const saved = await ctx.storage.get(['s', 'photos', 'chat', 'touched', 'aired']);
       const s = saved.get('s'), photos = saved.get('photos');
       this.chat = saved.get('chat') || []; this.touched = saved.get('touched') || 0; this.aired = saved.get('aired') || null;
       if (s) { for (const x of s.seats) x.photo = photos?.[x.pid] || ''; this.photosSaved = s.photos; this.table = new Table(this.io(), s); this.table.dirty = false; }
+      if (this.pot.waiting || (this.pot.open && s?.pot !== this.pot.p.id)) await ctx.storage.setAlarm(Date.now() + 1000); // stopped in the middle of moving credits
     });
   }
   io() {
@@ -137,16 +130,33 @@ export class Room extends DurableObject {
         for (const x of this.sockets(m.to)) this.tell(x, { t: 'rtc', from: a.pid, data: m.data }); return;
       }
       const before = t.s.stream.on, key = t.s.stream.key;
+      if (m.t === 'start' || m.t === 'rematch') await this.collect(t, a.pid, m);
       t.handle(a.pid, m); this.touched = Date.now();
+      if (this.paid) { t.s.pot = this.paid.id; t.s.potFrom = this.paid.n; this.paid = null; }
       if (before && (!t.s.stream.on || t.s.stream.key !== key)) { for (const w of this.watchers()) w.close(4004, 'not-live'); await this.dropQueue(); }
       if (m.t === 'leave') ws.close(4002, 'left');
       await this.publish();
     } catch (e) {
       if (!(e instanceof RuleError)) console.error('room error', e?.stack || e);
-      this.tell(ws, { t: 'err', code: e instanceof RuleError ? e.code : 'server' });
+      this.tell(ws, { t: 'err', code: e instanceof RuleError ? e.code : 'server', n: e.names });
       if (e instanceof RuleError && a.pid) this.tell(ws, { ...this.table.view(a.pid), ev: [] }); // put the player's screen right again
       if (!(e instanceof RuleError)) { const s = await this.ctx.storage.get('s'); if (s) { for (const x of s.seats) x.photo = this.table.s.seats.find(y => y.pid === x.pid)?.photo || ''; this.table = new Table(this.io(), s); } }
     }
+  }
+  // Credits: everyone at the table pays before the cards are dealt. Nothing else is handled while the database answers.
+  async collect(t, pid, m) {
+    const s = t.s, fee = s.cfg.credits; if (!fee) return;
+    if (pid !== s.host || s.phase !== (m.t === 'start' ? 'lobby' : 'match')) return; // the table refuses it
+    t.checkStart();
+    const id = hex(12), users = s.seats.map(x => x.uid), r = await this.ctx.blockConcurrencyWhile(async () => { const r = await this.pot.take(id, users, fee); if (r.ok) Object.assign(s, { pot: id, potTo: null }); return r; });
+    if (!r.ok) throw Object.assign(new RuleError(r.short.length ? 'credits-short' : 'credits-busy'), { names: s.seats.filter(x => r.short.includes(x.uid)).map(x => x.name).join(', ') });
+    this.paid = { id, n: users.length };
+  }
+  // Pays the winners as soon as the match is decided, and gives the credits back when a match never started or was given up by everyone.
+  async settle() {
+    const s = this.table?.s, p = this.pot.p; if (!p) return;
+    if (this.pot.waiting) return this.pot.retry();
+    if (s?.pot === p.id) { if (s.potTo) await this.pot.pay(s.potTo, 'prize'); } else await this.pot.pay(p.users, 'refund');
   }
   // The first message proves who this is: a secret made in the player's own browser. Only its hash is kept or shown.
   async hello(ws, a, m) {
@@ -157,6 +167,7 @@ export class Room extends DurableObject {
       i = t.s.seats.findIndex(x => x.uid === a.uid);
       if (i >= 0) { const old = t.s.seats[i].pid; t.s.seats[i].pid = pid; t.s.photos++; if (t.s.host === old) t.s.host = pid; if (t.s.wins[old]) { t.s.wins[pid] = t.s.wins[old]; delete t.s.wins[old]; } for (const x of this.sockets(old)) x.close(4001, 'elsewhere'); }
     }
+    if (i >= 0 && a.uid && !t.s.seats[i].uid && t.s.phase === 'lobby' && !t.s.seats.some(x => x.uid === a.uid)) { t.s.seats[i].uid = a.uid; t.dirty = true; } // a guest who has signed in since
     if (i < 0) { try { t.join(pid, m, a.uid); } catch (e) { this.tell(ws, { t: 'err', code: e.code || 'server' }); return ws.close(4006, e.code || 'server'); } }
     for (const x of this.sockets(pid)) x.close(4001, 'elsewhere'); // one live screen for each chair
     ws.serializeAttachment({ ...a, pid });
@@ -175,8 +186,8 @@ export class Room extends DurableObject {
   all(m) { const text = JSON.stringify(m); for (const ws of this.sockets()) this.tell(ws, text); }
   // Saves first, then sends each person their own view.
   async publish() {
-    const t = this.table; if (!t.dirty) return this.plan();
-    await this.save();
+    const t = this.table; if (!t.dirty) { await this.settle(); return this.plan(); }
+    await this.save(); await this.settle();
     const fresh = t.s.photos !== this.photosSent; this.photosSent = t.s.photos;
     for (const ws of this.sockets()) { const { pid } = ws.deserializeAttachment(); if (t.seatOf(pid) < 0) continue; if (fresh) this.tell(ws, t.photosFor(false)); this.tell(ws, t.view(pid)); }
     if (fresh) for (const ws of this.watchers()) this.tell(ws, t.photosFor(true));
@@ -204,12 +215,13 @@ export class Room extends DurableObject {
 
   async plan() {
     const first = (await this.ctx.storage.list({ prefix: 'q:', limit: 1 })).keys().next().value, busy = this.ctx.getWebSockets().length;
-    const list = [this.table.wake(), first ? +first.slice(2, 17) : 0, this.touched + (busy || this.table.s.seats.length ? IDLE_MS : EMPTY_MS)].filter(Boolean);
+    const list = [this.table.wake(), this.pot.waiting ? Date.now() + 15000 : 0, first ? +first.slice(2, 17) : 0, this.touched + (busy || this.table.s.seats.length ? IDLE_MS : EMPTY_MS)].filter(Boolean);
     await this.ctx.storage.setAlarm(Math.max(Date.now() + 20, Math.min(...list)));
   }
   async alarm() {
     if (!this.table) return this.clear(); // an old viewer link
     if (Date.now() - this.touched >= (this.table.s.seats.length ? IDLE_MS : EMPTY_MS)) { // nobody has touched the room for hours: forget everything in it
+      if (this.pot.p) { if (this.pot.open) await this.pot.pay(this.table.s.potTo || this.pot.p.users, this.table.s.potTo ? 'prize' : 'refund'); else await this.pot.retry(); if (this.pot.p) return this.ctx.storage.setAlarm(Date.now() + 60000); } // never forget a room that still owes credits
       for (const ws of this.ctx.getWebSockets()) ws.close(4004, 'closed');
       if (this.table.s.stream.key) await room(this.env, 'w:' + this.table.s.stream.key).clear();
       this.table = null; return this.clear();

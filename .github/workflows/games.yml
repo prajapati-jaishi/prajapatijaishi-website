@@ -1,0 +1,51 @@
+name: Ludo and Chess game server
+on:
+  pull_request:
+    paths: ['workers/games/**', 'apps/ludo/**', 'apps/chess/**', 'apps/shared/**', 'backend/central/*.mjs', '.github/workflows/games.yml']
+  push:
+    branches: [main]
+    paths: ['workers/games/**', 'apps/ludo/engine.mjs', 'apps/chess/engine.mjs', 'apps/shared/table.mjs', 'apps/shared/credits.mjs', 'backend/central/credits.mjs', 'backend/central/pot.mjs', 'backend/central/member.mjs', '.github/workflows/games.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: games-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rules, turns, clocks and credits
+        run: npm test
+        working-directory: workers/games
+      - name: Whole games against the real server code
+        working-directory: workers/games
+        run: |
+          npx --yes wrangler@4 dev --port 8788 --var TEST_ORIGIN:https://prajapatijaishi.com.np > /tmp/server.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:8788/games/health && break; sleep 1; done
+          node online/play.mjs || { tail -50 /tmp/server.log; exit 1; }
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deploy the Worker
+        working-directory: workers/games
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy
+      - name: The live server answers
+        run: for i in {1..20}; do curl -fsS https://api.prajapatijaishi.com.np/games/health | grep '"version":1' && exit 0; sleep 3; done; exit 1
