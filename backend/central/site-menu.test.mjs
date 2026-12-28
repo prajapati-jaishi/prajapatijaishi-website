@@ -28,7 +28,7 @@ test('every page has the same footer links, and they all exist', () => {
   const nav = s => s.match(/<footer class="sitefoot">[\s\S]*?(<nav[\s\S]*?<\/nav>)/)?.[1], want = nav(readFileSync(root + 'index.html', 'utf8'));
   assert.ok(want);
   for (const [, h] of want.matchAll(/href="\/([^"#]*)["#]/g)) assert.ok(existsSync(root + h + 'index.html'), h);
-  const own = ['account/', 'apps/chess/', 'apps/ludo/', 'apps/explainer-video/', 'watch/']; // no footer, or one about the game
+  const own = ['apps/chess/', 'apps/ludo/', 'apps/explainer-video/', 'watch/']; // no footer, or one about the game
   for (const p of pages.filter(p => ![...other, ...skip, ...own].some(x => p.startsWith(x)))) assert.equal(nav(readFileSync(root + p, 'utf8')), want, p);
 });
 

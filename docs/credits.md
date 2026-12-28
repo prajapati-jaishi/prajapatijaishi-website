@@ -7,7 +7,7 @@ One profile and one credit balance for every game: Marriage, Ludo and Chess toda
 | Balances and moves | `backend/central/credits.mjs`, tables in `migrations/apps/0004.sql` (praz-apps) |
 | Profile and the owner's desk (API) | `backend/central/players.mjs`: `/v1/player`, `/v1/admin/credits` |
 | Fees and prizes of one match | `backend/central/pot.mjs`, used by both game servers |
-| Profile page, owner's desk | `/account/#player`, `/admin/#credits` |
+| Profile page, owner's desk | `/account/#player` and the banner on `/account/`, `/admin/#credits` |
 | Balance shown in games | `js/player.mjs`, any `<a data-credits hidden>` |
 | Online tables for Ludo and Chess | rules `apps/shared/table.mjs`, page `apps/shared/online.mjs`, server `workers/games` |
 

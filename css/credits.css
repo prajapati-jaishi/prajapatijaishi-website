@@ -29,19 +29,13 @@ body.online .offline-only{display:none!important}body:not(.online) .online-only{
 .on-won{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700}
 .on-dlg :focus-visible,.on-open:focus-visible,.credit-chip:focus-visible,.on-strip button:focus-visible{outline:3px solid #3275ce;outline-offset:2px}
 .on-note{color:#b3261e;font-weight:600}.on-note:empty{display:none}
-/* Player profile on the account page */
-.pl-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-bottom:16px}
-.pl-face{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden}.pl-face svg,.pl-faces svg{display:block;width:100%;height:100%}
-.pl-top>div:not(.pl-credits){min-width:0;flex:1 1 180px}.pl-top>div:not(.pl-credits) strong{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+/* Player profile on the account page (account/account.css has the rest) */
+.pl-face{flex:none;border-radius:50%;overflow:hidden}.pl-face svg,.pl-faces svg{display:block;width:100%;height:100%}
 .pl-code{letter-spacing:.1em;user-select:all}
-.pl-credits{display:flex;align-items:center;gap:8px;font-size:18px}.pl-credits strong{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}.pl-credits .credit{width:34px;height:34px}
-#player .pl-form{display:block}.pl-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-width:520px;margin:12px 0}
-#player .pl-faces button{width:52px;height:52px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;overflow:hidden}#player .pl-faces button[aria-pressed=true]{outline:3px solid #164ca0;outline-offset:2px}
-.pl-list{list-style:none;margin:0;padding:0}.pl-list li{display:grid;grid-template-columns:1fr auto minmax(72px,auto);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pl-list b{text-align:right;font-variant-numeric:tabular-nums}.pl-list .up{color:#176b3a}
+.pl-list{list-style:none;margin:0;padding:0}.pl-list li{display:grid;grid-template-columns:1fr auto minmax(64px,auto);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pl-list b{text-align:right;font-variant-numeric:tabular-nums}
 /* The owner's credit desk */
 .cd-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.cd-sum span{color:var(--soft);font-size:14px}.cd-sum b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
 .cd-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}.cd-form label{display:grid;gap:4px;font-size:15px}.cd-form input{box-sizing:border-box;min-height:44px;width:150px;max-width:100%;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.2 inherit;font-family:inherit}.cd-form .wide{flex:1 1 200px}.cd-form .wide input{width:100%}
 .cd-form .adm-btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cd-players{list-style:none;margin:8px 0;padding:0}.cd-players>li{border-top:1px solid var(--line);padding:10px 0}.cd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.cd-row .who{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}.cd-row small{display:block;color:var(--soft);font-size:14px}.cd-row .n{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .cd-moves{list-style:none;margin:0;padding:0}.cd-moves li{padding:8px 0;border-top:1px solid var(--line)}.cd-moves small{color:var(--soft);font-size:14px;display:block}
-#player h3{margin-top:26px}
