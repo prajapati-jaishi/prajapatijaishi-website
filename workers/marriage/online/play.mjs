@@ -24,7 +24,7 @@ class Client {
     const v = this.v, g = v.g; if (v.phase === 'round' && !v.seats[v.me].ready) return this.send({ t: 'ready', v: true });
     if (v.phase !== 'play' || g.turn !== v.me || this.done === g.turnNo + g.step + v.seats[v.me].seen) return; this.done = g.turnNo + g.step + v.seats[v.me].seen;
     const round = { cfg: v.cfg, n: v.seats.length, turn: g.turn, phase: g.step, tiplu: g.tiplu, discards: g.discards, drawn: g.drawn, players: v.seats.map(x => ({ hand: x.hand || [], locked: x.locked || [], shown: x.shown, tunnelas: x.tunnelas, seen: x.seen, way: x.way })) };
-    const m = x => this.send({ t: 'move', turnNo: g.turnNo, ...x }), i = v.me;
+    const m = x => setTimeout(() => this.send({ t: 'move', turnNo: g.turnNo, ...x }), 130), i = v.me; // a short think: without it two robots pass the server's limit of 40 messages in 5 seconds
     if (g.step === 'draw') return m({ a: 'draw', from: AI.takeDiscard(round, i) ? 'discard' : 'stock' });
     const s = AI.showSets(round, i); if (s) return m({ a: 'show', sets: s }); const f = AI.finishSets(round, i); if (f) return m({ a: 'finish', sets: f.sets, card: f.last }); m({ a: 'discard', card: AI.pickDiscard(round, i) });
   }
