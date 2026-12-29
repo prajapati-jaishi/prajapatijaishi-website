@@ -27,6 +27,13 @@ const shot=(page,name,full)=>page.screenshot({path:`${SHOTS}/${name}.png`,fullPa
     await shot(page,`${label}-1-dark`);
     await page.locator('.read-tools [data-theme=light]').click();
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.reading),'light');
+    const slide=page.locator('.th-slide');
+    if(await slide.isVisible()&&size[0]<1000){
+     const light=await slide.evaluate(el=>{const [r,g,b]=getComputedStyle(el).color.match(/\d+/g).map(Number);return (r+g+b)/3});
+     assert.ok(light<128,`Topics and lessons bar text is dark enough on a light page (${light})`);
+    }
+    const here=await page.locator('.topic-pills a[aria-current]').evaluate(el=>getComputedStyle(el).color);
+    assert.equal(here,'rgb(255, 255, 255)','current topic link stays white on red in light colours');
     const save=page.locator('.reading-save');
     if(await save.count()){
      const [fg,bg]=await save.evaluate(el=>{const c=getComputedStyle(el);return [c.color,c.backgroundColor]});

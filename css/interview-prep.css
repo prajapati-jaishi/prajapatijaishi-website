@@ -85,7 +85,7 @@ html:is([data-reading=light],[data-reading=sepia]) .iprep .crumbs a{color:var(--
 html[data-reading=light] .iprep article.post a:not(.next a,.cards a,.toc a){color:#003893}
 html[data-reading=sepia] .iprep article.post a:not(.next a,.cards a,.toc a){color:#8a3b12}
 html:is([data-reading=light],[data-reading=sepia]) .iprep :is(.toc a,.topic-pills a,.cards a){color:var(--ink)}
-html:is([data-reading=light],[data-reading=sepia]) .iprep .topic-pills a[aria-current]{color:#fff}
+html:is([data-reading=light],[data-reading=sepia]) .iprep article.post .topic-pills a[aria-current]{color:#fff}
 html:is([data-reading=light],[data-reading=sepia]) .iprep .toc a[aria-current]{color:#c8102e}
 html:is([data-reading=light],[data-reading=sepia]) .iprep .qn{background:#dc143c1a;color:#b0102a}
 html:is([data-reading=light],[data-reading=sepia]) .iprep code{background:color-mix(in srgb,var(--line) 55%,transparent)}
@@ -110,3 +110,4 @@ html[data-focus=on] .iprep .read-tools .toc:not(.open) ol{display:none}
 html[data-focus=on] .iprep .read-tools .toc.open ol{display:block;padding-bottom:10px}
 html:is([data-reading=light],[data-reading=sepia]) .iprep .th-btn{color:var(--ink)}
 html:is([data-reading=light],[data-reading=sepia]) .iprep :is(.toc,.topic-pills,.read-tools .toc){scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent}
+@media(max-width:999px){html[data-reading=light] .iprep .th-slide{color:#14203d;border-color:#d9dfec}html[data-reading=sepia] .iprep .th-slide{color:#3b2f22;border-color:#dfd0b0}}
