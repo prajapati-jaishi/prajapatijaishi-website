@@ -1,5 +1,5 @@
 // The side menu shared by every app page outside PrazInvest, which has its own. Each group is one part of the website.
-// On the home page it belongs to Break time and lists only the games, as Playtime.
+// In Break time (that section of the home page, the scores and every game) it lists only the games, as Playtime.
 // Load it without defer directly after the top bar, so the page never jumps. To add an app to the menu, add it below.
 // From 1000px it is pinned beside the page unless the visitor unpins it; narrower, a button opens it over the page.
 (function () {
@@ -25,7 +25,7 @@
       ['/#breaktime', 'Break Time'],
       ['/apps/live-scores/', 'Live cricket and football'],
       ['/apps/gully-cricket/', 'Gully Cricket'],
-      ['/apps/gully-cricket-3d/', 'Gully Cricket 3D (beta)'],
+      ['/apps/gully-cricket-3d/', 'Gully Cricket 3D (beta)', 'off home'],
       ['/apps/marriage/', 'Marriage card game'],
       ['/apps/ludo/', 'Ludo'],
       ['/apps/chess/', 'Chess']]]
@@ -35,15 +35,19 @@
   try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
 
   var side = document.createElement('nav'), button = document.createElement('button'), path = location.pathname.replace(/index\.html$/, '');
-  side.id = 'appsMenu'; side.setAttribute('aria-label', home ? 'Playtime' : 'Apps');
+  var play = home || GROUPS[2][1].some(function (p) { return p[0] === path; }); // Break time's own pages
+  side.id = 'appsMenu'; side.setAttribute('aria-label', play ? 'Playtime' : 'Apps');
   function link(href, text, box) {
     var a = document.createElement('a'); a.href = href; a.textContent = text;
     if (href === path) { a.setAttribute('aria-current', 'page'); box.classList.add('here'); }
     box.append(a);
   }
-  if (home) {
+  if (play) {
     var title = document.createElement('b'); title.textContent = 'Playtime'; side.append(title);
-    GROUPS[2][1].slice(2).forEach(function (p) { link(p[0], p[1], side); }); // without Break Time and the scores, which are on this page
+    GROUPS[2][1].forEach(function (p, i) {
+      if (home && (i < 2 || p[2])) return; // Break Time and the scores are on this page; the owner took Cricket 3D off it
+      link(p[0], p[1], side);
+    });
   } else GROUPS.forEach(function (g) {
     // Every category starts closed, as the owner asked; the one holding this app is highlighted.
     var d = document.createElement('details'), h = document.createElement('summary'); h.textContent = g[0]; d.append(h);
@@ -51,7 +55,7 @@
     side.append(d);
   });
   button.type = 'button'; button.id = 'appsSlide'; button.setAttribute('aria-controls', 'appsMenu');
-  button.innerHTML = '<i aria-hidden="true"></i><span>' + (home ? 'Playtime' : 'More apps') + '</span>';
+  button.innerHTML = '<i aria-hidden="true"></i><span>' + (play ? 'Playtime' : 'More apps') + '</span>';
   here.after(button, side);
 
   function slide(open) {
