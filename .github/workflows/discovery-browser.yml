@@ -5,10 +5,13 @@ on:
       - 'index.html'
       - 'techhub/**'
       - 'apps/prazinvest/**'
+      - 'apps/global-portfolio/**'
+      - 'account/**'
       - 'contact/**'
       - 'css/**'
       - 'js/**'
       - 'tests/discovery-browser.cjs'
+      - 'tests/total-browser.cjs'
       - '.github/workflows/discovery-browser.yml'
 permissions:
   contents: read
@@ -34,3 +37,13 @@ jobs:
           for attempt in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           export NODE_PATH="$RUNNER_TEMP/praz-browser/node_modules"
           node tests/discovery-browser.cjs
+          mkdir -p "$RUNNER_TEMP/shots"
+          SHOTS="$RUNNER_TEMP/shots" node tests/total-browser.cjs
+      - name: Keep the PrazInvest total screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prazinvest-total-screens
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 7

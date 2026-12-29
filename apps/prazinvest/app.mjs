@@ -7,7 +7,8 @@ import {plot, clearPlot, formatDay} from './plot.mjs';
 import {openChart, useQuotes} from './chart.mjs';
 import {INDICES, renderSummary, renderSectors} from './market.mjs';
 import {validAction, sharesFromPercent} from '../../js/share-lots.mjs';
-import {useMarket, useAccount, choose} from './cloud.mjs?v=2';
+import {useMarket, useAccount, useTotal, choose} from './cloud.mjs?v=3';
+import * as Total from './overview-total.mjs?v=1';
 const $ = id => document.getElementById(id), FEES = window.NEPSE;
 const KEY = {watch: 'prazinvest-watch-v1', alerts: 'prazinvest-alerts-v1'};
 const n2 = n => n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}), npr = n => 'NPR ' + n2(n), signed = n => (n > 0 ? '+' : '') + n2(n), pct = n => (n > 0 ? '+' : '') + n.toFixed(2) + '%';
@@ -145,7 +146,7 @@ async function renderHistory() {
     $('history-note').textContent = 'What the shares you hold today were worth on each day. It does not include earlier buying or selling.' + (v.jumps.length ? ' Includes a large one-day fall in ' + v.jumps.map(j => j.symbol + ' (' + formatDay(j.date) + ')').join(', ') + ', probably a bonus or rights adjustment and not a real loss.' : '') + (v.late.length ? ' ' + v.late.join(', ') + ' started trading later and is held flat before that.' : '') + (v.missing.length ? ' No history for ' + v.missing.join(', ') + '.' : '');
   } catch { if (g === historyJob) { clearPlot(box); $('risk').replaceChildren(); $('history-note').textContent = 'Price history could not be loaded for these holdings. Try again in a minute.'; } }
 }
-function refreshAll() { renderPortfolio(); renderHistory(); }
+function refreshAll() { renderPortfolio(); renderHistory(); Total.render(); }
 
 // ---------- Import and export ----------
 const list = v => v.slice(0, 8).join(', ') + (v.length > 8 ? ' and ' + (v.length - 8) + ' more' : '');
@@ -227,7 +228,7 @@ async function refreshQuotes() {
     $('header-status').textContent = $('quote-status').textContent;
     const symbols = [...quotes.keys()].sort(); $('stock-list').replaceChildren(...symbols.map(value => h('option', {value, label: quotes.get(value).name})));
     $('chart-list').replaceChildren(...Object.entries(INDICES).map(([value, label]) => h('option', {value, label: label.replace(/ Index$/, '') + ' index'})), ...symbols.map(value => h('option', {value, label: quotes.get(value).name})));
-    keepPrices(); renderSummary(quotes, goChart);
+    keepPrices(); renderSummary(quotes, goChart); Total.useQuotes(quotes);
     const hits = C.checkAlerts(alerts, quotes, new Date().toISOString());
     if (hits.length) { store.set(KEY.alerts, JSON.stringify(alerts)); for (const a of hits) notify(a); }
     // Do not rebuild a table while someone is typing a cost into it.
@@ -328,7 +329,7 @@ useAccount(({list, chosen}) => {
 });
 $('source-pick').onchange = e => choose(e.target.value);
 
-useMarket(() => ({quotes})); useQuotes(symbol => quotes.get(symbol));
+useMarket(() => ({quotes})); useQuotes(symbol => quotes.get(symbol)); useTotal(Total.useAccount);
 load(); addEventListener('hashchange', route);
 // Another tab changed the list, so show the same one here.
 addEventListener('storage', e => { if (e.key === H.KEY || e.key === null) { undo = null; load(); refreshAll(); } });

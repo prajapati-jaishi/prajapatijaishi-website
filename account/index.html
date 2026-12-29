@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>My Account | Prajapati Jaishi</title><meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="/css/credits.css?v=2"><link rel="stylesheet" href="./account.css?v=10"><link rel="stylesheet" href="/css/site-menu.css?v=4">
-<script src="https://accounts.google.com/gsi/client" defer></script><script type="module" src="./account.mjs?v=4"></script></head>
+<script src="https://accounts.google.com/gsi/client" defer></script><script type="module" src="./account.mjs?v=5"></script></head>
 <body><div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 <main>
 <section class="welcome" id="login-panel">
@@ -54,7 +54,7 @@
   <div class="cards">
    <section class="card"><h3>Transactions</h3><p class="soft" id="transactions-count"></p><input type="search" id="transactions-find" placeholder="Find a stock" aria-label="Find a stock in transactions"><ul class="rows" id="portfolio-transactions"></ul><button type="button" id="transactions-more" hidden>Show more</button></section>
    <section class="card"><h3>Watchlist</h3><ul class="rows" id="portfolio-watchlist"></ul><form id="portfolio-watch"><label>Symbol <input name="symbol" required maxlength="20" autocapitalize="characters"></label><label>Action <select name="action"><option value="add">Add</option><option value="remove">Remove</option></select></label><button>Update watchlist</button></form></section>
-   <section class="card"><h3>Saved values</h3><ul class="rows" id="portfolio-snapshots"></ul></section>
+   <section class="card"><h3>Value history</h3><p class="soft">PrazInvest saves the total of all your investments once a day when you open its Overview, and shows how it changed each month and year.</p><a href="/apps/prazinvest/#total">See your total and its history</a></section>
   </div>
  </div>
 </section>
@@ -65,7 +65,7 @@
  <label class="check"><input type="checkbox"><span>I agree to save these holdings in my account.</span></label><button type="button" class="main" data-import disabled>Save a copy</button><p role="status"></p>
  <h3>Earlier copies</h3><button type="button" data-list>Show earlier copies</button><div data-earlier hidden><select data-archives aria-label="Earlier copies"></select><button type="button" data-open>Open</button></div><ul class="rows" data-archive-output></ul></details></section>
 
-<section class="workspace-panel" id="preferences" data-tab="preferences" hidden><h2>Settings</h2><p id="profile-name"></p><form id="preferences-form"><label>Preferred market <select name="market"><option value="NEPAL">Nepal</option><option value="GLOBAL">Global</option></select></label><label>Display currency <select name="currency"><option>NPR</option><option>USD</option></select></label><label>Language <select name="language"><option value="en">English</option><option value="ne">Nepali</option></select></label><button class="main" disabled>Save settings</button></form><p class="soft">These choices are saved for later features. They do not change prices or the website's language yet.</p><p id="preferences-status" role="status"></p></section>
+<section class="workspace-panel" id="preferences" data-tab="preferences" hidden><h2>Settings</h2><p id="profile-name"></p><form id="preferences-form"><label>Preferred market <select name="market"><option value="NEPAL">Nepal</option><option value="GLOBAL">Global</option></select></label><label>Display currency <select name="currency"><option>NPR</option><option>USD</option><option>INR</option><option>EUR</option><option>GBP</option><option>AUD</option></select></label><label>Language <select name="language"><option value="en">English</option><option value="ne">Nepali</option></select></label><button class="main" disabled>Save settings</button></form><p class="soft">The display currency is used for the total of all your investments on the PrazInvest Overview. Market and language are saved for later features.</p><p id="preferences-status" role="status"></p></section>
 
 <section class="workspace-panel" id="account-privacy" data-tab="preferences" hidden><h2>Privacy</h2><p><a href="/privacy/">Read the privacy policy</a></p>
  <details><summary>Delete my account</summary><p>Your saved records are removed from the server after a short delay. Data kept only on this device stays, and backups are handled as the privacy policy says.</p><p id="deletion-status" role="status"></p><form id="deletion-form" hidden><label>Type DELETE MY ACCOUNT <input id="deletion-confirmation" autocomplete="off" required></label><button type="submit" class="danger">Continue to Google verification</button></form><div id="deletion-google" hidden></div></details></section>

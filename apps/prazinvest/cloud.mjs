@@ -6,13 +6,15 @@ import {summarize} from './core.mjs?v=2';
 const $ = id => document.getElementById(id), auth = createAuthClient('https://api.prajapatijaishi.com.np'), sync = createDataSync();
 const node = (tag, text, parent) => { const n = document.createElement(tag); n.textContent = text; parent.append(n); return n; };
 const money = (n, c) => c + ' ' + n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-let owner = null, request = 0, market = () => ({}), portfolios = [], onAccount = () => {}, choosing = 0;
+let owner = null, request = 0, market = () => ({}), portfolios = [], onAccount = () => {}, onTotal = () => {}, choosing = 0;
 export const useMarket = f => { market = f; };
 // The dashboard can show one of the account's Nepal portfolios instead of the list on this device.
 // Only which one was chosen is remembered here, never what is in it.
 const CHOICE = 'prazinvest-portfolio-v1', DEVICE = 'device';
 const remembered = () => { try { return localStorage.getItem(CHOICE); } catch { return null; } };
 export const useAccount = f => { onAccount = f; };
+// The overview's total reads every portfolio in the account, Nepal and global.
+export const useTotal = f => { onTotal = f; };
 export async function choose(id, remember = true) {
   const job = ++choosing, p = portfolios.find(x => x.id === id), list = portfolios.map(({id, name}) => ({id, name}));
   if (remember) try { localStorage.setItem(CHOICE, p ? id : DEVICE); } catch {}
@@ -23,13 +25,13 @@ export async function choose(id, remember = true) {
     onAccount({list, chosen: {id, name: p.name, count: d.transactions.length, failed: !book, realized: book?.realized ?? 0, dividends: book?.dividends ?? 0, holdings: book ? [...book.holdings].filter(([, h]) => h.q > 0).map(([symbol, h]) => ({symbol, qty: h.q, cost: h.cost / h.q, price: h.cost / h.q})) : []}});
   } catch { if (job === choosing) onAccount({list, chosen: {id, name: p.name, failed: true, holdings: [], realized: 0, dividends: 0}}); }
 }
-function clearCloud() { request++; choosing++; if (portfolios.length) { portfolios = []; onAccount({list: [], chosen: null}); } owner = null; sync.clear(); $('cloud-list').replaceChildren(); $('cloud-detail').replaceChildren(); }
+function clearCloud() { request++; choosing++; if (portfolios.length) { portfolios = []; onAccount({list: [], chosen: null}); } if (owner) onTotal({}); owner = null; sync.clear(); $('cloud-list').replaceChildren(); $('cloud-detail').replaceChildren(); }
 async function connect() {
   clearCloud(); const g = request;
   try {
     const me = await auth.me(); if (g !== request) return;
     const id = me.user.id, result = await sync.load(id); if (g !== request) return;
-    owner = id; portfolios = result.portfolios.filter(p => p.market === 'NEPAL' && p.currency === 'NPR').reverse();
+    owner = id; portfolios = result.portfolios.filter(p => p.market === 'NEPAL' && p.currency === 'NPR').reverse(); onTotal({owner: id, sync, portfolios: result.portfolios});
     if (portfolios.length) choose(remembered() ?? (document.documentElement.dataset.deviceHoldings ? DEVICE : portfolios[0].id), false);
     $('cloud-status').textContent = result.portfolios.length ? 'Signed in. Choose a portfolio.' : 'Signed in. Create a portfolio in My Account first.';
     for (const p of result.portfolios) node('button', p.name + ' · ' + p.currency, $('cloud-list')).onclick = () => openPortfolio(p);
