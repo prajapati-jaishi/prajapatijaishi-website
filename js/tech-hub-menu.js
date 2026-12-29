@@ -56,6 +56,7 @@
     { name: 'Interview prep', pages: [
       ['/techhub/#interview', 'Interview practice'],
       ['/oracle/dba-interview-questions/', '25 questions and answers'],
+      ['/oracle/dba-interview-questions/#topics', '370 questions by topic'],
       ['/techhub/slow-database-interview.html', 'Slow database scenario'],
       ['/oracle/interview-pack/', 'Senior DBA scenarios']] }
   ];

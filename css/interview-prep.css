@@ -1,0 +1,20 @@
+/* Oracle DBA interview prep topic pages */
+.topic-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1.4em}
+.topic-pills a{font-size:14px;text-decoration:none;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.topic-pills a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
+.qa-help{color:var(--soft)}
+.qa-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 .6em}
+.qa-tools input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.qa-tools button{font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.qa-tools output{color:var(--soft);font-size:14px}
+details.qa>div ul{margin:0 0 1em;padding-left:1.2em}
+.tbl{overflow-x:auto;margin:0 0 1.2em}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel)}
+.arch-fig{margin:0 0 1.4em}
+.arch-fig figcaption{color:var(--soft);font-size:14.5px;margin-top:8px}
+.topic-cards .tag{display:inline-block}
+.arch-scroll{overflow-x:auto;border-radius:16px;-webkit-overflow-scrolling:touch}
+.arch-scroll img{display:block;width:100%;height:auto;min-width:760px;border-radius:16px}
+@media (max-width:640px){.topic-pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.topic-pills a{white-space:nowrap}}
