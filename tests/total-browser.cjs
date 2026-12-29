@@ -66,7 +66,7 @@ const text=(page,sel)=>page.locator(sel).innerText();
   await page.locator('#total-sources-box summary').click();const src=await text(page,'#total-sources');assert.match(src,/Main/);assert.match(src,/US shares/);assert.match(src,/at cost/);assert.match(src,/Not counted, so shares/);
   assert.equal(state.writes,1,'one daily save');const rec=JSON.parse(state.record.data_json);assert.equal(rec.history.length,1);
   // value: NABIL 20*520 + CHCL 5*400 = 12400 NPR = 91.18 USD; AAPL 570 USD at cost; bitcoin 0.01/0.00001... + gold
-  assert.ok(await page.locator('#total-copy').isVisible());await page.locator('#total-cash-box summary').click();await page.locator('#total-copy').click();await page.waitForTimeout(300);
+  await page.locator('#total-cash-box summary').click();assert.ok(await page.locator('#total-copy').isVisible());assert.match(await text(page,'#total-copy'),/1 cash entry and 3 saved days/);await page.locator('#total-copy').click();await page.waitForTimeout(300);
   const rec2=JSON.parse(state.record.data_json);assert.equal(rec2.cash.length,1);assert.equal(rec2.history.length,4);assert.ok(!(await page.locator('#total-copy').isVisible()));
   await page.locator('#total-currency').selectOption('AUD');await page.waitForTimeout(200);assert.equal(state.prefs.currency,'AUD');assert.equal(state.prefs.language,'en');
   // another device saved meanwhile: the cash edit is made again on top
