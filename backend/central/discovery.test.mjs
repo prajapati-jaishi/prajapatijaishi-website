@@ -27,10 +27,10 @@ test('original tour remains user initiated and map resources are deferred',()=>{
 test('sample portfolio wording does not promise live prices',()=>{
   assert.match(read('apps/prazinvest/index.html'),/This is a sample portfolio\. Market prices may be delayed or unavailable\./);
 });
-test('Break Time has both separate original cricket routes and the board games',()=>{
+test('Break Time has Marriage, Gully Cricket and the board games',()=>{
   const block=home.match(/<section class="bt-play"[\s\S]*?<\/section>/)[0];
   const links=[...block.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);
-  assert.deepEqual(links,['/apps/marriage/','/apps/gully-cricket/','/apps/gully-cricket-3d/','/apps/ludo/','/apps/chess/']);
+  assert.deepEqual(links,['/apps/marriage/','/apps/gully-cricket/','/apps/ludo/','/apps/chess/']);
   for(const url of links)assert.ok(existsSync(new URL(url.slice(1)+'index.html',root)));
 });
 test('TechHub features existing real guide pages and partnership page makes no claims about traffic',()=>{
