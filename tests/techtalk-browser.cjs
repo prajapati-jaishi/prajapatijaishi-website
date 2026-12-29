@@ -38,7 +38,8 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   assert.match(page.url(),/\/topic\/tips\/page\/2\/$/);
   assert.ok(await wider(page)<=1,`category page 2 ${label}: wider than the screen`);
   await page.screenshot({path:`${SHOTS}/${label}-1c-page-2.png`,fullPage:true});
-  await page.locator('.tt-link').first().click();await page.waitForTimeout(600);
+  assert.equal(await page.locator('.tt-link').count(),0,'page 2 has only short posts');
+  await page.locator('.tt-row').first().click();await page.waitForTimeout(600);
   assert.match(page.url(),/\/techhub\/techtalk\/[a-z0-9-]+\/$/);
   // The article
   assert.ok(await wider(page)<=1,`article ${label}: wider than the screen`);
