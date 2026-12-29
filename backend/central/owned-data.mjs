@@ -8,7 +8,7 @@ export async function ownedDetail(env,owner,path){
  if(p.length===5&&p[2]==='portfolios'&&validId(p[3])){
   const id=p[3],kind=p[4];
   const queries={
-   transactions:'SELECT t.id,t.symbol,t.kind,t.quantity_decimal,t.unit_price_decimal,t.fee_decimal,t.currency,t.trade_date FROM transactions t JOIN portfolios p ON p.id=t.portfolio_id WHERE p.user_id=? AND p.id=? ORDER BY t.trade_date DESC,t.id LIMIT 100',
+   transactions:'SELECT t.id,t.symbol,t.kind,t.quantity_decimal,t.unit_price_decimal,t.fee_decimal,t.currency,t.trade_date FROM transactions t JOIN portfolios p ON p.id=t.portfolio_id WHERE p.user_id=? AND p.id=? ORDER BY t.trade_date DESC,t.id LIMIT 1000',
    snapshots:'SELECT s.as_of,s.value_decimal,s.currency FROM snapshots s JOIN portfolios p ON p.id=s.portfolio_id WHERE p.user_id=? AND p.id=? ORDER BY s.as_of DESC LIMIT 100',
    watchlist:'SELECT w.symbol FROM watchlist w JOIN portfolios p ON p.id=w.portfolio_id WHERE p.user_id=? AND p.id=? ORDER BY w.symbol LIMIT 100'};
   if(!Object.hasOwn(queries,kind))return null;

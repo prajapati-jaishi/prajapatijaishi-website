@@ -7,7 +7,7 @@ import {plot, clearPlot, formatDay} from './plot.mjs';
 import {openChart, useQuotes} from './chart.mjs';
 import {INDICES, renderSummary, renderSectors} from './market.mjs';
 import {validAction, sharesFromPercent} from '../../js/share-lots.mjs';
-import {useMarket} from './cloud.mjs';
+import {useMarket, useAccount, choose} from './cloud.mjs?v=2';
 const $ = id => document.getElementById(id), FEES = window.NEPSE;
 const KEY = {watch: 'prazinvest-watch-v1', alerts: 'prazinvest-alerts-v1'};
 const n2 = n => n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}), npr = n => 'NPR ' + n2(n), signed = n => (n > 0 ? '+' : '') + n2(n), pct = n => (n > 0 ? '+' : '') + n.toFixed(2) + '%';
@@ -18,7 +18,8 @@ const SAMPLE = [['NABIL', 100, 495], ['CHCL', 150, 380], ['SHIVM', 60, 510], ['N
 
 let rows = [], undo = null, managed = '', quotes = new Map(), marketDay = '', sectorMap = new Map(), facts = null, payouts = null, events = null;
 let watch = new Set(C.readList(store.get(KEY.watch), C.validSymbol)), alerts = C.readList(store.get(KEY.alerts), C.validAlert), months = 3, order = {key: 'value', dir: -1}, sortBy = {key: 'turnover', dir: -1}, shown = 50, historyJob = 0;
-const sample = () => !rows.length, holdings = () => sample() ? SAMPLE : rows.map(r => ({symbol: r.symbol, qty: r.qty, cost: r.buy, price: r.price}));
+let account = null; // The account portfolio on show, or null for the list on this device.
+const sample = () => !account && !rows.length, holdings = () => account ? account.holdings : sample() ? SAMPLE : rows.map(r => ({symbol: r.symbol, qty: r.qty, cost: r.buy, price: r.price}));
 const summary = () => C.summarize(holdings(), {quotes, sectors: sectorMap, fees: FEES, taxRate: FEES.CGT_SHORT});
 
 // ---------- Saved holdings ----------
@@ -51,11 +52,12 @@ function load() {
 
 function renderPortfolio() {
   const s = summary(), demo = sample();
-  $('source-label').textContent = demo ? 'Sample portfolio value' : 'Portfolio value'; $('sample-note').hidden = !demo;
+  document.documentElement.dataset.deviceHoldings = rows.length ? '1' : '';
+  $('source-label').textContent = demo ? 'Sample portfolio value' : account ? account.name + (account.loading ? ', loading…' : '') : 'Portfolio value'; $('sample-note').hidden = !demo;
   $('value').textContent = npr(s.value);
   $('gain').replaceChildren(...(s.today == null ? ['Waiting for market prices…'] : [h('span', {className: tone(s.today), textContent: (s.today > 0 ? '▲ ' : s.today < 0 ? '▼ ' : '') + signed(s.today) + ' (' + pct(s.todayPct) + ')'}), ' on ' + formatDay(marketDay) + (s.quoted < s.rows.length ? ' · ' + (s.rows.length - s.quoted) + ' without a market price' : '')]));
   const part = s.costed && s.costed < s.rows.length ? 'for ' + s.costed + ' of ' + s.rows.length + ' stocks' : '', none = 'Add purchase costs in Holdings';
-  $('metrics').replaceChildren(...[['Invested', s.costed ? npr(s.basis) : '–', s.costed ? part : none], ['Unrealized profit', s.gain == null ? '–' : npr(s.gain), s.gain == null ? none : pct(s.gainPct) + (part ? ' ' + part : ''), s.gain], ['Profit if sold now', s.netProfit == null ? '–' : npr(s.netProfit), s.netProfit == null ? none : 'After selling fees and 5% tax', s.netProfit], ['Holdings', String(s.rows.length), (n => n + (n === 1 ? ' sector' : ' sectors'))(new Set(s.rows.map(r => r.sector)).size)]].map(([k, v, note, t]) => h('div', {className: 'tile'}, k, h('strong', {textContent: v, className: tone(t || 0)}), h('small', {textContent: note}))));
+  $('metrics').replaceChildren(...[['Invested', s.costed ? npr(s.basis) : '–', s.costed ? part : none], ['Unrealized profit', s.gain == null ? '–' : npr(s.gain), s.gain == null ? none : pct(s.gainPct) + (part ? ' ' + part : ''), s.gain], ['Profit if sold now', s.netProfit == null ? '–' : npr(s.netProfit), s.netProfit == null ? none : 'After selling fees and 5% tax', s.netProfit], ['Holdings', String(s.rows.length), (n => n + (n === 1 ? ' sector' : ' sectors'))(new Set(s.rows.map(r => r.sector)).size)], ...(account ? [['Profit from sales', npr(account.realized), 'After the fees you entered', account.realized], ['Dividends received', npr(account.dividends), 'After tax']] : [])].map(([k, v, note, t]) => h('div', {className: 'tile'}, k, h('strong', {textContent: v, className: tone(t || 0)}), h('small', {textContent: note}))));
   const top = s.allocation.slice(0, 7), rest = s.allocation.slice(7); if (rest.length) top.push({name: 'Other sectors', value: rest.reduce((a, x) => a + x.value, 0), pct: rest.reduce((a, x) => a + x.pct, 0)});
   $('allocation-bars').replaceChildren(...top.map(a => h('div', {className: 'bar-row', title: npr(a.value)}, h('span', {textContent: a.name}), h('b', {textContent: a.pct.toFixed(1) + '%'}), h('div', {className: 'bar'}, h('i', {style: 'width:' + a.pct.toFixed(2) + '%'})))));
   const big = [...s.rows].sort((a, b) => b.value - a.value)[0], tips = [];
@@ -68,17 +70,18 @@ function renderPortfolio() {
 }
 
 function renderDifferences() {
-  const list = differences().filter(d => rows.some(r => r.symbol === d.symbol)); $('differences').hidden = !list.length;
+  const list = differences().filter(d => rows.some(r => r.symbol === d.symbol)); $('differences').hidden = !!account || !list.length;
   $('difference-list').replaceChildren(...list.map(d => { const r = rows.find(x => x.symbol === d.symbol); return h('li', {}, h('span', {}, h('b', {textContent: d.symbol}), h('small', {textContent: 'Using ' + r.qty.toLocaleString('en-IN') + ' from Nepal Portfolio. Mero Share list had ' + d.qty.toLocaleString('en-IN') + '.'})), h('button', {type: 'button', textContent: 'Use ' + d.qty.toLocaleString('en-IN'), onclick: () => { setDifferences(differences().filter(x => x.symbol !== d.symbol)); replace({symbol: d.symbol, qty: d.qty, buy: d.buy ?? r.buy, price: r.price}, d.symbol + ' now has ' + d.qty.toLocaleString('en-IN') + ' shares. Check that its cost is still right.'); }})); }));
 }
 $('difference-done').onclick = () => { setDifferences([]); renderDifferences(); };
 function renderHoldings(s = summary()) {
   const find = $('search').value.trim().toUpperCase(), {key, dir} = order, demo = sample();
-  $('holdings-hint').textContent = demo ? 'These are sample stocks. Add a stock below or import your Mero Share file to see your own.' : rows.some(r => r.buy === null) ? 'Type the cost per share of each stock to see its profit.' : rows.length + (rows.length === 1 ? ' stock' : ' stocks') + ' saved on this device';
+  for (const n of document.querySelectorAll('[data-device]')) n.hidden = !!account; for (const n of document.querySelectorAll('[data-account]')) n.hidden = !account;
+  $('holdings-hint').textContent = account ? account.loading ? 'Loading your transactions…' : account.failed ? 'Holdings could not be worked out or loaded. Open the transactions to check them.' : account.count ? 'Worked out from ' + account.count + (account.count === 1 ? ' transaction' : ' transactions') + ' in ' + account.name : 'No transactions yet. Add your first purchase to see it here.' : demo ? 'These are sample stocks. Add a stock below or import your Mero Share file to see your own.' : rows.some(r => r.buy === null) ? 'Type the cost per share of each stock to see its profit.' : rows.length + (rows.length === 1 ? ' stock' : ' stocks') + ' saved on this device';
   renderDifferences(); renderManage();
   const list = s.rows.filter(r => r.symbol.includes(find)).sort((a, b) => { const x = a[key], y = b[key]; if (x == null || y == null) return (x == null) - (y == null); return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
   $('rows').replaceChildren(...list.map(r => {
-    const own = demo ? null : rows.find(x => x.symbol === r.symbol), more = own ? H.extra(own) : 0;
+    const own = demo || account ? null : rows.find(x => x.symbol === r.symbol), more = own ? H.extra(own) : 0;
     const cost = own && !own.actions ? h('input', {type: 'number', min: '0.0001', step: 'any', inputMode: 'decimal', value: r.cost == null ? '' : +r.cost.toFixed(4), placeholder: 'Add', className: 'cost', ariaLabel: 'Cost per share for ' + r.symbol, onchange: e => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== null && !(v > 0 && v <= 1e9)) { e.target.value = own.buy ?? ''; return; } replace(H.setCost(own, v), 'Cost saved for ' + r.symbol + '.'); }}) : r.cost == null ? '–' : n2(r.cost);
     return h('tr', {}, h('td', {}, h('button', {type: 'button', className: 'link', textContent: r.symbol, onclick: () => goChart(r.symbol), ariaLabel: 'Open ' + r.symbol + ' chart'}), h('small', {textContent: r.sector})), own ? h('td', {}, h('button', {type: 'button', textContent: 'Edit', ariaLabel: 'Edit ' + r.symbol, onclick: () => { managed = r.symbol; fillManage(); $('manage').scrollIntoView({block: 'start'}); $('manage-title').focus({preventScroll: true}); }})) : h('td'), h('td', {}, r.qty.toLocaleString('en-IN'), more ? h('small', {textContent: 'with ' + more.toLocaleString('en-IN') + ' bonus/rights'}) : null), h('td', {}, cost), h('td', {textContent: n2(r.price)}), h('td', {className: tone(r.today || 0), textContent: r.today == null ? '–' : pct(r.pct)}), h('td', {textContent: n2(r.value)}), h('td', {className: tone(r.gain || 0)}, r.gain == null ? '–' : signed(r.gain), r.gainPct == null ? null : h('small', {textContent: pct(r.gainPct)})), h('td', {textContent: r.weight.toFixed(1) + '%'}));
   }));
@@ -86,7 +89,7 @@ function renderHoldings(s = summary()) {
 }
 
 // ---------- One stock ----------
-const current = () => rows.find(r => r.symbol === managed);
+const current = () => account ? undefined : rows.find(r => r.symbol === managed);
 function fillManage() {
   const r = current(); if (!r) { renderManage(); return; }
   const b = H.baseOf(r); $('edit-qty').value = b.qty; $('edit-cost').value = b.buy == null ? '' : +b.buy.toFixed(4); $('edit-price').value = r.price; $('action-form').reset(); renderManage();
@@ -128,6 +131,7 @@ $('add-form').onsubmit = e => {
 async function renderHistory() {
   const g = ++historyJob, list = holdings(), box = $('value-plot'), n = months;
   $('ranges').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.months === months)));
+  if (!list.length) { clearPlot(box); $('risk').replaceChildren(); $('history-note').textContent = account?.loading ? 'Loading your transactions…' : 'No shares to compare yet.'; return; }
   $('history-note').textContent = 'Loading price history…';
   try {
     const [stock, index] = await Promise.all([feed.months('ltp', n + 1), feed.months('indices', n + 1).catch(() => [])]); if (g !== historyJob) return;
@@ -161,7 +165,7 @@ $('holdings-file').onchange = async e => {
   } catch (err) { say(err.message); } finally { e.target.value = ''; }
 };
 $('export-holdings').onclick = () => {
-  if (sample()) { $('import-status').textContent = ''; tell('There are no holdings to export yet.'); return; }
+  if (!holdings().length || sample()) { $('import-status').textContent = ''; tell('There are no holdings to export yet.'); return; }
   const csv = ['Scrip,Current Balance,Last Transaction Price (LTP),WACC Rate', ...summary().rows.map(r => [r.symbol, r.qty, r.price, r.cost == null ? '' : +r.cost.toFixed(4)].join(','))].join('\n'), url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
   h('a', {href: url, download: 'prazinvest-holdings.csv'}).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
@@ -296,11 +300,11 @@ $('sell-pick').onchange = pickSell; $('sell-form').oninput = e => { if (e.target
 $('sell-form').onsubmit = $('avg-form').onsubmit = e => e.preventDefault();
 
 // ---------- Pages ----------
-const PAGES = {overview: 'Overview', holdings: 'Holdings', 'market-workspace': 'Market', technical: 'Charts', income: 'Dividends', tools: 'Tools and calculators', import: 'Import / Export', 'cloud-workspace': 'Cloud portfolios'};
+const PAGES = {overview: 'Overview', holdings: 'Holdings', 'market-workspace': 'Market', technical: 'Charts', income: 'Dividends', tools: 'Tools and calculators', import: 'Import / Export', 'cloud-workspace': 'Cloud portfolios'}, WITH_SOURCE = ['overview', 'holdings', 'income', 'tools', 'import'];
 function goChart(symbol) { location.hash = 'technical'; openChart(symbol); }
 function route() {
   let page = location.hash.slice(1); if (!Object.hasOwn(PAGES, page)) page = 'overview';
-  document.querySelectorAll('[data-page]').forEach(n => { n.hidden = n.dataset.page !== page; }); $('page-title').textContent = PAGES[page];
+  document.querySelectorAll('[data-page]').forEach(n => { n.hidden = n.dataset.page !== page; }); $('page-title').textContent = PAGES[page]; $('source').classList.toggle('off', !WITH_SOURCE.includes(page));
   document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === page || (a.closest('.mobile') && a.dataset.nav === 'tools' && ['import', 'cloud-workspace'].includes(page)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.title = PAGES[page] + ' | PrazInvest';
   if (page === 'market-workspace') { loadFacts(); renderSectors(goChart); } if (page === 'income') loadIncome();
@@ -315,6 +319,14 @@ for (const id of ['market-search', 'market-pe']) $(id).oninput = () => { shown =
 $('market-preset').addEventListener('change', e => { if (e.target.value === 'active') sortBy = {key: 'volume', dir: -1}; });
 for (const id of ['market-sector', 'market-preset']) $(id).onchange = () => { shown = 50; renderMarket(); };
 $('market-more').onclick = () => { shown += 100; renderMarket(); }; $('quotes-refresh').onclick = refreshQuotes; $('events-mine').onchange = renderIncome;
+
+// ---------- Account portfolios ----------
+useAccount(({list, chosen}) => {
+  account = chosen; $('source').hidden = !list.length;
+  $('source-pick').replaceChildren(...list.map(p => h('option', {value: p.id, textContent: p.name})), h('option', {value: 'device', textContent: 'List on this device'})); $('source-pick').value = chosen ? chosen.id : 'device';
+  if (chosen?.loading) renderPortfolio(); else refreshAll();
+});
+$('source-pick').onchange = e => choose(e.target.value);
 
 useMarket(() => ({quotes})); useQuotes(symbol => quotes.get(symbol));
 load(); addEventListener('hashchange', route);
