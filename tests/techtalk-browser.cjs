@@ -27,7 +27,8 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   assert.match(page.url(),/\/techhub\/techtalk\/[a-z0-9-]+\/$/);
   // The article
   assert.ok(await wider(page)<=1,`article ${label}: wider than the screen`);
-  for(const sel of ['.tt-hero img','.tt-readmore','.tt-actions .tt-like','.tt-actions .tt-fb','.tt-actions .tt-wa']) assert.ok(await page.locator(sel).isVisible(),`article ${label}: ${sel} is visible`);
+  for(const sel of ['.tt-hero img','.tt-actions .tt-like','.tt-actions .tt-fb','.tt-actions .tt-wa']) assert.ok(await page.locator(sel).isVisible(),`article ${label}: ${sel} is visible`);
+  if(await page.locator('.tt-readmore').count()) assert.ok(await page.locator('.tt-readmore').isVisible(),`article ${label}: the Read more box is visible`); // only articles with source links have one
   const like=page.locator('.tt-like');
   await like.click();assert.equal(await like.getAttribute('aria-pressed'),'true');
   await page.reload();await page.waitForTimeout(300);assert.equal(await like.getAttribute('aria-pressed'),'true','the like is kept on this device');
