@@ -229,7 +229,8 @@ html:not(.js) .stage{position:relative;height:100vh}
 .stage .discover-footer{width:auto;padding:0 8px;border-radius:12px;background:#040c26e6}
 @media(hover:none){.discover-figure{pointer-events:none}}
 @media(max-width:700px){.discover-card{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:12px;align-items:center}.discover-figure{grid-column:2;grid-row:1/3;width:92px;margin:0}.discover-card strong{align-self:end;justify-content:flex-start}.discover-card>span:last-child{align-self:start}.stage .discover-tools{padding:4px 0}}
-@media(max-height:650px) and (min-width:701px){.discover-figure{display:none}}
+/* Short windows on computers: keep the drawing, smaller and beside the title, so the cards do not grow taller. */
+@media(max-height:650px) and (min-width:701px){.discover-card{display:grid;grid-template-columns:minmax(0,1fr) 76px;column-gap:10px;align-items:center}.discover-figure{grid-column:2;grid-row:1/3;width:76px;margin:0}.discover-card strong{align-self:end;justify-content:flex-start}.discover-card>span:last-child{align-self:start}}
 </style>
 <link rel="stylesheet" href="/css/break-time.css?v=8">
 <meta name="google-adsense-account" content="ca-pub-6592569926423384">
