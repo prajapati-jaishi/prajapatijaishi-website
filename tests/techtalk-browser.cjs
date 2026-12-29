@@ -24,6 +24,8 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   assert.ok(await page.locator('.th-menu details summary',{hasText:'TechTalk'}).count()===1,'the side menu has TechTalk');
   assert.ok(await page.locator('.tt-cats a').count()>=3,'the feed shows its categories');
   assert.equal(await page.locator('.tt-card').count(),5,'the feed shows the latest 5 posts');
+  assert.equal(await page.locator('.tt-short').count(),4,'older posts are short');
+  assert.ok(await page.locator('.tt-short .tt-row i').first().isVisible(),'See more shows');
   assert.ok(await page.locator('.tt-pages a[rel=next]').isVisible(),'the feed has a Next button');
   await page.screenshot({path:`${SHOTS}/${label}-1-feed.png`});
   // A category page: only its own posts, its button marked, and no sideways scrolling of the page.

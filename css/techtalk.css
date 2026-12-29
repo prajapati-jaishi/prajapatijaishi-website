@@ -61,3 +61,12 @@ body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!im
 .tt-pages a:hover{border-color:var(--soft)}
 .tt-pages a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
 .tt-pages span{color:var(--soft);padding:0 2px}
+.tt-short .tt-by{padding-bottom:0}
+.tt-row{display:flex;gap:14px;align-items:flex-start;padding:8px 16px 14px;text-decoration:none;color:inherit}
+.tt-row>span{flex:1;min-width:0}
+.tt-row b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+.tt-lines{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:15.5px;line-height:1.45}
+.tt-row i{display:inline-block;margin-top:6px;font-style:normal;font-weight:600;color:var(--gold);font-size:15px}
+.tt-row img{flex:none;width:88px;height:88px;object-fit:cover;border-radius:10px;background:#061a4a;margin-top:2px}
+.tt-row:hover b,.tt-row:focus-visible b{text-decoration:underline}
+@media(max-width:420px){.tt-row img{width:72px;height:72px}}

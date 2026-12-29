@@ -236,12 +236,19 @@ ${extra}<meta name="twitter:card" content="summary_large_image">
 const PERSON = {'@type': 'Person', name: AUTHOR, url: `${SITE}/about/`};
 const PUBLISHER = {'@type': 'Person', name: AUTHOR, url: `${SITE}/`};
 
-function card(a) {
-  const img = a.image || DEFAULT_IMAGE, size = imageSize(join(ROOT, img)) || {width: 1200, height: 630};
+// A post in a list. The newest post on page 1 shows in full, like a Facebook post. The rest are short:
+// the headline, a few lines of the post and See more.
+function card(a, short = false) {
+  const img = a.image || DEFAULT_IMAGE, size = imageSize(join(ROOT, img)) || {width: 1200, height: 630}, href = `${BASE}${a.slug}/`;
+  const by = `<header class="tt-by"><span class="tt-avatar" aria-hidden="true">PJ</span><span><b>TechTalk</b><small><time datetime="${a.date}">${longDate(a.date)}</time> · <a href="${catUrl(catOf(a))}">${esc(a.category)}</a></small></span></header>`;
+  if (short) return `<article class="tt-card tt-short">
+${by}
+<a class="tt-row" href="${href}"><span><b>${esc(a.title)}</b><span class="tt-lines">${esc(a.summary)}</span><i>See more</i></span><img src="${img}" alt="" width="${size.width}" height="${size.height}" loading="lazy" decoding="async"></a>
+</article>`;
   return `<article class="tt-card">
-<header class="tt-by"><span class="tt-avatar" aria-hidden="true">PJ</span><span><b>TechTalk</b><small><time datetime="${a.date}">${longDate(a.date)}</time> · <a href="${catUrl(catOf(a))}">${esc(a.category)}</a></small></span></header>
+${by}
 <p class="tt-text">${esc(a.summary)}</p>
-<a class="tt-link" href="${BASE}${a.slug}/"><img src="${img}" alt="${esc(a.imageAlt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async"><span><small>prajapatijaishi.com.np</small><b>${esc(a.title)}</b><i>Read the article · ${minutes(a)} min</i></span></a>
+<a class="tt-link" href="${href}"><img src="${img}" alt="${esc(a.imageAlt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async"><span><small>prajapatijaishi.com.np</small><b>${esc(a.title)}</b><i>Read the article · ${minutes(a)} min</i></span></a>
 </article>`;
 }
 
@@ -290,7 +297,7 @@ ${SITEBAR}
   <h1>${cat ? esc(cat.name) : 'TechTalk'}</h1><p class="lead">${cat ? esc(cat.about) : 'Short reads on AI, databases and IT, in plain words. Each post links to where you can read more.'}</p>
 </div></section>
 <main class="tt-feed" aria-label="Articles">
-${categoryNav(list, cat)}${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : shown.map(card).join('\n')}
+${categoryNav(list, cat)}${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : shown.map((a, i) => card(a, n > 1 || i > 0)).join('\n')}
 ${pager(cat, n, pages)}
 </main>
 ${FOOTER}

@@ -98,7 +98,7 @@ test('every article sits in a category, and each category with articles has its 
     if (!n) continue;
     const page = read(path);
     let cards = 0;
-    for (let i = 1; i <= Math.ceil(n / 5); i++) cards += (read(i === 1 ? path : `techhub/techtalk/topic/${c.slug}/page/${i}/index.html`).match(/<article class="tt-card">/g) || []).length;
+    for (let i = 1; i <= Math.ceil(n / 5); i++) cards += (read(i === 1 ? path : `techhub/techtalk/topic/${c.slug}/page/${i}/index.html`).match(/<article class="tt-card[ "]/g) || []).length;
     assert.equal(cards, n, c.name);
     assert.match(page, new RegExp(`<a href="/techhub/techtalk/topic/${c.slug}/" aria-current="page">`));
     assert.ok(feed.includes(`href="/techhub/techtalk/topic/${c.slug}/"`) && menu.includes(`'/techhub/techtalk/topic/${c.slug}/'`) && sitemap.includes(`/techhub/techtalk/topic/${c.slug}/</loc>`), c.name);
@@ -108,7 +108,10 @@ test('every article sits in a category, and each category with articles has its 
 test('lists show 5 posts a page, newest first, with page numbers and Next', () => {
   const {list} = build(), pages = Math.ceil(list.length / PER_PAGE), first = read('techhub/techtalk/index.html');
   assert.equal(PER_PAGE, 5);
-  assert.equal((first.match(/<article class="tt-card">/g) || []).length, Math.min(5, list.length));
+  assert.equal((first.match(/<article class="tt-card[ "]/g) || []).length, Math.min(5, list.length));
+  assert.equal((first.match(/<a class="tt-link"/g) || []).length, 1, 'only the newest post shows in full');
+  assert.equal((first.match(/<article class="tt-card tt-short">/g) || []).length, Math.min(5, list.length) - 1, 'the rest are short');
+  assert.match(first, /<i>See more<\/i>/);
   assert.ok(first.includes(`href="/techhub/techtalk/${list[0].slug}/"`), 'the newest post is on page 1');
   if (pages < 2) return;
   assert.match(first, /<nav class="tt-pages"[^>]*>.*rel="next"/);
