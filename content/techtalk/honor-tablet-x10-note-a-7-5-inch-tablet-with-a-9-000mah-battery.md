@@ -3,7 +3,7 @@ title: Honor Tablet X10 Note: a 7.5 inch tablet with a 9,000mAh battery
 summary: Phone or tablet? Honor's new Tablet X10 Note sits right in the middle, a 7.5 inch screen in a body Honor calls pocket-sized.
 date: 2026-12-28
 time: 16:51
-tag: Tablets
+category: Phones and gadgets
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1854168703383189

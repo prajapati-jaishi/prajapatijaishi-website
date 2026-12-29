@@ -3,7 +3,7 @@ title: Free X accounts can now publish long articles
 summary: Free X accounts can now publish full long articles, not just short posts. Until now you had to pay for Premium to do that.
 date: 2026-12-26
 time: 10:51
-tag: Social media
+category: Tech news
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1851568846976508

@@ -3,7 +3,7 @@ title: Share your Wi-Fi with a QR code instead of the password
 summary: Guests keep asking for your Wi-Fi password and you can't even remember it? Same here.
 date: 2026-12-13
 time: 12:50
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1835374405262619

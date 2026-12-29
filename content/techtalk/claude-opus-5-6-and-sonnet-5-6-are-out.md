@@ -3,7 +3,7 @@ title: Claude Opus 5.6 and Sonnet 5.6 are out
 summary: So Anthropic just released Claude Opus 5.6 and Sonnet 5.6, and free Claude users now get the new Sonnet 5.6 by default.
 date: 2026-12-23
 time: 07:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/claude-opus-5-6-and-sonnet-5-6-are-out.jpg

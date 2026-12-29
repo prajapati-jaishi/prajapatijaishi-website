@@ -3,7 +3,7 @@ title: Reinstall all your Windows apps in one go with winget
 summary: Formatting a laptop or buying a new one usually means a whole day of downloading Chrome, VLC, Zoom and everything else again, one by one.
 date: 2026-12-16
 time: 12:51
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1839201821546544

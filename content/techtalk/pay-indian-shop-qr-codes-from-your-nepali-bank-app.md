@@ -3,7 +3,7 @@ title: Pay Indian shop QR codes from your Nepali bank app
 summary: Going to India soon for study, treatment or shopping? You may not need to carry so much cash for much longer.
 date: 2026-12-29
 time: 10:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1855065919960134

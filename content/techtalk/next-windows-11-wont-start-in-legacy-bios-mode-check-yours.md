@@ -3,7 +3,7 @@ title: Next Windows 11 won't start in Legacy BIOS mode: check yours
 summary: Microsoft just confirmed the next version of Windows 11 won't even start on PCs that boot in the old Legacy BIOS mode.
 date: 2026-12-18
 time: 07:51
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1841497717983621

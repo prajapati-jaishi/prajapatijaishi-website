@@ -3,7 +3,7 @@ title: Meta's AI glasses banned from sale in the Netherlands
 summary: Meta can't sell its AI smart glasses in the Netherlands anymore. A court in Amsterdam ordered the sales stopped right away on 24 December.
 date: 2026-12-26
 time: 07:51
-tag: Privacy
+category: Security and privacy
 status: published
 format: post
 image: /img/techtalk/metas-ai-glasses-banned-from-sale-in-the-netherlands.jpg

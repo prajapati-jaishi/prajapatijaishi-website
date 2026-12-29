@@ -3,7 +3,7 @@ title: Blackboard goes offline worldwide after a break-in
 summary: Anyone studying abroad, or planning to, may have felt this one. Blackboard, the course platform used by more than 980 universities, has been offline worldwide since Saturday after someone got into it without permission.
 date: 2026-12-28
 time: 10:51
-tag: Security
+category: Security and privacy
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1853878530078873

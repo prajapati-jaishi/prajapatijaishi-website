@@ -3,7 +3,7 @@ title: Mistral 5 Flash scores 42/42 at the Math Olympiad for under $1
 summary: This one surprised me. Mistral says its new open model, Mistral 5 Flash, got a perfect 42 out of 42 on this year's International Math Olympiad, and the whole run cost less than $1.
 date: 2026-12-24
 time: 07:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/mistral-5-flash-scores-42-42-at-the-math-olympiad-for-under-1.jpg

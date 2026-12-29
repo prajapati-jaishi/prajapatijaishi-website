@@ -3,7 +3,7 @@ title: Better indoor 4G coming for NTC users with extra 800 MHz
 summary: If your NTC 4G dies the moment you walk inside a building, this one is for you. NTA has let Nepal Telecom keep using an extra 2x5 MHz in the 800 MHz band until the end of Chaitra 2083.
 date: 2026-12-25
 time: 10:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1850389350427791

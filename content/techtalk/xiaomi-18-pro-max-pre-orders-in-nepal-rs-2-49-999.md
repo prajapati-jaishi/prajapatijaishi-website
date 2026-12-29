@@ -3,7 +3,7 @@ title: Xiaomi 18 Pro Max pre-orders in Nepal: Rs 2,49,999
 summary: Xiaomi 18 Pro Max is on pre-order in Nepal right now, and the window closes tomorrow, 16 December.
 date: 2026-12-15
 time: 12:51
-tag: Phones
+category: Phones and gadgets
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1837881811678545

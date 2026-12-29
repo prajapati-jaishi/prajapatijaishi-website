@@ -66,11 +66,13 @@
   // techtalk:start
   var TECHTALK = [
     ['/techhub/techtalk/', 'All articles'],
-    ['/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/', 'Mt. Gox wallets move $1.66 billion in Bitcoin'],
-    ['/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/', 'Check if a Facebook security email is really from Facebook'],
-    ['/techhub/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command/', 'Gemini CLI is now Antigravity CLI: the agy command'],
-    ['/techhub/techtalk/pay-indian-shop-qr-codes-from-your-nepali-bank-app/', 'Pay Indian shop QR codes from your Nepali bank app'],
-    ['/techhub/techtalk/mistral-admits-a-break-in-at-its-vibe-ai-assistant/', 'Mistral admits a break-in at its Vibe AI assistant']];
+    ['/techhub/techtalk/topic/ai/', 'AI'],
+    ['/techhub/techtalk/topic/tips/', 'Tips and how-to'],
+    ['/techhub/techtalk/topic/nepal/', 'Nepal'],
+    ['/techhub/techtalk/topic/security/', 'Security and privacy'],
+    ['/techhub/techtalk/topic/gadgets/', 'Phones and gadgets'],
+    ['/techhub/techtalk/topic/news/', 'Tech news'],
+    ['/techhub/techtalk/topic/crypto/', 'Crypto']];
   // techtalk:end
   var DATABASES = [
     ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],

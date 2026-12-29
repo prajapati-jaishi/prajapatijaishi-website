@@ -3,7 +3,7 @@ title: 7 Days of AI, Day 2: What is AI, in simple words?
 summary: 7 DAYS OF AI – Day 2: What is AI, in simple words?
 date: 2026-12-13
 time: 06:46
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1835060595294000

@@ -3,7 +3,7 @@ title: REDMAGIC 12 Pro: a gaming phone with a fan is coming to Nepal
 summary: A gaming phone with an actual fan and liquid cooling inside is coming to Nepal this month.
 date: 2026-12-17
 time: 12:51
-tag: Phones
+category: Phones and gadgets
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1840526151414111

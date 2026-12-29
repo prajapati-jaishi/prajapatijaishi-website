@@ -3,7 +3,7 @@ title: NTA tells Ncell to stop early pack expiry alerts
 summary: Ncell users, ever got an SMS saying your pack is finished when you still had days left on it? The regulator has noticed.
 date: 2026-12-22
 time: 10:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1846429880823738

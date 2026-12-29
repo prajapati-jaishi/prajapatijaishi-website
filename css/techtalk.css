@@ -46,3 +46,13 @@ body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!im
 .tt-talk,.tt-back{color:var(--soft)}
 .tt-back{margin-top:1.6em}
 .tt-draft{margin:0;max-width:none;padding:8px max(5vw,16px);background:var(--gold);color:#061a4a;font-weight:700;text-align:center}
+.tt-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:2px max(5vw,16px) 6px}
+.tt-cats::-webkit-scrollbar{display:none}
+.tt-cats a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tt-cats a span{color:var(--soft);font-weight:400}
+.tt-cats a:hover{border-color:var(--soft)}
+.tt-cats a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.tt-cats a[aria-current=page] span{color:#fff}
+.tt-by small a{color:inherit}
+.techtalk .head .tag a{color:inherit}
+@media(min-width:760px){.tt-cats{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}

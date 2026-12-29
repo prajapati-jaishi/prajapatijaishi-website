@@ -3,7 +3,7 @@ title: Control your Android phone from your PC with scrcpy
 summary: Phone charging across the room and you need to reply to something? A free tool called scrcpy puts your whole Android screen in a window on your PC, and you control it with your mouse and keyboard.
 date: 2026-12-26
 time: 16:51
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1851846613615398

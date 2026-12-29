@@ -3,7 +3,7 @@ title: Gemini CLI is now Antigravity CLI: the agy command
 summary: Still typing gemini in your terminal? For free accounts Google retired Gemini CLI back on 18 June and replaced it with Antigravity CLI. The command is now agy.
 date: 2026-12-29
 time: 12:52
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command.jpg

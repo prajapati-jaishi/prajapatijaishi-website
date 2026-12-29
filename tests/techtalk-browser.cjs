@@ -22,7 +22,14 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   const pic=await page.locator('.tt-card img').first().boundingBox();
   assert.ok(pic.width>=Math.min(300,size[0]-60),`feed ${label}: the picture is ${pic.width}px wide`);
   assert.ok(await page.locator('.th-menu details summary',{hasText:'TechTalk'}).count()===1,'the side menu has TechTalk');
-  await page.screenshot({path:`${SHOTS}/${label}-1-feed.png`,fullPage:true});
+  assert.ok(await page.locator('.tt-cats a').count()>=3,'the feed shows its categories');
+  await page.screenshot({path:`${SHOTS}/${label}-1-feed.png`});
+  // A category page: only its own posts, its button marked, and no sideways scrolling of the page.
+  await page.locator('.tt-cats a',{hasText:'Tips and how-to'}).click();await page.waitForTimeout(500);
+  assert.match(page.url(),/\/techhub\/techtalk\/topic\/tips\/$/);
+  assert.ok(await wider(page)<=1,`category ${label}: wider than the screen`);
+  assert.equal(await page.locator('.tt-cats a[aria-current=page]').innerText().then(t=>t.startsWith('Tips and how-to')),true);
+  await page.screenshot({path:`${SHOTS}/${label}-1b-category.png`});
   await page.locator('.tt-link').first().click();await page.waitForTimeout(600);
   assert.match(page.url(),/\/techhub\/techtalk\/[a-z0-9-]+\/$/);
   // The article

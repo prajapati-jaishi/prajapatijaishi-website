@@ -3,7 +3,7 @@ title: Find out why your laptop Wi-Fi keeps dropping
 summary: If your laptop Wi-Fi keeps cutting out and you're not sure if it's the router, the ISP or the laptop, Windows can actually tell you.
 date: 2026-12-22
 time: 19:52
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 image: /img/techtalk/find-out-why-your-laptop-wi-fi-keeps-dropping.jpg

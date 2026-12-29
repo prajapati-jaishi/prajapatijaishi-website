@@ -17,6 +17,17 @@ const SOURCES = join(ROOT, 'content/techtalk');
 const DEFAULT_IMAGE = '/img/share-techtalk.jpg';
 const LAUNCH = '2026-12-29'; // the feed's date while it has no articles
 const AUTHOR = 'Prajapati Jaishi';
+// The TechTalk categories, in the order the feed shows them. An article names one of these as its category.
+export const CATEGORIES = [
+  {name: 'AI', slug: 'ai', about: 'New AI models, AI tools you can try and how AI is changing work.'},
+  {name: 'Tips and how-to', slug: 'tips', about: 'Hidden settings and free tools for Windows and Android phones, step by step.'},
+  {name: 'Nepal', slug: 'nepal', about: 'Nepal Telecom, Ncell, internet providers, digital payments and tech news from home.'},
+  {name: 'Security and privacy', slug: 'security', about: 'Hacks, scams, data leaks and how to keep your accounts and files safe.'},
+  {name: 'Phones and gadgets', slug: 'gadgets', about: 'New phones, tablets and computers, with Nepal prices where there are any.'},
+  {name: 'Tech news', slug: 'news', about: 'Outages, new rules and changes at big tech companies.'},
+  {name: 'Crypto', slug: 'crypto', about: 'Bitcoin and crypto market notes.'}];
+const catOf = a => CATEGORIES.find(c => c.name === a.category);
+const catUrl = c => `${BASE}topic/${c.slug}/`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // ---------- reading the article files ----------
@@ -41,15 +52,16 @@ function unquote(s) { s = s.trim(); return /^(["']).*\1$/.test(s) ? s.slice(1, -
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function toArticle(text, file) {
   const slug = file.replace(/\.md$/, ''), {meta, body} = parseFile(text, file), say = msg => { throw new Error(`${file}: ${msg}`); };
+  if (slug === 'topic') say('topic is kept for the category pages, so pick another file name');
   if (!SLUG.test(slug) || slug.length > 80) say('name the file with small letters, numbers and dashes, like ai-in-banking.md');
-  for (const k of ['title', 'summary', 'date', 'status', 'tag']) if (typeof meta[k] !== 'string' || !meta[k].trim()) say(`"${k}:" is missing`);
+  for (const k of ['title', 'summary', 'date', 'status', 'category']) if (typeof meta[k] !== 'string' || !meta[k].trim()) say(`"${k}:" is missing`);
   if (!['draft', 'published'].includes(meta.status)) say('status must be draft or published');
   for (const k of ['date', 'updated']) if (meta[k] != null && !(/^\d{4}-\d{2}-\d{2}$/.test(meta[k]) && !isNaN(Date.parse(meta[k])))) say(`${k} must look like 2026-12-29`);
   if (meta.format != null && !['markdown', 'post'].includes(meta.format)) say('format must be markdown or post');
   if (meta.time != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(meta.time)) say('time must look like 19:45 (Nepal time)');
   if (meta.title.length > 110) say('the title is longer than 110 characters');
   if (meta.summary.length > 300) say('the summary is longer than 300 characters');
-  if (meta.tag.length > 24) say('the tag is longer than 24 characters');
+  if (!CATEGORIES.some(c => c.name === meta.category)) say(`category must be one of: ${CATEGORIES.map(c => c.name).join(', ')}`);
   const readMore = (meta.read_more || []).map(line => {
     const [label, url] = line.split(/\s+\|\s+/);
     if (!label || !/^https:\/\/[^\s"<>]+$/.test(url || '')) say(`write each read_more line as "Title | https://link", not "${line}"`);
@@ -62,7 +74,7 @@ export function toArticle(text, file) {
   if (image && !existsSync(join(ROOT, image))) say(`the picture ${image} is not in the repository`);
   return {
     slug, title: meta.title.trim(), summary: meta.summary.trim(), date: meta.date, updated: meta.updated || meta.date,
-    tag: meta.tag.trim(), status: meta.status, image, imageAlt: (meta.image_alt || meta.title).trim(), facebook: meta.facebook || null,
+    category: meta.category, status: meta.status, image, imageAlt: (meta.image_alt || meta.title).trim(), facebook: meta.facebook || null,
     readMore, format: meta.format || 'markdown', time: meta.time || null,
     html: meta.format === 'post' ? postText(body) : markdown(body), words: body.split(/\s+/).filter(Boolean).length
   };
@@ -227,28 +239,38 @@ const PUBLISHER = {'@type': 'Person', name: AUTHOR, url: `${SITE}/`};
 function card(a) {
   const img = a.image || DEFAULT_IMAGE, size = imageSize(join(ROOT, img)) || {width: 1200, height: 630};
   return `<article class="tt-card">
-<header class="tt-by"><span class="tt-avatar" aria-hidden="true">PJ</span><span><b>TechTalk</b><small><time datetime="${a.date}">${longDate(a.date)}</time> · ${esc(a.tag)}</small></span></header>
+<header class="tt-by"><span class="tt-avatar" aria-hidden="true">PJ</span><span><b>TechTalk</b><small><time datetime="${a.date}">${longDate(a.date)}</time> · <a href="${catUrl(catOf(a))}">${esc(a.category)}</a></small></span></header>
 <p class="tt-text">${esc(a.summary)}</p>
 <a class="tt-link" href="${BASE}${a.slug}/"><img src="${img}" alt="${esc(a.imageAlt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async"><span><small>prajapatijaishi.com.np</small><b>${esc(a.title)}</b><i>Read the article · ${minutes(a)} min</i></span></a>
 </article>`;
 }
 
-export function feedPage(list) {
-  const url = `${SITE}${BASE}`, empty = !list.length;
-  const ld = {'@context': 'https://schema.org', '@type': 'Blog', name: 'TechTalk', url, description: 'Short articles on AI, databases and IT by Prajapati Jaishi.',
-    author: PERSON, blogPost: list.slice(0, 20).map(a => ({'@type': 'BlogPosting', headline: a.title, url: pageUrl(a), datePublished: a.date, image: SITE + (a.image || DEFAULT_IMAGE)}))};
-  return `${head({title: 'TechTalk: AI, databases and IT in plain words | Prajapati Jaishi', url, type: 'website', image: DEFAULT_IMAGE, imageAlt: 'TechTalk by Prajapati Jaishi',
-    description: 'Short articles on AI, databases and IT by Prajapati Jaishi, an Oracle DBA, with links to read more.', robots: empty ? 'noindex, follow' : ''})}
+// The row of categories above the feed. Only categories with articles are shown, each with its count.
+function categoryNav(list, on) {
+  const used = CATEGORIES.filter(c => list.some(a => a.category === c.name));
+  if (!used.length) return '';
+  const link = (href, text, n, here) => `<a href="${href}"${here ? ' aria-current="page"' : ''}>${esc(text)} <span>${n}</span></a>`;
+  return `<nav class="tt-cats" aria-label="TechTalk categories">${link(BASE, 'All', list.length, !on)}${used.map(c => link(catUrl(c), c.name, list.filter(a => a.category === c.name).length, on === c)).join('')}</nav>\n`;
+}
+
+// The feed: all articles, or one category's (`cat`).
+export function feedPage(list, cat = null) {
+  const shown = cat ? list.filter(a => a.category === cat.name) : list, url = SITE + (cat ? catUrl(cat) : BASE), empty = !list.length;
+  const title = cat ? `${cat.name} | TechTalk by Prajapati Jaishi` : 'TechTalk: AI, databases and IT in plain words | Prajapati Jaishi';
+  const description = cat ? `TechTalk articles on ${cat.name.toLowerCase()}: ${cat.about}` : 'Short articles on AI, databases and IT by Prajapati Jaishi, an Oracle DBA, with links to read more.';
+  const ld = {'@context': 'https://schema.org', '@type': cat ? 'CollectionPage' : 'Blog', name: cat ? `TechTalk: ${cat.name}` : 'TechTalk', url, description,
+    author: PERSON, [cat ? 'hasPart' : 'blogPost']: shown.slice(0, 20).map(a => ({'@type': 'BlogPosting', headline: a.title, url: pageUrl(a), datePublished: a.date, image: SITE + (a.image || DEFAULT_IMAGE)}))};
+  return `${head({title, url, type: 'website', image: DEFAULT_IMAGE, imageAlt: 'TechTalk by Prajapati Jaishi', description, robots: empty ? 'noindex, follow' : ''})}
 <script type="application/ld+json">${json(ld)}</script>
 </head>
 <body class="techtalk tt-home">
 ${SITEBAR}
 <section class="band head"><div class="wrap tt-narrow">
-  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a></p>
-  <h1>TechTalk</h1><p class="lead">Short reads on AI, databases and IT, in plain words. Each post links to where you can read more.</p>
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a>${cat ? ` › <a href="${BASE}">TechTalk</a>` : ''}</p>
+  <h1>${cat ? esc(cat.name) : 'TechTalk'}</h1><p class="lead">${cat ? esc(cat.about) : 'Short reads on AI, databases and IT, in plain words. Each post links to where you can read more.'}</p>
 </div></section>
 <main class="tt-feed" aria-label="Articles">
-${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : list.map(card).join('\n')}
+${categoryNav(list, cat)}${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : shown.map(card).join('\n')}
 </main>
 ${FOOTER}
 ${TAIL}`;
@@ -258,7 +280,7 @@ export function articlePage(a, list, {draft = false} = {}) {
   const url = pageUrl(a), img = a.image || DEFAULT_IMAGE, size = imageSize(join(ROOT, img)) || {width: 1200, height: 630};
   const more = list.filter(x => x.slug !== a.slug).slice(0, 3);
   const ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', headline: a.title, description: a.summary, image: [SITE + img],
-    datePublished: when(a), dateModified: a.updated === a.date ? when(a) : a.updated, author: PERSON, publisher: PUBLISHER, mainEntityOfPage: url, articleSection: a.tag,
+    datePublished: when(a), dateModified: a.updated === a.date ? when(a) : a.updated, author: PERSON, publisher: PUBLISHER, mainEntityOfPage: url, articleSection: a.category,
     wordCount: a.words, isPartOf: {'@type': 'Blog', name: 'TechTalk', url: SITE + BASE}};
   const crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     {'@type': 'ListItem', position: 1, name: 'Tech Hub', item: `${SITE}/techhub/`},
@@ -266,7 +288,7 @@ export function articlePage(a, list, {draft = false} = {}) {
     {'@type': 'ListItem', position: 3, name: a.title, item: url}]};
   const share = encodeURIComponent(url);
   return `${head({title: `${a.title} | TechTalk`, shareTitle: a.title, description: a.summary, url, type: 'article', image: img, imageAlt: a.imageAlt, robots: draft ? 'noindex, nofollow' : '',
-    extra: `<meta property="article:published_time" content="${when(a)}">\n<meta property="article:modified_time" content="${a.updated === a.date ? when(a) : a.updated}">\n<meta property="article:author" content="${SITE}/about/">\n<meta property="article:section" content="${esc(a.tag)}">\n`})}
+    extra: `<meta property="article:published_time" content="${when(a)}">\n<meta property="article:modified_time" content="${a.updated === a.date ? when(a) : a.updated}">\n<meta property="article:author" content="${SITE}/about/">\n<meta property="article:section" content="${esc(a.category)}">\n`})}
 <script type="application/ld+json">${json(ld)}</script>
 <script type="application/ld+json">${json(crumbs)}</script>
 </head>
@@ -274,7 +296,7 @@ export function articlePage(a, list, {draft = false} = {}) {
 ${SITEBAR}
 ${draft ? `<p class="tt-draft" role="note">Draft preview. This article is not published, and only people with this preview can see it.</p>\n` : ''}<section class="band head"><div class="wrap tt-narrow">
   <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="${BASE}">TechTalk</a></p>
-  <p class="tag">${esc(a.tag)}</p>
+  <p class="tag"><a href="${catUrl(catOf(a))}">${esc(a.category)}</a></p>
   <h1>${esc(a.title)}</h1><p class="meta">By ${AUTHOR}, Senior Oracle DBA · <time datetime="${a.date}">${longDate(a.date)}</time>${a.updated !== a.date ? ` · Updated <time datetime="${a.updated}">${longDate(a.updated)}</time>` : ''} · ${minutes(a)} min read</p>
 </div></section>
 <article class="post tt-article">
@@ -297,7 +319,7 @@ ${TAIL}`;
 
 const xml = s => esc(s).replace(/'/g, '&apos;');
 export function rss(list) {
-  const items = list.slice(0, 20).map(a => `<item><title>${xml(a.title)}</title><link>${pageUrl(a)}</link><guid>${pageUrl(a)}</guid><pubDate>${new Date(a.time ? when(a) : a.date + 'T06:00:00Z').toUTCString()}</pubDate><category>${xml(a.tag)}</category><description>${xml(a.summary)}</description></item>`);
+  const items = list.slice(0, 20).map(a => `<item><title>${xml(a.title)}</title><link>${pageUrl(a)}</link><guid>${pageUrl(a)}</guid><pubDate>${new Date(a.time ? when(a) : a.date + 'T06:00:00Z').toUTCString()}</pubDate><category>${xml(a.category)}</category><description>${xml(a.summary)}</description></item>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>TechTalk by Prajapati Jaishi</title>
@@ -314,20 +336,23 @@ function between(text, start, end, inner, file) {
   if (a < 0 || b < a) throw new Error(`${file}: the ${start} and ${end} lines are missing`);
   return text.slice(0, a + start.length) + inner + text.slice(b);
 }
+const usedCategories = list => CATEGORIES.filter(c => list.some(a => a.category === c.name));
 export function sitemapLines(list) {
   if (!list.length) return '\n  ';
   const newest = list.reduce((m, a) => a.updated > m ? a.updated : m, LAUNCH);
   return '\n' + [`  <url><loc>${SITE}${BASE}</loc><lastmod>${newest}</lastmod></url>`,
+    ...usedCategories(list).map(c => `  <url><loc>${SITE}${catUrl(c)}</loc><lastmod>${list.filter(a => a.category === c.name).reduce((m, a) => a.updated > m ? a.updated : m, LAUNCH)}</lastmod></url>`),
     ...list.map(a => `  <url><loc>${pageUrl(a)}</loc><lastmod>${a.updated}</lastmod></url>`)].join('\n') + '\n  ';
 }
 const jsText = s => "'" + s.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 export function menuLines(list) {
-  const rows = [[BASE, 'All articles'], ...list.slice(0, 5).map(a => [`${BASE}${a.slug}/`, a.title])];
+  const rows = [[BASE, 'All articles'], ...usedCategories(list).map(c => [catUrl(c), c.name])];
   return `\n  var TECHTALK = [\n${rows.map(([h, t]) => `    [${jsText(h)}, ${jsText(t)}]`).join(',\n')}];\n  `;
 }
 
 export function guideLines(list) {
-  return `\n  var TECHTALK = [${list.map(a => `\n    [${jsText(`${BASE}${a.slug}/`)}, ${jsText(a.title)}, ${jsText(a.summary)}]`).join(',')}];\n  `;
+  const rows = [...usedCategories(list).map(c => [catUrl(c), `TechTalk: ${c.name}`, c.about]), ...list.map(a => [`${BASE}${a.slug}/`, a.title, a.summary])];
+  return `\n  var TECHTALK = [${rows.map(r => `\n    [${r.map(jsText).join(', ')}]`).join(',')}];\n  `;
 }
 
 // ---------- writing ----------
@@ -337,6 +362,7 @@ export function build({drafts = false, out = null} = {}) {
   files.set(join(dir, 'index.html'), feedPage(list));
   files.set(join(dir, 'feed.xml'), rss(list.filter(a => a.status === 'published')));
   for (const a of list) files.set(join(dir, a.slug, 'index.html'), articlePage(a, list, {draft: a.status !== 'published'}));
+  for (const c of usedCategories(list)) files.set(join(dir, 'topic', c.slug, 'index.html'), feedPage(list, c));
   if (!out) {
     const published = list.filter(a => a.status === 'published');
     const sm = join(ROOT, 'sitemap.xml'), menu = join(ROOT, 'js/tech-hub-menu.js'), guide = join(ROOT, 'js/site-guide.js');
@@ -345,7 +371,9 @@ export function build({drafts = false, out = null} = {}) {
     files.set(guide, between(readFileSync(guide, 'utf8'), '// techtalk:start', '// techtalk:end', guideLines(published), 'js/site-guide.js'));
   }
   // Article folders whose file is gone or back to draft.
-  const stale = existsSync(dir) ? readdirSync(dir).filter(n => statSync(join(dir, n)).isDirectory() && !list.some(a => a.slug === n)).map(n => join(dir, n)) : [];
+  const folders = d => existsSync(d) ? readdirSync(d).filter(n => statSync(join(d, n)).isDirectory()) : [];
+  const stale = [...folders(dir).filter(n => n !== 'topic' && !list.some(a => a.slug === n)).map(n => join(dir, n)),
+    ...folders(join(dir, 'topic')).filter(n => !usedCategories(list).some(c => c.slug === n)).map(n => join(dir, 'topic', n))];
   return {list, files, stale};
 }
 

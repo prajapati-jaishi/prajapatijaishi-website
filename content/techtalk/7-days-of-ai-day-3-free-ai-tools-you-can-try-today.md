@@ -3,7 +3,7 @@ title: 7 Days of AI, Day 3: Free AI tools you can try today
 summary: 7 DAYS OF AI – Day 3: Free AI tools you can try TODAY
 date: 2026-12-14
 time: 06:47
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1836342195165840

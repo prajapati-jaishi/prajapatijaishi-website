@@ -3,7 +3,7 @@ title: 7 Days of AI: a new series on TECH TALK
 summary: Introducing: 7 DAYS OF AI on TECH TALK! 🤖
 date: 2026-12-12
 time: 06:46
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1833814395418620

@@ -3,7 +3,7 @@ title: US Congress votes to make AI chips harder for China to get
 summary: Did anyone else see this? The US Congress just agreed, with not a single vote against, to make it much harder for China to get powerful AI chips.
 date: 2026-12-22
 time: 07:51
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1846292157504177

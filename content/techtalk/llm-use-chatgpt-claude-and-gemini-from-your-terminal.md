@@ -3,7 +3,7 @@ title: LLM: use ChatGPT, Claude and Gemini from your terminal
 summary: Most people only use ChatGPT or Claude in the browser, but there's a free open source tool called LLM that puts all of them inside your terminal.
 date: 2026-12-23
 time: 12:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/llm-use-chatgpt-claude-and-gemini-from-your-terminal.jpg

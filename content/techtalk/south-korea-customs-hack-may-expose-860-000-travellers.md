@@ -3,7 +3,7 @@ title: South Korea customs hack may expose 860,000 travellers
 summary: Anyone here who travelled to South Korea in the last few years, this one is worth a look. Korea Customs Service says a suspected AI-powered hack got into its online declaration system for travellers, and the data of about 860,000 people may be exposed.
 date: 2026-12-27
 time: 07:52
-tag: Security
+category: Security and privacy
 status: published
 format: post
 image: /img/techtalk/south-korea-customs-hack-may-expose-860-000-travellers.jpg

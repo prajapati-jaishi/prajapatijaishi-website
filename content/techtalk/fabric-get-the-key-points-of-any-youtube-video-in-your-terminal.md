@@ -3,7 +3,7 @@ title: Fabric: get the key points of any YouTube video in your terminal
 summary: Watching a 2 hour YouTube podcast just for the 5 useful points in it? There's a free open source tool called Fabric that does the watching for you, right in your terminal.
 date: 2026-12-28
 time: 12:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/fabric-get-the-key-points-of-any-youtube-video-in-your-terminal.jpg

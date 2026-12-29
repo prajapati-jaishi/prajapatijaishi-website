@@ -3,7 +3,7 @@ title: 7 Days of AI, Day 5: How to talk to AI (prompt tips)
 summary: 7 DAYS OF AI – Day 5: How to talk to AI (prompt tips)
 date: 2026-12-16
 time: 06:48
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1838911371575589

@@ -3,7 +3,7 @@ title: Back up your folders properly with robocopy
 summary: Still dragging your whole Documents folder to the external drive by hand every time? Windows has had a proper backup tool built in for years, it's called robocopy and most people never touch it.
 date: 2026-12-28
 time: 19:51
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 image: /img/techtalk/back-up-your-folders-properly-with-robocopy.jpg

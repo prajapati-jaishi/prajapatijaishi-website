@@ -3,7 +3,7 @@ title: Redmi Note 18 Pro Max brings a 10,080mAh battery
 summary: A Redmi with a 10,080mAh battery is now real. Xiaomi launched the Redmi Note 18 Pro Max in China yesterday, the first Pro Max ever in the Chinese Note lineup.
 date: 2026-12-23
 time: 16:51
-tag: Phones
+category: Phones and gadgets
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1848213383978721

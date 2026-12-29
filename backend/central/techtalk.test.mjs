@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync, readdirSync} from 'node:fs';
-import {build, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
+import {build, CATEGORIES, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -10,7 +10,7 @@ const sample = `---
 title: Sample: what a TechTalk article looks like
 summary: A short summary.
 date: 2026-12-29
-tag: Sample
+category: AI
 status: draft
 read_more:
   - Oracle Database documentation | https://docs.oracle.com/en/database/oracle/oracle-database/index.html
@@ -29,7 +29,7 @@ test('drafts never reach the website', () => {
   const {list} = build(), drafts = readdirSync(new URL('content/techtalk/', root)).filter(f => f.endsWith('.md') && f !== 'README.md')
     .map(f => toArticle(read('content/techtalk/' + f), f)).filter(a => a.status === 'draft');
   assert.ok(list.every(a => a.status === 'published'));
-  const dirs = readdirSync(new URL('techhub/techtalk/', root), {withFileTypes: true}).filter(d => d.isDirectory()).map(d => d.name);
+  const dirs = readdirSync(new URL('techhub/techtalk/', root), {withFileTypes: true}).filter(d => d.isDirectory() && d.name !== 'topic').map(d => d.name);
   assert.deepEqual(dirs.sort(), list.map(a => a.slug).sort());
   for (const a of drafts) for (const f of ['sitemap.xml', 'js/tech-hub-menu.js', 'js/site-guide.js', 'techhub/techtalk/index.html', 'techhub/techtalk/feed.xml'])
     assert.ok(!read(f).includes(`/techtalk/${a.slug}/`), `${a.slug} in ${f}`);
@@ -62,8 +62,8 @@ test('a published article has one canonical, a full share card and valid structu
 
 test('published articles go into the sitemap, the menu and the RSS feed', () => {
   assert.match(sitemapLines([published]), /<loc>https:\/\/prajapatijaishi\.com\.np\/techhub\/techtalk\/sample-how-techtalk-works\/<\/loc><lastmod>2026-12-29</);
-  assert.match(menuLines([published]), /\['\/techhub\/techtalk\/sample-how-techtalk-works\/', 'Sample: what a TechTalk article looks like'\]/);
-  assert.match(menuLines([{...published, title: "It's \\ fine"}]), /'It\\'s \\\\ fine'/);
+  assert.match(menuLines([published]), /\['\/techhub\/techtalk\/topic\/ai\/', 'AI'\]/);
+  assert.match(guideLines([{...published, title: "It's \\ fine"}]), /'It\\'s \\\\ fine'/);
   assert.match(guideLines([published]), /\['\/techhub\/techtalk\/sample-how-techtalk-works\/', 'Sample: what/);
   assert.match(rss([published]), /<item><title>Sample: what a TechTalk article looks like<\/title>/);
 });
@@ -84,6 +84,21 @@ test('a mistake in an article file is explained', () => {
   bad('status: draft', 'status: live');
   bad('date: 2026-12-29', 'date: 29/12/2026');
   bad('  - Oracle Database documentation | https://docs.oracle.com/en/database/oracle/oracle-database/index.html', '  - Oracle docs http://docs.oracle.com');
-  bad('tag: Sample\n', '');
+  bad('category: AI\n', '');
   assert.throws(() => toArticle(sample, 'Bad Name.md'), /small letters/);
+});
+
+test('every article sits in a category, and each category with articles has its own page in the feed, menu and sitemap', () => {
+  const {list} = build();
+  for (const a of list) assert.ok(CATEGORIES.some(c => c.name === a.category), a.slug);
+  const feed = read('techhub/techtalk/index.html'), menu = read('js/tech-hub-menu.js'), sitemap = read('sitemap.xml');
+  for (const c of CATEGORIES) {
+    const n = list.filter(a => a.category === c.name).length, path = `techhub/techtalk/topic/${c.slug}/index.html`;
+    assert.equal(existsSync(new URL(path, root)), n > 0, c.name);
+    if (!n) continue;
+    const page = read(path);
+    assert.equal((page.match(/<article class="tt-card">/g) || []).length, n, c.name);
+    assert.match(page, new RegExp(`<a href="/techhub/techtalk/topic/${c.slug}/" aria-current="page">`));
+    assert.ok(feed.includes(`href="/techhub/techtalk/topic/${c.slug}/"`) && menu.includes(`'/techhub/techtalk/topic/${c.slug}/'`) && sitemap.includes(`/techhub/techtalk/topic/${c.slug}/</loc>`), c.name);
+  }
 });

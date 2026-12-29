@@ -3,7 +3,7 @@ title: Run Gemini inside a Google Sheets formula
 summary: Got a sheet with 500 rows of customer comments and no time to read them? Google Sheets can now run Gemini inside a normal formula.
 date: 2026-12-24
 time: 12:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/run-gemini-inside-a-google-sheets-formula.jpg

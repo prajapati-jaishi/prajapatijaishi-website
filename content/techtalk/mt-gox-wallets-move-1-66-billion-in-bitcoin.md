@@ -3,7 +3,7 @@ title: Mt. Gox wallets move $1.66 billion in Bitcoin
 summary: Remember Mt. Gox, the Bitcoin exchange that collapsed back in 2014? Its wallets just woke up again.
 date: 2026-12-29
 time: 19:52
-tag: Crypto
+category: Crypto
 status: published
 format: post
 image: /img/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin.jpg

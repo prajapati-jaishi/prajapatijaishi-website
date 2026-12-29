@@ -3,7 +3,7 @@ title: Google is cancelling some Black Friday AI Pro plans
 summary: Anyone here grab Google AI Pro for $99.99 on Black Friday? Check your account, because Google has been cancelling some of those yearly plans since 22 December.
 date: 2026-12-25
 time: 07:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/google-is-cancelling-some-black-friday-ai-pro-plans.jpg

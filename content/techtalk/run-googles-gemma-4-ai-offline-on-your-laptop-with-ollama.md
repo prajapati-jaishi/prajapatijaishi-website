@@ -3,7 +3,7 @@ title: Run Google's Gemma 4 AI offline on your laptop with Ollama
 summary: You can run a proper Google AI model on your own laptop with no internet and no subscription.
 date: 2026-12-22
 time: 12:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/run-googles-gemma-4-ai-offline-on-your-laptop-with-ollama.jpg

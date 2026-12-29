@@ -3,7 +3,7 @@ title: Why calls drop around Kathmandu during power cuts
 summary: Calls dropping and mobile data crawling around Kathmandu these past few days? Turns out the power cuts are a big part of it.
 date: 2026-12-23
 time: 10:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1847924554007604

@@ -3,7 +3,7 @@ title: Bitcoin in December 2026: daily price notes
 summary: Our daily Bitcoin price posts from 13 to 27 December in one place, newest first, so the feed stays easy to read.
 date: 2026-12-27
 time: 19:51
-tag: Crypto
+category: Crypto
 status: published
 format: post
 image: /img/techtalk/bitcoin-daily-price-notes-december-2026.jpg

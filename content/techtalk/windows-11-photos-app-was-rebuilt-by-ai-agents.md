@@ -3,7 +3,7 @@ title: Windows 11 Photos app was rebuilt by AI agents
 summary: If you opened the Photos app on Windows 11 lately, the Gallery you scrolled through was mostly written by AI agents, not people.
 date: 2026-12-28
 time: 07:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/windows-11-photos-app-was-rebuilt-by-ai-agents.jpg

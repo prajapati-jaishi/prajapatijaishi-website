@@ -3,7 +3,7 @@ title: Mistral admits a break-in at its Vibe AI assistant
 summary: So Mistral, the French AI company, has now admitted someone broke into part of Vibe, its coding and office assistant, back in November.
 date: 2026-12-29
 time: 07:51
-tag: Security
+category: Security and privacy
 status: published
 format: post
 image: /img/techtalk/mistral-admits-a-break-in-at-its-vibe-ai-assistant.jpg

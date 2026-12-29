@@ -3,7 +3,7 @@ title: Buzz: free offline transcription and subtitles on your PC
 summary: Recorded a one hour meeting or class and now need it typed out? There's a free open source app called Buzz that does it fully offline on your own PC.
 date: 2026-12-25
 time: 12:51
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/buzz-free-offline-transcription-and-subtitles-on-your-pc.jpg

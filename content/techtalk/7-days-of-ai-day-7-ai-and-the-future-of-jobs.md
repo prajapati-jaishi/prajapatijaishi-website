@@ -3,7 +3,7 @@ title: 7 Days of AI, Day 7: AI and the future of jobs
 summary: 7 DAYS OF AI – Day 7: AI & the future of jobs
 date: 2026-12-18
 time: 06:49
-tag: AI
+category: AI
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1841454931321233

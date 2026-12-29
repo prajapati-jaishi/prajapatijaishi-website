@@ -3,7 +3,7 @@ title: Why the eSewa app won't open from abroad
 summary: If you use eSewa from abroad and the app hasn't opened for over a week, it's not your phone.
 date: 2026-12-17
 time: 07:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1840292771437449
