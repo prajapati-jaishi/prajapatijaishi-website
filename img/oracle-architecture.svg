@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="archTitle archDesc" class="arch">
+<title id="archTitle">Oracle Database architecture</title>
+<desc id="archDesc">A user process connects through the listener to a server process with its PGA. The instance holds the SGA (database buffer cache, redo log buffer, shared pool with library cache and data dictionary cache, large pool, Java pool and Streams pool) and background processes (SMON, PMON, MMON, MMNL, RECO, DBWn, CKPT, LGWR, ARCn, RVWR). DBWn writes changed blocks to datafiles, CKPT records the checkpoint SCN in datafiles and control files, LGWR writes change vectors to the online redo logs, ARCn copies them to archived redo logs and RVWR writes flashback logs. The parameter file and password file are read at startup and login.</desc>
+<defs><marker id="oa-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5b700"/></marker>
+<style>
+.oa-bg{fill:#0b1430}.oa-wm{fill:#ffffff;fill-opacity:.045;font-family:Mukta,'Segoe UI',Roboto,Arial,sans-serif;font-size:64px;font-weight:800;letter-spacing:4px}
+.oa-b{fill:#16245a;stroke:#4a63b5;stroke-width:1.4}.oa-sga{fill:#101c47;stroke:#dc143c;stroke-width:2}
+.oa-inst{fill:none;stroke:#7d8fd1;stroke-width:1.6;stroke-dasharray:7 5}.oa-pool{fill:#1d2f70;stroke:#6f86d6;stroke-width:1.2}
+.oa-p{fill:#2a1640;stroke:#dc143c;stroke-width:1.5}.oa-f{fill:#13305a;stroke:#5fa8e0;stroke-width:1.5}
+.oa-t{fill:#eef1fa;font-family:Mukta,'Segoe UI',Roboto,Arial,sans-serif;font-weight:600;text-anchor:middle}
+.oa-s{fill:#aab3cf;font-family:Mukta,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:500;text-anchor:middle}
+.oa-h{fill:#f5b700;font-family:Mukta,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:800}
+.oa-l{fill:#f5b700;font-family:Mukta,'Segoe UI',Roboto,Arial,sans-serif;font-size:12.5px;font-weight:600}
+.oa-a{fill:none;stroke:#f5b700;stroke-width:1.6}.oa-a2{fill:none;stroke:#f5b700;stroke-width:1.6;stroke-dasharray:5 4}
+</style></defs>
+<rect class="oa-bg" x="0" y="0" width="1120" height="760" rx="18"/>
+<g transform="rotate(-18 560 380)">
+<text class="oa-wm" x="140" y="210" text-anchor="middle">Prajapati Jaishi</text>
+<text class="oa-wm" x="620" y="250" text-anchor="middle">Prajapati Jaishi</text>
+<text class="oa-wm" x="260" y="470" text-anchor="middle">Prajapati Jaishi</text>
+<text class="oa-wm" x="760" y="520" text-anchor="middle">Prajapati Jaishi</text>
+<text class="oa-wm" x="420" y="720" text-anchor="middle">Prajapati Jaishi</text>
+<text class="oa-wm" x="900" y="120" text-anchor="middle">Prajapati Jaishi</text>
+</g>
+<rect class="oa-inst" x="360" y="18" width="742" height="400" rx="14"/>
+<text class="oa-h" x="1088" y="44" text-anchor="end">INSTANCE</text>
+<ellipse class="oa-p" cx="430" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="430" y="57" font-size="14">SMON</text>
+<ellipse class="oa-p" cx="534" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="534" y="57" font-size="14">PMON</text>
+<ellipse class="oa-p" cx="638" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="638" y="57" font-size="14">MMON</text>
+<ellipse class="oa-p" cx="742" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="742" y="57" font-size="14">MMNL</text>
+<ellipse class="oa-p" cx="846" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="846" y="57" font-size="14">RECO</text>
+<ellipse class="oa-p" cx="950" cy="52" rx="41.0" ry="20"/>
+<text class="oa-t" x="950" y="57" font-size="14">Others</text>
+<rect class="oa-sga" x="380" y="90" width="702" height="190" rx="12"/>
+<text class="oa-h" x="396" y="114">SGA</text>
+<rect class="oa-pool" x="396" y="128" width="250" height="92" rx="9"/>
+<text class="oa-t" x="521.0" y="166.0" font-size="15">Database buffer cache</text>
+<text class="oa-s" x="521.0" y="186.0">data blocks held in memory</text>
+<rect class="oa-pool" x="668" y="112" width="140" height="56" rx="9"/>
+<text class="oa-t" x="738.0" y="145.0" font-size="14">Redo log buffer</text>
+<rect class="oa-pool" x="820" y="104" width="136" height="166" rx="9"/>
+<text class="oa-t" x="888" y="126" font-size="14">Shared pool</text>
+<rect class="oa-b" x="828" y="138" width="120" height="54" rx="9"/>
+<text class="oa-t" x="888.0" y="157.0" font-size="13">Library cache</text>
+<text class="oa-s" x="888.0" y="177.0">SQL and plans</text>
+<rect class="oa-b" x="828" y="204" width="120" height="54" rx="9"/>
+<text class="oa-t" x="888.0" y="223.0" font-size="12.5">Dictionary cache</text>
+<text class="oa-s" x="888.0" y="243.0">object metadata</text>
+<rect class="oa-pool" x="968" y="104" width="104" height="46" rx="9"/>
+<text class="oa-t" x="1020.0" y="132.0" font-size="13">Large pool</text>
+<rect class="oa-pool" x="968" y="160" width="104" height="46" rx="9"/>
+<text class="oa-t" x="1020.0" y="188.0" font-size="13">Java pool</text>
+<rect class="oa-pool" x="968" y="216" width="104" height="46" rx="9"/>
+<text class="oa-t" x="1020.0" y="244.0" font-size="13">Streams pool</text>
+<rect class="oa-pool" x="668" y="190" width="140" height="46" rx="9"/>
+<text class="oa-t" x="738.0" y="218.0" font-size="13">Flashback buffer</text>
+<ellipse class="oa-p" cx="470" cy="360" rx="43.0" ry="20"/>
+<text class="oa-t" x="470" y="365" font-size="14">DBWn</text>
+<ellipse class="oa-p" cx="600" cy="360" rx="43.0" ry="20"/>
+<text class="oa-t" x="600" y="365" font-size="14">CKPT</text>
+<ellipse class="oa-p" cx="738" cy="360" rx="43.0" ry="20"/>
+<text class="oa-t" x="738" y="365" font-size="14">LGWR</text>
+<ellipse class="oa-p" cx="880" cy="360" rx="43.0" ry="20"/>
+<text class="oa-t" x="880" y="365" font-size="14">ARCn</text>
+<ellipse class="oa-p" cx="1020" cy="360" rx="43.0" ry="20"/>
+<text class="oa-t" x="1020" y="365" font-size="14">RVWR</text>
+<path class="oa-f" d="M410,601 v74 a60.0,11 0 0 0 120,0 v-74"/>
+<ellipse class="oa-f" cx="470.0" cy="601" rx="60.0" ry="11"/>
+<text class="oa-t" x="470.0" y="646.0" font-size="14">Datafiles</text>
+<path class="oa-f" d="M548,601 v74 a60.0,11 0 0 0 120,0 v-74"/>
+<ellipse class="oa-f" cx="608.0" cy="601" rx="60.0" ry="11"/>
+<text class="oa-t" x="608.0" y="639.0" font-size="14">Control</text>
+<text class="oa-t" x="608.0" y="656.0" font-size="14">files</text>
+<path class="oa-f" d="M686,601 v74 a60.0,11 0 0 0 120,0 v-74"/>
+<ellipse class="oa-f" cx="746.0" cy="601" rx="60.0" ry="11"/>
+<text class="oa-t" x="746.0" y="639.0" font-size="14">Online redo</text>
+<text class="oa-t" x="746.0" y="656.0" font-size="14">log files</text>
+<path class="oa-f" d="M826,601 v74 a60.0,11 0 0 0 120,0 v-74"/>
+<ellipse class="oa-f" cx="886.0" cy="601" rx="60.0" ry="11"/>
+<text class="oa-t" x="886.0" y="639.0" font-size="14">Archived</text>
+<text class="oa-t" x="886.0" y="656.0" font-size="14">redo logs</text>
+<path class="oa-f" d="M966,601 v74 a60.0,11 0 0 0 120,0 v-74"/>
+<ellipse class="oa-f" cx="1026.0" cy="601" rx="60.0" ry="11"/>
+<text class="oa-t" x="1026.0" y="639.0" font-size="14">Flashback</text>
+<text class="oa-t" x="1026.0" y="656.0" font-size="14">logs</text>
+<text class="oa-h" x="410" y="714">DATABASE FILES</text>
+<rect class="oa-b" x="20" y="150" width="130" height="64" rx="9"/>
+<text class="oa-t" x="85.0" y="174.0" font-size="15">User process</text>
+<text class="oa-s" x="85.0" y="194.0">SQL*Plus, app</text>
+<rect class="oa-b" x="20" y="290" width="130" height="54" rx="9"/>
+<text class="oa-t" x="85.0" y="309.0" font-size="15">Listener</text>
+<text class="oa-s" x="85.0" y="329.0">port 1521</text>
+<path class="oa-f" d="M30,411 v52 a55.0,11 0 0 0 110,0 v-52"/>
+<ellipse class="oa-f" cx="85.0" cy="411" rx="55.0" ry="11"/>
+<text class="oa-t" x="85.0" y="445.0" font-size="14">listener.ora</text>
+<rect class="oa-b" x="196" y="150" width="140" height="64" rx="9"/>
+<text class="oa-t" x="266.0" y="174.0" font-size="15">Server process</text>
+<text class="oa-s" x="266.0" y="194.0">one per session</text>
+<rect class="oa-b" x="196" y="40" width="140" height="56" rx="9"/>
+<text class="oa-t" x="266.0" y="60.0" font-size="15">PGA</text>
+<text class="oa-s" x="266.0" y="80.0">sorts, session data</text>
+<path class="oa-f" d="M196,311 v52 a70.0,11 0 0 0 140,0 v-52"/>
+<ellipse class="oa-f" cx="266.0" cy="311" rx="70.0" ry="11"/>
+<text class="oa-t" x="266.0" y="345.0" font-size="14">Password file</text>
+<path class="oa-f" d="M20,517 v58 a70.0,11 0 0 0 140,0 v-58"/>
+<ellipse class="oa-f" cx="90.0" cy="517" rx="70.0" ry="11"/>
+<text class="oa-t" x="90.0" y="547.0" font-size="14">Parameter file</text>
+<text class="oa-t" x="90.0" y="564.0" font-size="14">(SPFILE)</text>
+<path class="oa-a" d="M150,172 H192" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="171" y="166" text-anchor="middle">SQL</text>
+<path class="oa-a" d="M196,196 H154" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="175" y="212" text-anchor="middle">rows</text>
+<path class="oa-a" d="M85,214 V286" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="92" y="246" text-anchor="start">connect</text>
+<path class="oa-a" d="M150,304 C175,300 230,260 250,218" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="126" y="274" text-anchor="start">hands off</text>
+<path class="oa-a" d="M85,400 V348" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M266,150 V100" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M266,300 V218" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="272" y="262" text-anchor="start">login check</text>
+<path class="oa-a" d="M160,548 C300,560 345,470 364,420" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="230" y="606" text-anchor="middle">read at startup</text>
+<path class="oa-a" d="M336,174 H392" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="364" y="166" text-anchor="middle">reads</text>
+<path class="oa-a2" d="M426,598 C410,520 386,330 400,226" marker-end="url(#oa-ah)"/>
+<text class="oa-l" transform="translate(392 470) rotate(-84)" text-anchor="middle">blocks read into memory</text>
+<path class="oa-a" d="M470,220 V338" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M470,382 V586" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="476" y="520" text-anchor="start">changed blocks</text>
+<path class="oa-a" d="M590,380 C580,470 540,540 500,588" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="556" y="460" text-anchor="start">checkpoint SCN</text>
+<path class="oa-a" d="M606,380 V586" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M738,168 V338" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M738,382 V586" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="744" y="520" text-anchor="start">change vectors</text>
+<path class="oa-a" d="M806,630 C830,560 860,460 875,384" marker-end="url(#oa-ah)"/>
+<text class="oa-l" x="888" y="480" text-anchor="start">copies filled logs</text>
+<path class="oa-a" d="M880,382 V586" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M808,213 C900,290 1000,300 1012,338" marker-end="url(#oa-ah)"/>
+<path class="oa-a" d="M1020,382 V586" marker-end="url(#oa-ah)"/>
+<text class="oa-s" x="20" y="742" style="text-anchor:start">Arrows show where data moves. Dashed: blocks read from disk into memory. Drawn for prajapatijaishi.com.np.</text>
+</svg>
