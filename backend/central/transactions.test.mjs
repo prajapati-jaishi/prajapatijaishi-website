@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import api from './api.mjs';
 import {hashToken} from './sessions.mjs';
-function database(name){const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./migrations/'+name+'/0001.sql',import.meta.url),'utf8'));return {db,batch:async l=>{db.exec('BEGIN');try{const r=[];for(const x of l)r.push(await x.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}},prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({success:true,meta:{changes:Number(db.prepare(sql).run(...args).changes)}})};}};}};}
+function database(name){const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./migrations/'+name+'/0001.sql',import.meta.url),'utf8'));return {db,prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({success:true,meta:{changes:Number(db.prepare(sql).run(...args).changes)}})};}};}};}
 async function setup(){
  const USERS=database('users'),INVEST=database('invest'),CRICKET=database('cricket'),APPS=database('apps'),AUDIT=database('audit');
  USERS.db.exec(readFileSync(new URL('./migrations/users/0002.sql',import.meta.url),'utf8'));
@@ -55,9 +55,3 @@ test('import saves everything or nothing, once',async()=>{const {client:c,env}=a
 test('device holdings become purchases with their bonus and rights',()=>{
  const r=toTransactions([{symbol:'NABIL',qty:130,buy:400,price:1,base:{qty:100,buy:500.123456789},actions:[{kind:'BONUS',qty:20,price:0,fee:5},{kind:'RIGHTS',qty:10,price:100,fee:0}]},{symbol:'NICA',qty:5,buy:null,price:1},{symbol:'HBL',qty:5,buy:9,price:1}],'2026-02-01',new Set(['HBL']));
  assert.deepEqual(r.rows.map(x=>[x.symbol,x.kind,x.quantity_decimal,x.unit_price_decimal,x.fee_decimal]),[['NABIL','BUY','100','500.12345679','0'],['NABIL','BONUS','20','0','5'],['NABIL','RIGHTS','10','100','0']]);assert.deepEqual(r.skipped.map(x=>x[0]),['NICA','HBL']);});
-test('replacing keeps dividends and other stocks, and changes nothing when refused',async()=>{const {client:c}=await clientSetup();
- await c.recordTransaction('a','a',{...row,trade_date:'2026-01-05'});await c.recordTransaction('a','a',{...row,kind:'CASH_DIVIDEND',unit_price_decimal:'5',trade_date:'2026-04-01'});await c.recordTransaction('a','a',{...row,symbol:'NABIL'});
- await assert.rejects(c.importTransactions('a','a','r0',[{...row,trade_date:'2026-05-01'}],true),{status:409});assert.equal((await list(c)).length,2);
- const next=[{...row,quantity_decimal:'7'},{...row,quantity_decimal:'3',trade_date:'2026-02-02'}];for(let i=0;i<2;i++)await c.importTransactions('a','a','r1',next,true);
- assert.deepEqual((await list(c)).map(t=>[t.kind,t.quantity_decimal]).sort(),[['BUY','3'],['BUY','7'],['CASH_DIVIDEND','10']]);assert.equal((await list(c,'NABIL')).length,1);
- await assert.rejects(c.importTransactions('a','b','r2',next,true),{status:409});});

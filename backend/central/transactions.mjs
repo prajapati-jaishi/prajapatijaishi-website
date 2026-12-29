@@ -24,16 +24,12 @@ async function history(env,owner,portfolio,symbols){
  if(typeof row?.h!=='string')throw Error('database unavailable');
  return {rows:JSON.parse(row.h).map(([id,...v])=>({id,...Object.fromEntries(FIELDS.map((k,i)=>[k,v[i]]))})),guard:HISTORY+'=?',args:[...args,row.h]};
 }
-// With replace, the stocks in rows lose their earlier transactions, except cash dividends, in the same database transaction.
-async function insert(env,owner,portfolio,rows,replace=false){
+async function insert(env,owner,portfolio,rows){
  const h=await history(env,owner,portfolio,rows.map(r=>r.symbol)),saved=new Map(h.rows.map(r=>[r.id,r]));
  // A repeat of a request whose answer was lost: every row is already there, unchanged.
  if(rows.every(r=>saved.has(r.id)&&same(saved.get(r.id),r)))return 200;
- if(rows.some(r=>saved.has(r.id))||arrange([...(replace?h.rows.filter(r=>r.kind==='CASH_DIVIDEND'):h.rows),...rows]).problem)return 409;
- const old=replace?h.rows.filter(r=>r.kind!=='CASH_DIVIDEND').map(r=>r.id):[];
- const add= env.INVEST.prepare("INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT j.value->>'id',p.id,j.value->>'symbol',j.value->>'kind',j.value->>'quantity_decimal',j.value->>'unit_price_decimal',j.value->>'fee_decimal',j.value->>'currency',j.value->>'trade_date' FROM portfolios p, json_each(?) j WHERE p.id=? AND p.user_id=? AND p.currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=p.id)+?<=? AND "+h.guard).bind(JSON.stringify(rows),portfolio,owner,rows[0].currency,rows.length-old.length,MAX_ROWS,...h.args);
- // The new rows go in first, and the old ones go only if the new ones are there.
- const [r]=old.length?await env.INVEST.batch([add,env.INVEST.prepare('DELETE FROM transactions WHERE portfolio_id=? AND id IN (SELECT value FROM json_each(?)) AND EXISTS(SELECT 1 FROM transactions WHERE id=? AND portfolio_id=?)').bind(portfolio,JSON.stringify(old),rows[0].id,portfolio)]):[await add.run()];
+ if(rows.some(r=>saved.has(r.id))||arrange([...h.rows,...rows]).problem)return 409;
+ const r=await env.INVEST.prepare("INSERT INTO transactions(id,portfolio_id,symbol,kind,quantity_decimal,unit_price_decimal,fee_decimal,currency,trade_date) SELECT j.value->>'id',p.id,j.value->>'symbol',j.value->>'kind',j.value->>'quantity_decimal',j.value->>'unit_price_decimal',j.value->>'fee_decimal',j.value->>'currency',j.value->>'trade_date' FROM portfolios p, json_each(?) j WHERE p.id=? AND p.user_id=? AND p.currency=? AND (SELECT COUNT(*) FROM transactions WHERE portfolio_id=p.id)+?<=? AND "+h.guard).bind(JSON.stringify(rows),portfolio,owner,rows[0].currency,rows.length,MAX_ROWS,...h.args).run();
  if(r.success!==true)throw Error('database unavailable');
  return r.meta?.changes>=rows.length?201:409;
 }
@@ -51,9 +47,8 @@ export async function writeTransactions(env,owner,path,req){
   return status===409?conflict():{status,data:{id:key}};
  }
  if(many){
-  const {replace=false,...rest}=x;x=rest;
-  if(typeof replace!=='boolean'||!exact(x,['import_id','rows'])||!id(x.import_id)||!Array.isArray(x.rows)||!x.rows.length||x.rows.length>MAX_IMPORT||!x.rows.every(validRow)||x.rows.some(r=>r.currency!==x.rows[0].currency))return bad();
-  const base=await importKey(owner,portfolio,x.import_id),status=await insert(env,owner,portfolio,x.rows.map((r,i)=>({id:base+'-'+i,...pick(r)})),replace);
+  if(!exact(x,['import_id','rows'])||!id(x.import_id)||!Array.isArray(x.rows)||!x.rows.length||x.rows.length>MAX_IMPORT||!x.rows.every(validRow)||x.rows.some(r=>r.currency!==x.rows[0].currency))return bad();
+  const base=await importKey(owner,portfolio,x.import_id),status=await insert(env,owner,portfolio,x.rows.map((r,i)=>({id:base+'-'+i,...pick(r)})));
   return status===409?conflict():{status,data:{added:x.rows.length}};
  }
  // "before" is the transaction as the page showed it, so an older page cannot overwrite a newer change.
