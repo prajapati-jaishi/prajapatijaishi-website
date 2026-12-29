@@ -92,3 +92,9 @@ progress{display:block;width:100%;height:10px;margin:4px 0 12px;border:0;border-
 .actions{display:flex;flex-wrap:wrap;gap:10px}#portfolio-trade>.actions{grid-column:1/-1}.actions .main{flex:1 1 180px}
 #transactions-find,#transactions-more,#device-holdings [data-move]{margin-top:12px}
 #trade-box{scroll-margin-top:88px}
+
+/* Import from a file */
+a.button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:10px;color:var(--ink);font-weight:600;text-decoration:none}a.button:hover{border-color:var(--link)}
+#import-box ol{margin:0;padding-left:22px}#import-box li{margin:4px 0}#import-box [data-file]{padding:10px}#import-box [data-fill]{margin-top:12px}
+#import-box .totals{display:flex;flex-wrap:wrap;gap:8px 28px;margin:12px 0}.totals strong{display:block;font-size:24px;line-height:1.2}.totals small,#import-box fieldset small{display:block;color:var(--muted);font-weight:400}
+#import-box .trade .check{flex:1;min-width:0;min-height:44px;align-items:center;font-weight:600}#import-box .price{flex:none;width:104px}#import-box input[type=radio]{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--main)}
