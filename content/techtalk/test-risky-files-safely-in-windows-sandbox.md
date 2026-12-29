@@ -3,7 +3,7 @@ title: Test risky files safely in Windows Sandbox
 summary: Before you run that cracked software or some random file someone sent you on Messenger, open it inside Windows Sandbox first.
 date: 2026-12-24
 time: 19:52
-tag: Security
+category: Security and privacy
 status: published
 format: post
 image: /img/techtalk/test-risky-files-safely-in-windows-sandbox.jpg

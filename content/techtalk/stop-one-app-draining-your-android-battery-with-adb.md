@@ -3,7 +3,7 @@ title: Stop one app draining your Android battery with ADB
 summary: Got one app that keeps draining battery even though you barely open it? Android has a switch for that, it's just hidden behind ADB.
 date: 2026-12-22
 time: 16:51
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1846829017450491

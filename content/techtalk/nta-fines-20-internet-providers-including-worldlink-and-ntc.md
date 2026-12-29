@@ -3,7 +3,7 @@ title: NTA fines 20 internet providers, including WorldLink and NTC
 summary: WorldLink, Vianet, Subisu and even Nepal Telecom are on a list of 20 internet providers that NTA has just fined Rs 50,000 each.
 date: 2026-12-24
 time: 10:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1849143657219027

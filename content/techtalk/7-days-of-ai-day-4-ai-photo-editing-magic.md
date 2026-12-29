@@ -3,7 +3,7 @@ title: 7 Days of AI, Day 4: AI photo editing magic
 summary: 7 DAYS OF AI – Day 4: AI photo editing magic!
 date: 2026-12-15
 time: 06:48
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/7-days-of-ai-day-4-ai-photo-editing-magic.jpg

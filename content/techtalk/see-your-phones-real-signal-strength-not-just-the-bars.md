@@ -3,7 +3,7 @@ title: See your phone's real signal strength, not just the bars
 summary: Your phone shows full bars but calls still keep dropping? Those bars are only a rough guess, the real signal number is hidden.
 date: 2026-12-24
 time: 16:51
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1849443557189037

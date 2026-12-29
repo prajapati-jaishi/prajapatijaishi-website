@@ -3,7 +3,7 @@ title: Apple's M6 iMac reaches Nepal at Rs 2,75,000
 summary: Apple's new iMac with the M6 chip has reached Nepal, and the base model costs Rs 2,75,000.
 date: 2026-12-25
 time: 16:51
-tag: Apple
+category: Phones and gadgets
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1850697590396967

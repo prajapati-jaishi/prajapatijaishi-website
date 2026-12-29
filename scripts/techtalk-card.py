@@ -80,7 +80,7 @@ def main(arg):
     text = (ROOT / "content/techtalk" / (arg + ".md")).read_text(encoding="utf-8")
     meta = dict(re.findall(r"^([a-z_]+):[ \t]*(.+)$", text.split("\n---", 1)[0], re.M))
     clean = lambda s: s.strip().strip("\"'")
-    card("TechTalk · " + clean(meta.get("tag", "")), clean(meta["title"]), "", ROOT / "img/techtalk" / (arg + ".jpg"))
+    card("TechTalk · " + clean(meta.get("category", "")), clean(meta["title"]), "", ROOT / "img/techtalk" / (arg + ".jpg"))
 
 
 if __name__ == "__main__":

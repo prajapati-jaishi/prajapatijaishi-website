@@ -3,7 +3,7 @@ title: AI paste in any app with PowerToys and Ollama
 summary: What if every time you paste, AI could rewrite or translate the text first, in any app? Microsoft's free PowerToys already does this with Advanced Paste.
 date: 2026-12-26
 time: 12:51
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 image: /img/techtalk/ai-paste-in-any-app-with-powertoys-and-ollama.jpg

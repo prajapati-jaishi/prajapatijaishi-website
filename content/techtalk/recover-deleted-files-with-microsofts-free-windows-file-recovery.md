@@ -3,7 +3,7 @@ title: Recover deleted files with Microsoft's free Windows File Recovery
 summary: Emptied the Recycle Bin and then realised you still needed that file? Microsoft has a free tool for exactly this, and hardly anyone knows it exists.
 date: 2026-12-26
 time: 19:51
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 image: /img/techtalk/recover-deleted-files-with-microsofts-free-windows-file-recovery.jpg

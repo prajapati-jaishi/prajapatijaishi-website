@@ -3,7 +3,7 @@ title: NTC's Ghumante Data Pack: 20GB for Rs 199 this wedding season
 summary: Going to a lot of weddings this season? Nepal Telecom just started pushing a data pack for exactly that.
 date: 2026-12-13
 time: 07:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1835113885288671

@@ -3,7 +3,7 @@ title: Why new NT Fiber connections are taking so long
 summary: If you applied for NT Fiber recently and nobody has come to install it yet, there's a reason.
 date: 2026-12-16
 time: 07:51
-tag: Nepal
+category: Nepal
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1838963904903669

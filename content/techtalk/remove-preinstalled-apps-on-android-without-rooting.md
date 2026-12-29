@@ -3,7 +3,7 @@ title: Remove preinstalled apps on Android without rooting
 summary: Not many people know you can remove the preinstalled apps on Xiaomi, Samsung, Vivo or Oppo phones without rooting.
 date: 2026-12-14
 time: 12:51
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1836576628475730

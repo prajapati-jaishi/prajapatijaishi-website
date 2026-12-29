@@ -3,7 +3,7 @@ title: Check if a Facebook security email is really from Facebook
 summary: Not many people know Facebook keeps its own copy of the security emails it sends you.
 date: 2026-12-29
 time: 16:51
-tag: Security
+category: Security and privacy
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1855398006593592

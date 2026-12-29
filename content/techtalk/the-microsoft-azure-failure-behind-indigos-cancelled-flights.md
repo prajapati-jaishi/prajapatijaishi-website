@@ -3,7 +3,7 @@ title: The Microsoft Azure failure behind IndiGo's cancelled flights
 summary: If your IndiGo flight got cancelled yesterday, the real reason was a Microsoft cloud failure.
 date: 2026-12-15
 time: 07:51
-tag: Cloud
+category: Tech news
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1837637378369655

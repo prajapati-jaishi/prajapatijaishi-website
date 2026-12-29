@@ -3,7 +3,7 @@ title: Check your laptop battery's real health with powercfg
 summary: Laptop battery that used to last 5 hours now dies in 2? Before you buy a new battery or blame Windows, let Windows itself tell you how worn out it really is.
 date: 2026-12-27
 time: 12:31
-tag: Windows
+category: Tips and how-to
 status: published
 format: post
 image: /img/techtalk/check-your-laptop-batterys-real-health-with-powercfg.jpg

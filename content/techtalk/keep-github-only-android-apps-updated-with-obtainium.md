@@ -3,7 +3,7 @@ title: Keep GitHub-only Android apps updated with Obtainium
 summary: Some of the best Android apps never reach the Play Store, the developers only post new versions on GitHub. And since those apps can't update themselves, most people stay stuck on an old version for months.
 date: 2026-12-27
 time: 16:51
-tag: Android
+category: Tips and how-to
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1852991220167604

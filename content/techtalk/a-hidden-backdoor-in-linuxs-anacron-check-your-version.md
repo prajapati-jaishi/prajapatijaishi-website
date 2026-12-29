@@ -3,7 +3,7 @@ title: A hidden backdoor in Linux's anacron: check your version
 summary: A small Linux tool called anacron had a hidden backdoor inside it for about a year, and nobody caught it until Google's security team found it while auditing Debian packages.
 date: 2026-12-27
 time: 10:51
-tag: Linux
+category: Security and privacy
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1852714800195246

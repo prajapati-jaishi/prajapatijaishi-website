@@ -3,7 +3,7 @@ title: OpenAI's Skydive: talk to your computer and it does the work
 summary: Talk to your computer, and it does the work!
 date: 2026-12-15
 time: 22:20
-tag: AI
+category: AI
 status: published
 format: post
 image: /img/techtalk/openais-skydive-talk-to-your-computer-and-it-does-the-work.jpg

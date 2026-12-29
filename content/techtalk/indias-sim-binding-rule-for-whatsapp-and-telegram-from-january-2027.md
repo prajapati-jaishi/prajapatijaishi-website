@@ -3,7 +3,7 @@ title: India's SIM binding rule for WhatsApp and Telegram from January 2027
 summary: If you use WhatsApp or Telegram on an Indian number, this one matters for you.
 date: 2026-12-14
 time: 07:51
-tag: Apps
+category: Tech news
 status: published
 format: post
 facebook: https://www.facebook.com/1833525682114158/posts/1836395795160480

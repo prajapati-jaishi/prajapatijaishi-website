@@ -22,8 +22,24 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   const pic=await page.locator('.tt-card img').first().boundingBox();
   assert.ok(pic.width>=Math.min(300,size[0]-60),`feed ${label}: the picture is ${pic.width}px wide`);
   assert.ok(await page.locator('.th-menu details summary',{hasText:'TechTalk'}).count()===1,'the side menu has TechTalk');
-  await page.screenshot({path:`${SHOTS}/${label}-1-feed.png`,fullPage:true});
-  await page.locator('.tt-link').first().click();await page.waitForTimeout(600);
+  assert.ok(await page.locator('.tt-cats a').count()>=3,'the feed shows its categories');
+  assert.equal(await page.locator('.tt-card').count(),5,'the feed shows the latest 5 posts');
+  assert.equal(await page.locator('.tt-short').count(),4,'older posts are short');
+  assert.ok(await page.locator('.tt-short .tt-row i').first().isVisible(),'See more shows');
+  assert.ok(await page.locator('.tt-pages a[rel=next]').isVisible(),'the feed has a Next button');
+  await page.screenshot({path:`${SHOTS}/${label}-1-feed.png`});
+  // A category page: only its own posts, its button marked, and no sideways scrolling of the page.
+  await page.locator('.tt-cats a',{hasText:'Tips and how-to'}).click();await page.waitForTimeout(500);
+  assert.match(page.url(),/\/techhub\/techtalk\/topic\/tips\/$/);
+  assert.ok(await wider(page)<=1,`category ${label}: wider than the screen`);
+  assert.equal(await page.locator('.tt-cats a[aria-current=page]').innerText().then(t=>t.startsWith('Tips and how-to')),true);
+  await page.screenshot({path:`${SHOTS}/${label}-1b-category.png`});
+  await page.locator('.tt-pages a[rel=next]').click();await page.waitForTimeout(500);
+  assert.match(page.url(),/\/topic\/tips\/page\/2\/$/);
+  assert.ok(await wider(page)<=1,`category page 2 ${label}: wider than the screen`);
+  await page.screenshot({path:`${SHOTS}/${label}-1c-page-2.png`,fullPage:true});
+  assert.equal(await page.locator('.tt-link').count(),0,'page 2 has only short posts');
+  await page.locator('.tt-row').first().click();await page.waitForTimeout(600);
   assert.match(page.url(),/\/techhub\/techtalk\/[a-z0-9-]+\/$/);
   // The article
   assert.ok(await wider(page)<=1,`article ${label}: wider than the screen`);

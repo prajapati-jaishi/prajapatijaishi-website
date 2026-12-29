@@ -46,3 +46,27 @@ body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!im
 .tt-talk,.tt-back{color:var(--soft)}
 .tt-back{margin-top:1.6em}
 .tt-draft{margin:0;max-width:none;padding:8px max(5vw,16px);background:var(--gold);color:#061a4a;font-weight:700;text-align:center}
+.tt-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:2px max(5vw,16px) 6px}
+.tt-cats::-webkit-scrollbar{display:none}
+.tt-cats a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tt-cats a span{color:var(--soft);font-weight:400}
+.tt-cats a:hover{border-color:var(--soft)}
+.tt-cats a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.tt-cats a[aria-current=page] span{color:#fff}
+.tt-by small a{color:inherit}
+.techtalk .head .tag a{color:inherit}
+@media(min-width:760px){.tt-cats{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+.tt-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+.tt-pages a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+.tt-pages a:hover{border-color:var(--soft)}
+.tt-pages a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.tt-pages span{color:var(--soft);padding:0 2px}
+.tt-short .tt-by{padding-bottom:0}
+.tt-row{display:flex;gap:14px;align-items:flex-start;padding:8px 16px 14px;text-decoration:none;color:inherit}
+.tt-row>span{flex:1;min-width:0}
+.tt-row b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+.tt-lines{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:15.5px;line-height:1.45}
+.tt-row i{display:inline-block;margin-top:6px;font-style:normal;font-weight:600;color:var(--gold);font-size:15px}
+.tt-row img{flex:none;width:88px;height:88px;object-fit:cover;border-radius:10px;background:#061a4a;margin-top:2px}
+.tt-row:hover b,.tt-row:focus-visible b{text-decoration:underline}
+@media(max-width:420px){.tt-row img{width:72px;height:72px}}
