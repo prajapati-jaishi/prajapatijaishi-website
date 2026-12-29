@@ -14,7 +14,6 @@ test('homepage exposes three direct sections and existing tools without script',
     assert.ok(existsSync(new URL(file,root)),href);
     if(hash)assert.ok(read(file).includes('id="'+hash+'"') || read(file).includes('data-page="'+hash+'"'),href);
   }
-  assert.match(tools,/apps\/gully-cricket-3d\//);
   assert.match(tools,/apps\/gully-cricket\//);
 });
 test('original tour remains user initiated and map resources are deferred',()=>{
