@@ -16,4 +16,13 @@ test('ledger handles same-day additions and a bonus credited after selling out',
  assert.equal(ledger([t('BONUS',10,0,'2026-01-01'),t('BUY',100,500,'2026-01-01')],'NPR').holdings.get('NABIL').q,110);
  const r=ledger([t('BUY',100,500,'2026-01-01'),t('SELL',100,600,'2026-02-01'),t('BONUS',10,0,'2026-03-01')],'NPR');assert.deepEqual(r.holdings.get('NABIL'),{q:10,cost:0});
 });
-test('ledger refuses ambiguous or incomplete history',()=>{assert.equal(ledger([t('BONUS',10,0,'2026-01-01')],'NPR'),null);assert.equal(ledger([t('BUY',10,5,'2026-01-01'),t('SELL',1,5,'2026-01-01')],'NPR'),null);assert.equal(ledger([t('SPLIT',10,0,'2026-01-01')],'NPR'),null);});
+test('ledger refuses ambiguous or incomplete history',()=>{assert.equal(ledger([t('BONUS',10,0,'2026-01-01')],'NPR'),null);assert.equal(ledger([t('BUY',10,5,'2026-01-01'),t('SELL',11,5,'2026-01-02')],'NPR'),null);assert.equal(ledger([t('SPLIT',10,0,'2026-01-01')],'NPR'),null);});
+test('a sale uses shares already held before the purchases of that day',()=>{
+ const r=ledger([t('BUY',10,100,'2026-01-01'),t('BUY',10,200,'2026-02-01'),t('SELL',10,300,'2026-02-01')],'NPR');near(r.realized,2000);near(r.holdings.get('NABIL').cost,2000);
+ assert.equal(ledger([t('BUY',10,5,'2026-01-01'),t('SELL',4,5,'2026-01-01')],'NPR').holdings.get('NABIL').q,6);
+});
+test('dividends are income and do not change shares or cost',()=>{
+ const r=ledger([t('BUY',100,500,'2026-01-01'),t('SELL',100,600,'2026-02-01'),t('CASH_DIVIDEND',100,10,'2026-03-01','50')],'NPR');near(r.dividends,950);near(r.realized,10000);assert.equal(r.holdings.get('NABIL').q,0);
+ assert.equal(ledger([t('CASH_DIVIDEND',1,10,'2026-01-01')],'NPR'),null);
+});
+test('small decimal quantities add up exactly',()=>{assert.equal(ledger([t('BUY','0.1',5,'2026-01-01'),t('BUY','0.2',5,'2026-01-02'),t('SELL','0.3',5,'2026-01-03')],'NPR').holdings.get('NABIL').q,0);});
