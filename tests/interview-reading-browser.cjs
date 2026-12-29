@@ -20,11 +20,19 @@ const shot=(page,name,full)=>page.screenshot({path:`${SHOTS}/${name}.png`,fullPa
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    assert.ok(overflow<=1,`${slug} ${label}: page is ${overflow}px wider than the screen`);
    assert.equal(await page.locator('.read-tools [data-read=focus]').count(),1);
+   const clipped=await page.evaluate(()=>[...document.querySelectorAll('.topic-pills a')].filter(a=>a.scrollWidth>a.clientWidth+1).map(a=>a.textContent));
+   assert.deepEqual(clipped,[],`${slug} ${label}: topic links are squashed`);
    if(slug==='data-guard'){
     await page.locator('details.qa#q2 summary').click();
     await shot(page,`${label}-1-dark`);
     await page.locator('.read-tools [data-theme=light]').click();
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.reading),'light');
+    const save=page.locator('.reading-save');
+    if(await save.count()){
+     const [fg,bg]=await save.evaluate(el=>{const c=getComputedStyle(el);return [c.color,c.backgroundColor]});
+     assert.notEqual(fg,bg,'reading list button is readable in light colours');
+     assert.notEqual(fg,'rgb(255, 255, 255)','reading list button text is not white on a light page');
+    }
     await shot(page,`${label}-2-light`);
     await page.locator('.read-tools [data-theme=sepia]').click();
     await page.locator('.read-tools [data-size="1"]').click();
