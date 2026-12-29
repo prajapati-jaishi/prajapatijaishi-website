@@ -14,6 +14,9 @@ on:
       - 'tests/discovery-browser.cjs'
       - 'tests/interview-reading-browser.cjs'
       - 'tests/total-browser.cjs'
+      - 'tests/techtalk-browser.cjs'
+      - 'content/techtalk/**'
+      - 'scripts/techtalk.mjs'
       - '.github/workflows/discovery-browser.yml'
 permissions:
   contents: read
@@ -43,6 +46,16 @@ jobs:
           SHOTS="$RUNNER_TEMP/shots" node tests/total-browser.cjs
           mkdir -p "$RUNNER_TEMP/reading"
           SHOTS="$RUNNER_TEMP/reading" node tests/interview-reading-browser.cjs
+      - name: Test the TechTalk feed and an article (the draft sample is built on this machine only)
+        if: always()
+        run: |
+          node scripts/techtalk.mjs --drafts --out techhub/techtalk
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/praz-http-techtalk.log" 2>&1 &
+          trap 'kill $!' EXIT
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          export NODE_PATH="$RUNNER_TEMP/praz-browser/node_modules"
+          mkdir -p "$RUNNER_TEMP/techtalk"
+          SHOTS="$RUNNER_TEMP/techtalk" node tests/techtalk-browser.cjs
       - name: Keep the PrazInvest total screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,5 +70,13 @@ jobs:
         with:
           name: interview-reading-screens
           path: ${{ runner.temp }}/reading
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Keep the TechTalk screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: techtalk-screens
+          path: ${{ runner.temp }}/techtalk
           if-no-files-found: ignore
           retention-days: 7

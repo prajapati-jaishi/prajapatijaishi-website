@@ -1,0 +1,48 @@
+/* TechTalk: the feed of short posts (like a Facebook page) and the article pages. Loaded after tech-hub.css. */
+.techtalk .tt-narrow{max-width:680px!important}
+.techtalk .head h1{max-width:none}
+.techtalk .head .tag{margin:0 0 4px;font-size:14px;letter-spacing:.02em}
+
+/* The feed: one column of posts */
+.tt-feed{display:grid;gap:18px;max-width:calc(680px + 2*max(5vw,16px));margin:0 auto;padding:clamp(20px,3vw,32px) max(5vw,16px) 56px}
+.tt-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tt-by{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.tt-by b{display:block;line-height:1.2}
+.tt-by small{display:block;color:var(--soft);font-size:14px;line-height:1.3}
+.tt-avatar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:15px}
+.tt-text{margin:0;padding:6px 16px 12px;max-width:none}
+.tt-link{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.tt-link img{display:block;width:100%;height:auto;max-height:min(80vh,680px);object-fit:contain;background:#061a4a}
+.tt-link span{display:block;padding:10px 16px 14px;background:color-mix(in srgb,var(--panel) 70%,#000)}
+.tt-link small{display:block;color:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.tt-link b{display:block;font-size:19px;line-height:1.25;margin:2px 0 4px}
+.tt-link i{font-style:normal;color:var(--gold);font-weight:600;font-size:15px}
+.tt-link:hover b,.tt-link:focus-visible b{text-decoration:underline}
+.tt-empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:22px;max-width:none;color:var(--soft)}
+.tt-empty a{color:var(--gold)}
+
+/* An article */
+body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!important;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.tt-hero{margin:0 0 18px}
+.tt-hero img,.tt-pic img{display:block;width:100%;height:auto;max-height:min(80vh,680px);object-fit:contain;border-radius:12px;background:#061a4a}
+.tt-pic{margin:0 0 1.2em}
+.tt-pic figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.tt-summary{font-size:clamp(19px,2.2vw,21px);color:var(--soft)}
+.tt-readmore{margin:2em 0 1.4em;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:6px 18px 10px}
+.tt-readmore h2{font-size:22px!important;margin:.6em 0 .3em!important}
+.tt-readmore ul{list-style:none;padding:0!important;margin:0}
+.tt-readmore li{border-top:1px solid var(--line);margin:0}
+.tt-readmore li:first-child{border-top:0}
+.tt-readmore a{display:block;padding:10px 0;text-decoration:none}
+.tt-readmore a b{display:block;line-height:1.3}
+.tt-readmore a small{color:var(--soft);font-size:14px}
+.tt-readmore a:hover b{text-decoration:underline}
+.tt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:1.2em 0}
+.tt-actions button,.tt-actions a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)!important;font:inherit;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.tt-actions button:hover,.tt-actions a:hover{border-color:var(--soft)}
+.tt-actions [hidden]{display:none}
+.tt-like[aria-pressed=true]{border-color:var(--red);color:#fff!important;background:color-mix(in srgb,var(--red) 28%,var(--panel))}
+.tt-said{font-size:14px;color:var(--soft)}
+.tt-talk,.tt-back{color:var(--soft)}
+.tt-back{margin-top:1.6em}
+.tt-draft{margin:0;max-width:none;padding:8px max(5vw,16px);background:var(--gold);color:#061a4a;font-weight:700;text-align:center}

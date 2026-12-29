@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - 'backend/central/**'
+      - 'content/techtalk/**'
+      - 'scripts/techtalk.mjs'
+      - 'techhub/**'
+      - 'js/tech-hub-menu.js'
+      - 'js/site-guide.js'
+      - 'sitemap.xml'
       - '.github/workflows/praz-central-tests.yml'
 permissions:
   contents: read

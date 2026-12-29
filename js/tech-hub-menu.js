@@ -60,8 +60,18 @@
       ['/techhub/slow-database-interview.html', 'Slow database scenario'],
       ['/oracle/interview-pack/', 'Senior DBA scenarios']] }
   ];
-  // The menu starts with these five lines. Oracle sits inside Databases.
+  // The menu starts with these six lines. Oracle sits inside Databases.
   var NEWS = [['/techhub/', 'Trending news']];
+  // TechTalk articles. scripts/techtalk.mjs writes this list from content/techtalk/, so change it there.
+  // techtalk:start
+  var TECHTALK = [
+    ['/techhub/techtalk/', 'All articles'],
+    ['/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/', 'Mt. Gox wallets move $1.66 billion in Bitcoin'],
+    ['/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/', 'Check if a Facebook security email is really from Facebook'],
+    ['/techhub/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command/', 'Gemini CLI is now Antigravity CLI: the agy command'],
+    ['/techhub/techtalk/pay-indian-shop-qr-codes-from-your-nepali-bank-app/', 'Pay Indian shop QR codes from your Nepali bank app'],
+    ['/techhub/techtalk/mistral-admits-a-break-in-at-its-vibe-ai-assistant/', 'Mistral admits a break-in at its Vibe AI assistant']];
+  // techtalk:end
   var DATABASES = [
     ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],
     ['/techhub/database-least-privilege.html', 'Least privilege'],
@@ -102,6 +112,7 @@
   }
   var title = document.createElement('b'); title.textContent = 'Tech Hub'; side.append(title);
   links(NEWS, side);
+  links(TECHTALK, group('TechTalk', 'th-top', side));
   var databases = group('Databases', 'th-top', side);
   links([['/techhub/#databases', 'All databases']], databases);
   var oracle = group('Oracle', 'th-db', databases), back = document.createElement('button');

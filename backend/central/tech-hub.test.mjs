@@ -11,7 +11,7 @@ const menu = [...read('js/tech-hub-menu.js').matchAll(/\['(\/[^']*)', '/g)].map(
 test('Tech Hub lists every guide once, under a topic the side menu has', () => {
   const guides = [...readdirSync(new URL('techhub/', root)).map(n => 'techhub/' + n),
     ...readdirSync(new URL('oracle/', root)).map(n => `oracle/${n}/index.html`)]
-    .filter(p => p.endsWith('.html') && existsSync(new URL(p, root)) && read(p).includes('<body class="guide">'));
+    .filter(p => p.endsWith('.html') && existsSync(new URL(p, root)) && /<body class="guide[ "]/.test(read(p)));
   assert.ok(guides.length >= 15);
   assert.deepEqual(rows.map(r => r.path).sort(), guides.sort());
   for (const topic of new Set(rows.map(r => r.topic))) assert.ok(menu.includes(`/techhub/#${topic}`), topic);

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop one app draining your Android battery with ADB | TechTalk</title>
+<meta name="description" content="Got one app that keeps draining battery even though you barely open it? Android has a switch for that, it's just hidden behind ADB.">
+<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/techtalk/stop-one-app-draining-your-android-battery-with-adb/">
+<meta property="og:site_name" content="Prajapati Jaishi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Stop one app draining your Android battery with ADB">
+<meta property="og:description" content="Got one app that keeps draining battery even though you barely open it? Android has a switch for that, it's just hidden behind ADB.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/techhub/techtalk/stop-one-app-draining-your-android-battery-with-adb/">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/techtalk/stop-one-app-draining-your-android-battery-with-adb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stop one app draining your Android battery with ADB">
+<meta property="article:published_time" content="2026-12-22T16:51:00+05:45">
+<meta property="article:modified_time" content="2026-12-22T16:51:00+05:45">
+<meta property="article:author" content="https://prajapatijaishi.com.np/about/">
+<meta property="article:section" content="Android">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b142b">
+<link rel="alternate" type="application/rss+xml" title="TechTalk by Prajapati Jaishi" href="/techhub/techtalk/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/article.css?v=2">
+<link rel="stylesheet" href="/css/tech-hub.css?v=7">
+<link rel="stylesheet" href="/css/techtalk.css?v=1">
+<link rel="stylesheet" href="/css/site-menu.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Stop one app draining your Android battery with ADB","description":"Got one app that keeps draining battery even though you barely open it? Android has a switch for that, it's just hidden behind ADB.","image":["https://prajapatijaishi.com.np/img/techtalk/stop-one-app-draining-your-android-battery-with-adb.jpg"],"datePublished":"2026-12-22T16:51:00+05:45","dateModified":"2026-12-22T16:51:00+05:45","author":{"@type":"Person","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/about/"},"publisher":{"@type":"Person","name":"Prajapati Jaishi","url":"https://prajapatijaishi.com.np/"},"mainEntityOfPage":"https://prajapatijaishi.com.np/techhub/techtalk/stop-one-app-draining-your-android-battery-with-adb/","articleSection":"Android","wordCount":256,"isPartOf":{"@type":"Blog","name":"TechTalk","url":"https://prajapatijaishi.com.np/techhub/techtalk/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tech Hub","item":"https://prajapatijaishi.com.np/techhub/"},{"@type":"ListItem","position":2,"name":"TechTalk","item":"https://prajapatijaishi.com.np/techhub/techtalk/"},{"@type":"ListItem","position":3,"name":"Stop one app draining your Android battery with ADB","item":"https://prajapatijaishi.com.np/techhub/techtalk/stop-one-app-draining-your-android-battery-with-adb/"}]}</script>
+</head>
+<body class="techtalk tt-page">
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
+<script src="/js/tech-hub-menu.js?v=7"></script>
+<section class="band head"><div class="wrap tt-narrow">
+  <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="/techhub/techtalk/">TechTalk</a></p>
+  <p class="tag">Android</p>
+  <h1>Stop one app draining your Android battery with ADB</h1><p class="meta">By Prajapati Jaishi, Senior Oracle DBA · <time datetime="2026-12-22">22 December 2026</time> · 1 min read</p>
+</div></section>
+<article class="post tt-article">
+<figure class="tt-hero"><img src="/img/techtalk/stop-one-app-draining-your-android-battery-with-adb.jpg" alt="Stop one app draining your Android battery with ADB" width="1200" height="630" decoding="async" fetchpriority="high"></figure>
+<p>Got one app that keeps draining battery even though you barely open it? Android has a switch for that, it's just hidden behind ADB.<br>Connect the phone to your PC with USB debugging on, same setup as the debloat trick from last week.<br>Find the app's package name with adb shell pm list packages and a keyword, for example adb shell pm list packages shop<br>Then run adb shell cmd appops set com.package.name RUN_ANY_IN_BACKGROUND ignore<br>Now that app can't keep running in the background, it only does its thing when you actually open it. Nothing gets uninstalled and your data stays.<br>Curious how Android already ranks your apps? adb shell am get-standby-bucket shows every app's bucket, from active down to rare and restricted.<br>Which app on your phone would you lock down first?</p>
+<h2 id="more-details">More details</h2>
+<p>To undo it, run the same command but end it with allow instead of ignore, like adb shell cmd appops set com.package.name RUN_ANY_IN_BACKGROUND allow and the app goes back to normal.</p>
+<p>Don't do this to WhatsApp, Messenger, your banking or wallet app, or your alarm app. Their notifications and OTPs can arrive late, or only show up once you open the app.</p>
+<p>Android already does a softer version of this by itself. Since Android 13, an app you don't open for 8 days can be moved to the restricted bucket, where its background jobs run only once a day in a 10 minute window and it can set just one alarm per day. On Android 12 that took 45 days.</p>
+
+<div class="tt-actions" data-slug="stop-one-app-draining-your-android-battery-with-adb" data-title="Stop one app draining your Android battery with ADB">
+<button type="button" class="tt-like" aria-pressed="false" hidden><span aria-hidden="true">♡</span> <span>Like</span></button>
+<button type="button" class="tt-share" hidden>Share</button>
+<a class="tt-fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fprajapatijaishi.com.np%2Ftechhub%2Ftechtalk%2Fstop-one-app-draining-your-android-battery-with-adb%2F" rel="noopener" target="_blank">Share on Facebook</a>
+<a class="tt-wa" href="https://wa.me/?text=Stop%20one%20app%20draining%20your%20Android%20battery%20with%20ADB%20https%3A%2F%2Fprajapatijaishi.com.np%2Ftechhub%2Ftechtalk%2Fstop-one-app-draining-your-android-battery-with-adb%2F" rel="noopener" target="_blank">WhatsApp</a>
+<button type="button" class="tt-copy" data-url="https://prajapatijaishi.com.np/techhub/techtalk/stop-one-app-draining-your-android-battery-with-adb/" hidden>Copy link</button>
+<span class="tt-said" role="status"></span>
+</div>
+<p class="tt-talk">Want to talk about it? <a href="https://www.facebook.com/1833525682114158/posts/1846829017450491" rel="noopener">Join the conversation on Facebook</a>.</p>
+<h2 id="more-from-techtalk">More from TechTalk</h2>
+<div class="next"><a href="/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/">Mt. Gox wallets move $1.66 billion in Bitcoin</a><a href="/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/">Check if a Facebook security email is really from Facebook</a><a href="/techhub/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command/">Gemini CLI is now Antigravity CLI: the agy command</a></div>
+<p class="tt-back"><a href="/techhub/techtalk/">All TechTalk articles</a></p>
+</article>
+<footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
+<script src="/js/techtalk.js?v=1" defer></script>
+<script src="/js/ads.js" defer></script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
+<script src="/js/visits.js" defer></script>
+</body>
+</html>

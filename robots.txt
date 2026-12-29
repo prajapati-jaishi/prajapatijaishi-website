@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /workers/
+Disallow: /content/
+Disallow: /scripts/
 
 Sitemap: https://prajapatijaishi.com.np/sitemap.xml
