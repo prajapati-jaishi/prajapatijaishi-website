@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync, readdirSync} from 'node:fs';
-import {build, CATEGORIES, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
+import {build, CATEGORIES, PER_PAGE, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -29,7 +29,7 @@ test('drafts never reach the website', () => {
   const {list} = build(), drafts = readdirSync(new URL('content/techtalk/', root)).filter(f => f.endsWith('.md') && f !== 'README.md')
     .map(f => toArticle(read('content/techtalk/' + f), f)).filter(a => a.status === 'draft');
   assert.ok(list.every(a => a.status === 'published'));
-  const dirs = readdirSync(new URL('techhub/techtalk/', root), {withFileTypes: true}).filter(d => d.isDirectory() && d.name !== 'topic').map(d => d.name);
+  const dirs = readdirSync(new URL('techhub/techtalk/', root), {withFileTypes: true}).filter(d => d.isDirectory() && !['topic', 'page'].includes(d.name)).map(d => d.name);
   assert.deepEqual(dirs.sort(), list.map(a => a.slug).sort());
   for (const a of drafts) for (const f of ['sitemap.xml', 'js/tech-hub-menu.js', 'js/site-guide.js', 'techhub/techtalk/index.html', 'techhub/techtalk/feed.xml'])
     assert.ok(!read(f).includes(`/techtalk/${a.slug}/`), `${a.slug} in ${f}`);
@@ -97,8 +97,25 @@ test('every article sits in a category, and each category with articles has its 
     assert.equal(existsSync(new URL(path, root)), n > 0, c.name);
     if (!n) continue;
     const page = read(path);
-    assert.equal((page.match(/<article class="tt-card">/g) || []).length, n, c.name);
+    let cards = 0;
+    for (let i = 1; i <= Math.ceil(n / 5); i++) cards += (read(i === 1 ? path : `techhub/techtalk/topic/${c.slug}/page/${i}/index.html`).match(/<article class="tt-card">/g) || []).length;
+    assert.equal(cards, n, c.name);
     assert.match(page, new RegExp(`<a href="/techhub/techtalk/topic/${c.slug}/" aria-current="page">`));
     assert.ok(feed.includes(`href="/techhub/techtalk/topic/${c.slug}/"`) && menu.includes(`'/techhub/techtalk/topic/${c.slug}/'`) && sitemap.includes(`/techhub/techtalk/topic/${c.slug}/</loc>`), c.name);
   }
+});
+
+test('lists show 5 posts a page, newest first, with page numbers and Next', () => {
+  const {list} = build(), pages = Math.ceil(list.length / PER_PAGE), first = read('techhub/techtalk/index.html');
+  assert.equal(PER_PAGE, 5);
+  assert.equal((first.match(/<article class="tt-card">/g) || []).length, Math.min(5, list.length));
+  assert.ok(first.includes(`href="/techhub/techtalk/${list[0].slug}/"`), 'the newest post is on page 1');
+  if (pages < 2) return;
+  assert.match(first, /<nav class="tt-pages"[^>]*>.*rel="next"/);
+  assert.ok(!first.includes('rel="prev"'));
+  const last = read(`techhub/techtalk/page/${pages}/index.html`);
+  assert.match(last, /rel="prev"/); assert.ok(!/<a [^>]*rel="next"/.test(last));
+  assert.match(last, new RegExp(`<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/techtalk/page/${pages}/">`));
+  assert.ok(last.includes(`href="/techhub/techtalk/${list[list.length - 1].slug}/"`), 'the oldest post is on the last page');
+  assert.ok(!existsSync(new URL(`techhub/techtalk/page/${pages + 1}/index.html`, root)));
 });

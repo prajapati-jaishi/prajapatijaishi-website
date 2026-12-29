@@ -74,7 +74,8 @@ test('PrazBot\'s guide to the website covers every page and only real ones', asy
   await import('../../js/site-guide.js');
   const site = globalThis.window.pjSite; delete globalThis.window;
   const hidden = ['404.html', 'admin/', 'watch/', ...skip.filter(x => x !== 'marketplace/')];
-  const want = pages.filter(p => !hidden.some(x => p.startsWith(x))).map(p => '/' + p.replace(/index\.html$/, ''));
+  // Page 2, 3… of a TechTalk list is the same list further on, not a page of its own to explain.
+  const want = pages.filter(p => !hidden.some(x => p.startsWith(x)) && !/^techhub\/techtalk\/.*page\/\d+\/index\.html$/.test(p)).map(p => '/' + p.replace(/index\.html$/, ''));
   assert.deepEqual(want.filter(p => !site.all.includes(p)), []);
   for (const p of site.all) { const f = p.split('#')[0].slice(1); assert.ok(existsSync(root + (f.endsWith('.html') ? f : f + 'index.html')), p); }
   for (const p of site.all) for (const q of ['how do I use this', 'rman backup data guard', 'cricket ludo chess ipo']) assert.ok(site.context(q, '', p).length <= 4000, p);

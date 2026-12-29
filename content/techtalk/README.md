@@ -39,7 +39,7 @@ A paragraph with **bold**, *italics*, `code` and [a link](https://example.org).
 2. With no photo of your own, make the share picture: `python3 scripts/techtalk-card.py ai-in-banking`
    (1200 × 630, the size Facebook and WhatsApp show best).
 3. Once it is approved, set `status: published` and run `node scripts/techtalk.mjs`. This writes the article page, the
-   feed, one page per category under `techhub/techtalk/topic/`, `techhub/techtalk/feed.xml`, the TechTalk lines in `sitemap.xml` and the newest five in the Tech Hub side menu.
+   feed (5 posts a page, with page numbers), one page per category under `techhub/techtalk/topic/`, `techhub/techtalk/feed.xml`, the TechTalk lines in `sitemap.xml` and the newest five in the Tech Hub side menu.
 4. Commit everything. The tests run `node scripts/techtalk.mjs --check` and fail if a page was not rebuilt.
 
 Pages in `techhub/techtalk/` are written by the script, so change the article file here instead of the page.

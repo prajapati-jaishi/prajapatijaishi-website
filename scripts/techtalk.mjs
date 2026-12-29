@@ -52,7 +52,7 @@ function unquote(s) { s = s.trim(); return /^(["']).*\1$/.test(s) ? s.slice(1, -
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function toArticle(text, file) {
   const slug = file.replace(/\.md$/, ''), {meta, body} = parseFile(text, file), say = msg => { throw new Error(`${file}: ${msg}`); };
-  if (slug === 'topic') say('topic is kept for the category pages, so pick another file name');
+  if (slug === 'topic' || slug === 'page') say(`${slug} is kept for the list pages, so pick another file name`);
   if (!SLUG.test(slug) || slug.length > 80) say('name the file with small letters, numbers and dashes, like ai-in-banking.md');
   for (const k of ['title', 'summary', 'date', 'status', 'category']) if (typeof meta[k] !== 'string' || !meta[k].trim()) say(`"${k}:" is missing`);
   if (!['draft', 'published'].includes(meta.status)) say('status must be draft or published');
@@ -254,13 +254,33 @@ function categoryNav(list, on) {
 }
 
 // The feed: all articles, or one category's (`cat`).
-export function feedPage(list, cat = null) {
-  const shown = cat ? list.filter(a => a.category === cat.name) : list, url = SITE + (cat ? catUrl(cat) : BASE), empty = !list.length;
-  const title = cat ? `${cat.name} | TechTalk by Prajapati Jaishi` : 'TechTalk: AI, databases and IT in plain words | Prajapati Jaishi';
+export const PER_PAGE = 5;
+// Where page `n` of a list lives: page 1 is the list itself, later pages are under page/2/, page/3/ and so on.
+const listUrl = (cat, n = 1) => (cat ? catUrl(cat) : BASE) + (n > 1 ? `page/${n}/` : '');
+export const pageCount = (list, cat = null) => Math.max(1, Math.ceil((cat ? list.filter(a => a.category === cat.name) : list).length / PER_PAGE));
+
+// Page numbers under a list: Previous, 1 2 3 … and Next. Far-away numbers fold into … so the row stays short on a phone.
+function pager(cat, n, pages) {
+  if (pages < 2) return '';
+  const from = Math.max(1, Math.min(n - 1, pages - 2)), want = [...new Set([1, from, from + 1, from + 2, pages])].filter(i => i >= 1 && i <= pages).sort((a, b) => a - b), parts = [];
+  want.forEach((i, k) => {
+    if (k && i - want[k - 1] > 1) parts.push('<span aria-hidden="true">…</span>');
+    parts.push(i === n ? `<a href="${listUrl(cat, i)}" aria-current="page">${i}</a>` : `<a href="${listUrl(cat, i)}">${i}</a>`);
+  });
+  if (n > 1) parts.unshift(`<a href="${listUrl(cat, n - 1)}" rel="prev">Previous</a>`);
+  if (n < pages) parts.push(`<a href="${listUrl(cat, n + 1)}" rel="next">Next</a>`);
+  return `<nav class="tt-pages" aria-label="Pages">${parts.join('')}</nav>\n`;
+}
+
+export function feedPage(list, cat = null, n = 1) {
+  const all = cat ? list.filter(a => a.category === cat.name) : list, pages = pageCount(list, cat), empty = !list.length;
+  const shown = all.slice((n - 1) * PER_PAGE, n * PER_PAGE), url = SITE + listUrl(cat, n), more = n > 1 ? ` (page ${n} of ${pages})` : '';
+  const title = (cat ? `${cat.name} | TechTalk by Prajapati Jaishi` : 'TechTalk: AI, databases and IT in plain words | Prajapati Jaishi').replace(' |', more + ' |');
   const description = cat ? `TechTalk articles on ${cat.name.toLowerCase()}: ${cat.about}` : 'Short articles on AI, databases and IT by Prajapati Jaishi, an Oracle DBA, with links to read more.';
   const ld = {'@context': 'https://schema.org', '@type': cat ? 'CollectionPage' : 'Blog', name: cat ? `TechTalk: ${cat.name}` : 'TechTalk', url, description,
     author: PERSON, [cat ? 'hasPart' : 'blogPost']: shown.slice(0, 20).map(a => ({'@type': 'BlogPosting', headline: a.title, url: pageUrl(a), datePublished: a.date, image: SITE + (a.image || DEFAULT_IMAGE)}))};
-  return `${head({title, url, type: 'website', image: DEFAULT_IMAGE, imageAlt: 'TechTalk by Prajapati Jaishi', description, robots: empty ? 'noindex, follow' : ''})}
+  return `${head({title, url, type: 'website', image: DEFAULT_IMAGE, imageAlt: 'TechTalk by Prajapati Jaishi', description, robots: empty ? 'noindex, follow' : '',
+    extra: (n > 1 ? `<link rel="prev" href="${SITE}${listUrl(cat, n - 1)}">\n` : '') + (n < pages ? `<link rel="next" href="${SITE}${listUrl(cat, n + 1)}">\n` : '')})}
 <script type="application/ld+json">${json(ld)}</script>
 </head>
 <body class="techtalk tt-home">
@@ -271,6 +291,7 @@ ${SITEBAR}
 </div></section>
 <main class="tt-feed" aria-label="Articles">
 ${categoryNav(list, cat)}${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : shown.map(card).join('\n')}
+${pager(cat, n, pages)}
 </main>
 ${FOOTER}
 ${TAIL}`;
@@ -360,9 +381,13 @@ export function guideLines(list) {
 export function build({drafts = false, out = null} = {}) {
   const list = loadArticles({drafts}), files = new Map(), dir = out || join(ROOT, BASE);
   files.set(join(dir, 'index.html'), feedPage(list));
+  for (let n = 2; n <= pageCount(list); n++) files.set(join(dir, 'page', String(n), 'index.html'), feedPage(list, null, n));
   files.set(join(dir, 'feed.xml'), rss(list.filter(a => a.status === 'published')));
   for (const a of list) files.set(join(dir, a.slug, 'index.html'), articlePage(a, list, {draft: a.status !== 'published'}));
-  for (const c of usedCategories(list)) files.set(join(dir, 'topic', c.slug, 'index.html'), feedPage(list, c));
+  for (const c of usedCategories(list)) {
+    files.set(join(dir, 'topic', c.slug, 'index.html'), feedPage(list, c));
+    for (let n = 2; n <= pageCount(list, c); n++) files.set(join(dir, 'topic', c.slug, 'page', String(n), 'index.html'), feedPage(list, c, n));
+  }
   if (!out) {
     const published = list.filter(a => a.status === 'published');
     const sm = join(ROOT, 'sitemap.xml'), menu = join(ROOT, 'js/tech-hub-menu.js'), guide = join(ROOT, 'js/site-guide.js');
@@ -372,8 +397,10 @@ export function build({drafts = false, out = null} = {}) {
   }
   // Article folders whose file is gone or back to draft.
   const folders = d => existsSync(d) ? readdirSync(d).filter(n => statSync(join(d, n)).isDirectory()) : [];
-  const stale = [...folders(dir).filter(n => n !== 'topic' && !list.some(a => a.slug === n)).map(n => join(dir, n)),
-    ...folders(join(dir, 'topic')).filter(n => !usedCategories(list).some(c => c.slug === n)).map(n => join(dir, 'topic', n))];
+  const extraPages = (d, pages) => folders(join(d, 'page')).filter(n => !(Number(n) >= 2 && Number(n) <= pages && String(Number(n)) === n)).map(n => join(d, 'page', n));
+  const stale = [...folders(dir).filter(n => !['topic', 'page'].includes(n) && !list.some(a => a.slug === n)).map(n => join(dir, n)),
+    ...folders(join(dir, 'topic')).filter(n => !usedCategories(list).some(c => c.slug === n)).map(n => join(dir, 'topic', n)),
+    ...extraPages(dir, pageCount(list)), ...usedCategories(list).flatMap(c => extraPages(join(dir, 'topic', c.slug), pageCount(list, c)))];
   return {list, files, stale};
 }
 
