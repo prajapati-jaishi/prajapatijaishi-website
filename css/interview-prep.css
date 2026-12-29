@@ -1,6 +1,6 @@
 /* Oracle DBA interview prep topic pages */
 .topic-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1.4em}
-.topic-pills a{font-size:14px;text-decoration:none;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.topic-pills a{flex:0 0 auto;font-size:14px;text-decoration:none;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 .topic-pills a[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
 .qa-help{color:var(--soft)}
 .qa-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 .6em}
@@ -95,7 +95,7 @@ html:is([data-reading=light],[data-reading=sepia]) .iprep .read-tools button[ari
 html:is([data-reading=light],[data-reading=sepia]) .iprep .read-tools .rt-focus:not([aria-pressed=true]){color:#fff}
 html:is([data-reading=light],[data-reading=sepia]) .iprep .ad-slot::before,html:is([data-reading=light],[data-reading=sepia]) .iprep .tag{color:var(--soft)}
 /* Reading mode: hide the menus and extras, keep one calm column with the controls and contents on top */
-html[data-focus=on] .iprep :is(.sitebar,.th-menu,.th-slide,.topic-pills,.ad-slot,.sitefoot,.qa-help,.crumbs,.meta,.note,#more-topics){display:none!important}
+html[data-focus=on] .iprep :is(.reading-actions,.sitebar,.th-menu,.th-slide,.topic-pills,.ad-slot,.sitefoot,.qa-help,.crumbs,.meta,.note,#more-topics){display:none!important}
 html[data-focus=on] ask-prazbot{display:none!important}
 html[data-focus=on] .iprep.has-side{padding-left:0!important}
 html[data-focus=on] .iprep .head .wrap{max-width:760px!important}
@@ -108,3 +108,5 @@ html[data-focus=on] .iprep .read-tools .toc button{pointer-events:auto;min-heigh
 html[data-focus=on] .iprep .read-tools .toc button::after{content:""}
 html[data-focus=on] .iprep .read-tools .toc:not(.open) ol{display:none}
 html[data-focus=on] .iprep .read-tools .toc.open ol{display:block;padding-bottom:10px}
+html:is([data-reading=light],[data-reading=sepia]) .iprep .th-btn{color:var(--ink)}
+html:is([data-reading=light],[data-reading=sepia]) .iprep :is(.toc,.topic-pills,.read-tools .toc){scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent}
