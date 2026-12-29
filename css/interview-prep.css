@@ -16,5 +16,5 @@ details.qa>div ul{margin:0 0 1em;padding-left:1.2em}
 .arch-fig figcaption{color:var(--soft);font-size:14.5px;margin-top:8px}
 .topic-cards .tag{display:inline-block}
 .arch-scroll{overflow-x:auto;border-radius:16px;-webkit-overflow-scrolling:touch}
-.arch-scroll img{display:block;width:100%;height:auto;min-width:760px;border-radius:16px}
+.arch-scroll img{display:block;width:100%;height:auto;min-width:600px;border-radius:16px}
 @media (max-width:640px){.topic-pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.topic-pills a{white-space:nowrap}}
