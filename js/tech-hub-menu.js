@@ -60,8 +60,13 @@
       ['/techhub/slow-database-interview.html', 'Slow database scenario'],
       ['/oracle/interview-pack/', 'Senior DBA scenarios']] }
   ];
-  // The menu starts with these five lines. Oracle sits inside Databases.
+  // The menu starts with these six lines. Oracle sits inside Databases.
   var NEWS = [['/techhub/', 'Trending news']];
+  // TechTalk articles. scripts/techtalk.mjs writes this list from content/techtalk/, so change it there.
+  // techtalk:start
+  var TECHTALK = [
+    ['/techhub/techtalk/', 'All articles']];
+  // techtalk:end
   var DATABASES = [
     ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],
     ['/techhub/database-least-privilege.html', 'Least privilege'],
@@ -102,6 +107,7 @@
   }
   var title = document.createElement('b'); title.textContent = 'Tech Hub'; side.append(title);
   links(NEWS, side);
+  links(TECHTALK, group('TechTalk', 'th-top', side));
   var databases = group('Databases', 'th-top', side);
   links([['/techhub/#databases', 'All databases']], databases);
   var oracle = group('Oracle', 'th-db', databases), back = document.createElement('button');

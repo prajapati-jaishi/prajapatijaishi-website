@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, existsSync, readdirSync} from 'node:fs';
+import {build, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
+
+const root = new URL('../../', import.meta.url);
+const read = p => readFileSync(new URL(p, root), 'utf8');
+// A made-up article, so these tests do not depend on the files in content/techtalk/.
+const sample = `---
+title: Sample: what a TechTalk article looks like
+summary: A short summary.
+date: 2026-12-29
+tag: Sample
+status: draft
+read_more:
+  - Oracle Database documentation | https://docs.oracle.com/en/database/oracle/oracle-database/index.html
+---
+Body with a [link](https://docs.oracle.com/x).
+`;
+const published = toArticle(sample.replace('status: draft', 'status: published'), 'sample-how-techtalk-works.md');
+
+test('TechTalk pages match the article files (run node scripts/techtalk.mjs after changing an article)', () => {
+  const {files, stale} = build();
+  for (const [file, text] of files) assert.ok(existsSync(file) && readFileSync(file, 'utf8') === text, file);
+  assert.deepEqual(stale, []);
+});
+
+test('drafts never reach the website', () => {
+  const {list} = build(), drafts = readdirSync(new URL('content/techtalk/', root)).filter(f => f.endsWith('.md') && f !== 'README.md')
+    .map(f => toArticle(read('content/techtalk/' + f), f)).filter(a => a.status === 'draft');
+  assert.ok(list.every(a => a.status === 'published'));
+  const dirs = readdirSync(new URL('techhub/techtalk/', root), {withFileTypes: true}).filter(d => d.isDirectory()).map(d => d.name);
+  assert.deepEqual(dirs.sort(), list.map(a => a.slug).sort());
+  for (const a of drafts) for (const f of ['sitemap.xml', 'js/tech-hub-menu.js', 'js/site-guide.js', 'techhub/techtalk/index.html', 'techhub/techtalk/feed.xml'])
+    assert.ok(!read(f).includes(`/techtalk/${a.slug}/`), `${a.slug} in ${f}`);
+});
+
+test('an empty feed is kept out of search results and says the articles are coming', () => {
+  const s = feedPage([]);
+  assert.match(s, /name="robots" content="noindex, follow"/);
+  assert.match(s, /first articles are on the way/);
+  assert.equal(sitemapLines([]), '\n  ');
+});
+
+test('a published article has one canonical, a full share card and valid structured data', () => {
+  const s = articlePage(published, [published]);
+  const one = re => { const m = [...s.matchAll(re)]; assert.equal(m.length, 1, String(re)); return m[0][1]; };
+  assert.equal(one(/<link rel="canonical" href="([^"]+)"/g), 'https://prajapatijaishi.com.np/techhub/techtalk/sample-how-techtalk-works/');
+  assert.equal(one(/property="og:type" content="([^"]+)"/g), 'article');
+  assert.equal(one(/property="og:title" content="([^"]+)"/g), published.title);
+  for (const k of ['description', 'url', 'image:width', 'image:height', 'image:alt']) one(new RegExp(`property="og:${k}" content="([^"]+)"`, 'g'));
+  const img = one(/property="og:image" content="([^"]+)"/g);
+  assert.ok(existsSync(new URL(new URL(img).pathname.slice(1), root)), img);
+  assert.ok(!s.includes('noindex'));
+  const ld = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const post = ld.find(x => x['@type'] === 'BlogPosting');
+  assert.equal(post.headline, published.title); assert.equal(post.datePublished, '2026-12-29'); assert.equal(post.author.name, 'Prajapati Jaishi');
+  assert.match(s, /<aside class="tt-readmore"[\s\S]*docs\.oracle\.com/);
+  assert.match(s, /<\/details><\/div>\s*<script src="\/js\/tech-hub-menu\.js/);
+  assert.match(articlePage(published, [published], {draft: true}), /noindex, nofollow[\s\S]*Draft preview/);
+});
+
+test('published articles go into the sitemap, the menu and the RSS feed', () => {
+  assert.match(sitemapLines([published]), /<loc>https:\/\/prajapatijaishi\.com\.np\/techhub\/techtalk\/sample-how-techtalk-works\/<\/loc><lastmod>2026-12-29</);
+  assert.match(menuLines([published]), /\['\/techhub\/techtalk\/sample-how-techtalk-works\/', 'Sample: what a TechTalk article looks like'\]/);
+  assert.match(menuLines([{...published, title: "It's \\ fine"}]), /'It\\'s \\\\ fine'/);
+  assert.match(guideLines([published]), /\['\/techhub\/techtalk\/sample-how-techtalk-works\/', 'Sample: what/);
+  assert.match(rss([published]), /<item><title>Sample: what a TechTalk article looks like<\/title>/);
+});
+
+test('article text cannot add scripts or unsafe links', () => {
+  assert.equal(inline('<script>alert(1)</script>'), '&lt;script&gt;alert(1)&lt;/script&gt;');
+  assert.ok(!inline('[x](javascript:alert(1))').includes('<a'));
+  assert.equal(inline('[x](https://a.example/?q="b")'), 'x');
+  assert.match(inline('[docs](https://docs.oracle.com/x)'), /^<a href="https:\/\/docs\.oracle\.com\/x" rel="noopener">docs<\/a>$/);
+  assert.equal(inline('`<b>` and **bold**'), '<code>&lt;b&gt;</code> and <strong>bold</strong>');
+  assert.equal(markdown('## Hi\n\n## Hi'), '<h2 id="hi">Hi</h2>\n<h2 id="hi-2">Hi</h2>');
+  assert.equal(markdown('```\n<x> & y\n```'), '<pre><code>&lt;x&gt; &amp; y</code></pre>');
+  assert.equal(markdown('- a\n- b\n\n1. c'), '<ul><li>a</li><li>b</li></ul>\n<ol><li>c</li></ol>');
+});
+
+test('a mistake in an article file is explained', () => {
+  const bad = (from, to) => assert.throws(() => toArticle(sample.replace(from, to), 'x.md'));
+  bad('status: draft', 'status: live');
+  bad('date: 2026-12-29', 'date: 29/12/2026');
+  bad('  - Oracle Database documentation | https://docs.oracle.com/en/database/oracle/oracle-database/index.html', '  - Oracle docs http://docs.oracle.com');
+  bad('tag: Sample\n', '');
+  assert.throws(() => toArticle(sample, 'Bad Name.md'), /small letters/);
+});

@@ -53,6 +53,11 @@ The home page section (`#prazinvest`) only links to the pages; each feature live
 `oracle/<slug>/index.html`, styled by `css/article.css`. Add a new guide's link to `oracle/index.html`
 and `sitemap.xml`.
 
+## TechTalk articles
+Short articles in Tech Hub, at `/techhub/techtalk/`: a Facebook-style feed and one shareable page per article, with share
+cards, article structured data, an RSS feed (`feed.xml`) and sitemap lines. Each article is a file in `content/techtalk/`;
+`node scripts/techtalk.mjs` builds the pages. How to write and publish one: `content/techtalk/README.md`.
+
 ## Ads, SEO and legal pages
 - `js/ads.js`: AdSense switch, off until you paste your `ca-pub-...` ID. Pages have hidden
   `<aside class="ad-slot" data-ad="tool|article">` spots that fill once it is on. Also add an

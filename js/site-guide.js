@@ -47,7 +47,8 @@
     ['/account/', 'My account', 'account sign login signin register google dashboard settings delete लगइन', 'Signing in is optional and uses Google. It is for cloud portfolios, saved cricket matches and preferences. Sign out from the Menu. Account deletion is on the same page.'],
     ['/privacy/', 'Privacy policy', 'privacy data cookies analytics', 'What is collected and stored. App numbers stay in the browser unless saved to an account.'],
     ['/disclosure/', 'Disclosure', 'disclosure ads affiliate free money cost', 'Everything is free. This page explains ads and affiliate links, and that nothing here is financial advice.'],
-    ['/about/', 'About this site', 'about background', 'A plain page with the owner’s background and how the site is paid for.']
+    ['/about/', 'About this site', 'about background', 'A plain page with the owner’s background and how the site is paid for.'],
+    ['/techhub/techtalk/', 'TechTalk', 'techtalk tech talk blog article articles post posts read news opinion facebook', 'Short articles by Prajapati Jaishi on AI, databases and IT, in plain words, shown as a feed of posts with pictures like a Facebook page. Each article has its own page with a Read more box of source links, a Like button kept on the device, and buttons to share on Facebook or WhatsApp or copy the link. It is in the Tech Hub side menu under TechTalk.']
   ];
   // Guides and lessons: [address, title, what it covers]
   var GUIDES = [
@@ -124,6 +125,11 @@
     ['/techhub/slow-database-interview.html', 'DBA scenario interview: slow database', 'Start by establishing scope, timing, business impact and recent changes. Separate database waits from application, network and storage symptoms. Use evidence before recommending a fix.'],
     ['/techhub/starter-guides.html', 'Practical Tech Hub starter guides', 'Learn Oracle DBA, cloud, Linux, AI, programming, databases, banking technology and cybersecurity through practical examples.']
   ];
+  // TechTalk articles. scripts/techtalk.mjs writes this list from content/techtalk/, so change it there.
+  // techtalk:start
+  var TECHTALK = [];
+  // techtalk:end
+  GUIDES.push.apply(GUIDES, TECHTALK);
 
   var SKIP = ' a an the and or of to in on for is are be do does did can could i me my you your it its this that these there here what which who how when where why want wanna need please with from at by as about into go get take open show tell give have has page website site some any help use using started start best game games play ';
   function words(s) { return (String(s).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []); }
