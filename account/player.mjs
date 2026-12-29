@@ -19,7 +19,7 @@ export function playerUI(){
   const p=d.player;let av=p.av;
   $('me-name').textContent=p.name;pic.innerHTML=face(av);code.querySelector('b').textContent=p.code;credits.innerHTML=creditIcon;credits.append(el('strong','',amount(p.credits)),el('span','','credits'));for(const n of [pic,code,credits])n.hidden=false;
   latest.hidden=!d.moves.length;latest.querySelector('ul').replaceChildren(...d.moves.slice(0,3).map(moveRow));
-  const how=el('p','soft','Credits are only for fun and have no money value.'+(p.credits?'':' To get some, send your player ID to the site owner.'));
+  const how=el('p','soft','Credits are only for fun and have no money value.'+(p.credits?'':' To get some, send your User ID to the site owner.'));
   const form=el('form','pl-form'),label=el('label','','Name in the games'),input=el('input'),faces=el('div','pl-faces'),save=el('button','','Save profile');input.maxLength=20;input.required=true;input.value=p.name;label.append(input);faces.setAttribute('role','group');faces.setAttribute('aria-label','Choose a face');
   for(let i=0;i<12;i++){const b=el('button');b.type='button';b.innerHTML=face(i);b.setAttribute('aria-label','Face '+(i+1));b.setAttribute('aria-pressed',String(i===av));b.onclick=()=>{av=i;pic.innerHTML=face(i);for(const x of faces.children)x.setAttribute('aria-pressed',String(x===b));};faces.append(b);}
   form.append(label,faces,save);
