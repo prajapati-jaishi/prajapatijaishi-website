@@ -19,7 +19,7 @@ export function mountCredits(box,owner){
   finally{for(const b of form.querySelectorAll('button'))b.disabled=false;}
  }
  const buy=el('form',{className:'cd-form'},el('label',{},'Credits to buy',num())),buyGo=el('button',{className:'adm-btn main',textContent:'Buy credits'});buy.append(buyGo);buy.onsubmit=e=>{e.preventDefault();act(buy,buyGo,'buy','',n=>`You bought ${n} credits.`);};
- const find=el('form',{className:'cd-form'}),search=el('input',{type:'search',maxLength:40});find.append(el('label',{className:'wide'},'Find a player by name or player ID',search),el('button',{className:'adm-btn',textContent:'Find'}));find.onsubmit=e=>{e.preventDefault();q=search.value.trim();load();};
+ const find=el('form',{className:'cd-form'}),search=el('input',{type:'search',maxLength:40});find.append(el('label',{className:'wide'},'Find a player by name or User ID',search),el('button',{className:'adm-btn',textContent:'Find'}));find.onsubmit=e=>{e.preventDefault();q=search.value.trim();load();};
  function row(p){
   const li=el('li'),toggle=el('button',{type:'button',className:'adm-btn',textContent:'Sell or buy back','aria-expanded':String(open===p.code)});
   li.append(el('div',{className:'cd-row'},el('div',{className:'who'},el('b',{textContent:p.name}),el('small',{textContent:`${p.code}${p.account&&p.account!==p.name?' · '+p.account:''}`})),el('span',{className:'n',textContent:amount(p.credits)+(p.credits===1?' credit':' credits')}),toggle));
