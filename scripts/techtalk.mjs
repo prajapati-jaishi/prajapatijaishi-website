@@ -45,6 +45,8 @@ export function toArticle(text, file) {
   for (const k of ['title', 'summary', 'date', 'status', 'tag']) if (typeof meta[k] !== 'string' || !meta[k].trim()) say(`"${k}:" is missing`);
   if (!['draft', 'published'].includes(meta.status)) say('status must be draft or published');
   for (const k of ['date', 'updated']) if (meta[k] != null && !(/^\d{4}-\d{2}-\d{2}$/.test(meta[k]) && !isNaN(Date.parse(meta[k])))) say(`${k} must look like 2026-12-29`);
+  if (meta.format != null && !['markdown', 'post'].includes(meta.format)) say('format must be markdown or post');
+  if (meta.time != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(meta.time)) say('time must look like 19:45 (Nepal time)');
   if (meta.title.length > 110) say('the title is longer than 110 characters');
   if (meta.summary.length > 300) say('the summary is longer than 300 characters');
   if (meta.tag.length > 24) say('the tag is longer than 24 characters');
@@ -61,7 +63,8 @@ export function toArticle(text, file) {
   return {
     slug, title: meta.title.trim(), summary: meta.summary.trim(), date: meta.date, updated: meta.updated || meta.date,
     tag: meta.tag.trim(), status: meta.status, image, imageAlt: (meta.image_alt || meta.title).trim(), facebook: meta.facebook || null,
-    readMore, html: markdown(body), words: body.split(/\s+/).filter(Boolean).length
+    readMore, format: meta.format || 'markdown', time: meta.time || null,
+    html: meta.format === 'post' ? postText(body) : markdown(body), words: body.split(/\s+/).filter(Boolean).length
   };
 }
 
@@ -70,7 +73,7 @@ export function loadArticles({drafts = false} = {}) {
   return readdirSync(SOURCES).filter(f => f.endsWith('.md') && f !== 'README.md').sort()
     .map(f => toArticle(readFileSync(join(SOURCES, f), 'utf8'), f))
     .filter(a => drafts || a.status === 'published')
-    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+    .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')) || a.title.localeCompare(b.title));
 }
 
 // ---------- a small Markdown: headings, paragraphs, lists, quotes, code, pictures, links, bold and italics ----------
@@ -132,6 +135,20 @@ export function markdown(src) {
   return out.join('\n');
 }
 
+// A post as written for Facebook: its own line breaks and emoji, paragraphs at blank lines, "## " lines as headings,
+// and https links made clickable. Nothing else is read as formatting, so the words stay exactly as posted.
+export function postText(src) {
+  const used = new Set(), link = t => esc(t).replace(/https:\/\/[^\s<>"']+[^\s<>"'.,;:!?)]/g, u => {
+    const raw = u.replace(/&amp;/g, '&');
+    return safeUrl(raw) ? `<a href="${esc(raw)}" rel="noopener">${u}</a>` : u;
+  });
+  return src.replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).map(block => {
+    const h = block.match(/^##\s+(.+)$/);
+    if (h) return `<h2 id="${headingId(h[1].trim(), used)}">${esc(h[1].trim())}</h2>`;
+    return `<p>${block.split('\n').map(link).join('<br>')}</p>`;
+  }).join('\n');
+}
+
 // ---------- pictures: their size, for the share card ----------
 
 export function imageSize(file) {
@@ -156,6 +173,7 @@ export function imageSize(file) {
 const longDate = d => { const [y, m, day] = d.split('-').map(Number); return `${day} ${MONTHS[m - 1]} ${y}`; };
 const minutes = a => Math.max(1, Math.round(a.words / 200));
 const pageUrl = a => `${SITE}${BASE}${a.slug}/`;
+const when = a => a.time ? `${a.date}T${a.time}:00+05:45` : a.date;
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
 const ICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E`;
@@ -240,7 +258,7 @@ export function articlePage(a, list, {draft = false} = {}) {
   const url = pageUrl(a), img = a.image || DEFAULT_IMAGE, size = imageSize(join(ROOT, img)) || {width: 1200, height: 630};
   const more = list.filter(x => x.slug !== a.slug).slice(0, 3);
   const ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', headline: a.title, description: a.summary, image: [SITE + img],
-    datePublished: a.date, dateModified: a.updated, author: PERSON, publisher: PUBLISHER, mainEntityOfPage: url, articleSection: a.tag,
+    datePublished: when(a), dateModified: a.updated === a.date ? when(a) : a.updated, author: PERSON, publisher: PUBLISHER, mainEntityOfPage: url, articleSection: a.tag,
     wordCount: a.words, isPartOf: {'@type': 'Blog', name: 'TechTalk', url: SITE + BASE}};
   const crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     {'@type': 'ListItem', position: 1, name: 'Tech Hub', item: `${SITE}/techhub/`},
@@ -248,7 +266,7 @@ export function articlePage(a, list, {draft = false} = {}) {
     {'@type': 'ListItem', position: 3, name: a.title, item: url}]};
   const share = encodeURIComponent(url);
   return `${head({title: `${a.title} | TechTalk`, shareTitle: a.title, description: a.summary, url, type: 'article', image: img, imageAlt: a.imageAlt, robots: draft ? 'noindex, nofollow' : '',
-    extra: `<meta property="article:published_time" content="${a.date}">\n<meta property="article:modified_time" content="${a.updated}">\n<meta property="article:author" content="${SITE}/about/">\n<meta property="article:section" content="${esc(a.tag)}">\n`})}
+    extra: `<meta property="article:published_time" content="${when(a)}">\n<meta property="article:modified_time" content="${a.updated === a.date ? when(a) : a.updated}">\n<meta property="article:author" content="${SITE}/about/">\n<meta property="article:section" content="${esc(a.tag)}">\n`})}
 <script type="application/ld+json">${json(ld)}</script>
 <script type="application/ld+json">${json(crumbs)}</script>
 </head>
@@ -261,8 +279,7 @@ ${draft ? `<p class="tt-draft" role="note">Draft preview. This article is not pu
 </div></section>
 <article class="post tt-article">
 <figure class="tt-hero"><img src="${img}" alt="${esc(a.imageAlt)}" width="${size.width}" height="${size.height}" decoding="async" fetchpriority="high"></figure>
-<p class="tt-summary">${esc(a.summary)}</p>
-${a.html}
+${a.format === 'post' ? '' : `<p class="tt-summary">${esc(a.summary)}</p>\n`}${a.html}
 ${a.readMore.length ? `<aside class="tt-readmore" aria-labelledby="read-more"><h2 id="read-more">Read more</h2><ul>${a.readMore.map(r => `<li><a href="${esc(r.url)}" rel="noopener"><b>${esc(r.label)}</b><small>${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</small></a></li>`).join('')}</ul></aside>` : ''}
 <div class="tt-actions" data-slug="${a.slug}" data-title="${esc(a.title)}">
 <button type="button" class="tt-like" aria-pressed="false" hidden><span aria-hidden="true">♡</span> <span>Like</span></button>
@@ -280,7 +297,7 @@ ${TAIL}`;
 
 const xml = s => esc(s).replace(/'/g, '&apos;');
 export function rss(list) {
-  const items = list.slice(0, 20).map(a => `<item><title>${xml(a.title)}</title><link>${pageUrl(a)}</link><guid>${pageUrl(a)}</guid><pubDate>${new Date(a.date + 'T06:00:00Z').toUTCString()}</pubDate><category>${xml(a.tag)}</category><description>${xml(a.summary)}</description></item>`);
+  const items = list.slice(0, 20).map(a => `<item><title>${xml(a.title)}</title><link>${pageUrl(a)}</link><guid>${pageUrl(a)}</guid><pubDate>${new Date(a.time ? when(a) : a.date + 'T06:00:00Z').toUTCString()}</pubDate><category>${xml(a.tag)}</category><description>${xml(a.summary)}</description></item>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>TechTalk by Prajapati Jaishi</title>

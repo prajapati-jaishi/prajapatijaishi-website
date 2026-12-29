@@ -12,7 +12,7 @@
 .tt-avatar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:15px}
 .tt-text{margin:0;padding:6px 16px 12px;max-width:none}
 .tt-link{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
-.tt-link img{display:block;width:100%;height:auto;aspect-ratio:1.91/1;object-fit:cover;background:#061a4a}
+.tt-link img{display:block;width:100%;height:auto;max-height:min(80vh,680px);object-fit:contain;background:#061a4a}
 .tt-link span{display:block;padding:10px 16px 14px;background:color-mix(in srgb,var(--panel) 70%,#000)}
 .tt-link small{display:block;color:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
 .tt-link b{display:block;font-size:19px;line-height:1.25;margin:2px 0 4px}
@@ -24,7 +24,7 @@
 /* An article */
 body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!important;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .tt-hero{margin:0 0 18px}
-.tt-hero img,.tt-pic img{display:block;width:100%;height:auto;border-radius:12px;background:#061a4a}
+.tt-hero img,.tt-pic img{display:block;width:100%;height:auto;max-height:min(80vh,680px);object-fit:contain;border-radius:12px;background:#061a4a}
 .tt-pic{margin:0 0 1.2em}
 .tt-pic figcaption{font-size:14px;color:var(--soft);margin-top:6px}
 .tt-summary{font-size:clamp(19px,2.2vw,21px);color:var(--soft)}
