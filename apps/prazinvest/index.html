@@ -12,7 +12,7 @@
 <link rel="canonical" href="https://prajapatijaishi.com.np/apps/prazinvest/">
 <meta property="og:title" content="NEPSE Portfolio, Screener and Charts | PrazInvest"><meta property="og:description" content="Track NEPSE holdings, compare with the market, screen stocks by P/E and dividend, set price alerts and plan a sale after fees and tax."><meta property="og:url" content="https://prajapatijaishi.com.np/apps/prazinvest/">
 <meta name="theme-color" content="#0b142b"><link rel="icon" href="/img/prazinvest.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/prazinvest.css?v=13">
+<link rel="stylesheet" href="/css/prazinvest.css?v=14">
 </head>
 <body><script src="/js/prazinvest-theme.js?v=6"></script>
 <div class="side">
@@ -43,6 +43,22 @@
 <small id="source-label">Portfolio value</small><h2 id="value" class="big"></h2><p id="gain"></p>
 <div class="metrics" id="metrics"></div>
 <p id="sample-note" class="hero-note" hidden><span>This is a sample portfolio. Market prices may be delayed or unavailable.</span><span class="actions"><a href="#import">Import my Mero Share file</a><a href="#holdings">Add a stock</a></span></p></section>
+<section class="panel total" id="total" aria-labelledby="total-title">
+<div class="row"><h3 id="total-title">All your investments</h3><label class="total-pick">Show in <select id="total-currency"><option>NPR</option><option>USD</option><option>INR</option><option>EUR</option><option>GBP</option><option>AUD</option></select></label></div>
+<strong id="total-value" class="big"></strong><p id="total-status" class="muted small" role="status"></p>
+<div class="metrics" id="total-metrics"></div>
+<div class="workspace">
+<div><div class="row plot-head"><h4>Value over time</h4><div class="ranges" id="total-ranges" role="group" aria-label="Chart period"><button type="button" data-days="31">1M</button><button type="button" data-days="92">3M</button><button type="button" data-days="366">1Y</button><button type="button" data-days="0">All</button></div></div>
+<div class="legend"><span><i style="background:var(--s1)"></i>Value</span><span><i style="background:var(--s2)"></i>Money put in</span></div>
+<div id="total-plot" class="plot"></div><p id="total-history-note" class="muted small"></p>
+<details id="total-months-box" hidden><summary>Month by month</summary><div class="tablewrap"><table><thead><tr><th>Month</th><th>Gain</th><th>Return</th></tr></thead><tbody id="total-months"></tbody></table></div></details></div>
+<div><h4>Where it is</h4><div id="total-groups"></div><p id="total-crypto" class="muted small" hidden>Crypto is kept here only as a record. Buying and selling crypto is not allowed in Nepal.</p></div>
+</div>
+<details id="total-cash-box" class="gap"><summary>Cash</summary><ul id="total-cash" class="list"></ul><button id="total-copy" type="button" class="gap" hidden></button>
+<form id="total-cash-form" class="filters"><label>Where it is<input id="total-cash-name" maxlength="40" required placeholder="Bank savings"></label><label>Amount<input id="total-cash-amount" type="number" min="0" max="1000000000000" step="any" required></label><label>Currency<select id="total-cash-currency"><option>NPR</option><option>USD</option><option>INR</option><option>EUR</option><option>GBP</option><option>AUD</option></select></label><button id="total-cash-save" class="primary">Add cash</button></form><p id="total-cash-status" role="status"></p></details>
+<details id="total-sources-box"><summary>What is counted</summary><ul id="total-sources" class="list"></ul><label id="total-device-box" class="gap" hidden><input type="checkbox" id="total-device"> Count the NEPSE list on this device too</label>
+<p class="muted small">Add gold, silver, crypto and global shares in <a href="/apps/global-portfolio/">Global Portfolio</a>, and NEPSE shares in <a href="#holdings">Holdings</a> or <a href="/account/#investment">your account</a>. Exchange rates are open daily market data. Global shares in an account portfolio are counted at cost. For information only, not investment advice.</p></details>
+</section>
 <div class="workspace">
 <section class="panel"><h3>Your shares against NEPSE</h3>
 <div class="row plot-head"><div class="legend"><span><i style="background:var(--s1)"></i>Portfolio</span><span><i style="background:var(--s2)"></i>NEPSE Index</span></div><div class="ranges" id="ranges" role="group" aria-label="Chart period"><button type="button" data-months="1">1M</button><button type="button" data-months="3">3M</button><button type="button" data-months="6">6M</button><button type="button" data-months="12">1Y</button></div></div>
@@ -107,7 +123,7 @@
 <footer class="foot"><nav aria-label="More PrazInvest pages"><a href="/apps/prazinvest/#import">Import / Export</a><a href="/apps/prazinvest/#cloud-workspace">Cloud portfolios</a><a href="/apps/global-portfolio/">Global Portfolio</a><a href="/apps/global-markets/">Global Markets</a><a href="/apps/ipo-checker/">IPO Center</a><a href="/">Website home</a></nav><p class="muted small">Prices come from NEPSE through the open <a href="https://github.com/Shubhamnpk/yonepse" target="_blank" rel="noopener">yonepse</a> feed and may be delayed. For information only, not investment advice.</p></footer>
 </main>
 <nav class="mobile" aria-label="PrazInvest shortcuts"><a href="/apps/prazinvest/#overview" data-nav="overview">Overview</a><a href="/apps/prazinvest/#holdings" data-nav="holdings">Holdings</a><a href="/apps/prazinvest/#market-workspace" data-nav="market-workspace">Market</a><a href="/apps/prazinvest/#technical" data-nav="technical">Charts</a><a href="/apps/prazinvest/#income" data-nav="income">Dividends</a><a href="/apps/prazinvest/#tools" data-nav="tools">More</a></nav>
-<script src="/apps/shared/nepse-fees.js"></script><script type="module" src="./app.mjs?v=5"></script>
+<script src="/apps/shared/nepse-fees.js"></script><script type="module" src="./app.mjs?v=6"></script>
 <script src="/js/analytics.js" defer></script><script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
 <script src="/js/visits.js" defer></script>
 <script type="module" src="/js/home-figures.mjs?v=2"></script>

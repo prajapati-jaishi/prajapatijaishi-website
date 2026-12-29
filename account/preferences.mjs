@@ -1,4 +1,4 @@
-const options={market:['NEPAL','GLOBAL'],currency:['NPR','USD'],language:['en','ne']};
+const options={market:['NEPAL','GLOBAL'],currency:['NPR','USD','INR','EUR','GBP','AUD'],language:['en','ne']};
 export function normalizePreferences(value){const result={};for(const [key,allowed] of Object.entries(options))result[key]=allowed.includes(value?.[key])?value[key]:allowed[0];return result;}
 export function preferencesUI(sync,doc=document){
  const el=id=>doc.getElementById(id),root=el('preferences'),form=el('preferences-form'),status=el('preferences-status'),name=el('profile-name');let owner=null,epoch=0,busy=false,dirty=false,base=null;
