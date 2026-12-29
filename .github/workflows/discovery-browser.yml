@@ -10,7 +10,9 @@ on:
       - 'contact/**'
       - 'css/**'
       - 'js/**'
+      - 'oracle/dba-interview-questions/**'
       - 'tests/discovery-browser.cjs'
+      - 'tests/interview-reading-browser.cjs'
       - 'tests/total-browser.cjs'
       - '.github/workflows/discovery-browser.yml'
 permissions:
@@ -39,11 +41,21 @@ jobs:
           node tests/discovery-browser.cjs
           mkdir -p "$RUNNER_TEMP/shots"
           SHOTS="$RUNNER_TEMP/shots" node tests/total-browser.cjs
+          mkdir -p "$RUNNER_TEMP/reading"
+          SHOTS="$RUNNER_TEMP/reading" node tests/interview-reading-browser.cjs
       - name: Keep the PrazInvest total screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: prazinvest-total-screens
           path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Keep the interview reading view screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interview-reading-screens
+          path: ${{ runner.temp }}/reading
           if-no-files-found: ignore
           retention-days: 7
