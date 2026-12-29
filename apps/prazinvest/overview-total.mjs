@@ -135,9 +135,10 @@ async function readRecord(g) {
 function renderCash() {
   const cash = saved().cash;
   $('total-cash').replaceChildren(...cash.map((c, i) => h('li', {}, h('span', {}, h('b', {textContent: c.name}), h('small', {textContent: money(c.amount, c.currency)})), h('span', {}, h('button', {type: 'button', textContent: 'Edit', onclick: () => editCash(i)}), ' ', h('button', {type: 'button', textContent: 'Delete', onclick: () => { if (confirm('Delete ' + c.name + '?')) changeCash(list => list.filter((_, k) => k !== i), 'Deleted.'); }})))));
-  const copy = signedIn() && acct.recordOk && !acct.saved.cash.length && !acct.saved.history.length && (local.cash.length || local.history.length);
-  $('total-copy').hidden = !copy;
-  if (copy) $('total-copy').textContent = 'Add what this device saved to your account: ' + [local.cash.length && local.cash.length + ' cash ' + (local.cash.length === 1 ? 'entry' : 'entries'), local.history.length && local.history.length + ' saved ' + (local.history.length === 1 ? 'day' : 'days')].filter(Boolean).join(' and ');
+  // What a guest saved on this device and the account does not have yet: cash when the account has none, and days it lacks.
+  const have = new Set(acct.saved?.history.map(e => e[0])), cashN = signedIn() && acct.recordOk && !acct.saved.cash.length ? local.cash.length : 0, daysN = signedIn() && acct.recordOk ? local.history.filter(e => !have.has(e[0])).length : 0;
+  $('total-copy').hidden = !cashN && !daysN;
+  $('total-copy').textContent = 'Add what this device saved to your account: ' + [cashN && cashN + ' cash ' + (cashN === 1 ? 'entry' : 'entries'), daysN && daysN + ' saved ' + (daysN === 1 ? 'day' : 'days')].filter(Boolean).join(' and ');
 }
 let editing = -1;
 function editCash(i) { const c = saved().cash[i]; editing = i; $('total-cash-name').value = c.name; $('total-cash-amount').value = c.amount; $('total-cash-currency').value = c.currency; $('total-cash-save').textContent = 'Save changes'; $('total-cash-name').focus(); }
@@ -158,7 +159,7 @@ $('total-cash-form').onsubmit = e => {
 };
 $('total-copy').onclick = async () => {
   $('total-copy').disabled = true;
-  try { await mutate(d => ({cash: T.readCash([...d.cash, ...local.cash]), history: T.mergeHistory(local.history, d.history)})); $('total-cash-status').textContent = 'Added to your account. This device keeps its own copy.'; }
+  try { await mutate(d => ({cash: d.cash.length ? d.cash : T.readCash(local.cash), history: T.mergeHistory(local.history, d.history)})); $('total-cash-status').textContent = 'Added to your account. This device keeps its own copy.'; }
   catch { $('total-cash-status').textContent = 'This could not be saved just now. Try again.'; } finally { $('total-copy').disabled = false; }
 };
 
