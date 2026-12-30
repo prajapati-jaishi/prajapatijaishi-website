@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/article.css?v=2">
-<link rel="stylesheet" href="/css/tech-hub.css?v=7">
+<link rel="stylesheet" href="/css/tech-hub.css?v=8">
 <style>
 .saved-reading{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px}.saved-reading ul{list-style:none;padding:0;margin:0}.saved-reading li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 0}.saved-reading li a{overflow-wrap:anywhere}.saved-reading li button{flex:none}.saved-reading p{font-size:14px;margin:6px 0}.th-featured-grid strong{font-size:18px;line-height:1.25}.th-featured-grid span{font-size:14px;color:var(--soft);line-height:1.4}
 body:not(.home) .th-featured{display:none}
@@ -31,7 +31,7 @@ body:not(.home) .th-featured{display:none}
 <body class="home">
 <div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div>
 <script src="/js/tech-hub-menu.js?v=6"></script>
-<main class="hub-page"><header class="th-hero"><div class="wrap"><div><h1 id="title">Tech Hub</h1><p class="th-say">AI and IT news every day, and database guides from a working Oracle DBA</p>
+<main class="hub-page"><header class="th-hero"><div class="wrap"><div><h1 id="title">Tech Hub</h1><p class="th-say">Headlines from the web, our TechTalk posts and database guides from a working Oracle DBA</p>
 <input id="q" type="search" aria-label="Search guides, scripts and answers" placeholder="Search guides and scripts" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
 <nav class="th-learn" aria-label="Topics"><a href="#oracle">Oracle</a><a href="#databases">Databases</a><a href="#systems">Linux and cloud</a><a href="#code">Code and AI</a><a href="#everyday-tools">Everyday tools</a></nav></div><span class="th-figure" data-figure="cabinet" aria-hidden="true"></span></div></header>
 <div class="band hub"><div class="wrap">
@@ -44,7 +44,20 @@ body:not(.home) .th-featured{display:none}
 </section>
 
 <div id="browse">
-<section class="th-news" id="headlines" aria-label="Trending AI and IT news">
+<!-- techtalk:start -->
+<section class="th-tt" aria-labelledby="ttLatest">
+<div class="th-bar"><h2 id="ttLatest">Latest from TechTalk</h2><a href="/techhub/techtalk/">All TechTalk posts</a></div>
+<p class="th-tt-say">Our own short posts on AI, IT and tech in Nepal.</p>
+<div class="th-tt-list">
+<a class="th-tt-item" href="/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/"><img src="/img/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin.jpg" alt="" width="96" height="96" loading="lazy" decoding="async"><span><small>29 December 2026 · Crypto</small><b>Mt. Gox wallets move $1.66 billion in Bitcoin</b></span></a>
+<a class="th-tt-item" href="/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/"><img src="/img/techtalk/check-if-a-facebook-security-email-is-really-from-facebook.jpg" alt="" width="96" height="96" loading="lazy" decoding="async"><span><small>29 December 2026 · Security and privacy</small><b>Check if a Facebook security email is really from Facebook</b></span></a>
+<a class="th-tt-item" href="/techhub/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command/"><img src="/img/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command.jpg" alt="" width="96" height="96" loading="lazy" decoding="async"><span><small>29 December 2026 · AI</small><b>Gemini CLI is now Antigravity CLI: the agy command</b></span></a>
+</div>
+</section>
+<!-- techtalk:end -->
+<section class="th-news" id="headlines" aria-labelledby="webNews">
+<div class="th-bar"><h2 id="webNews">Headlines from around the web</h2></div>
+<p class="th-tt-say">Today’s most-voted AI and IT stories. Each one opens on the site that published it.</p>
 <div class="th-tabs" role="group" aria-label="News"><button type="button" data-news="all" aria-pressed="true">Trending now</button><button type="button" data-news="ai" aria-pressed="false">AI</button><button type="button" data-news="it" aria-pressed="false">IT</button></div>
 <div id="news"><p class="th-wait">Loading headlines…</p></div>
 <div class="th-foot"><button type="button" class="th-btn" id="moreNews" hidden>Show more</button><small>Ranked by votes on <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a></small></div>

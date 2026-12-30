@@ -61,7 +61,7 @@
       ['/oracle/interview-pack/', 'Senior DBA scenarios']] }
   ];
   // The menu starts with these six lines. Oracle sits inside Databases.
-  var NEWS = [['/techhub/', 'Trending news']];
+  var NEWS = [['/techhub/', 'Headlines from the web']];
   // TechTalk articles. scripts/techtalk.mjs writes this list from content/techtalk/, so change it there.
   // techtalk:start
   var TECHTALK = [
