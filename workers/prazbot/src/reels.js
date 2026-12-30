@@ -45,11 +45,11 @@ async function feed(id) {
 
 export function rank(items, now = Date.now()) {
   const score = v => v.views / Math.pow(Math.max(1, (now - Date.parse(v.published)) / 36e5) + 2, 0.9);
-  const fresh = items.filter(v => now - Date.parse(v.published) < 14 * 864e5);
-  const pool = fresh.length >= PER_TOPIC ? fresh : items;
+  // Newest first in steps: the last 3 days, then the last 2 weeks, then anything. Older hits only fill the places left over.
+  const step = v => { const days = (now - Date.parse(v.published)) / 864e5; return days < 3 ? 0 : days < 14 ? 1 : 2; };
   // At most 4 per channel, so one channel can't fill a topic.
   const seen = {};
-  return pool.sort((a, b) => score(b) - score(a)).filter(v => (seen[v.channel] = (seen[v.channel] || 0) + 1) <= 4).slice(0, PER_TOPIC);
+  return [...items].sort((a, b) => step(a) - step(b) || score(b) - score(a)).filter(v => (seen[v.channel] = (seen[v.channel] || 0) + 1) <= 4).slice(0, PER_TOPIC);
 }
 
 // When YouTube refuses a whole topic, show the last good list, kept in KV (rewritten at most every 30 minutes).
