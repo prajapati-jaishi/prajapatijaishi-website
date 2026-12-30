@@ -316,6 +316,6 @@
     if(!started){started=true;drawChannels();drawSaved();loadLists();admin();document.addEventListener('pj-session',admin);try{localStorage.removeItem('pj-break-pass')}catch(e){}}
     loadVideos();loadScores();
   }
-  addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadScores()});
+  addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden){loadScores();if(isOpen())loadVideos()}});
   open();
 })();
