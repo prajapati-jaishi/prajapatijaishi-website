@@ -68,11 +68,11 @@
     ['/techhub/techtalk/', 'All articles'],
     ['/techhub/techtalk/topic/ai/', 'AI'],
     ['/techhub/techtalk/topic/tips/', 'Tips and how-to'],
-    ['/techhub/techtalk/topic/nepal/', 'Nepal'],
     ['/techhub/techtalk/topic/security/', 'Security and privacy'],
     ['/techhub/techtalk/topic/gadgets/', 'Phones and gadgets'],
     ['/techhub/techtalk/topic/news/', 'Tech news'],
-    ['/techhub/techtalk/topic/crypto/', 'Crypto']];
+    ['/techhub/techtalk/topic/crypto/', 'Crypto'],
+    ['/techhub/techtalk/topic/nepal/', 'Nepal']];
   // techtalk:end
   var DATABASES = [
     ['/techhub/postgresql-activity.html', 'PostgreSQL activity'],

@@ -9,7 +9,7 @@ title: The headline, up to 110 characters
 summary: The short Facebook-style text shown in the feed and in share previews, up to 300 characters.
 date: 2026-12-29
 updated: 2027-01-05            (optional, when you change a published article)
-category: AI                   (one of: AI, Tips and how-to, Nepal, Security and privacy, Phones and gadgets, Tech news, Crypto)
+category: AI                   (one of: AI, Tips and how-to, Security and privacy, Phones and gadgets, Tech news, Crypto, Nepal)
 status: draft                  (draft stays off the website; published goes live)
 image: /img/techtalk/ai-in-banking.jpg   (optional; without it, img/techtalk/<name>.jpg is used if it exists)
 image_alt: What the picture shows, for screen readers
