@@ -228,8 +228,8 @@ ${extra}<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/article.css?v=2">
-<link rel="stylesheet" href="/css/tech-hub.css?v=7">
-<link rel="stylesheet" href="/css/techtalk.css?v=1">
+<link rel="stylesheet" href="/css/tech-hub.css?v=8">
+<link rel="stylesheet" href="/css/techtalk.css?v=2">
 <link rel="stylesheet" href="/css/site-menu.css?v=4">`;
 }
 
@@ -258,6 +258,34 @@ function categoryNav(list, on) {
   if (!used.length) return '';
   const link = (href, text, n, here) => `<a href="${href}"${here ? ' aria-current="page"' : ''}>${esc(text)} <span>${n}</span></a>`;
   return `<nav class="tt-cats" aria-label="TechTalk categories">${link(BASE, 'All', list.length, !on)}${used.map(c => link(catUrl(c), c.name, list.filter(a => a.category === c.name).length, on === c)).join('')}</nav>\n`;
+}
+
+// The column beside the feed on a computer (under it on a phone): what TechTalk is, where the outside
+// headlines are, guides to learn from and the RSS feed. It is plain HTML, so it costs nothing to show.
+function sideColumn(list) {
+  const first = list.length ? list[list.length - 1].date : '';
+  return `<aside class="tt-side" aria-label="About TechTalk">
+<section><h2>About TechTalk</h2><p>Our own short posts on AI, IT and tech in Nepal, by ${AUTHOR}. They are the posts we share on the TECH TALK Facebook page, here with the full text and links to read more.</p>${first ? `<p class="tt-count">${list.length} posts since ${longDate(first)}</p>` : ''}</section>
+<section><h2>Headlines from the web</h2><p>For news from other sites, Tech Hub lists today’s most-voted AI and IT stories.</p><a class="tt-btn" href="/techhub/">See today’s headlines</a></section>
+<section><h2>Guides to learn from</h2><ul><li><a href="/oracle/dba-interview-questions/">Oracle DBA interview questions</a></li><li><a href="/techhub/generative-ai-prompts.html">Writing reliable AI prompts</a></li><li><a href="/techhub/oracle-daily-health-check.html">Oracle daily health check</a></li></ul></section>
+<section><h2>Get new posts</h2><p>Follow TechTalk in a feed reader with the <a href="${BASE}feed.xml">RSS feed</a>.</p></section>
+</aside>`;
+}
+
+// The three newest posts, shown on the Tech Hub page above the headlines from other sites.
+export function latestLines(list) {
+  if (!list.length) return '\n';
+  const item = a => {
+    const img = a.image || DEFAULT_IMAGE;
+    return `<a class="th-tt-item" href="${BASE}${a.slug}/"><img src="${img}" alt="" width="96" height="96" loading="lazy" decoding="async"><span><small>${longDate(a.date)} · ${esc(a.category)}</small><b>${esc(a.title)}</b></span></a>`;
+  };
+  return `\n<section class="th-tt" aria-labelledby="ttLatest">
+<div class="th-bar"><h2 id="ttLatest">Latest from TechTalk</h2><a href="${BASE}">All TechTalk posts</a></div>
+<p class="th-tt-say">Our own short posts on AI, IT and tech in Nepal.</p>
+<div class="th-tt-list">
+${list.slice(0, 3).map(item).join('\n')}
+</div>
+</section>\n`;
 }
 
 // The feed: all articles, or one category's (`cat`).
@@ -296,10 +324,13 @@ ${SITEBAR}
   <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a>${cat ? ` › <a href="${BASE}">TechTalk</a>` : ''}</p>
   <h1>${cat ? esc(cat.name) : 'TechTalk'}</h1><p class="lead">${cat ? esc(cat.about) : 'Short reads on AI, databases and IT, in plain words. Each post links to where you can read more.'}</p>
 </div></section>
+<div class="tt-wrap">
 <main class="tt-feed" aria-label="Articles">
 ${categoryNav(list, cat)}${empty ? `<p class="tt-empty">The first articles are on the way. Meanwhile, <a href="/techhub/">Tech Hub</a> has today’s trending AI and IT news.</p>` : shown.map((a, i) => card(a, n > 1 || i > 0)).join('\n')}
 ${pager(cat, n, pages)}
 </main>
+${sideColumn(list)}
+</div>
 ${FOOTER}
 ${TAIL}`;
 }
@@ -401,6 +432,8 @@ export function build({drafts = false, out = null} = {}) {
     files.set(sm, between(readFileSync(sm, 'utf8'), '<!-- techtalk:start -->', '<!-- techtalk:end -->', sitemapLines(published), 'sitemap.xml'));
     files.set(menu, between(readFileSync(menu, 'utf8'), '// techtalk:start', '// techtalk:end', menuLines(published), 'js/tech-hub-menu.js'));
     files.set(guide, between(readFileSync(guide, 'utf8'), '// techtalk:start', '// techtalk:end', guideLines(published), 'js/site-guide.js'));
+    const hub = join(ROOT, 'techhub/index.html');
+    files.set(hub, between(readFileSync(hub, 'utf8'), '<!-- techtalk:start -->', '<!-- techtalk:end -->', latestLines(published), 'techhub/index.html'));
   }
   // Article folders whose file is gone or back to draft.
   const folders = d => existsSync(d) ? readdirSync(d).filter(n => statSync(join(d, n)).isDirectory()) : [];

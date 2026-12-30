@@ -169,3 +169,13 @@ body:not(.home) .th-hero{padding-block:clamp(24px,3vw,40px)}body:not(.home) .th-
 .th-featured-grid strong{font-size:21px;line-height:1.25}.th-featured-grid span{color:var(--soft);line-height:1.45}
 .th-featured-grid a:hover,.th-featured-grid a:focus-visible{background:#0b6470}.th-featured-grid a:hover span,.th-featured-grid a:focus-visible span{color:#dff5f6}
 @media(max-width:360px){.th-figure{display:none}}
+/* The newest TechTalk posts on the hub's front page, set apart from the headlines from other sites. */
+.th-tt{margin:0 0 36px}body:not(.home) .th-tt{display:none}
+.th-tt .th-bar a{font-weight:600}
+.th-tt-say{margin:-4px 0 14px;color:var(--soft);font-size:16px;max-width:none}
+.th-tt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.th-tt-item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#ffffff08);text-decoration:none;color:inherit}
+.th-tt-item img{flex:none;width:72px;height:72px;object-fit:cover;border-radius:8px;background:#061a4a}
+.th-tt-item small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.th-tt-item b{display:block;line-height:1.3;margin-top:3px}
+.th-tt-item:hover b{text-decoration:underline}

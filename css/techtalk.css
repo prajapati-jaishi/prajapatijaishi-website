@@ -70,3 +70,24 @@ body.techtalk>article.post.tt-article{max-width:calc(680px + 2*max(5vw,16px))!im
 .tt-row img{flex:none;width:88px;height:88px;object-fit:cover;border-radius:10px;background:#061a4a;margin-top:2px}
 .tt-row:hover b,.tt-row:focus-visible b{text-decoration:underline}
 @media(max-width:420px){.tt-row img{width:72px;height:72px}}
+
+/* The column beside the feed. On a phone it sits under the posts; on a wide screen it stands to the right
+   of a reading-width feed, so the page fills the screen without making lines too long to read. */
+.tt-side{display:grid;gap:16px;align-content:start;max-width:calc(680px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px) 56px}
+.tt-side section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px 16px}
+.tt-side h2{font-size:18px!important;margin:.8em 0 .4em!important;line-height:1.25}
+.tt-side p{margin:0 0 .6em;max-width:none;font-size:16px;line-height:1.5;color:var(--soft)}
+.tt-side p a,.tt-side li a{color:var(--ink)}
+.tt-side ul{list-style:none;padding:0!important;margin:0}
+.tt-side li{border-top:1px solid var(--line);margin:0}.tt-side li:first-child{border-top:0}
+.tt-side li a{display:block;padding:9px 0;text-decoration:none;font-weight:600;line-height:1.3}
+.tt-side li a:hover{text-decoration:underline}
+.tt-count{font-size:14px!important;color:var(--gold)!important;font-weight:600}
+.tt-btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,#000);color:var(--ink);font-weight:600;text-decoration:none}
+.tt-btn:hover{border-color:var(--soft)}
+@media(min-width:1180px){
+  .techtalk.tt-home .head .tt-narrow{max-width:calc(680px + 300px + 32px)!important}
+  .tt-wrap{display:grid;grid-template-columns:minmax(0,680px) 300px;gap:32px;justify-content:center;max-width:calc(680px + 300px + 32px + 2*max(5vw,16px));margin:0 auto;padding:clamp(20px,3vw,32px) max(5vw,16px) 56px}
+  .tt-wrap .tt-feed{max-width:none;margin:0;padding:0}
+  .tt-wrap .tt-side{position:sticky;top:calc(var(--bar,60px) + 16px);max-width:none;margin:0;padding:0}
+}

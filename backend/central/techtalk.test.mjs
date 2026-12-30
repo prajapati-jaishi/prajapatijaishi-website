@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync, readdirSync} from 'node:fs';
-import {build, CATEGORIES, PER_PAGE, toArticle, markdown, inline, articlePage, feedPage, menuLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
+import {build, CATEGORIES, PER_PAGE, toArticle, markdown, inline, articlePage, feedPage, menuLines, latestLines, guideLines, sitemapLines, rss} from '../../scripts/techtalk.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -121,4 +121,18 @@ test('lists show 5 posts a page, newest first, with page numbers and Next', () =
   assert.match(last, new RegExp(`<link rel="canonical" href="https://prajapatijaishi.com.np/techhub/techtalk/page/${pages}/">`));
   assert.ok(last.includes(`href="/techhub/techtalk/${list[list.length - 1].slug}/"`), 'the oldest post is on the last page');
   assert.ok(!existsSync(new URL(`techhub/techtalk/page/${pages + 1}/index.html`, root)));
+});
+
+test('the Tech Hub page shows the three newest posts above the headlines from other sites, and each list page has its side column', () => {
+  const hub = read('techhub/index.html');
+  assert.ok(hub.indexOf('<section class="th-tt"') > -1 && hub.indexOf('<section class="th-tt"') < hub.indexOf('id="headlines"'), 'TechTalk comes before the outside headlines');
+  assert.equal((hub.match(/class="th-tt-item"/g) || []).length, 3);
+  assert.match(hub, /Headlines from around the web/);
+  assert.equal(latestLines([]), '\n');
+  assert.match(read('js/tech-hub-menu.js'), /\['\/techhub\/', 'Headlines from the web'\]/);
+  for (const f of ['techhub/techtalk/index.html', 'techhub/techtalk/page/2/index.html', 'techhub/techtalk/topic/ai/index.html']) {
+    const page = read(f);
+    assert.ok(page.indexOf('<aside class="tt-side"') > page.indexOf('</main>'), `${f}: the side column comes after the posts`);
+    assert.match(page, /href="\/techhub\/">See today’s headlines<\/a>/);
+  }
 });

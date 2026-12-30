@@ -22,6 +22,11 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   const pic=await page.locator('.tt-card img').first().boundingBox();
   assert.ok(pic.width>=Math.min(300,size[0]-60),`feed ${label}: the picture is ${pic.width}px wide`);
   assert.ok(await page.locator('.th-menu details summary',{hasText:'TechTalk'}).count()===1,'the side menu has TechTalk');
+  assert.ok(await page.locator('.th-menu a',{hasText:'Headlines from the web'}).count()===1,'the side menu names the outside headlines');
+  // The side column: beside the posts on a computer, under them on smaller screens.
+  const feedBox=await page.locator('.tt-feed').boundingBox(),sideBox=await page.locator('.tt-side').boundingBox();
+  if(size[0]>=1440) assert.ok(sideBox.x>=feedBox.x+feedBox.width&&sideBox.y<feedBox.y+200,`feed ${label}: the side column stands beside the posts`);
+  else assert.ok(sideBox.y>=feedBox.y+feedBox.height-1,`feed ${label}: the side column comes after the posts`);
   assert.ok(await page.locator('.tt-cats a').count()>=3,'the feed shows its categories');
   assert.equal(await page.locator('.tt-card').count(),5,'the feed shows the latest 5 posts');
   assert.equal(await page.locator('.tt-short').count(),4,'older posts are short');
@@ -50,6 +55,18 @@ const wider=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWi
   await page.reload();await page.waitForTimeout(300);assert.equal(await like.getAttribute('aria-pressed'),'true','the like is kept on this device');
   await page.screenshot({path:`${SHOTS}/${label}-2-article.png`,fullPage:true});
   assert.deepEqual(errors,[],`${label}: no script errors`);
+  await page.close();
+ }
+ // The Tech Hub front page shows the newest TechTalk posts above the headlines from other sites.
+ for(const [label,size] of Object.entries(sizes)){
+  const {page,errors}=await open(browser,size,'/techhub/');
+  assert.equal(await page.locator('.th-tt .th-tt-item').count(),3,`tech hub ${label}: three TechTalk posts`);
+  assert.ok(await page.locator('.th-tt').isVisible(),`tech hub ${label}: the TechTalk posts show`);
+  const tt=await page.locator('.th-tt').boundingBox(),news=await page.locator('#webNews').boundingBox();
+  assert.ok(tt.y<news.y,`tech hub ${label}: TechTalk comes before the headlines`);
+  assert.ok(await wider(page)<=1,`tech hub ${label}: wider than the screen`);
+  await page.screenshot({path:`${SHOTS}/${label}-3-tech-hub.png`});
+  assert.deepEqual(errors,[],`tech hub ${label}: no script errors`);
   await page.close();
  }
  await browser.close();console.log('techtalk pages: ok');
