@@ -45,3 +45,23 @@ A paragraph with **bold**, *italics*, `code` and [a link](https://example.org).
 Pages in `techhub/techtalk/` are written by the script, so change the article file here instead of the page.
 
 The categories, and the line that describes each one, are at the top of `scripts/techtalk.mjs`. Add a new one there first.
+
+## The daily article from the TECH TALK Facebook run
+
+Once a day the scheduled TECH TALK run turns one of its Facebook posts into an article here, before it posts to Facebook.
+It writes a small JSON file and runs one command, which adds the article, draws its share picture, rebuilds the pages,
+runs the TechTalk tests and pushes to `main`. GitHub Pages puts it live about a minute later.
+
+```
+bash scripts/techtalk-publish.sh article.json
+```
+
+```json
+{"slug": "run-gemma-offline-with-ollama", "title": "Run Gemma offline with Ollama", "category": "AI",
+ "text": "The Facebook post, with its line breaks", "comment": "The first comment (optional)",
+ "image_alt": "What the share picture says (optional)"}
+```
+
+The last line it prints is the article's address. It never overwrites an article: a slug that is already used stops it,
+and nothing is pushed when any step fails. To add the Facebook post's address later:
+`node scripts/techtalk-add.mjs --facebook <slug> https://www.facebook.com/...`, then `node scripts/techtalk.mjs`, commit and push.
