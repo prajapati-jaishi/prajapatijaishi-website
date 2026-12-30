@@ -21,11 +21,12 @@ const AUTHOR = 'Prajapati Jaishi';
 export const CATEGORIES = [
   {name: 'AI', slug: 'ai', about: 'New AI models, AI tools you can try and how AI is changing work.'},
   {name: 'Tips and how-to', slug: 'tips', about: 'Hidden settings and free tools for Windows and Android phones, step by step.'},
-  {name: 'Nepal', slug: 'nepal', about: 'Nepal Telecom, Ncell, internet providers, digital payments and tech news from home.'},
   {name: 'Security and privacy', slug: 'security', about: 'Hacks, scams, data leaks and how to keep your accounts and files safe.'},
-  {name: 'Phones and gadgets', slug: 'gadgets', about: 'New phones, tablets and computers, with Nepal prices where there are any.'},
-  {name: 'Tech news', slug: 'news', about: 'Outages, new rules and changes at big tech companies.'},
-  {name: 'Crypto', slug: 'crypto', about: 'Bitcoin and crypto market notes.'}];
+  {name: 'Phones and gadgets', slug: 'gadgets', about: 'New phones, tablets and computers, with launch prices where there are any.'},
+  {name: 'Tech news', slug: 'news', about: 'Outages, new rules and changes at big tech companies in the US, China and around the world.'},
+  {name: 'Crypto', slug: 'crypto', about: 'Bitcoin and crypto market notes.'},
+  // Older posts about tech in Nepal. TechTalk now writes for readers around the world, so this sits last.
+  {name: 'Nepal', slug: 'nepal', about: 'Nepal Telecom, Ncell, internet providers, digital payments and tech news from Nepal.'}];
 const catOf = a => CATEGORIES.find(c => c.name === a.category);
 const catUrl = c => `${BASE}topic/${c.slug}/`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -265,7 +266,7 @@ function categoryNav(list, on) {
 function sideColumn(list) {
   const first = list.length ? list[list.length - 1].date : '';
   return `<aside class="tt-side" aria-label="About TechTalk">
-<section><h2>About TechTalk</h2><p>Our own short posts on AI, IT and tech in Nepal, by ${AUTHOR}. They are the posts we share on the TECH TALK Facebook page, here with the full text and links to read more.</p>${first ? `<p class="tt-count">${list.length} posts since ${longDate(first)}</p>` : ''}</section>
+<section><h2>About TechTalk</h2><p>Our own short posts on AI, tech and the internet, for readers anywhere, by ${AUTHOR}. They are the posts we share on the TECH TALK Facebook page, here with the full text and links to read more.</p>${first ? `<p class="tt-count">${list.length} posts since ${longDate(first)}</p>` : ''}</section>
 <section><h2>Headlines from the web</h2><p>For news from other sites, Tech Hub lists today’s most-voted AI and IT stories.</p><a class="tt-btn" href="/techhub/">See today’s headlines</a></section>
 <section><h2>Guides to learn from</h2><ul><li><a href="/oracle/dba-interview-questions/">Oracle DBA interview questions</a></li><li><a href="/techhub/generative-ai-prompts.html">Writing reliable AI prompts</a></li><li><a href="/techhub/oracle-daily-health-check.html">Oracle daily health check</a></li></ul></section>
 <section><h2>Get new posts</h2><p>Follow TechTalk in a feed reader with the <a href="${BASE}feed.xml">RSS feed</a>.</p></section>
@@ -281,7 +282,7 @@ export function latestLines(list) {
   };
   return `\n<section class="th-tt" aria-labelledby="ttLatest">
 <div class="th-bar"><h2 id="ttLatest">Latest from TechTalk</h2><a href="${BASE}">All TechTalk posts</a></div>
-<p class="th-tt-say">Our own short posts on AI, IT and tech in Nepal.</p>
+<p class="th-tt-say">Our own short posts on AI, tech and the internet.</p>
 <div class="th-tt-list">
 ${list.slice(0, 3).map(item).join('\n')}
 </div>

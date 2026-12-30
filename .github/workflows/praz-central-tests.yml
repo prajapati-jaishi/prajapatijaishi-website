@@ -5,6 +5,8 @@ on:
       - 'backend/central/**'
       - 'content/techtalk/**'
       - 'scripts/techtalk.mjs'
+      - 'scripts/techtalk-add.mjs'
+      - 'scripts/techtalk-publish.sh'
       - 'techhub/**'
       - 'js/tech-hub-menu.js'
       - 'js/site-guide.js'
