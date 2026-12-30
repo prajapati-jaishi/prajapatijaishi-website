@@ -228,8 +228,8 @@ ${extra}<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/article.css?v=2">
-<link rel="stylesheet" href="/css/tech-hub.css?v=7">
-<link rel="stylesheet" href="/css/techtalk.css?v=1">
+<link rel="stylesheet" href="/css/tech-hub.css?v=8">
+<link rel="stylesheet" href="/css/techtalk.css?v=2">
 <link rel="stylesheet" href="/css/site-menu.css?v=4">`;
 }
 
