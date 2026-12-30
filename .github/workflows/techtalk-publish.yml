@@ -1,0 +1,67 @@
+name: TechTalk publish
+# Adds one TechTalk article to the site. The techtalk-inbox Worker (workers/techtalk-inbox) starts it with the
+# article that the daily TECH TALK run left in its Cloudflare inbox; see docs/techtalk-inbox.md.
+# On a pull request that changes this file or the Worker, it publishes a test article to the side copy
+# techtalk-publisher-check-1230 instead, never to main.
+on:
+  workflow_dispatch:
+    inputs:
+      article:
+        description: The article as JSON (the fields scripts/techtalk-add.mjs reads)
+        required: true
+      branch:
+        description: Where to publish. main is the live site; techtalk-publisher-check-1230 is the side copy
+        required: true
+        default: techtalk-publisher-check-1230
+  pull_request:
+    paths:
+      - '.github/workflows/techtalk-publish.yml'
+      - 'workers/techtalk-inbox/**'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: techtalk-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install --quiet pillow
+      - name: Inbox Worker tests
+        run: cd workers/techtalk-inbox && node --test test/*.test.mjs
+      - name: Write the article file
+        env:
+          EVENT: ${{ github.event_name }}
+          ARTICLE: ${{ inputs.article }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            branch=techtalk-publisher-check-1230
+            node -e 'const r = process.env.RUN_ID; process.stdout.write(JSON.stringify({slug: `inbox-test-${r}`, title: `Inbox test ${r}, side copy only`, category: "AI", text: "A test of the TechTalk publish workflow. It is not on the live site.", comment: "Test comment.", image_alt: "Test card"}))' > "$RUNNER_TEMP/article.json"
+          else
+            branch="$INPUT_BRANCH"
+            printf '%s' "$ARTICLE" > "$RUNNER_TEMP/article.json"
+          fi
+          case "$branch" in main|techtalk-publisher-check-1230) ;; *) echo "Branch $branch is not allowed." >&2; exit 1 ;; esac
+          node -e 'const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (String(a.category).toLowerCase() === "nepal") throw new Error("Nepal category is not used for daily articles"); for (const f of ["text", "comment"]) if (/https?:\/\/|www\./i.test(a[f] || "")) throw new Error(f + " has a web address");' "$RUNNER_TEMP/article.json"
+          echo "BRANCH=$branch" >> "$GITHUB_ENV"
+      - name: Publish
+        run: |
+          git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+          git config user.name "TechTalk publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TECHTALK_BRANCH="$BRANCH" bash scripts/techtalk-publish.sh "$RUNNER_TEMP/article.json" | tee "$RUNNER_TEMP/out.txt"
+          echo "Published on $BRANCH: $(tail -n 1 "$RUNNER_TEMP/out.txt")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask GitHub Pages to rebuild the live site
+        if: env.BRANCH == 'main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
