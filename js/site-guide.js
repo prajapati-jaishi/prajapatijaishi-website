@@ -135,6 +135,7 @@
     ['/techhub/techtalk/topic/news/', 'TechTalk: Tech news', 'Outages, new rules and changes at big tech companies in the US, China and around the world.'],
     ['/techhub/techtalk/topic/crypto/', 'TechTalk: Crypto', 'Bitcoin and crypto market notes.'],
     ['/techhub/techtalk/topic/nepal/', 'TechTalk: Nepal', 'Nepal Telecom, Ncell, internet providers, digital payments and tech news from Nepal.'],
+    ['/techhub/techtalk/publisher-check-from-main/', 'Publisher test, side branch only', 'This is a test of the TechTalk publisher on a side branch. It is not on the live site.'],
     ['/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/', 'Mt. Gox wallets move $1.66 billion in Bitcoin', 'Remember Mt. Gox, the Bitcoin exchange that collapsed back in 2014? Its wallets just woke up again.'],
     ['/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/', 'Check if a Facebook security email is really from Facebook', 'Not many people know Facebook keeps its own copy of the security emails it sends you.'],
     ['/techhub/techtalk/gemini-cli-is-now-antigravity-cli-the-agy-command/', 'Gemini CLI is now Antigravity CLI: the agy command', 'Still typing gemini in your terminal? For free accounts Google retired Gemini CLI back on 18 June and replaced it with Antigravity CLI. The command is now agy.'],
