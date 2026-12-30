@@ -90,12 +90,12 @@
   $('btShare').addEventListener('click',function(){var b=this;share(shareLink(cur,cur.n),cur.n,{set textContent(v){if(/^Share link copied/.test(v)){b.textContent='Link copied';setTimeout(function(){b.textContent='Share'},1600)}else $('btNow').textContent=v}})});
 
   // ---- Popular videos: ranked on the server by views per hour from official channels
-  var topics=null,failed=false,loading=false,tab='all',shown=7,list=[],reelList=[];
+  var topics=null,got=0,failed=false,loading=false,tab='all',shown=7,list=[],reelList=[];
   function videos(){
     var t=topics||{},keys=TABS[tab],out=[],seen={},max=Math.max.apply(null,keys.map(function(k){return(t[k]||[]).length}));
     for(var i=0;i<max;i++)keys.forEach(function(k){var v=(t[k]||[])[i];if(v&&!seen[v.id]){seen[v.id]=1;out.push({k:'video',v:v.id,tall:v.short!==false,n:v.title,c:v.channel,views:v.views,at:v.published})}});
-    // A normal wide video makes the best lead picture.
-    var w=out.findIndex(function(v){return!v.tall});if(w>0)out.unshift(out.splice(w,1)[0]);
+    // A normal wide video makes the best lead picture, if it is from the last 3 days.
+    var w=out.findIndex(function(v){return!v.tall&&Date.now()-Date.parse(v.at)<2592e5});if(w>0)out.unshift(out.splice(w,1)[0]);
     return out;
   }
   function meta(v){return[v.c,ago(v.at),v.views?fmt(v.views)+' views':'',v.tall?'Short':''].filter(Boolean).join(' · ')}
@@ -106,8 +106,9 @@
     $('btMore').hidden=list.length<=shown;$('btSwipe').hidden=!list.some(function(v){return v.tall});
   }
   function loadVideos(){
-    if(topics||loading)return;loading=true;failed=false;
-    fetch(FEED).then(json).then(function(d){topics=d.topics||{}}).catch(function(){failed=true}).then(function(){loading=false;drawVideos()});
+    if(topics&&Date.now()-got<9e5||loading)return;loading=true; // asked again after 15 minutes
+    failed=false;
+    fetch(FEED).then(json).then(function(d){topics=d.topics||{};got=Date.now()}).catch(function(){failed=true}).then(function(){loading=false;drawVideos()});
   }
   function watch(it,from){
     if(it.k==='video'&&it.tall){reelList=from.filter(function(v){return v.tall&&v.k==='video'});openReels(reelList.indexOf(it))}else play(it);
@@ -315,6 +316,6 @@
     if(!started){started=true;drawChannels();drawSaved();loadLists();admin();document.addEventListener('pj-session',admin);try{localStorage.removeItem('pj-break-pass')}catch(e){}}
     loadVideos();loadScores();
   }
-  addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadScores()});
+  addEventListener('hashchange',open);document.addEventListener('visibilitychange',function(){if(!document.hidden){loadScores();if(isOpen())loadVideos()}});
   open();
 })();

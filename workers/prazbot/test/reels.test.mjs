@@ -98,3 +98,11 @@ test('/reels keeps the last good list when YouTube refuses', async () => {
     assert.deepEqual(await get(), good);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('rank puts the last 3 days before an older video, however popular it is', () => {
+  const now = Date.parse('2026-12-29T00:00:00Z'), at = days => new Date(now - days * 864e5).toISOString();
+  const r = rank([
+    { id: 'old', channel: 'A', published: at(20), views: 9e8 }, { id: 'hit', channel: 'A', published: at(6), views: 5e6 },
+    { id: 'new', channel: 'B', published: at(1), views: 500 }, { id: 'newer', channel: 'C', published: at(2), views: 9000 }], now);
+  assert.deepEqual(r.map(v => v.id), ['newer', 'new', 'hit', 'old']);
+});
