@@ -312,7 +312,7 @@ export function feedPage(list, cat = null, n = 1) {
   const all = cat ? list.filter(a => a.category === cat.name) : list, pages = pageCount(list, cat), empty = !list.length;
   const shown = all.slice((n - 1) * PER_PAGE, n * PER_PAGE), url = SITE + listUrl(cat, n), more = n > 1 ? ` (page ${n} of ${pages})` : '';
   const title = (cat ? `${cat.name} | TechTalk by Prajapati Jaishi` : 'TechTalk: AI, databases and IT in plain words | Prajapati Jaishi').replace(' |', more + ' |');
-  const description = cat ? `TechTalk articles on ${cat.name.toLowerCase()}: ${cat.about}` : 'Short articles on AI, databases and IT by Prajapati Jaishi, an Oracle DBA, with links to read more.';
+  const description = cat ? `TechTalk articles on ${cat.name.toLowerCase()}: ${cat.about}` : 'Short articles on AI, tech and the internet by Prajapati Jaishi, with links to read more.';
   const ld = {'@context': 'https://schema.org', '@type': cat ? 'CollectionPage' : 'Blog', name: cat ? `TechTalk: ${cat.name}` : 'TechTalk', url, description,
     author: PERSON, [cat ? 'hasPart' : 'blogPost']: shown.slice(0, 20).map(a => ({'@type': 'BlogPosting', headline: a.title, url: pageUrl(a), datePublished: a.date, image: SITE + (a.image || DEFAULT_IMAGE)}))};
   return `${head({title, url, type: 'website', image: DEFAULT_IMAGE, imageAlt: 'TechTalk by Prajapati Jaishi', description, robots: empty ? 'noindex, follow' : '',
@@ -357,7 +357,7 @@ ${SITEBAR}
 ${draft ? `<p class="tt-draft" role="note">Draft preview. This article is not published, and only people with this preview can see it.</p>\n` : ''}<section class="band head"><div class="wrap tt-narrow">
   <p class="crumbs"><a href="/">Home</a> › <a href="/techhub/">Tech Hub</a> › <a href="${BASE}">TechTalk</a></p>
   <p class="tag"><a href="${catUrl(catOf(a))}">${esc(a.category)}</a></p>
-  <h1>${esc(a.title)}</h1><p class="meta">By ${AUTHOR}, Senior Oracle DBA · <time datetime="${a.date}">${longDate(a.date)}</time>${a.updated !== a.date ? ` · Updated <time datetime="${a.updated}">${longDate(a.updated)}</time>` : ''} · ${minutes(a)} min read</p>
+  <h1>${esc(a.title)}</h1><p class="meta">By ${AUTHOR} · <time datetime="${a.date}">${longDate(a.date)}</time>${a.updated !== a.date ? ` · Updated <time datetime="${a.updated}">${longDate(a.updated)}</time>` : ''} · ${minutes(a)} min read</p>
 </div></section>
 <article class="post tt-article">
 <figure class="tt-hero"><img src="${img}" alt="${esc(a.imageAlt)}" width="${size.width}" height="${size.height}" decoding="async" fetchpriority="high"></figure>
