@@ -135,6 +135,7 @@
     ['/techhub/techtalk/topic/gadgets/', 'TechTalk: Phones and gadgets', 'New phones, tablets and computers, with Nepal prices where there are any.'],
     ['/techhub/techtalk/topic/news/', 'TechTalk: Tech news', 'Outages, new rules and changes at big tech companies.'],
     ['/techhub/techtalk/topic/crypto/', 'TechTalk: Crypto', 'Bitcoin and crypto market notes.'],
+    ['/techhub/techtalk/publisher-test-do-not-publish/', 'Publisher test, side branch only', 'This is a test of the TechTalk publisher on a side branch. It is not on the live site.'],
     ['/techhub/techtalk/test-run-gemma-offline/', 'Test: run Gemma offline with Ollama', 'Not many people know you can run Google\'s Gemma on a normal laptop.'],
     ['/techhub/techtalk/mt-gox-wallets-move-1-66-billion-in-bitcoin/', 'Mt. Gox wallets move $1.66 billion in Bitcoin', 'Remember Mt. Gox, the Bitcoin exchange that collapsed back in 2014? Its wallets just woke up again.'],
     ['/techhub/techtalk/check-if-a-facebook-security-email-is-really-from-facebook/', 'Check if a Facebook security email is really from Facebook', 'Not many people know Facebook keeps its own copy of the security emails it sends you.'],
