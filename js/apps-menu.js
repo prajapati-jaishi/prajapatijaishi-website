@@ -20,7 +20,8 @@
       ['/apps/nepal-time/', 'Nepal time planner'],
       ['/apps/prazbot/', 'PrazBot'],
       ['/apps/movie-maker/', 'AI Movie Maker'],
-      ['/apps/explainer-video/', 'Explainer Video Studio']]],
+      ['/apps/explainer-video/', 'Explainer Video Studio'],
+      ['/apps/iso-simulator/', 'ISO simulator']]],
     ['Sports and games', [
       ['/#breaktime', 'Break Time'],
       ['/apps/live-scores/', 'Live cricket and football'],
