@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO 8583 simulator: build and read Finacle-style messages</title>
+<meta name="description" content="Build ISO 8583 messages the way a Finacle 10 switch interface expects, send them to a pretend bank host in your browser, and see every byte and field of the request and the reply.">
+<meta property="og:title" content="ISO 8583 simulator: build and read Finacle-style messages">
+<meta property="og:description" content="Build ISO 8583 messages the way a Finacle 10 switch interface expects, send them to a pretend bank host in your browser, and see every byte and field of the request and the reply.">
+<meta property="og:url" content="https://prajapatijaishi.com.np/apps/iso-simulator/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://prajapatijaishi.com.np/img/share-tools.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://prajapatijaishi.com.np/apps/iso-simulator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23dc143c'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+<style>
+.head{background:linear-gradient(180deg,var(--deep),var(--blue));color:#fff;padding-bottom:110px}
+.head p{color:#d6def5;max-width:70ch}
+.head h1{font-size:clamp(32px,5vw,48px)}
+.app{max-width:1200px;margin:-90px auto 0;padding:0 max(5vw,16px) 30px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #061a4a33;overflow:hidden;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media(max-width:860px){.card{grid-template-columns:minmax(0,1fr)}}
+form{padding:22px;display:grid;gap:14px;align-content:start;border-right:1px solid var(--line)}
+@media(max-width:860px){form{border-right:0;border-bottom:1px solid var(--line)}}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:7px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:70px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:3px solid #f5b70066}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:13px;color:var(--soft);font-weight:400}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px}
+details.more[open]{display:grid;gap:12px}
+.go{font:inherit;font-weight:800;font-size:17px;min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.small{font:inherit;font-size:14px;min-height:38px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.out{padding:22px;min-width:0}
+.result{padding:12px 16px;border-radius:12px;background:var(--panel);font-size:16px;margin-bottom:14px}
+.result b.ok{color:var(--up)} .result b.no{color:var(--red)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:1100px){.sides{grid-template-columns:minmax(0,1fr)}}
+.sides h3{font-size:17px;margin:0 0 8px}
+pre.hex{background:#0f1626;color:#d7e2f7;padding:10px 12px;border-radius:10px;overflow-x:auto;font-size:12px;line-height:1.45;margin:0 0 10px}
+table.fl{width:100%;border-collapse:collapse;font-size:14px}
+table.fl td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.fl td:first-child{font-weight:700;white-space:nowrap;color:var(--soft)}
+table.fl td.v{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+table.fl tr.guess td:nth-child(2)::after{content:" *";color:var(--red)}
+.log{margin-top:16px;font-size:14px}
+.log ol{padding-left:1.4em;margin:6px 0} .log li{margin:3px 0} .log button{font:inherit;border:0;background:none;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
+.panel{max-width:1200px;margin:0 auto;padding:10px max(5vw,16px) 30px}
+.panel h2{font-size:26px}
+.notes{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 56px;color:var(--soft);font-size:16px}.notes h2{font-size:24px;color:var(--ink);margin-top:28px}.notes p,.notes li{max-width:72ch}.notes ul{padding-left:1.3em}
+.notes table{border-collapse:collapse;color:var(--ink)}.notes td,.notes th{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:left}
+</style>
+<link rel="stylesheet" href="/css/app-page.css?v=1"><link rel="stylesheet" href="/css/site-menu.css?v=4"><link rel="stylesheet" href="/css/apps-menu.css?v=5"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ISO 8583 simulator", "description": "Build ISO 8583 messages the way a Finacle 10 switch interface expects, send them to a pretend bank host in your browser, and see every byte and field of the request and the reply.", "url": "https://prajapatijaishi.com.np/apps/iso-simulator/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NPR"}, "author": {"@type": "Person", "name": "Prajapati Jaishi", "url": "https://prajapatijaishi.com.np/about/"}}</script>
+</head>
+<body>
+<div class="sitebar" role="banner"><a class="sb-brand" href="/#home"><b>PJ</b><span>Prajapati <i>Jaishi</i></span></a><a class="sb-btn" href="/#home">⌂ Home</a><details><summary class="sb-btn">☰ Menu</summary><nav class="sb-list" aria-label="Website"><a href="/#about">About Me</a><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/account/">Sign in</a></nav></details></div><script src="/js/apps-menu.js?v=5"></script>
+
+<section class="band head"><div class="wrap">
+  <h1>ISO 8583 simulator</h1>
+  <p>Build ISO 8583 messages the way a Finacle 10 switch interface expects, send them to a pretend bank host, and read every byte and field of the request and the reply.</p>
+</div></section>
+
+<div class="app"><div class="card">
+  <form id="f" autocomplete="off">
+    <label>Message
+      <select id="tpl"></select>
+      <span class="hint" id="about"></span>
+    </label>
+    <label>Amount <span class="hint">field 4, in rupees</span><input id="amount" value="2500" inputmode="decimal"></label>
+    <label>From account <span class="hint">field 102</span><input id="from" value="001010100000001" spellcheck="false"></label>
+    <label>To account <span class="hint">field 103, for transfers</span><input id="to" value="001010100000002" spellcheck="false"></label>
+    <div class="row">
+      <label>Length header<select id="header"><option value="2-byte-binary">2-byte binary</option><option value="4-byte-ascii">4-byte ASCII</option><option value="none">None</option></select></label>
+      <label>Bitmap<select id="bitmap"><option value="hex">16 hex characters</option><option value="binary">8 raw bytes</option></select></label>
+    </div>
+    <details class="more"><summary>More fields and host settings</summary>
+      <div class="row">
+        <label>Acquirer ID <span class="hint">32</span><input id="acq" value="123456"></label>
+        <label>Terminal ID <span class="hint">41</span><input id="term" value="SIMATM01" maxlength="8"></label>
+      </div>
+      <div class="row">
+        <label>Currency <span class="hint">49</span><input id="cur" value="524" maxlength="3"></label>
+        <label>Channel <span class="hint">123</span><input id="chan" value="ATM"></label>
+      </div>
+      <label>Card number <span class="hint">field 2, test number only</span><input id="pan" value="4111110000000011"></label>
+      <label>Any other fields <span class="hint">one per line, like 41=ATM00001. An empty value removes the field.</span><textarea id="sets" spellcheck="false"></textarea></label>
+      <label>Pretend host answers with<select id="force"><option value="">Its normal rules</option><option value="05">05 do not honour</option><option value="51">51 insufficient funds</option><option value="91">91 issuer unavailable</option><option value="96">96 system malfunction</option></select></label>
+    </details>
+    <button class="go" type="submit">Send</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="small" id="demo">Run the full demo</button><button type="button" class="small" id="reset">Reset the host</button></div>
+  </form>
+  <div class="out">
+    <div class="result" id="res" role="status">Pick a message and press Send.</div>
+    <div class="sides">
+      <div><h3 id="sentTitle">Sent</h3><div id="sent"></div></div>
+      <div><h3 id="recvTitle">Received</h3><div id="recv"></div></div>
+    </div>
+    <div class="log" id="logBox" hidden><b>This session</b><ol id="log"></ol></div>
+  </div>
+</div></div>
+
+<section class="panel" aria-labelledby="decodeTitle">
+  <h2 id="decodeTitle">Read a message from a log</h2>
+  <p class="hint" style="font-size:15px">Paste a message in hex, with or without its length header, to see it field by field. It is read in your browser and not sent anywhere.</p>
+  <textarea id="dhex" spellcheck="false" placeholder="30383030 38323230 ..."></textarea>
+  <div style="display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap"><button type="button" class="small" id="dgo">Read it</button><span class="hint" id="dmsg"></span></div>
+  <div id="dout"></div>
+</section>
+
+<section class="notes">
+<h2>What this page does</h2>
+<p>It builds each message from a template, packs it as ISO 8583 (1987, ASCII), puts the length header in front and hands the bytes to a pretend Finacle host that runs inside this page. The host reads them, checks its three test accounts and answers with a reply message, which is unpacked and shown next to the request.</p>
+<p>A web page can't open a TCP connection to a bank switch, so nothing here leaves your browser. To send real TCP traffic to a test system, <a href="/downloads/iso8583-simulator.zip" download>download the Python version</a>. It has the same messages and the same pretend host, plus a command line, a local web page and tests. It needs only Python 3.8 or newer.</p>
+<h2>Messages included</h2>
+<table><thead><tr><th>Message</th><th>Type</th><th>Processing code</th></tr></thead><tbody>
+<tr><td>Echo, sign-on, sign-off</td><td>0800</td><td>field 70 = 301, 001, 002</td></tr>
+<tr><td>Balance enquiry</td><td>0200</td><td>310000, balances come back in field 54</td></tr>
+<tr><td>Cash withdrawal</td><td>0200</td><td>010000</td></tr>
+<tr><td>Fund transfer</td><td>0200</td><td>400000, field 102 to field 103</td></tr>
+<tr><td>Mini statement</td><td>0200</td><td>380000, entries in field 62</td></tr>
+<tr><td>Reversal</td><td>0420</td><td>copied from the original, which field 90 points to</td></tr>
+</tbody></table>
+<h2>The pretend host's test accounts</h2>
+<ul>
+<li>001010100000001: savings, 50,000.00</li>
+<li>001010100000002: savings, 1,200.00</li>
+<li>001010100000003: frozen, so every transaction gets 62</li>
+</ul>
+<p>Any other account gets 14. Asking for more than the balance gets 51, sending the same STAN and RRN twice gets 94, and an amount of 999.99 gets 91, so you can see a decline. Reset the host to start again with these balances.</p>
+<h2>Check it against your own interface spec</h2>
+<p>Finacle 10 banks set up their ISO 8583 interface in slightly different ways. Fields marked with a red star are the ones most likely to differ: field 12 (some banks send the full date and time), fields 102 and 103 (the account layout, often with bank and branch code in front) and field 123 (the delivery channel). The length header, bitmap style and processing codes vary too. Treat this as a learning and testing aid, not as your bank's specification.</p>
+<p>This page doesn't do EBCDIC, MAC calculation, PIN block encryption or the 1993 and 2003 layouts.</p>
+</section>
+
+<footer class="sitefoot"><div><span>© 2026 Prajapati Jaishi</span><nav aria-label="Footer"><a href="/apps/prazinvest/">PrazInvest</a><a href="/techhub/">Tech Hub</a><a href="/#breaktime">Break Time</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/disclosure/">Disclosure</a></nav></div></footer>
+
+<script type="module" src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<!-- Cloudflare Web Analytics (cookie-free visit counter) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89291b7b87064dba99a54fcaf1bd77b2"}'></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/site-menu.js?v=3" defer></script><script src="/js/ask-prazbot.js?v=2" defer></script>
+<script src="/js/visits.js" defer></script>
+</body>
+</html>

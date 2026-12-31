@@ -97,7 +97,8 @@
     ['/apps/nepal-time/', 'Nepal time planner'],
     ['/apps/prazbot/', 'PrazBot'],
     ['/apps/movie-maker/', 'AI Movie Maker'],
-    ['/apps/explainer-video/', 'Explainer Video Studio']];
+    ['/apps/explainer-video/', 'Explainer Video Studio'],
+    ['/apps/iso-simulator/', 'ISO simulator']];
   var body = document.body, here = document.currentScript, PIN = 'techhub-pin', wide = matchMedia('(min-width:1000px)'), pinned = true;
   try { pinned = localStorage.getItem(PIN) !== '0'; } catch (e) {}
 

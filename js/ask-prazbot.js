@@ -22,6 +22,7 @@
     'nepal-time': ['Nepal time planner', 'Why is Nepal 5:45 ahead of UTC?', 'What is daylight saving time?'],
     'movie-maker': ['AI Movie Maker', 'Give me 5 short movie ideas', 'What makes a good short film story?'],
     'explainer-video': ['Explainer Video Studio', 'Give me 5 video ideas about Nepal', 'How do I write a strong opening line?'],
+    'iso-simulator': ['ISO simulator', 'What is an ISO 8583 bitmap?', 'What does response code 91 mean?'],
     'live-scores': ['Live cricket and football scores', 'What is net run rate?', 'Explain the offside rule simply'],
     'gully-cricket': ['Gully Cricket game', 'Explain LBW simply', 'What is a yorker?'],
     'gully-cricket-3d': ['Gully Cricket 3D game', 'Explain LBW simply', 'What is a yorker?'],
