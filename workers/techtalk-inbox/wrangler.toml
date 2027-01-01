@@ -1,0 +1,20 @@
+name = "techtalk-inbox"
+main = "src/index.js"   # see the top of src/index.js and docs/techtalk-inbox.md
+compatibility_date = "2026-12-01"
+workers_dev = false      # no web address: it only runs on its schedule
+
+# Every minute from 19:00 to 21:59 UTC, which covers the 3 PM Eastern TECH TALK post (2 to 4:59 PM EST).
+[triggers]
+crons = ["* 19-21 * * *"]
+
+[[kv_namespaces]]
+binding = "INBOX"
+id = "45718ee605044a9792c8160ed3590e39"
+
+[vars]
+REPO = "prajapati-jaishi/prajapatijaishi-website"
+WORKFLOW = "techtalk-publish.yml"
+BRANCH = "techtalk-publisher-check-1230"   # the side copy while testing; "main" is the live site
+
+# Secret, set by the site owner in the Cloudflare dashboard (never in this file):
+#   GITHUB_KEY  a fine-grained GitHub token for this repository only, with Actions: Read and write
